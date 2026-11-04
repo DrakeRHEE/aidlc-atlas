@@ -1,0 +1,156 @@
+// Intent detail screen (W18; AC3.1.1-AC3.1.3, AC2.10.1-AC2.10.4, AC2.11.2, NFR2.25).
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { apiGet, apiSend } from '../../../src/web/api/client.ts';
+import { renderApp } from '../../u1-walking-skeleton/web/helpers/render.tsx';
+import { row } from '../fixtures/timeline-builder.ts';
+import {
+  CLONE_KIM,
+  CLONE_PARK,
+  fixture,
+  makeU4Fake,
+  timelineOf,
+  u4Handlers,
+  type FakeU4,
+} from './helpers.ts';
+
+vi.mock('../../../src/web/api/client.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../src/web/api/client.ts')>();
+  return { ...actual, apiGet: vi.fn(), apiSend: vi.fn() };
+});
+
+let fake: FakeU4;
+function install(f: FakeU4) {
+  fake = f;
+  const handlers = u4Handlers(f);
+  vi.mocked(apiGet).mockImplementation(handlers.apiGet as typeof apiGet);
+  vi.mocked(apiSend).mockImplementation(handlers.apiSend as typeof apiSend);
+}
+beforeEach(() => install(makeU4Fake()));
+
+const CHECKLIST = [
+  row('intent-capture', 'x', 'ideation'),
+  row('scope-definition', 'x', 'ideation'),
+  row('market-research', ' ', 'ideation', 'SKIP'),
+  row('requirements-analysis', 'x', 'inception'),
+  row('user-stories', '-', 'inception'),
+];
+
+async function openDetail(audit: Record<string, string>, query = '') {
+  const t = await timelineOf({
+    audit,
+    checklist: CHECKLIST,
+    reviewCopies: [
+      {
+        stage: 'domain-design',
+        unit: null,
+        path: 'aidlc/spaces/default/intents/260501-sample/inception/domain-design/reviews/review-01.md',
+      },
+    ],
+  });
+  install(makeU4Fake([t]));
+  renderApp(`/intents/${encodeURIComponent(t.intentKey)}${query}`);
+  await screen.findByTestId('u4-summary');
+  return t;
+}
+
+const feedRows = () => screen.getAllByTestId('u4-feed-row');
+const openRow = async (pred: (text: string) => boolean) => {
+  const target = feedRows().find((r) => pred(r.textContent ?? ''))!;
+  fireEvent.click(within(target).getAllByRole('button')[0]!);
+  return target;
+};
+
+describe('intent detail', () => {
+  it("sums the finished runs: '경과 4.1h (대기 1.6h)' (AC3.1.1)", async () => {
+    await openDetail({ [CLONE_KIM]: fixture('ac-3-1-1.md') });
+    expect(screen.getByTestId('u4-summary-value').textContent).toBe('경과 4.1h (대기 1.6h)');
+    expect(screen.getByTestId('intent-detail-header').textContent).toContain('sample');
+    expect(fake.gets.some((p) => p.endsWith('/stages'))).toBe(true);
+  });
+
+  it('shows an open stage as text and icon, and SKIP as skipped (AC3.1.2)', async () => {
+    await openDetail({ [CLONE_KIM]: fixture('ac-3-1-1.md') });
+    const rows = screen.getAllByTestId('u4-timeline-row');
+    const stories = rows.find((r) => r.getAttribute('data-stage') === 'user-stories')!;
+    expect(stories.getAttribute('data-status')).toBe('in-progress');
+    expect(stories.textContent).toContain('진행 중');
+    expect(stories.querySelector('[class*="icon"]')).not.toBeNull();
+    const skipped = rows.find((r) => r.getAttribute('data-stage') === 'market-research')!;
+    expect(skipped.textContent).toContain('건너뜀');
+  });
+
+  it('filters the graph, feed and outputs by the chosen stage and clears it again (AC3.1.3)', async () => {
+    await openDetail({ [CLONE_KIM]: fixture('ac-3-1-1.md') });
+    expect(screen.getAllByTestId('u4-graph-point')).toHaveLength(3);
+    const scope = screen
+      .getAllByTestId('u4-timeline-row')
+      .find((r) => r.getAttribute('data-stage') === 'scope-definition')!;
+    fireEvent.click(within(scope).getByTestId('u4-timeline-stage'));
+    await waitFor(() => expect(window.location.search).toContain('stage=scope-definition'));
+    await waitFor(() => expect(screen.getAllByTestId('u4-graph-point')).toHaveLength(1));
+    expect(feedRows()).toHaveLength(1);
+    fireEvent.click(screen.getByTestId('u4-timeline-clear'));
+    await waitFor(() => expect(screen.getAllByTestId('u4-graph-point')).toHaveLength(3));
+  });
+
+  it('opens a feed row to the recorded question, answer and finding dispositions with the review copy (AC2.10.1, AC2.10.2)', async () => {
+    await openDetail({
+      [CLONE_KIM]: fixture('per-question-summary.md'),
+      [CLONE_PARK]: fixture('dispositions.md'),
+    });
+    const approval = await openRow(
+      (text) => text.includes('A 승인') && text.includes('user-stories'),
+    );
+    expect(approval.textContent).toContain('Approve the user stories?');
+    expect(approval.textContent).toContain('Looks fine now');
+    const d = await openRow((text) => text.includes('D 5'));
+    const items = within(d)
+      .getAllByTestId('u4-feed-disposition')
+      .map((li) => li.textContent);
+    expect(items[0]).toContain('수락한 위험');
+    expect(items[1]).toContain('수정 요청');
+    expect(items[4]).toContain('Parked for later');
+    expect(within(d).getByTestId('u4-feed-review-copy').textContent).toContain('review-01.md');
+  });
+
+  it('shows a recorded <script> answer as text only (AC2.10.3, NFR2.25)', async () => {
+    await openDetail({ [CLONE_KIM]: fixture('per-question-summary.md') });
+    const scripted = await openRow((text) => text.includes('Q3 How many'));
+    expect(scripted.textContent).toContain('<script>alert(1)</script>');
+    expect(scripted.querySelector('script')).toBeNull();
+  });
+
+  it('filters the feed by person (AC2.10.4)', async () => {
+    await openDetail({
+      [CLONE_KIM]: fixture('ac-3-1-1.md'),
+      [CLONE_PARK]: fixture('ac-2-12-1.md'),
+    });
+    const before = feedRows().length;
+    const user = userEvent.setup();
+    await user.click(within(screen.getByTestId('u4-feed-person')).getByRole('button'));
+    await user.click(await screen.findByRole('option', { name: 'Park Seoyeon' }));
+    await waitFor(() => expect(feedRows().length).toBeLessThan(before));
+    expect(feedRows().every((r) => (r.textContent ?? '').includes('Park Seoyeon'))).toBe(true);
+  });
+
+  it('opens the feed row of ?event= without the stage filter (AC2.11.2, BR30.3)', async () => {
+    const t = await timelineOf({ audit: { [CLONE_KIM]: fixture('per-question-summary.md') } });
+    const rejection = t.events.find((e) => e.kind === 'changes-requested')!;
+    install(makeU4Fake([t]));
+    renderApp(
+      `/intents/${encodeURIComponent(t.intentKey)}?stage=other&event=${encodeURIComponent(rejection.eventId)}`,
+    );
+    const target = await waitFor(() => {
+      const found = screen
+        .getAllByTestId('u4-feed-row')
+        .find((r) => r.getAttribute('data-event-id') === rejection.eventId);
+      if (!found) throw new Error('not yet');
+      return found;
+    });
+    expect(target.textContent).toContain('Split story 3 into two.');
+    renderApp(`/intents/${encodeURIComponent(t.intentKey)}?event=missing`);
+    expect(await screen.findByTestId('u4-feed-not-found')).toBeTruthy();
+  });
+});

@@ -1,0 +1,18 @@
+[
+  {
+    "uuid": "0198d4a1-3b6f-7e02-b5c8-9a0d2e4f6b78",
+    "slug": "usage-metrics-pipeline",
+    "dirName": "260810-usage-metrics-pipeline",
+    "scope": "mvp",
+    "status": "complete",
+    "request": "5e9a0c3b"
+  },
+  {
+    "uuid": "019a4b7d-1c2e-7f93-8d06-3e5a7b9c1d20",
+    "slug": "weekly-digest",
+    "dirName": "261025-weekly-digest",
+    "scope": "feature",
+    "status": "in-flight",
+    "request": "c8f13a27"
+  }
+]

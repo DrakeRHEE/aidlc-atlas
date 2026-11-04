@@ -1,0 +1,134 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u7-demo",
+  "upstream_ids": [
+    "NFR1.60",
+    "NFR1.62",
+    "NFR6.57",
+    "NFR6.62",
+    "NFR7.16",
+    "NFR7.17",
+    "NFR8.7",
+    "NFR9.14",
+    "NFR10.9",
+    "NFR11.9",
+    "NFR1.61",
+    "NFR6.58",
+    "NFR6.59",
+    "NFR6.60",
+    "NFR6.61",
+    "NFR4.5",
+    "NFR2.37",
+    "NFR2.40",
+    "NFR5.9",
+    "NFR2.38",
+    "NFR2.39"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.60",
+      "status": "OK",
+      "target": "cicd-pipeline.md 6(장면 이동·강조) + monitoring-design.md SLO"
+    },
+    {
+      "id": "NFR1.62",
+      "status": "OK",
+      "target": "cicd-pipeline.md 7(fake-api 분기·calls) + 1(sample-notice 시험)"
+    },
+    {
+      "id": "NFR6.57",
+      "status": "OK",
+      "target": "cicd-pipeline.md 6(3번째 장면 모드 전환)"
+    },
+    {
+      "id": "NFR6.62",
+      "status": "OK",
+      "target": "monitoring-design.md Logs"
+    },
+    {
+      "id": "NFR7.16",
+      "status": "OK",
+      "target": "cicd-pipeline.md 6(Esc·포커스·axe)"
+    },
+    {
+      "id": "NFR7.17",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(i18n.test.ts)"
+    },
+    {
+      "id": "NFR8.7",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(featured.test.ts)"
+    },
+    {
+      "id": "NFR9.14",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(include, 경로 기준 없음)"
+    },
+    {
+      "id": "NFR10.9",
+      "status": "OK",
+      "target": "cicd-pipeline.md 6(대상 없음 문구)"
+    },
+    {
+      "id": "NFR11.9",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(scenes.test.ts) + 6(끝-끝 강조)"
+    },
+    {
+      "id": "NFR1.61",
+      "status": "OK",
+      "target": "infrastructure-specification.md Fastify 캐시 + monitoring-design.md Metrics"
+    },
+    {
+      "id": "NFR6.58",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(demo-guide.test.ts) + monitoring-design.md Alerts"
+    },
+    {
+      "id": "NFR6.59",
+      "status": "OK",
+      "target": "cicd-pipeline.md 3(생성기) + 관문 demo:audit:check"
+    },
+    {
+      "id": "NFR6.60",
+      "status": "OK",
+      "target": "cicd-pipeline.md 5(scale.test.ts)"
+    },
+    {
+      "id": "NFR6.61",
+      "status": "OK",
+      "target": "cicd-pipeline.md 7(기존 시험 목록)"
+    },
+    {
+      "id": "NFR4.5",
+      "status": "OK",
+      "target": "cicd-pipeline.md 4(demo-data 시험 범위)"
+    },
+    {
+      "id": "NFR2.37",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(sample-notice·badge 시험)"
+    },
+    {
+      "id": "NFR2.40",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(routes.test.ts) + monitoring-design.md Logs"
+    },
+    {
+      "id": "NFR5.9",
+      "status": "OK",
+      "target": "infrastructure-specification.md 나가는 연결·저장 없음 + cicd-pipeline.md 2(ESLint)"
+    },
+    {
+      "id": "NFR2.38",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(guide·badge 시험)"
+    },
+    {
+      "id": "NFR2.39",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(role.test.tsx) + 6(메뉴 수 같음)"
+    }
+  ]
+}

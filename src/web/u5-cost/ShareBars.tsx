@@ -1,0 +1,88 @@
+// Share bars by model or agent (BR39.3, BR41.3, AC3.4.2, NFR7.12): a table whose rows hold the
+// name, a decorative bar (aria-hidden, width from the number only), the amount and the
+// percent as text, so nothing relies on colour; unpriced rows say so and come last. The
+// difference between the parts and the total is shown under the table (BR39.2).
+import Box from '@cloudscape-design/components/box';
+import Header from '@cloudscape-design/components/header';
+import Table from '@cloudscape-design/components/table';
+import type { ShareRow } from '../../shared/contracts/index.ts';
+import { useT } from '../app-shell/messages.ts';
+import { useShell } from '../app-shell/shell-context.tsx';
+import { EstimateAmount } from './EstimateAmount.tsx';
+import { BAR_COLORS, diffText, shareName } from './format.ts';
+
+export interface ShareBarsProps {
+  readonly titleKey: string;
+  readonly rows: readonly ShareRow[];
+  readonly diffUsd: string;
+  readonly testId: string;
+}
+
+const clampPercent = (percent: number | null): number =>
+  percent === null || !Number.isFinite(percent) ? 0 : Math.min(100, Math.max(0, percent));
+
+export function ShareBars(props: ShareBarsProps) {
+  const t = useT();
+  const { theme } = useShell();
+  const colour = BAR_COLORS[theme].bar;
+  const diff = diffText(t, props.diffUsd, props.rows);
+  return (
+    <div data-testid={props.testId}>
+      <Table<ShareRow>
+        variant="container"
+        header={<Header variant="h2">{t(props.titleKey)}</Header>}
+        items={[...props.rows]}
+        trackBy="name"
+        empty={t('u5.share.empty')}
+        columnDefinitions={[
+          {
+            id: 'name',
+            header: t('u5.share.column.name'),
+            isRowHeader: true,
+            cell: (r) => <span data-testid="u5-share-name">{shareName(t, r.name)}</span>,
+          },
+          {
+            id: 'bar',
+            header: t('u5.share.column.bar'),
+            cell: (r) => (
+              <div aria-hidden="true" style={{ inlineSize: '160px' }}>
+                <div
+                  data-testid="u5-share-bar"
+                  style={{
+                    inlineSize: `${clampPercent(r.percent)}%`,
+                    blockSize: '12px',
+                    backgroundColor: colour,
+                  }}
+                />
+              </div>
+            ),
+          },
+          {
+            id: 'amount',
+            header: t('u5.share.column.amount'),
+            cell: (r) => (
+              <span data-testid="u5-share-amount">
+                {r.usd === null ? t('u5.unpriced') : <EstimateAmount usd={r.usd} />}
+                {r.usd !== null && r.partlyUnpriced ? ` ${t('u5.partlyUnpriced')}` : ''}
+              </span>
+            ),
+          },
+          {
+            id: 'percent',
+            header: t('u5.share.column.percent'),
+            cell: (r) => (
+              <span data-testid="u5-share-percent">
+                {r.percent === null ? '' : t('u5.share.percent', { percent: r.percent.toFixed(1) })}
+              </span>
+            ),
+          },
+        ]}
+      />
+      {diff !== null && (
+        <Box variant="small" data-testid={`${props.testId}-diff`}>
+          {diff}
+        </Box>
+      )}
+    </div>
+  );
+}

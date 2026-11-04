@@ -1,0 +1,356 @@
+{
+  "stage": "nfr-design",
+  "unit": "u3-hierarchy-people",
+  "upstream_ids": [
+    "NFR1.1",
+    "NFR1.21",
+    "NFR1.22",
+    "NFR1.23",
+    "NFR1.24",
+    "NFR1.25",
+    "NFR1.26",
+    "NFR1.27",
+    "NFR1.28",
+    "NFR1.29",
+    "NFR1.10",
+    "NFR1.12",
+    "NFR2.1",
+    "NFR2.15",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR5.1",
+    "NFR5.4",
+    "NFR2.17",
+    "NFR3.3",
+    "NFR2.18",
+    "NFR2.19",
+    "NFR2.20",
+    "NFR2.3",
+    "NFR2.16",
+    "NFR2.21",
+    "NFR4.3",
+    "NFR3.4",
+    "NFR6.29",
+    "NFR6.4",
+    "NFR2.22",
+    "NFR5.5",
+    "NFR1.16",
+    "NFR1.19",
+    "NFR1.30",
+    "NFR1.31",
+    "NFR1.32",
+    "NFR1.33",
+    "NFR6.23",
+    "NFR6.24",
+    "NFR6.25",
+    "NFR6.26",
+    "NFR6.27",
+    "NFR6.28",
+    "NFR6.30",
+    "NFR8.3",
+    "NFR10.5",
+    "NFR11.3",
+    "NFR11.4",
+    "NFR11.1",
+    "NFR9.7",
+    "NFR9.8",
+    "NFR7.5",
+    "NFR7.6",
+    "NFR7.7",
+    "NFR7.8"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "performance-design.md: 시작 때 계산 없음"
+    },
+    {
+      "id": "NFR1.21",
+      "status": "OK",
+      "target": "performance-design.md: 최초 작성자는 U2 스냅샷 값만"
+    },
+    {
+      "id": "NFR1.22",
+      "status": "OK",
+      "target": "performance-design.md: 대시보드 요청 하나, 숫자 자리는 따로"
+    },
+    {
+      "id": "NFR1.23",
+      "status": "OK",
+      "target": "performance-design.md: 캐시 두 칸 + 얼린 결과"
+    },
+    {
+      "id": "NFR1.24",
+      "status": "OK",
+      "target": "performance-design.md: 한 번 훑기 buildDirectory O(n)"
+    },
+    {
+      "id": "NFR1.25",
+      "status": "OK",
+      "target": "performance-design.md: 미리 계산한 값으로 filter 한 번"
+    },
+    {
+      "id": "NFR1.26",
+      "status": "OK",
+      "target": "performance-design.md: 종류별 5개에서 멈춤 + 200ms 기다림·AbortController"
+    },
+    {
+      "id": "NFR1.27",
+      "status": "OK",
+      "target": "performance-design.md: auditFiles 한 번 훑기 + Map 조회"
+    },
+    {
+      "id": "NFR1.28",
+      "status": "OK",
+      "target": "performance-design.md: 상세 요청 하나, 라우터 안 이동"
+    },
+    {
+      "id": "NFR1.29",
+      "status": "OK",
+      "target": "performance-design.md: 검사 + writeSection + 버전만"
+    },
+    {
+      "id": "NFR1.10",
+      "status": "OK",
+      "target": "performance-design.md: U3 계산은 다시 읽기 밖"
+    },
+    {
+      "id": "NFR1.12",
+      "status": "OK",
+      "target": "performance-design.md: U3 계산은 다시 읽기 밖"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "security-design.md: 바인딩 그대로"
+    },
+    {
+      "id": "NFR2.15",
+      "status": "OK",
+      "target": "security-design.md: U3은 Git을 읽지 않음"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "security-design.md: U2 writeSection 600"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "security-design.md: U2 원자적 쓰기"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "security-design.md: 데모 검사 시험에 데모 매핑표 포함"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "security-design.md: 실제 구역은 저장소 밖"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "security-design.md: repos.json도 createSafeFs"
+    },
+    {
+      "id": "NFR5.4",
+      "status": "OK",
+      "target": "security-design.md: 워크스페이스 루트 safe-fs"
+    },
+    {
+      "id": "NFR2.17",
+      "status": "OK",
+      "target": "security-design.md: 경로 틀 로그, 고정 400 문장, redact 확장"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "security-design.md: C10 구역 파일, 저장소 밖"
+    },
+    {
+      "id": "NFR2.18",
+      "status": "OK",
+      "target": "security-design.md: JSX 글자 자식, react/no-danger"
+    },
+    {
+      "id": "NFR2.19",
+      "status": "OK",
+      "target": "security-design.md: includes만, new RegExp 금지 린트"
+    },
+    {
+      "id": "NFR2.20",
+      "status": "OK",
+      "target": "security-design.md: U1 Origin 훅"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "security-design.md: U1 Origin 훅 이어받음"
+    },
+    {
+      "id": "NFR2.16",
+      "status": "OK",
+      "target": "security-design.md: 경로별 bodyLimit + 스키마 + validate 함수"
+    },
+    {
+      "id": "NFR2.21",
+      "status": "OK",
+      "target": "security-design.md: 상태 기계 주석 제거, 크기·항목 상한, isSafeSegment"
+    },
+    {
+      "id": "NFR4.3",
+      "status": "OK",
+      "target": "security-design.md: 지어낸 이름·example.com"
+    },
+    {
+      "id": "NFR3.4",
+      "status": "OK",
+      "target": "security-design.md: sectionFor(kind, snapshotMode) + 409"
+    },
+    {
+      "id": "NFR6.29",
+      "status": "OK",
+      "target": "observability-design.md: 저장 줄 세 가지(수만)"
+    },
+    {
+      "id": "NFR6.4",
+      "status": "OK",
+      "target": "observability-design.md: U3 경로는 route 틀"
+    },
+    {
+      "id": "NFR2.22",
+      "status": "OK",
+      "target": "security-design.md: no-store 머리글"
+    },
+    {
+      "id": "NFR5.5",
+      "status": "OK",
+      "target": "security-design.md: 읽기 함수만 safe-fs"
+    },
+    {
+      "id": "NFR1.16",
+      "status": "OK",
+      "target": "scalability-design.md: U3은 색인만 더함"
+    },
+    {
+      "id": "NFR1.19",
+      "status": "OK",
+      "target": "scalability-design.md: U3은 파일을 읽지 않음"
+    },
+    {
+      "id": "NFR1.30",
+      "status": "OK",
+      "target": "scalability-design.md: O(n) 계산 + 합성 스냅샷 시험"
+    },
+    {
+      "id": "NFR1.31",
+      "status": "OK",
+      "target": "scalability-design.md: 참조 재사용 + gc 뒤 최소값"
+    },
+    {
+      "id": "NFR1.32",
+      "status": "OK",
+      "target": "scalability-design.md: 약 300KB 추정 + bodyLimit 2MB"
+    },
+    {
+      "id": "NFR1.33",
+      "status": "OK",
+      "target": "scalability-design.md: 서버 쪽 쪽 나눔"
+    },
+    {
+      "id": "NFR6.23",
+      "status": "OK",
+      "target": "reliability-design.md: 열쇠 (snapshotId, 버전), 성공 뒤에만 버전 올림"
+    },
+    {
+      "id": "NFR6.24",
+      "status": "OK",
+      "target": "reliability-design.md: U2 readSection 복구"
+    },
+    {
+      "id": "NFR6.25",
+      "status": "OK",
+      "target": "reliability-design.md: 빈 매핑표 + meta.demoMappingBroken"
+    },
+    {
+      "id": "NFR6.26",
+      "status": "OK",
+      "target": "reliability-design.md: 큐 안 비교·읽고-고쳐-쓰기"
+    },
+    {
+      "id": "NFR6.27",
+      "status": "OK",
+      "target": "reliability-design.md: DELETE로만 지움 + inSnapshot"
+    },
+    {
+      "id": "NFR6.28",
+      "status": "OK",
+      "target": "reliability-design.md: 끝에서 합계 확인 + 무작위 조합 시험"
+    },
+    {
+      "id": "NFR6.30",
+      "status": "OK",
+      "target": "observability-design.md: directory-invariant-failed 줄"
+    },
+    {
+      "id": "NFR8.3",
+      "status": "OK",
+      "target": "reliability-design.md: startedLocalDate 미리 계산"
+    },
+    {
+      "id": "NFR10.5",
+      "status": "OK",
+      "target": "reliability-design.md: 빈 상태 문구 Box"
+    },
+    {
+      "id": "NFR11.3",
+      "status": "OK",
+      "target": "reliability-design.md: U1 routes에서 C2 제거 + NumberSlot"
+    },
+    {
+      "id": "NFR11.4",
+      "status": "OK",
+      "target": "reliability-design.md: record-reader/repos-json.ts"
+    },
+    {
+      "id": "NFR11.1",
+      "status": "OK",
+      "target": "reliability-design.md: 해석 한 곳 유지"
+    },
+    {
+      "id": "NFR9.7",
+      "status": "OK",
+      "target": "reliability-design.md: 경로만 바꾸고 expect 수 유지"
+    },
+    {
+      "id": "NFR9.8",
+      "status": "OK",
+      "target": "reliability-design.md: REQUIRED_FIELDS 상수 검사"
+    },
+    {
+      "id": "NFR7.5",
+      "status": "OK",
+      "target": "reliability-design.md: role=tree + nextFocus 순수 함수 + axe"
+    },
+    {
+      "id": "NFR7.6",
+      "status": "OK",
+      "target": "reliability-design.md: Cloudscape Autosuggest"
+    },
+    {
+      "id": "NFR7.7",
+      "status": "OK",
+      "target": "reliability-design.md: Badge 글자"
+    },
+    {
+      "id": "NFR7.8",
+      "status": "OK",
+      "target": "reliability-design.md: ko·en 키 집합 같음 시험"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "stage": "functional-design",
+  "unit": "u1-walking-skeleton",
+  "upstream_ids": ["AC1.1.1","AC1.1.2","AC1.1.3","AC1.1.4","AC1.1.5","AC1.4.1","AC1.4.2","AC1.4.3","AC1.8.1","AC1.8.2","AC2.2.1","AC2.2.2","AC2.2.3"],
+  "coverage": [
+    { "id": "AC1.1.1", "status": "OK", "target": "BR1.1, BR1.2, BR1.3, BR3.1" },
+    { "id": "AC1.1.2", "status": "N/A", "target": "delivered by u2-ingestion (감사 기록 깨진 줄)" },
+    { "id": "AC1.1.3", "status": "N/A", "target": "delivered by u2-ingestion (등록 폴더 삭제 표시)" },
+    { "id": "AC1.1.4", "status": "OK", "target": "BR1.6, BR1.7" },
+    { "id": "AC1.1.5", "status": "N/A", "target": "delivered by u2-ingestion (등록 시 기록 없음 안내)" },
+    { "id": "AC1.4.1", "status": "N/A", "target": "delivered by u7-demo (시연 규모 데모 구성)" },
+    { "id": "AC1.4.2", "status": "OK", "target": "BR2.1, BR2.2, BR3.1" },
+    { "id": "AC1.4.3", "status": "OK", "target": "BR3.2" },
+    { "id": "AC1.8.1", "status": "N/A", "target": "delivered by u2-ingestion (설정이 없을 때 안내)" },
+    { "id": "AC1.8.2", "status": "OK", "target": "BR4.1, BR4.3" },
+    { "id": "AC2.2.1", "status": "OK", "target": "BR5.1, BR5.3" },
+    { "id": "AC2.2.2", "status": "N/A", "target": "delivered by u3-hierarchy-people (트리 키보드 조작)" },
+    { "id": "AC2.2.3", "status": "N/A", "target": "delivered by u3-hierarchy-people (미분류 포함 합계 검증)" }
+  ],
+  "reverse": [
+    { "id": "BR1.4", "status": "N/A", "target": "읽기 견고성 규칙 (FR1.4)" },
+    { "id": "BR1.5", "status": "N/A", "target": "지원 형식 규칙 (FR1.4, NFR11)" },
+    { "id": "BR1.8", "status": "N/A", "target": "경로 안전 규칙 (NFR2, NFR5)" },
+    { "id": "BR2.3", "status": "N/A", "target": "프로젝트 키 규칙 (FR2.1)" },
+    { "id": "BR2.4", "status": "N/A", "target": "중복 집계 방지 (FR2.5)" },
+    { "id": "BR2.5", "status": "N/A", "target": "조직 자동 매핑 (FR2.2, FR2.3)" },
+    { "id": "BR2.6", "status": "N/A", "target": "프로젝트 이름 규칙 (FR4.3)" },
+    { "id": "BR2.7", "status": "N/A", "target": "하니스 판정 (FR4.3, FR4.5)" },
+    { "id": "BR2.8", "status": "N/A", "target": "원격 주소의 사용자 정보 제거 (NFR2)" },
+    { "id": "BR4.6", "status": "N/A", "target": "인텐트 목록 정렬·쪽 나눔 (FR4.5, NFR1, C2)" },
+    { "id": "BR3.3", "status": "N/A", "target": "시험 데이터 규칙 (NFR4)" },
+    { "id": "BR3.4", "status": "N/A", "target": "고정 데모 규모 (FR11.1, Q1)" },
+    { "id": "BR4.2", "status": "N/A", "target": "포트 사용 중 처리 (NFR10, Q4)" },
+    { "id": "BR4.4", "status": "N/A", "target": "응답 껍데기 계약 C1 (FR1.5)" },
+    { "id": "BR4.5", "status": "N/A", "target": "시작 시 읽기 (FR1.3)" },
+    { "id": "BR5.2", "status": "N/A", "target": "인텐트 목록 정렬 (FR4.5, NFR8)" },
+    { "id": "BR5.4", "status": "N/A", "target": "빈 상태 안내 (FR1.5, FR4.4)" },
+    { "id": "BR5.5", "status": "N/A", "target": "글자 그리기 (FR6.4)" },
+    { "id": "BR5.6", "status": "N/A", "target": "접근성 (NFR7)" },
+    { "id": "BR5.7", "status": "N/A", "target": "문구 묶음 (FR13.1, C13)" }
+  ]
+}

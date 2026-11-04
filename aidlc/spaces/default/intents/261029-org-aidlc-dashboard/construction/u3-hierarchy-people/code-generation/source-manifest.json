@@ -1,0 +1,151 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-hierarchy-people",
+  "version": 1,
+  "writes": [
+    {
+      "path": "src/server/record-reader/repos-json.ts"
+    },
+    {
+      "path": "src/server/u3-hierarchy-people/"
+    },
+    {
+      "path": "src/shared/contracts/people.ts"
+    },
+    {
+      "path": "demo/people-mapping.json"
+    },
+    {
+      "path": "src/web/u3-hierarchy-people/"
+    },
+    {
+      "path": "tests/u3-hierarchy-people/"
+    },
+    {
+      "path": "tests/e2e/u3-hierarchy-people/"
+    },
+    {
+      "path": "src/server/app-settings/index.ts"
+    },
+    {
+      "path": "src/server/http/app.ts"
+    },
+    {
+      "path": "src/server/log.ts"
+    },
+    {
+      "path": "src/server/main.ts"
+    },
+    {
+      "path": "src/server/record-reader/index.ts"
+    },
+    {
+      "path": "src/server/record-reader/types.ts"
+    },
+    {
+      "path": "src/server/snapshot/index.ts"
+    },
+    {
+      "path": "src/server/snapshot/load.ts"
+    },
+    {
+      "path": "src/server/u1-walking-skeleton/routes.ts"
+    },
+    {
+      "path": "src/shared/contracts/common.ts"
+    },
+    {
+      "path": "src/shared/contracts/hierarchy.ts"
+    },
+    {
+      "path": "src/shared/contracts/index.ts"
+    },
+    {
+      "path": "src/web/api/client.ts"
+    },
+    {
+      "path": "src/web/app-shell/App.tsx"
+    },
+    {
+      "path": "src/web/app-shell/registry.ts"
+    },
+    {
+      "path": "src/web/app-shell/router.ts"
+    },
+    {
+      "path": "src/web/app-shell/ShellLayout.tsx"
+    },
+    {
+      "path": "src/web/u1-walking-skeleton/register.ts"
+    },
+    {
+      "path": "src/web/u1-walking-skeleton/scope.ts"
+    },
+    {
+      "path": "src/web/u1-walking-skeleton/ExplorerPage.tsx"
+    },
+    {
+      "path": "src/web/u1-walking-skeleton/ExplorerTree.tsx"
+    },
+    {
+      "path": "src/web/u1-walking-skeleton/messages.ts"
+    },
+    {
+      "path": "src/web/u2-ingestion/notices.tsx"
+    },
+    {
+      "path": "eslint.config.js"
+    },
+    {
+      "path": "vitest.config.ts"
+    },
+    {
+      "path": "README.md"
+    },
+    {
+      "path": "src/server/org-directory/build.ts"
+    },
+    {
+      "path": "tests/u1-walking-skeleton/server/routes.test.ts"
+    },
+    {
+      "path": "tests/u1-walking-skeleton/server/http.test.ts"
+    },
+    {
+      "path": "tests/u1-walking-skeleton/server/org-directory.test.ts"
+    },
+    {
+      "path": "tests/u1-walking-skeleton/server/snapshot.test.ts"
+    },
+    {
+      "path": "tests/u1-walking-skeleton/web/app-shell.test.tsx"
+    },
+    {
+      "path": "tests/u1-walking-skeleton/web/tree.test.tsx"
+    },
+    {
+      "path": "tests/u1-walking-skeleton/web/helpers/render.tsx"
+    },
+    {
+      "path": "tests/u1-walking-skeleton/web/helpers/fake-api.ts"
+    },
+    {
+      "path": "tests/u2-ingestion/server/sections.test.ts"
+    },
+    {
+      "path": "tests/u2-ingestion/server/routes.test.ts"
+    },
+    {
+      "path": "tests/u2-ingestion/server/perf.test.ts"
+    },
+    {
+      "path": "tests/u2-ingestion/web/first-run-i18n.test.tsx"
+    },
+    {
+      "path": "tests/e2e/u1-walking-skeleton/skeleton.spec.ts"
+    },
+    {
+      "path": "tests/e2e/u2-ingestion/ingestion.spec.ts"
+    }
+  ]
+}

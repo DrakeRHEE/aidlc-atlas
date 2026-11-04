@@ -1,0 +1,152 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u5-cost",
+  "upstream_ids": [
+    "NFR1.45",
+    "NFR1.48",
+    "NFR1.49",
+    "NFR1.51",
+    "NFR1.46",
+    "NFR1.47",
+    "NFR2.29",
+    "NFR2.31",
+    "NFR5.7",
+    "NFR2.30",
+    "NFR1.50",
+    "NFR6.41",
+    "NFR6.44",
+    "NFR6.47",
+    "NFR8.5",
+    "NFR10.7",
+    "NFR11.7",
+    "NFR9.12",
+    "NFR7.12",
+    "NFR7.13",
+    "NFR6.42",
+    "NFR6.43",
+    "NFR6.46",
+    "NFR6.45"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.45",
+      "status": "OK",
+      "target": "monitoring-design.md 응답 시간 + cicd-pipeline.md 1(perf.test.ts → server)"
+    },
+    {
+      "id": "NFR1.48",
+      "status": "OK",
+      "target": "infrastructure-specification.md Infrastructure Services(경로 둘, 칸 따로) + cicd-pipeline.md 1(web 시험)"
+    },
+    {
+      "id": "NFR1.49",
+      "status": "OK",
+      "target": "cicd-pipeline.md 3(synth-cost.ts 합성 스냅샷)"
+    },
+    {
+      "id": "NFR1.51",
+      "status": "OK",
+      "target": "infrastructure-specification.md 메모리 비용 묶음 한 칸"
+    },
+    {
+      "id": "NFR1.46",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(perf.test.ts → server) + monitoring-design.md 응답 시간"
+    },
+    {
+      "id": "NFR1.47",
+      "status": "OK",
+      "target": "cicd-pipeline.md 4(끝-끝 1초) + monitoring-design.md SLO"
+    },
+    {
+      "id": "NFR2.29",
+      "status": "OK",
+      "target": "infrastructure-specification.md Fastify 스키마 additionalProperties false"
+    },
+    {
+      "id": "NFR2.31",
+      "status": "OK",
+      "target": "monitoring-design.md Logs"
+    },
+    {
+      "id": "NFR5.7",
+      "status": "OK",
+      "target": "infrastructure-specification.md 나가는 연결·읽는 파일 없음 + cicd-pipeline.md 2(ESLint)"
+    },
+    {
+      "id": "NFR2.30",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(web 시험) + 4(axe)"
+    },
+    {
+      "id": "NFR1.50",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(cost.memory.test.ts → memory) + infrastructure-specification.md 자원 크기"
+    },
+    {
+      "id": "NFR6.41",
+      "status": "OK",
+      "target": "cicd-pipeline.md 3(깨진 값 고정 입력)"
+    },
+    {
+      "id": "NFR6.44",
+      "status": "OK",
+      "target": "cicd-pipeline.md 3(real-shape 고정 입력 + 확인 시험)"
+    },
+    {
+      "id": "NFR6.47",
+      "status": "OK",
+      "target": "cicd-pipeline.md 3(30자리 금액)"
+    },
+    {
+      "id": "NFR8.5",
+      "status": "OK",
+      "target": "infrastructure-specification.md Deployment 시간대"
+    },
+    {
+      "id": "NFR10.7",
+      "status": "OK",
+      "target": "cicd-pipeline.md 4(끝-끝) + 1(web 시험)"
+    },
+    {
+      "id": "NFR11.7",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2(ESLint 허용 목록) + infrastructure-specification.md Shared Infrastructure"
+    },
+    {
+      "id": "NFR9.12",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(ledger 95%) + monitoring-design.md Metrics"
+    },
+    {
+      "id": "NFR7.12",
+      "status": "OK",
+      "target": "cicd-pipeline.md 4(axe, Tab·Enter, 금액·비율 글자)"
+    },
+    {
+      "id": "NFR7.13",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(i18n.test.ts)"
+    },
+    {
+      "id": "NFR6.42",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(summary.property.test.ts → server)"
+    },
+    {
+      "id": "NFR6.43",
+      "status": "OK",
+      "target": "infrastructure-specification.md 열쇠 snapshotId, 소속은 요청 때 C11"
+    },
+    {
+      "id": "NFR6.46",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics·Alerts(각주)"
+    },
+    {
+      "id": "NFR6.45",
+      "status": "OK",
+      "target": "monitoring-design.md Alerts(느린 비용 묶음 500ms) + Logs"
+    }
+  ]
+}

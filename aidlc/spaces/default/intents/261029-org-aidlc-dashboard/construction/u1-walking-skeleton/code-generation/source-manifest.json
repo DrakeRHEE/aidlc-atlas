@@ -1,0 +1,27 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-walking-skeleton",
+  "version": 1,
+  "writes": [
+    { "path": ".gitignore" },
+    { "path": ".prettierignore" },
+    { "path": ".prettierrc" },
+    { "path": "README.md" },
+    { "path": "eslint.config.js" },
+    { "path": "package.json" },
+    { "path": "package-lock.json" },
+    { "path": "playwright.config.ts" },
+    { "path": "tsconfig.json" },
+    { "path": "tsconfig.server.json" },
+    { "path": "tsconfig.web.json" },
+    { "path": "vite.config.ts" },
+    { "path": "vitest.config.ts" },
+    { "path": "scripts/" },
+    { "path": "src/server/" },
+    { "path": "src/shared/" },
+    { "path": "src/web/" },
+    { "path": "demo/workspaces/" },
+    { "path": "tests/u1-walking-skeleton/" },
+    { "path": "tests/e2e/u1-walking-skeleton/" }
+  ]
+}

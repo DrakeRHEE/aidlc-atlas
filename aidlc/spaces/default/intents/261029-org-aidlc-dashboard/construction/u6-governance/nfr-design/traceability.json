@@ -1,0 +1,254 @@
+{
+  "stage": "nfr-design",
+  "unit": "u6-governance",
+  "upstream_ids": [
+    "NFR1.1",
+    "NFR1.51",
+    "NFR1.52",
+    "NFR1.53",
+    "NFR1.54",
+    "NFR1.55",
+    "NFR1.56",
+    "NFR2.1",
+    "NFR2.31",
+    "NFR5.1",
+    "NFR5.7",
+    "NFR2.32",
+    "NFR2.33",
+    "NFR2.34",
+    "NFR2.35",
+    "NFR2.36",
+    "NFR5.8",
+    "NFR6.49",
+    "NFR2.3",
+    "NFR2.19",
+    "NFR2.26",
+    "NFR3.5",
+    "NFR4.4",
+    "NFR1.57",
+    "NFR1.58",
+    "NFR1.59",
+    "NFR6.48",
+    "NFR6.50",
+    "NFR6.51",
+    "NFR6.52",
+    "NFR6.53",
+    "NFR8.6",
+    "NFR10.8",
+    "NFR11.8",
+    "NFR11.1",
+    "NFR9.13",
+    "NFR7.14",
+    "NFR7.15",
+    "NFR6.54",
+    "NFR6.55",
+    "NFR6.56"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.1",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR1.51",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR1.52",
+      "status": "OK",
+      "target": "performance-design.md: Uint8Array 판정 캐시 + 쪽 하나 직렬화"
+    },
+    {
+      "id": "NFR1.53",
+      "status": "OK",
+      "target": "performance-design.md: 모드별 메모리 거울 + 검사 + updateSection 한 번"
+    },
+    {
+      "id": "NFR1.54",
+      "status": "OK",
+      "target": "performance-design.md: 같은 열쇠 색인"
+    },
+    {
+      "id": "NFR1.55",
+      "status": "OK",
+      "target": "performance-design.md: 탭마다 요청 하나, 50행"
+    },
+    {
+      "id": "NFR1.56",
+      "status": "OK",
+      "target": "performance-design.md: 칸 따로 불러오기"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR2.31",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR5.7",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR2.32",
+      "status": "OK",
+      "target": "security-design.md: U1 전역 Origin 훅 + 쓰기 경로 넷 시험"
+    },
+    {
+      "id": "NFR2.33",
+      "status": "OK",
+      "target": "security-design.md: bodyLimit MAX_SMALL_BODY_BYTES, 스키마, Object.create(null)"
+    },
+    {
+      "id": "NFR2.34",
+      "status": "OK",
+      "target": "security-design.md: JSX 글자, toSafeHttpUrl, 정규식 없음"
+    },
+    {
+      "id": "NFR2.35",
+      "status": "OK",
+      "target": "security-design.md: secretValues 칸 다섯 검사"
+    },
+    {
+      "id": "NFR2.36",
+      "status": "OK",
+      "target": "security-design.md + observability-design.md: 수와 시간만"
+    },
+    {
+      "id": "NFR5.8",
+      "status": "OK",
+      "target": "security-design.md: 순수 판정 + updateSection만 + ESLint"
+    },
+    {
+      "id": "NFR6.49",
+      "status": "OK",
+      "target": "reliability-design.md: 빈 카탈로그 + 다시 검사 droppedEntries"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR2.19",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR2.26",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR3.5",
+      "status": "OK",
+      "target": "security-design.md: C10 원자적 쓰기 + 다시 시작 시험"
+    },
+    {
+      "id": "NFR4.4",
+      "status": "OK",
+      "target": "security-design.md: 지어낸 데모 조각 + 데모 검사 대상"
+    },
+    {
+      "id": "NFR1.57",
+      "status": "OK",
+      "target": "scalability-design.md: 한 번 판정, 쪽 응답, 합성 스냅샷"
+    },
+    {
+      "id": "NFR1.58",
+      "status": "OK",
+      "target": "scalability-design.md: Uint8Array + 한 칸 캐시"
+    },
+    {
+      "id": "NFR1.59",
+      "status": "OK",
+      "target": "scalability-design.md: BR44.1 상한 + 한글 최대 시험"
+    },
+    {
+      "id": "NFR6.48",
+      "status": "OK",
+      "target": "reliability-design.md: updateSection 큐 + change 안 baseUpdatedAt 비교(자체 잠금 없음), 모드 확인 먼저"
+    },
+    {
+      "id": "NFR6.50",
+      "status": "OK",
+      "target": "reliability-design.md: 대표 클론 정렬"
+    },
+    {
+      "id": "NFR6.51",
+      "status": "OK",
+      "target": "reliability-design.md: 열쇠 셋"
+    },
+    {
+      "id": "NFR6.52",
+      "status": "OK",
+      "target": "reliability-design.md: 임시 워크스페이스 고정 입력"
+    },
+    {
+      "id": "NFR6.53",
+      "status": "OK",
+      "target": "reliability-design.md: 더하기만 + U2·U3 시험"
+    },
+    {
+      "id": "NFR8.6",
+      "status": "OK",
+      "target": "reliability-design.md: UTC 비교, 화면 시간대"
+    },
+    {
+      "id": "NFR10.8",
+      "status": "OK",
+      "target": "reliability-design.md: 빈 상태 문구"
+    },
+    {
+      "id": "NFR11.8",
+      "status": "OK",
+      "target": "logical-components.md 경계 규칙 + reliability-design.md"
+    },
+    {
+      "id": "NFR11.1",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR9.13",
+      "status": "OK",
+      "target": "reliability-design.md: include + rules 95%"
+    },
+    {
+      "id": "NFR7.14",
+      "status": "OK",
+      "target": "reliability-design.md: 아이콘+글자, FormField, Modal 포커스"
+    },
+    {
+      "id": "NFR7.15",
+      "status": "OK",
+      "target": "reliability-design.md: messages ko·en"
+    },
+    {
+      "id": "NFR6.54",
+      "status": "OK",
+      "target": "observability-design.md: catalog-saved"
+    },
+    {
+      "id": "NFR6.55",
+      "status": "OK",
+      "target": "observability-design.md: plugin-status-slow/built"
+    },
+    {
+      "id": "NFR6.56",
+      "status": "OK",
+      "target": "observability-design.md: meta droppedEntries·unknownByReason"
+    }
+  ]
+}

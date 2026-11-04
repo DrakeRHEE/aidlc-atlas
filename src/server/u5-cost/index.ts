@@ -1,0 +1,167 @@
+// U5 cost ledger: the one door other units use (BR43.1, NFR11.7 - ESLint lets U7 and U8 import
+// this file only). One cache slot { snapshotId, bundle } holds the stage-cost bundle of the
+// current snapshot; a new snapshotId replaces it whole, so no old bundle stays referenced
+// (NFR1.51). The bundle carries nothing about the hierarchy, so organization assignments do
+// not invalidate it: every request asks U3's C11 listIntents() for the current membership
+// (NFR6.43).
+//
+// Request order (logical-components.md "계층과 스냅샷 맞추기", like U4 index.ts):
+//   id = store.get().snapshotId -> await listIntents() -> store.get().snapshotId === id ?
+//   then build / reuse the bundle and sum synchronously (no await in between); otherwise
+//   start again, at most 5 times, then 409 READ_IN_PROGRESS (the C1 code and sentence).
+// The time zone and the clock are read here only; the ledger/ folder gets them as values.
+import type { IntentSummary } from '../../shared/contracts/index.ts';
+import { HttpError } from '../http/errors.ts';
+import type { Snapshot, SnapshotStore } from '../snapshot/index.ts';
+import type { DirectoryQuery } from '../u3-hierarchy-people/directory.ts';
+import { checkPeriod, createPeriod, type PeriodContext } from './ledger/period.ts';
+import { buildCostBundle, type CostBundle } from './ledger/stage-costs.ts';
+import {
+  intentCosts,
+  summarize,
+  type CostScope,
+  type CostSummaryCents,
+  type IntentCostCents,
+  type ScopeCounts,
+  type SummaryResult,
+} from './ledger/summary.ts';
+
+export type { CostSummaryCents, IntentCostCents } from './ledger/summary.ts';
+
+const MAX_ATTEMPTS = 5;
+/** NFR6.45: a bundle build slower than this logs a warn line. */
+export const SLOW_BUILD_MS = 500;
+
+/** The pino methods U5 uses (the U1 logger in the app, a memory stream in tests). */
+export interface CostLogger {
+  debug(obj: object, msg: string): void;
+  warn(obj: object, msg: string): void;
+}
+
+export interface CostLedgerOptions {
+  readonly store: SnapshotStore;
+  readonly directory: Pick<DirectoryQuery, 'listIntents'>;
+  readonly logger?: CostLogger;
+  /** IANA time zone of the period dates (tests); default this computer's (NFR8.5). */
+  readonly timeZone?: string;
+  /** Current instant for the presets (tests); default the system clock. */
+  readonly now?: () => number;
+  /** Build-time limit for the slow line (tests); default 500 ms. */
+  readonly slowMs?: number;
+}
+
+/** BR43.1 query: costSummary({ level, key?, from?, to?, page? }). */
+export interface CostQuery extends CostScope {
+  readonly from?: string | undefined;
+  readonly to?: string | undefined;
+  readonly page?: number | undefined;
+}
+
+/** One consistent view: the snapshot, its bundle and the C11 intents of that snapshot. */
+export interface CostView {
+  readonly snapshot: Snapshot;
+  readonly bundle: CostBundle;
+  readonly intents: readonly IntentSummary[];
+}
+
+export interface SummaryAnswer extends SummaryResult {
+  readonly view: CostView;
+  readonly timeZone: string;
+}
+
+export interface IntentCostsAnswer extends ScopeCounts {
+  readonly items: readonly IntentCostCents[];
+  readonly view: CostView;
+  readonly timeZone: string;
+}
+
+const invalid = (field: string, reason: string): HttpError =>
+  new HttpError(400, 'INVALID_INPUT', { fields: [{ field, reason }] });
+
+export class CostLedger {
+  private slot: { readonly snapshotId: string; readonly bundle: CostBundle } | null = null;
+  private readonly options: CostLedgerOptions;
+  readonly timeZone: string;
+  /** How many bundles were built (cache tests). */
+  builds = 0;
+
+  constructor(options: CostLedgerOptions) {
+    this.options = options;
+    this.timeZone = options.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  }
+
+  /** The cached bundle, if any (memory tests hold it through a WeakRef). */
+  get cachedBundle(): CostBundle | null {
+    return this.slot?.bundle ?? null;
+  }
+
+  /** A fresh period context of this request (the clock is read here, NFR8.5). */
+  periodContext(): PeriodContext {
+    return createPeriod({ timeZone: this.timeZone, now: this.options.now?.() ?? Date.now() });
+  }
+
+  private bundleOf(snapshot: Snapshot): CostBundle {
+    const slot = this.slot;
+    if (slot && slot.snapshotId === snapshot.snapshotId) return slot.bundle;
+    const started = performance.now();
+    const bundle = buildCostBundle(snapshot);
+    const ms = Math.round(performance.now() - started);
+    this.builds += 1;
+    // The old slot is dropped whole (NFR1.51).
+    this.slot = { snapshotId: snapshot.snapshotId, bundle };
+    const line = {
+      intents: bundle.byIntent.size,
+      stageCosts: bundle.stageCostCount,
+      brokenCostFields: bundle.brokenCostFields,
+      nonMonotonicCostStages: bundle.nonMonotonicCostStages,
+      ms,
+    };
+    // NFR6.45, NFR2.31: counts and time only (no names, clone ids or amounts).
+    if (ms > (this.options.slowMs ?? SLOW_BUILD_MS)) {
+      this.options.logger?.warn({ event: 'cost-slow', ...line }, 'cost-slow');
+    } else {
+      this.options.logger?.debug({ event: 'cost-built', ...line }, 'cost-built');
+    }
+    return bundle;
+  }
+
+  /** The request order above. Use the view without awaiting first. */
+  async view(): Promise<CostView> {
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+      const id = this.options.store.get().snapshotId;
+      const intents = await this.options.directory.listIntents();
+      // From here to the return there is no await.
+      const snapshot = this.options.store.get();
+      if (snapshot.snapshotId !== id) continue;
+      return { snapshot, bundle: this.bundleOf(snapshot), intents };
+    }
+    throw new HttpError(409, 'READ_IN_PROGRESS');
+  }
+
+  /** W23 with the BR38.2 checks; null for an unknown key (404). */
+  async summary(query: CostQuery): Promise<SummaryAnswer | null> {
+    const checked = checkPeriod(query.from, query.to);
+    if (!checked.ok) throw invalid(checked.field, checked.reason);
+    const page = query.page ?? 1;
+    if (!Number.isInteger(page) || page < 1) throw invalid('page', 'range');
+    const view = await this.view();
+    const period = this.periodContext().range(checked.from, checked.to);
+    const scope: CostScope = {
+      level: query.level,
+      ...(query.key !== undefined ? { key: query.key } : {}),
+    };
+    const result = summarize(view.bundle, view.intents, scope, period, page);
+    return result ? { ...result, view, timeZone: this.timeZone } : null;
+  }
+
+  /** BR43.1: the C6 summary in integer cents for U7 and U8; null for an unknown key. */
+  async costSummary(query: CostQuery): Promise<CostSummaryCents | null> {
+    return (await this.summary(query))?.summary ?? null;
+  }
+
+  /** BR40.3: all-period costs of the listed intents (unknown keys left out). */
+  async intentCosts(keys: readonly string[]): Promise<IntentCostsAnswer> {
+    const view = await this.view();
+    return { ...intentCosts(view.bundle, view.intents, keys), view, timeZone: this.timeZone };
+  }
+}

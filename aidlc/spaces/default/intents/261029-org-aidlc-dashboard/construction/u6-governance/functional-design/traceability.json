@@ -1,0 +1,128 @@
+{
+  "stage": "functional-design",
+  "unit": "u6-governance",
+  "upstream_ids": [
+    "AC2.4.1",
+    "AC2.4.2",
+    "AC2.4.3",
+    "AC4.1.1",
+    "AC4.1.2",
+    "AC4.1.3",
+    "AC4.2.1",
+    "AC4.2.2",
+    "AC4.2.3",
+    "AC4.2.4",
+    "AC4.3.1",
+    "AC4.3.2",
+    "AC4.3.3"
+  ],
+  "coverage": [
+    {
+      "id": "AC2.4.1",
+      "status": "OK",
+      "target": "BR51.1, BR46.1"
+    },
+    {
+      "id": "AC2.4.2",
+      "status": "N/A",
+      "target": "delivered by u3-hierarchy-people (포함 저장소)"
+    },
+    {
+      "id": "AC2.4.3",
+      "status": "N/A",
+      "target": "delivered by u3-hierarchy-people (팀 하나 요약)"
+    },
+    {
+      "id": "AC4.1.1",
+      "status": "OK",
+      "target": "BR44.1, BR44.2, BR44.3"
+    },
+    {
+      "id": "AC4.1.2",
+      "status": "OK",
+      "target": "BR44.1"
+    },
+    {
+      "id": "AC4.1.3",
+      "status": "OK",
+      "target": "BR44.4"
+    },
+    {
+      "id": "AC4.2.1",
+      "status": "OK",
+      "target": "BR45.1, BR46.0, BR46.1, BR46.3, BR47.1"
+    },
+    {
+      "id": "AC4.2.2",
+      "status": "OK",
+      "target": "BR46.1, BR52.1, BR47.1"
+    },
+    {
+      "id": "AC4.2.3",
+      "status": "OK",
+      "target": "BR46.2, BR47.1, BR52.1"
+    },
+    {
+      "id": "AC4.2.4",
+      "status": "OK",
+      "target": "BR46.4"
+    },
+    {
+      "id": "AC4.3.1",
+      "status": "OK",
+      "target": "BR50.1, BR50.3"
+    },
+    {
+      "id": "AC4.3.2",
+      "status": "OK",
+      "target": "BR50.2, BR51.1"
+    },
+    {
+      "id": "AC4.3.3",
+      "status": "OK",
+      "target": "BR50.2, BR50.3"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "BR48.1",
+      "status": "N/A",
+      "target": "C19 Must 버전 표시 (스토리 ID 없음, 출처 refined-mockups/mockups.md, R-04; functional-spec.md 1절 C19-1)"
+    },
+    {
+      "id": "BR48.2",
+      "status": "N/A",
+      "target": "C19 최신보다 낮음 (Q3 A, C19-2)"
+    },
+    {
+      "id": "BR48.3",
+      "status": "N/A",
+      "target": "C19 버전 분포 (mockups S1, C19-3)"
+    },
+    {
+      "id": "BR49.1",
+      "status": "N/A",
+      "target": "C19 Should 인텐트별 추정 버전 (ADR-007, C19-4)"
+    },
+    {
+      "id": "BR53.1",
+      "status": "N/A",
+      "target": "소유 규칙(C9 해석 책임)"
+    },
+    {
+      "id": "BR44.1",
+      "status": "N/A",
+      "target": "AC4.1.1·AC4.1.2의 입력 검사 (coverage에서도 가리킴)"
+    },
+    {
+      "id": "BR46.0",
+      "status": "N/A",
+      "target": "ADR-005 클론 여럿 처리 (AC4.2.1의 결정성)"
+    },
+    {
+      "id": "BR52.1",
+      "status": "N/A",
+      "target": "기록 읽기 넓히기 (AC4.2.2·AC4.2.3의 근거)"
+    }
+  ]
+}

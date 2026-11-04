@@ -1,0 +1,278 @@
+{
+  "stage": "nfr-design",
+  "unit": "u4-decisions-time",
+  "upstream_ids": [
+    "NFR1.1",
+    "NFR1.33",
+    "NFR1.10",
+    "NFR1.16",
+    "NFR1.34",
+    "NFR1.35",
+    "NFR1.36",
+    "NFR1.37",
+    "NFR1.38",
+    "NFR1.39",
+    "NFR1.40",
+    "NFR2.1",
+    "NFR2.22",
+    "NFR5.1",
+    "NFR5.5",
+    "NFR2.25",
+    "NFR2.23",
+    "NFR2.24",
+    "NFR2.26",
+    "NFR2.27",
+    "NFR2.28",
+    "NFR5.6",
+    "NFR2.16",
+    "NFR1.19",
+    "NFR1.30",
+    "NFR1.41",
+    "NFR1.42",
+    "NFR1.44",
+    "NFR1.43",
+    "NFR6.33",
+    "NFR6.34",
+    "NFR6.35",
+    "NFR6.23",
+    "NFR6.36",
+    "NFR6.37",
+    "NFR8.4",
+    "NFR10.6",
+    "NFR10.5",
+    "NFR11.5",
+    "NFR11.6",
+    "NFR11.1",
+    "NFR9.10",
+    "NFR7.9",
+    "NFR7.10",
+    "NFR7.11"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "performance-design.md: 시작 때 계산 없음(첫 요청에서)"
+    },
+    {
+      "id": "NFR1.33",
+      "status": "OK",
+      "target": "performance-design.md: U3 쪽 나눔 규칙과 같음"
+    },
+    {
+      "id": "NFR1.10",
+      "status": "OK",
+      "target": "performance-design.md: 다시 읽기 밖 계산"
+    },
+    {
+      "id": "NFR1.16",
+      "status": "OK",
+      "target": "scalability-design.md: U2 rss 기준 안 60MB"
+    },
+    {
+      "id": "NFR1.34",
+      "status": "OK",
+      "target": "performance-design.md: 세 요청 동시, 화면 C12 한 번"
+    },
+    {
+      "id": "NFR1.35",
+      "status": "OK",
+      "target": "performance-design.md: 요청한 인텐트만 먼저 buildTimeline"
+    },
+    {
+      "id": "NFR1.36",
+      "status": "OK",
+      "target": "performance-design.md: layoutGraph 한 번 + Popover"
+    },
+    {
+      "id": "NFR1.37",
+      "status": "OK",
+      "target": "performance-design.md: 최신순 배열 + 찾기 글자 미리"
+    },
+    {
+      "id": "NFR1.38",
+      "status": "OK",
+      "target": "performance-design.md: 인텐트별 합계 미리 + 범위 더하기"
+    },
+    {
+      "id": "NFR1.39",
+      "status": "OK",
+      "target": "performance-design.md: 최신순 배열 앞에서"
+    },
+    {
+      "id": "NFR1.40",
+      "status": "OK",
+      "target": "performance-design.md: 256KB 단계, 동적 import"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "security-design.md: 바인딩 그대로"
+    },
+    {
+      "id": "NFR2.22",
+      "status": "OK",
+      "target": "security-design.md: no-store 머리글 이어받음"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "security-design.md: 읽기 전용 이어받음"
+    },
+    {
+      "id": "NFR5.5",
+      "status": "OK",
+      "target": "security-design.md: safe-fs 이어받음"
+    },
+    {
+      "id": "NFR2.25",
+      "status": "OK",
+      "target": "security-design.md: JSX 글자, \\n → br"
+    },
+    {
+      "id": "NFR2.23",
+      "status": "OK",
+      "target": "security-design.md: SafeMarkdown, safeUrl, SafeLink, ImageAsText"
+    },
+    {
+      "id": "NFR2.24",
+      "status": "OK",
+      "target": "security-design.md: 정확한 경로 Set, safe-fs, UTF-8 경계 자르기"
+    },
+    {
+      "id": "NFR2.26",
+      "status": "OK",
+      "target": "security-design.md: 스키마 + details.fields + RegExp 금지 린트"
+    },
+    {
+      "id": "NFR2.27",
+      "status": "OK",
+      "target": "security-design.md: 수만 담는 로그 줄 + route 틀"
+    },
+    {
+      "id": "NFR2.28",
+      "status": "OK",
+      "target": "security-design.md: dependencies + license 확인"
+    },
+    {
+      "id": "NFR5.6",
+      "status": "OK",
+      "target": "security-design.md: createSafeFs 읽기만"
+    },
+    {
+      "id": "NFR2.16",
+      "status": "OK",
+      "target": "security-design.md: 입력 길이 이어받음"
+    },
+    {
+      "id": "NFR1.19",
+      "status": "OK",
+      "target": "scalability-design.md: U4는 파일을 읽지 않음(열기 제외)"
+    },
+    {
+      "id": "NFR1.30",
+      "status": "OK",
+      "target": "scalability-design.md: U3 설계 한계와 같은 인텐트 수"
+    },
+    {
+      "id": "NFR1.41",
+      "status": "OK",
+      "target": "scalability-design.md: O(n), 파일 안 포인터"
+    },
+    {
+      "id": "NFR1.42",
+      "status": "OK",
+      "target": "scalability-design.md: 참조 글자, 찾기 글자 앞 2,000자"
+    },
+    {
+      "id": "NFR1.44",
+      "status": "OK",
+      "target": "performance-design.md: Map<intentKey, Timeline> 하나"
+    },
+    {
+      "id": "NFR1.43",
+      "status": "OK",
+      "target": "performance-design.md: 서버·화면 쪽 나눔"
+    },
+    {
+      "id": "NFR6.33",
+      "status": "OK",
+      "target": "reliability-design.md: now 인자, Date 금지 린트, 속성 시험"
+    },
+    {
+      "id": "NFR6.34",
+      "status": "OK",
+      "target": "reliability-design.md: 항목 단위로 감싸기, unplacedEvents"
+    },
+    {
+      "id": "NFR6.35",
+      "status": "OK",
+      "target": "reliability-design.md: 동기 집기 + mappingVersion"
+    },
+    {
+      "id": "NFR6.23",
+      "status": "OK",
+      "target": "reliability-design.md: U3 열쇠 방식 그대로"
+    },
+    {
+      "id": "NFR6.36",
+      "status": "OK",
+      "target": "reliability-design.md: 더하기만 + U2 시험"
+    },
+    {
+      "id": "NFR6.37",
+      "status": "OK",
+      "target": "reliability-design.md: real-shape 고정 입력"
+    },
+    {
+      "id": "NFR8.4",
+      "status": "OK",
+      "target": "reliability-design.md: UTC 밀리초, localDate 재사용"
+    },
+    {
+      "id": "NFR10.6",
+      "status": "OK",
+      "target": "reliability-design.md: u4 빈 상태 문구"
+    },
+    {
+      "id": "NFR10.5",
+      "status": "OK",
+      "target": "reliability-design.md: U3 원칙 그대로"
+    },
+    {
+      "id": "NFR11.5",
+      "status": "OK",
+      "target": "reliability-design.md: index.ts만 import, 서버·화면 값 같음 시험"
+    },
+    {
+      "id": "NFR11.6",
+      "status": "OK",
+      "target": "reliability-design.md: record-reader 안"
+    },
+    {
+      "id": "NFR11.1",
+      "status": "OK",
+      "target": "reliability-design.md: 경계 린트 그대로"
+    },
+    {
+      "id": "NFR9.10",
+      "status": "OK",
+      "target": "reliability-design.md: time-rules 경로 95% 기준"
+    },
+    {
+      "id": "NFR7.9",
+      "status": "OK",
+      "target": "reliability-design.md: role=button 점, aria-label, 표"
+    },
+    {
+      "id": "NFR7.10",
+      "status": "OK",
+      "target": "reliability-design.md: ExpandableSection, SplitPanel 포커스"
+    },
+    {
+      "id": "NFR7.11",
+      "status": "OK",
+      "target": "reliability-design.md: u4 ko·en 키 시험"
+    }
+  ]
+}

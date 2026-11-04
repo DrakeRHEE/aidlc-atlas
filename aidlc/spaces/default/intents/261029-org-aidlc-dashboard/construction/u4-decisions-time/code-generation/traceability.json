@@ -1,0 +1,752 @@
+{
+  "stage": "code-generation",
+  "unit": "u4-decisions-time",
+  "upstream_ids": [
+    "AC2.1.1",
+    "AC2.1.2",
+    "AC2.1.3",
+    "AC2.4.1",
+    "AC2.4.2",
+    "AC2.4.3",
+    "AC2.5.1",
+    "AC2.5.2",
+    "AC2.5.3",
+    "AC2.7.1",
+    "AC2.7.2",
+    "AC2.7.3",
+    "AC2.10.1",
+    "AC2.10.2",
+    "AC2.10.3",
+    "AC2.10.4",
+    "AC2.11.1",
+    "AC2.11.2",
+    "AC2.11.3",
+    "AC2.12.1",
+    "AC2.12.2",
+    "AC2.12.3",
+    "AC2.12.4",
+    "AC2.13.1",
+    "AC2.13.2",
+    "AC2.13.3",
+    "AC2.13.4",
+    "AC2.13.5",
+    "AC3.1.1",
+    "AC3.1.2",
+    "AC3.1.3",
+    "AC3.2.1",
+    "AC3.2.2",
+    "AC3.2.3",
+    "NFR1.1",
+    "NFR1.33",
+    "NFR1.10",
+    "NFR1.16",
+    "NFR1.34",
+    "NFR1.35",
+    "NFR1.36",
+    "NFR1.37",
+    "NFR1.38",
+    "NFR1.39",
+    "NFR1.40",
+    "NFR2.1",
+    "NFR2.22",
+    "NFR5.1",
+    "NFR5.5",
+    "NFR2.25",
+    "NFR2.23",
+    "NFR2.24",
+    "NFR2.26",
+    "NFR2.27",
+    "NFR2.28",
+    "NFR5.6",
+    "NFR2.16",
+    "NFR1.19",
+    "NFR1.30",
+    "NFR1.41",
+    "NFR1.42",
+    "NFR1.44",
+    "NFR1.43",
+    "NFR6.33",
+    "NFR6.34",
+    "NFR6.35",
+    "NFR6.23",
+    "NFR6.36",
+    "NFR6.37",
+    "NFR8.4",
+    "NFR10.6",
+    "NFR10.5",
+    "NFR11.5",
+    "NFR11.6",
+    "NFR11.1",
+    "NFR9.10",
+    "NFR7.9",
+    "NFR7.10",
+    "NFR7.11",
+    "BR26.1",
+    "BR26.8",
+    "BR26.9",
+    "BR26.2",
+    "BR26.3",
+    "BR26.4",
+    "BR26.5",
+    "BR26.6",
+    "BR26.7",
+    "BR27.1",
+    "BR27.2",
+    "BR34.2",
+    "BR27.3",
+    "BR28.1",
+    "BR28.2",
+    "BR28.3",
+    "BR28.4",
+    "BR28.5",
+    "BR29.1",
+    "BR18.5",
+    "BR29.2",
+    "BR29.3",
+    "BR29.4",
+    "BR29.5",
+    "BR29.6",
+    "BR30.1",
+    "BR30.2",
+    "BR5.5",
+    "BR30.3",
+    "BR31.1",
+    "BR34.3",
+    "BR31.2",
+    "BR32.1",
+    "BR32.2",
+    "BR33.1",
+    "BR33.2",
+    "BR33.3",
+    "BR33.4",
+    "BR33.5",
+    "BR34.1",
+    "BR9.4",
+    "BR9.3",
+    "BR35.1",
+    "BR1.1",
+    "BR25.1"
+  ],
+  "coverage": [
+    {
+      "id": "AC2.1.1",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/search-slots.test.tsx"
+    },
+    {
+      "id": "AC2.1.2",
+      "status": "OK",
+      "target": "tests/e2e/u3-hierarchy-people/hierarchy.spec.ts"
+    },
+    {
+      "id": "AC2.1.3",
+      "status": "OK",
+      "target": "tests/u3-hierarchy-people/web/dashboard.test.tsx"
+    },
+    {
+      "id": "AC2.4.1",
+      "status": "OK",
+      "target": "tests/u3-hierarchy-people/web/details.test.tsx"
+    },
+    {
+      "id": "AC2.4.2",
+      "status": "OK",
+      "target": "tests/u3-hierarchy-people/web/details.test.tsx"
+    },
+    {
+      "id": "AC2.4.3",
+      "status": "OK",
+      "target": "tests/u3-hierarchy-people/web/details.test.tsx"
+    },
+    {
+      "id": "AC2.5.1",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/search-slots.test.tsx"
+    },
+    {
+      "id": "AC2.5.2",
+      "status": "OK",
+      "target": "tests/u3-hierarchy-people/web/details.test.tsx"
+    },
+    {
+      "id": "AC2.5.3",
+      "status": "OK",
+      "target": "tests/u3-hierarchy-people/web/details.test.tsx"
+    },
+    {
+      "id": "AC2.7.1",
+      "status": "OK",
+      "target": "tests/u3-hierarchy-people/web/search.test.tsx"
+    },
+    {
+      "id": "AC2.7.2",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/slots/NumberSlots.tsx"
+    },
+    {
+      "id": "AC2.7.3",
+      "status": "OK",
+      "target": "tests/e2e/u3-hierarchy-people/hierarchy.spec.ts"
+    },
+    {
+      "id": "AC2.10.1",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/detail.test.tsx"
+    },
+    {
+      "id": "AC2.10.2",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/detail.test.tsx"
+    },
+    {
+      "id": "AC2.10.3",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/detail.test.tsx"
+    },
+    {
+      "id": "AC2.10.4",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/detail.test.tsx"
+    },
+    {
+      "id": "AC2.11.1",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/search-slots.test.tsx"
+    },
+    {
+      "id": "AC2.11.2",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/detail.test.tsx"
+    },
+    {
+      "id": "AC2.11.3",
+      "status": "OK",
+      "target": "tests/e2e/u4-decisions-time/decisions.spec.ts"
+    },
+    {
+      "id": "AC2.12.1",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/graph.test.tsx"
+    },
+    {
+      "id": "AC2.12.2",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/graph.test.tsx"
+    },
+    {
+      "id": "AC2.12.3",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/graph/layout.ts"
+    },
+    {
+      "id": "AC2.12.4",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/graph.test.tsx"
+    },
+    {
+      "id": "AC2.13.1",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/graph.test.tsx"
+    },
+    {
+      "id": "AC2.13.2",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/graph.test.tsx"
+    },
+    {
+      "id": "AC2.13.3",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/graph.test.tsx"
+    },
+    {
+      "id": "AC2.13.4",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/graph.test.tsx"
+    },
+    {
+      "id": "AC2.13.5",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/graph.test.tsx"
+    },
+    {
+      "id": "AC3.1.1",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/detail.test.tsx"
+    },
+    {
+      "id": "AC3.1.2",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/detail.test.tsx"
+    },
+    {
+      "id": "AC3.1.3",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/detail.test.tsx"
+    },
+    {
+      "id": "AC3.2.1",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/outputs.test.tsx"
+    },
+    {
+      "id": "AC3.2.2",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/outputs.test.tsx"
+    },
+    {
+      "id": "AC3.2.3",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/web/outputs.test.tsx"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "src/server/u3-hierarchy-people/register.ts"
+    },
+    {
+      "id": "NFR1.33",
+      "status": "OK",
+      "target": "src/shared/contracts/people.ts"
+    },
+    {
+      "id": "NFR1.10",
+      "status": "OK",
+      "target": "tests/u2-ingestion/server/perf.test.ts"
+    },
+    {
+      "id": "NFR1.16",
+      "status": "OK",
+      "target": "tests/u2-ingestion/server/memory/memory.test.ts"
+    },
+    {
+      "id": "NFR1.34",
+      "status": "OK",
+      "target": "tests/e2e/u4-decisions-time/decisions.spec.ts"
+    },
+    {
+      "id": "NFR1.35",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/index.ts"
+    },
+    {
+      "id": "NFR1.36",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/graph/layout.ts"
+    },
+    {
+      "id": "NFR1.37",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/server/perf.test.ts"
+    },
+    {
+      "id": "NFR1.38",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/server/perf.test.ts"
+    },
+    {
+      "id": "NFR1.39",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/index.ts"
+    },
+    {
+      "id": "NFR1.40",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/markdown/SafeMarkdown.tsx"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "src/server/config.ts"
+    },
+    {
+      "id": "NFR2.22",
+      "status": "OK",
+      "target": "tests/u3-hierarchy-people/server/routes-people.test.ts"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "src/server/record-reader/safe-fs.ts"
+    },
+    {
+      "id": "NFR5.5",
+      "status": "OK",
+      "target": "src/server/record-reader/repos-json.ts"
+    },
+    {
+      "id": "NFR2.25",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/graph/DecisionGraph.tsx"
+    },
+    {
+      "id": "NFR2.23",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/markdown/safe-url.ts"
+    },
+    {
+      "id": "NFR2.24",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/routes.ts"
+    },
+    {
+      "id": "NFR2.26",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/server/index.test.ts"
+    },
+    {
+      "id": "NFR2.27",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/timeline/build.ts"
+    },
+    {
+      "id": "NFR2.28",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/server/lint-boundaries.test.ts"
+    },
+    {
+      "id": "NFR5.6",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/server/content.test.ts"
+    },
+    {
+      "id": "NFR2.16",
+      "status": "OK",
+      "target": "src/server/u3-hierarchy-people/routes.ts"
+    },
+    {
+      "id": "NFR1.19",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/server/memory/timeline.memory.test.ts"
+    },
+    {
+      "id": "NFR1.30",
+      "status": "OK",
+      "target": "tests/u3-hierarchy-people/server/perf.test.ts"
+    },
+    {
+      "id": "NFR1.41",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/server/perf.test.ts"
+    },
+    {
+      "id": "NFR1.42",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/server/memory/timeline.memory.test.ts"
+    },
+    {
+      "id": "NFR1.44",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/index.ts"
+    },
+    {
+      "id": "NFR1.43",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/DecisionSearchPage.tsx"
+    },
+    {
+      "id": "NFR6.33",
+      "status": "OK",
+      "target": "src/shared/time-rules/segments.ts"
+    },
+    {
+      "id": "NFR6.34",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/timeline/events.ts"
+    },
+    {
+      "id": "NFR6.35",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/routes.ts"
+    },
+    {
+      "id": "NFR6.23",
+      "status": "OK",
+      "target": "src/server/u3-hierarchy-people/directory/assignments.ts"
+    },
+    {
+      "id": "NFR6.36",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/server/record-reader-ext.test.ts"
+    },
+    {
+      "id": "NFR6.37",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/server/events.test.ts"
+    },
+    {
+      "id": "NFR8.4",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/format.ts"
+    },
+    {
+      "id": "NFR10.6",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/outputs/StageOutputs.tsx"
+    },
+    {
+      "id": "NFR10.5",
+      "status": "OK",
+      "target": "src/web/u3-hierarchy-people/SearchBox.tsx"
+    },
+    {
+      "id": "NFR11.5",
+      "status": "OK",
+      "target": "src/shared/time-rules/index.ts"
+    },
+    {
+      "id": "NFR11.6",
+      "status": "OK",
+      "target": "eslint.config.js"
+    },
+    {
+      "id": "NFR11.1",
+      "status": "OK",
+      "target": "src/server/record-reader/index.ts"
+    },
+    {
+      "id": "NFR9.10",
+      "status": "OK",
+      "target": "vitest.config.ts"
+    },
+    {
+      "id": "NFR7.9",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/graph/DecisionGraph.tsx"
+    },
+    {
+      "id": "NFR7.10",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/IntentDetailPage.tsx"
+    },
+    {
+      "id": "NFR7.11",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/messages.ts"
+    },
+    {
+      "id": "BR26.1",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/timeline/events.ts"
+    },
+    {
+      "id": "BR26.8",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/timeline/events.ts"
+    },
+    {
+      "id": "BR26.9",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/timeline/dispositions.ts"
+    },
+    {
+      "id": "BR26.2",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/timeline/events.ts"
+    },
+    {
+      "id": "BR26.3",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/timeline/placement.ts"
+    },
+    {
+      "id": "BR26.4",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/timeline/events.ts"
+    },
+    {
+      "id": "BR26.5",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/timeline/events.ts"
+    },
+    {
+      "id": "BR26.6",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/timeline/events.ts"
+    },
+    {
+      "id": "BR26.7",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/timeline/events.ts"
+    },
+    {
+      "id": "BR27.1",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/timeline/runs.ts"
+    },
+    {
+      "id": "BR27.2",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/timeline/runs.ts"
+    },
+    {
+      "id": "BR34.2",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/server/record-reader-ext.test.ts"
+    },
+    {
+      "id": "BR27.3",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/timeline/rows.ts"
+    },
+    {
+      "id": "BR28.1",
+      "status": "OK",
+      "target": "src/shared/time-rules/segments.ts"
+    },
+    {
+      "id": "BR28.2",
+      "status": "OK",
+      "target": "src/shared/time-rules/segments.ts"
+    },
+    {
+      "id": "BR28.3",
+      "status": "OK",
+      "target": "src/shared/time-rules/totals.ts"
+    },
+    {
+      "id": "BR28.4",
+      "status": "OK",
+      "target": "src/shared/time-rules/totals.ts"
+    },
+    {
+      "id": "BR28.5",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/format.ts"
+    },
+    {
+      "id": "BR29.1",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/graph/layout.ts"
+    },
+    {
+      "id": "BR18.5",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/format.ts"
+    },
+    {
+      "id": "BR29.2",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/graph/layout.ts"
+    },
+    {
+      "id": "BR29.3",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/graph/layout.ts"
+    },
+    {
+      "id": "BR29.4",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/graph/DecisionGraph.tsx"
+    },
+    {
+      "id": "BR29.5",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/graph/DecisionGraph.tsx"
+    },
+    {
+      "id": "BR29.6",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/graph/DecisionGraph.tsx"
+    },
+    {
+      "id": "BR30.1",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/detail-context.tsx"
+    },
+    {
+      "id": "BR30.2",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/feed/DecisionFeed.tsx"
+    },
+    {
+      "id": "BR5.5",
+      "status": "OK",
+      "target": "src/web/u1-walking-skeleton/IntentList.tsx"
+    },
+    {
+      "id": "BR30.3",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/feed/DecisionFeed.tsx"
+    },
+    {
+      "id": "BR31.1",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/outputs/StageOutputs.tsx"
+    },
+    {
+      "id": "BR34.3",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/server/record-reader-ext.test.ts"
+    },
+    {
+      "id": "BR31.2",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/markdown/safe-url.ts"
+    },
+    {
+      "id": "BR32.1",
+      "status": "OK",
+      "target": "src/server/u4-decisions-time/index.ts"
+    },
+    {
+      "id": "BR32.2",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/DecisionSearchPage.tsx"
+    },
+    {
+      "id": "BR33.1",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/slots/NumberSlots.tsx"
+    },
+    {
+      "id": "BR33.2",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/slots/NumberSlots.tsx"
+    },
+    {
+      "id": "BR33.3",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/server/index.test.ts"
+    },
+    {
+      "id": "BR33.4",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/slots/NumberSlots.tsx"
+    },
+    {
+      "id": "BR33.5",
+      "status": "OK",
+      "target": "src/web/u4-decisions-time/register.ts"
+    },
+    {
+      "id": "BR34.1",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/server/record-reader-ext.test.ts"
+    },
+    {
+      "id": "BR9.4",
+      "status": "OK",
+      "target": "tests/u4-decisions-time/server/record-reader-ext.test.ts"
+    },
+    {
+      "id": "BR9.3",
+      "status": "OK",
+      "target": "src/server/record-reader/audit.ts"
+    },
+    {
+      "id": "BR35.1",
+      "status": "OK",
+      "target": "src/shared/time-rules/index.ts"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "tests/e2e/u4-decisions-time/decisions.spec.ts"
+    },
+    {
+      "id": "BR25.1",
+      "status": "OK",
+      "target": "src/server/u3-hierarchy-people/directory.ts"
+    }
+  ]
+}

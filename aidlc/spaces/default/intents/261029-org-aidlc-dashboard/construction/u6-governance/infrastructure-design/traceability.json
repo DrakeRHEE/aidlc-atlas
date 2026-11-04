@@ -1,0 +1,194 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u6-governance",
+  "upstream_ids": [
+    "NFR1.52",
+    "NFR1.56",
+    "NFR1.57",
+    "NFR1.59",
+    "NFR1.53",
+    "NFR1.54",
+    "NFR1.55",
+    "NFR2.32",
+    "NFR2.36",
+    "NFR5.8",
+    "NFR3.5",
+    "NFR4.4",
+    "NFR2.33",
+    "NFR2.34",
+    "NFR2.35",
+    "NFR1.58",
+    "NFR6.48",
+    "NFR6.53",
+    "NFR8.6",
+    "NFR10.8",
+    "NFR11.8",
+    "NFR9.13",
+    "NFR7.14",
+    "NFR7.15",
+    "NFR6.49",
+    "NFR6.50",
+    "NFR6.51",
+    "NFR6.52",
+    "NFR6.54",
+    "NFR6.55",
+    "NFR6.56"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.52",
+      "status": "OK",
+      "target": "monitoring-design.md 응답 시간 + cicd-pipeline.md 1(perf.test.ts)"
+    },
+    {
+      "id": "NFR1.56",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(web 시험)"
+    },
+    {
+      "id": "NFR1.57",
+      "status": "OK",
+      "target": "cicd-pipeline.md 3(synth-governance.ts)"
+    },
+    {
+      "id": "NFR1.59",
+      "status": "OK",
+      "target": "infrastructure-specification.md 자원 크기 + cicd-pipeline.md 1(store.test.ts)"
+    },
+    {
+      "id": "NFR1.53",
+      "status": "OK",
+      "target": "infrastructure-specification.md 앱 설정 구역(거울) + cicd-pipeline.md 1(perf.test.ts)"
+    },
+    {
+      "id": "NFR1.54",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(perf.test.ts) + monitoring-design.md 응답 시간"
+    },
+    {
+      "id": "NFR1.55",
+      "status": "OK",
+      "target": "cicd-pipeline.md 5(끝-끝 1초) + monitoring-design.md SLO"
+    },
+    {
+      "id": "NFR2.32",
+      "status": "OK",
+      "target": "infrastructure-specification.md 들어오는 연결(U1 Origin 훅) + cicd-pipeline.md 1(routes.test.ts)"
+    },
+    {
+      "id": "NFR2.36",
+      "status": "OK",
+      "target": "monitoring-design.md Logs + cicd-pipeline.md 1(privacy-log.test.ts)"
+    },
+    {
+      "id": "NFR5.8",
+      "status": "OK",
+      "target": "infrastructure-specification.md 쓰는 파일·나가는 연결 + cicd-pipeline.md 2(ESLint)"
+    },
+    {
+      "id": "NFR3.5",
+      "status": "OK",
+      "target": "infrastructure-specification.md 저장 + cicd-pipeline.md 5(store.test.ts 두 번 기동)"
+    },
+    {
+      "id": "NFR4.4",
+      "status": "OK",
+      "target": "infrastructure-specification.md 데모 조각 + cicd-pipeline.md 4(demo-values.test.ts)"
+    },
+    {
+      "id": "NFR2.33",
+      "status": "OK",
+      "target": "infrastructure-specification.md Fastify bodyLimit·스키마"
+    },
+    {
+      "id": "NFR2.34",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(validate.test.ts) + 5(끝-끝)"
+    },
+    {
+      "id": "NFR2.35",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(validate·routes 시험)"
+    },
+    {
+      "id": "NFR1.58",
+      "status": "OK",
+      "target": "infrastructure-specification.md 자원 크기 + cicd-pipeline.md 1(governance.memory.test.ts)"
+    },
+    {
+      "id": "NFR6.48",
+      "status": "OK",
+      "target": "infrastructure-specification.md 앱 설정 구역 큐 + cicd-pipeline.md 1(store.test.ts)"
+    },
+    {
+      "id": "NFR6.53",
+      "status": "OK",
+      "target": "cicd-pipeline.md 6(기존 시험) + 1(record-reader-ext·directory-ext)"
+    },
+    {
+      "id": "NFR8.6",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(versions.test.ts)"
+    },
+    {
+      "id": "NFR10.8",
+      "status": "OK",
+      "target": "cicd-pipeline.md 5(끝-끝 빈 상태)"
+    },
+    {
+      "id": "NFR11.8",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2(ESLint + lint-boundaries)"
+    },
+    {
+      "id": "NFR9.13",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(rules 95%) + monitoring-design.md Metrics"
+    },
+    {
+      "id": "NFR7.14",
+      "status": "OK",
+      "target": "cicd-pipeline.md 5(axe, 포커스)"
+    },
+    {
+      "id": "NFR7.15",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(i18n.test.ts)"
+    },
+    {
+      "id": "NFR6.49",
+      "status": "OK",
+      "target": "infrastructure-specification.md 저장(깨지면 개명) + monitoring-design.md Alerts"
+    },
+    {
+      "id": "NFR6.50",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1(representative.test.ts)"
+    },
+    {
+      "id": "NFR6.51",
+      "status": "OK",
+      "target": "infrastructure-specification.md 메모리 판정 캐시"
+    },
+    {
+      "id": "NFR6.52",
+      "status": "OK",
+      "target": "cicd-pipeline.md 3(임시 워크스페이스)"
+    },
+    {
+      "id": "NFR6.54",
+      "status": "OK",
+      "target": "monitoring-design.md Logs & Tracing + cicd-pipeline.md 1(routes.test.ts·privacy-log.test.ts)"
+    },
+    {
+      "id": "NFR6.55",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics·Alerts(느린 적용 현황) + cicd-pipeline.md 1(perf.test.ts)"
+    },
+    {
+      "id": "NFR6.56",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics(unknownByReason·droppedEntries)·Alerts + cicd-pipeline.md 5(끝-끝 표 위 한 줄)"
+    }
+  ]
+}

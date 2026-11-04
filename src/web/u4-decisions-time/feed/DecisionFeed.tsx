@@ -1,0 +1,280 @@
+// Decision feed (BR30.2, BR30.3, US2.10, NFR1.43, NFR7.10, NFR2.25): the events in time order
+// (questions and awaiting-approval marks left out, answer records kept), 200 rows at a time,
+// filtered by kind and person and by the stage selection. A row opens (Enter) to the recorded
+// question, options, answer, change request, finding dispositions with a link to the review
+// copy, review verdict and related outputs. Every recorded text is a React text child; the
+// two characters '\n' show as line breaks. ?event= opens and scrolls to one event.
+import Alert from '@cloudscape-design/components/alert';
+import Box from '@cloudscape-design/components/box';
+import Button from '@cloudscape-design/components/button';
+import Container from '@cloudscape-design/components/container';
+import ExpandableSection from '@cloudscape-design/components/expandable-section';
+import FormField from '@cloudscape-design/components/form-field';
+import Header from '@cloudscape-design/components/header';
+import KeyValuePairs from '@cloudscape-design/components/key-value-pairs';
+import Select, { type SelectProps } from '@cloudscape-design/components/select';
+import SpaceBetween from '@cloudscape-design/components/space-between';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  dispositionKind,
+  FEED_PAGE_SIZE,
+  type DecisionEvent,
+  type DecisionKind,
+} from '../../../shared/contracts/index.ts';
+import { useT } from '../../app-shell/messages.ts';
+import { inSelection, useDetail } from '../detail-context.tsx';
+import {
+  decisionName,
+  localDateTime,
+  MultilineText,
+  personName,
+  personWithBasis,
+  stageText,
+} from '../format.ts';
+
+const FEED_KINDS: readonly DecisionKind[] = [
+  'answer',
+  'approved',
+  'changes-requested',
+  'finding-disposition',
+  'review',
+  'answer-record',
+];
+const ALL = '__all__';
+
+export const feedRowId = (eventId: string): string =>
+  `u4-feed-${eventId.replace(/[^A-Za-z0-9_-]/g, '_')}`;
+
+function EventBody({ event }: { event: DecisionEvent }) {
+  const t = useT();
+  const detail = useDetail();
+  const reviews =
+    detail?.outputs?.groups
+      .filter((g) => g.stage === event.stage && (event.unit === null || g.unit === event.unit))
+      .flatMap((g) => g.reviews) ?? [];
+  const items: Array<{ label: string; value: ReactNode }> = [];
+  if (event.questionText)
+    items.push({
+      label: t('u4.feed.question'),
+      value: <MultilineText text={event.questionText} />,
+    });
+  if (event.options.length > 0) {
+    items.push({
+      label: t('u4.feed.options'),
+      value: (
+        <ul className="u4-plain-list">
+          {event.options.map((o, i) => (
+            <li key={i}>{o}</li>
+          ))}
+        </ul>
+      ),
+    });
+  }
+  if (event.answerText && event.kind !== 'answer-record') {
+    items.push({ label: t('u4.feed.answer'), value: <MultilineText text={event.answerText} /> });
+  }
+  if (event.feedback)
+    items.push({ label: t('u4.feed.feedback'), value: <MultilineText text={event.feedback} /> });
+  if (event.verdict) {
+    items.push({
+      label: t('u4.feed.verdict'),
+      value: `${event.verdict}${event.iteration !== null ? ` · ${t('u4.feed.iteration', { n: event.iteration })}` : ''}`,
+    });
+  }
+  return (
+    <SpaceBetween size="s">
+      {event.subkind === 'autonomous' && <Box variant="small">{t('u4.feed.autonomous')}</Box>}
+      {items.length > 0 && <KeyValuePairs columns={1} items={items} />}
+      {event.findingDispositions.length > 0 && event.kind === 'finding-disposition' && (
+        <div data-testid="u4-feed-dispositions">
+          <Box variant="h5">{t('u4.feed.dispositions')}</Box>
+          <ul className="u4-plain-list">
+            {event.findingDispositions.map((d, i) => {
+              const kind = dispositionKind(d.status);
+              return (
+                <li key={`${d.findingId}-${i}`} data-testid="u4-feed-disposition">
+                  {d.findingId}: {kind ? t(`u4.disposition.${kind}`) : d.status}
+                  {d.severity ? ` · ${t('u4.feed.severity', { severity: d.severity })}` : ''}
+                  {d.note ? ` · ${d.note}` : ''}
+                </li>
+              );
+            })}
+          </ul>
+          {reviews.length > 0 && (
+            <SpaceBetween direction="horizontal" size="xs">
+              {reviews.map((r) => (
+                <Button
+                  key={r.path}
+                  variant="inline-link"
+                  onClick={() => detail?.openOutput(r.path, null)}
+                  data-testid="u4-feed-review-copy"
+                >
+                  {t('u4.feed.reviewCopy')} ({r.name})
+                </Button>
+              ))}
+            </SpaceBetween>
+          )}
+        </div>
+      )}
+      {event.dispositionsRaw && (
+        <div data-testid="u4-feed-dispositions-raw">
+          <Box variant="h5">{t('u4.feed.dispositionsRaw')}</Box>
+          <Box variant="code">{event.dispositionsRaw}</Box>
+        </div>
+      )}
+      {event.relatedOutputs.length > 0 && (
+        <div>
+          <Box variant="h5">{t('u4.feed.related')}</Box>
+          <SpaceBetween direction="horizontal" size="xs">
+            {event.relatedOutputs.map((path) => (
+              <Button
+                key={path}
+                variant="inline-link"
+                onClick={() => detail?.openOutput(path, null)}
+              >
+                {path.split('/').pop()}
+              </Button>
+            ))}
+          </SpaceBetween>
+        </div>
+      )}
+    </SpaceBetween>
+  );
+}
+
+function rowHeader(t: ReturnType<typeof useT>, e: DecisionEvent): string {
+  const what =
+    e.kind === 'answer-record'
+      ? t('u4.feed.answerRecord', { text: e.answerText ?? '' })
+      : `${e.letter === 'D' ? `D ${e.findingDispositions.length}` : (e.letter ?? '')} ${decisionName(t, e)}`;
+  return `${localDateTime(e.occurredAt)} · ${personWithBasis(t, e)} · ${what} · ${stageText(t, e.stage, e.unit)}`;
+}
+
+export function DecisionFeed() {
+  const t = useT();
+  const detail = useDetail();
+  const [kind, setKind] = useState<string>(ALL);
+  const [person, setPerson] = useState<string>(ALL);
+  const [limit, setLimit] = useState(FEED_PAGE_SIZE);
+  /** Rows the person opened or closed; the ?event= row starts open. */
+  const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const target = detail?.eventId ?? null;
+
+  const rows = useMemo(() => {
+    if (!detail) return [];
+    return detail.events.filter(
+      (e) =>
+        e.kind !== 'question' &&
+        e.kind !== 'awaiting-approval' &&
+        (target !== null || inSelection(detail.selection, e.stage, e.unit)) &&
+        (kind === ALL || e.kind === kind) &&
+        (person === ALL || e.personKey === person),
+    );
+  }, [detail, kind, person, target]);
+  const targetIndex = target === null ? -1 : rows.findIndex((e) => e.eventId === target);
+  // The ?event= row is always among the rows shown (BR30.3).
+  const shown =
+    targetIndex >= 0
+      ? Math.max(limit, Math.ceil((targetIndex + 1) / FEED_PAGE_SIZE) * FEED_PAGE_SIZE)
+      : limit;
+  const isOpen = (id: string): boolean => toggled.get(id) ?? id === target;
+
+  useEffect(() => {
+    if (target === null || targetIndex < 0) return undefined;
+    const timer = setTimeout(() => {
+      document.getElementById(feedRowId(target))?.scrollIntoView?.({ block: 'center' });
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [target, targetIndex]);
+
+  if (!detail) return null;
+  const people = [
+    ...new Map(
+      detail.events
+        .filter((e) => e.letter !== null && e.actorKind !== 'agent')
+        .map((e) => [e.personKey, e]),
+    ).values(),
+  ];
+  const kindOptions: SelectProps.Option[] = [
+    { value: ALL, label: t('u4.feed.all') },
+    ...FEED_KINDS.map((k) => ({ value: k, label: t(`u4.kind.${k}`) })),
+  ];
+  const personOptions: SelectProps.Option[] = [
+    { value: ALL, label: t('u4.feed.all') },
+    ...people.map((e) => ({ value: e.personKey, label: personName(t, e) })),
+  ];
+  const { unplacedEvents, brokenDispositions } = detail.eventsMeta;
+  return (
+    <div data-testid="u4-feed">
+      <Container
+        header={
+          <Header
+            variant="h2"
+            description={
+              unplacedEvents + brokenDispositions > 0
+                ? t('u4.feed.meta', { unplaced: unplacedEvents, broken: brokenDispositions })
+                : undefined
+            }
+          >
+            {t('u4.feed.title')}
+          </Header>
+        }
+      >
+        <SpaceBetween size="m">
+          <SpaceBetween direction="horizontal" size="m">
+            <FormField label={t('u4.feed.kind')}>
+              <Select
+                selectedOption={kindOptions.find((o) => o.value === kind) ?? null}
+                options={kindOptions}
+                onChange={({ detail: d }) => setKind(d.selectedOption.value ?? ALL)}
+                data-testid="u4-feed-kind"
+              />
+            </FormField>
+            <FormField label={t('u4.feed.person')}>
+              <Select
+                selectedOption={personOptions.find((o) => o.value === person) ?? null}
+                options={personOptions}
+                onChange={({ detail: d }) => setPerson(d.selectedOption.value ?? ALL)}
+                data-testid="u4-feed-person"
+              />
+            </FormField>
+          </SpaceBetween>
+          {target !== null && targetIndex < 0 && (
+            <Alert type="info" data-testid="u4-feed-not-found">
+              {t('u4.feed.notFound')}
+            </Alert>
+          )}
+          {rows.length === 0 ? (
+            <Box data-testid="u4-feed-empty">{t('u4.feed.empty')}</Box>
+          ) : (
+            <div>
+              {rows.slice(0, shown).map((e) => (
+                <div
+                  key={e.eventId}
+                  id={feedRowId(e.eventId)}
+                  data-testid="u4-feed-row"
+                  data-event-id={e.eventId}
+                >
+                  <ExpandableSection
+                    headerText={rowHeader(t, e)}
+                    expanded={isOpen(e.eventId)}
+                    onChange={({ detail: d }) =>
+                      setToggled((current) => new Map(current).set(e.eventId, d.expanded))
+                    }
+                  >
+                    <EventBody event={e} />
+                  </ExpandableSection>
+                </div>
+              ))}
+              {rows.length > shown && (
+                <Button onClick={() => setLimit(shown + FEED_PAGE_SIZE)} data-testid="u4-feed-more">
+                  {t('u4.feed.more')}
+                </Button>
+              )}
+            </div>
+          )}
+        </SpaceBetween>
+      </Container>
+    </div>
+  );
+}

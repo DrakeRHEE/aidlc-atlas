@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "catalogId": "cat-demojirasync",
+      "name": "jira-sync",
+      "tool": "지라",
+      "harnessAvailability": { "claude": true, "kiro": true },
+      "pluginIds": { "claude": "jira-sync@demo-market" },
+      "description": "인텐트의 작업 단위를 지라 이슈로 만들고 상태를 맞춥니다.",
+      "docLink": "https://docs.example.com/plugins/jira-sync",
+      "updatedAt": "2026-10-01T00:00:00.000Z"
+    },
+    {
+      "catalogId": "cat-democonflpub",
+      "name": "confluence-publish",
+      "tool": "컨플루언스",
+      "harnessAvailability": { "claude": true },
+      "pluginIds": {},
+      "description": "승인된 설계 문서를 컨플루언스 페이지로 게시합니다.",
+      "docLink": "https://docs.example.com/plugins/confluence-publish",
+      "updatedAt": "2026-10-01T00:00:00.000Z"
+    },
+    {
+      "catalogId": "cat-demofigmahof",
+      "name": "figma-handoff",
+      "tool": "피그마",
+      "harnessAvailability": { "claude": true },
+      "pluginIds": {},
+      "description": "피그마 화면 설계를 요구사항 단계로 가져옵니다.",
+      "docLink": "https://docs.example.com/plugins/figma-handoff",
+      "updatedAt": "2026-10-01T00:00:00.000Z"
+    },
+    {
+      "catalogId": "cat-demoslackdig",
+      "name": "slack-digest",
+      "tool": "슬랙",
+      "harnessAvailability": { "claude": true },
+      "pluginIds": {},
+      "description": "하루 동안의 승인과 결정을 슬랙 채널에 요약합니다.",
+      "docLink": "https://docs.example.com/plugins/slack-digest",
+      "updatedAt": "2026-10-01T00:00:00.000Z"
+    }
+  ]
+}

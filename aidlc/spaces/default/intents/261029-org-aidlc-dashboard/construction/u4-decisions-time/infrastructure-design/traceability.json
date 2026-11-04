@@ -1,0 +1,224 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u4-decisions-time",
+  "upstream_ids": [
+    "NFR1.34",
+    "NFR1.40",
+    "NFR1.41",
+    "NFR1.44",
+    "NFR1.35",
+    "NFR1.37",
+    "NFR1.38",
+    "NFR1.39",
+    "NFR1.36",
+    "NFR1.43",
+    "NFR2.23",
+    "NFR2.28",
+    "NFR5.6",
+    "NFR2.17",
+    "NFR2.16",
+    "NFR2.24",
+    "NFR2.25",
+    "NFR2.26",
+    "NFR2.27",
+    "NFR1.42",
+    "NFR6.33",
+    "NFR6.37",
+    "NFR7.9",
+    "NFR7.11",
+    "NFR8.4",
+    "NFR9.10",
+    "NFR10.6",
+    "NFR11.5",
+    "NFR11.6",
+    "NFR6.34",
+    "NFR6.35",
+    "NFR6.36",
+    "NFR7.10",
+    "NFR11.1",
+    "NFR9.7",
+    "NFR9.11"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.34",
+      "status": "OK",
+      "target": "monitoring-design.md: 인텐트 상세 1초 SLO; cicd-pipeline.md: 끝-끝"
+    },
+    {
+      "id": "NFR1.40",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 마크다운 청크; cicd-pipeline.md: 끝-끝 256KB·1MB"
+    },
+    {
+      "id": "NFR1.41",
+      "status": "OK",
+      "target": "cicd-pipeline.md: 합성 스냅샷 성능 시험"
+    },
+    {
+      "id": "NFR1.44",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 메모리 색인 하나"
+    },
+    {
+      "id": "NFR1.35",
+      "status": "OK",
+      "target": "monitoring-design.md: 응답 시간"
+    },
+    {
+      "id": "NFR1.37",
+      "status": "OK",
+      "target": "monitoring-design.md: 찾기 SLO"
+    },
+    {
+      "id": "NFR1.38",
+      "status": "OK",
+      "target": "monitoring-design.md: 응답 시간"
+    },
+    {
+      "id": "NFR1.39",
+      "status": "OK",
+      "target": "monitoring-design.md: 응답 시간"
+    },
+    {
+      "id": "NFR1.36",
+      "status": "N/A",
+      "target": "화면 코드(SVG 배치), 인프라 자원 없음"
+    },
+    {
+      "id": "NFR1.43",
+      "status": "N/A",
+      "target": "화면·서버 쪽 나눔 코드, 인프라 자원 없음"
+    },
+    {
+      "id": "NFR2.23",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 나가는 연결 없음, CSP 그대로; cicd-pipeline.md: 마크다운 악성 입력 끝-끝"
+    },
+    {
+      "id": "NFR2.28",
+      "status": "OK",
+      "target": "cicd-pipeline.md: 의존 설치·license·audit"
+    },
+    {
+      "id": "NFR5.6",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 읽는 파일 safe-fs openInside"
+    },
+    {
+      "id": "NFR2.17",
+      "status": "OK",
+      "target": "monitoring-design.md: 로그 경로 틀"
+    },
+    {
+      "id": "NFR2.16",
+      "status": "N/A",
+      "target": "코드 안 입력 검사, 인프라 자원 없음"
+    },
+    {
+      "id": "NFR2.24",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 목록 안 경로, 1MB, openInside"
+    },
+    {
+      "id": "NFR2.25",
+      "status": "N/A",
+      "target": "화면 코드(글자로만), 인프라 자원 없음"
+    },
+    {
+      "id": "NFR2.26",
+      "status": "OK",
+      "target": "infrastructure-specification.md: Fastify U4 경로"
+    },
+    {
+      "id": "NFR2.27",
+      "status": "OK",
+      "target": "monitoring-design.md: 로그 줄 수만"
+    },
+    {
+      "id": "NFR1.42",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 자원 크기 60MB"
+    },
+    {
+      "id": "NFR6.33",
+      "status": "N/A",
+      "target": "코드 안 순수 함수, 인프라 자원 없음"
+    },
+    {
+      "id": "NFR6.37",
+      "status": "OK",
+      "target": "cicd-pipeline.md: real-shape 고정 입력"
+    },
+    {
+      "id": "NFR7.9",
+      "status": "OK",
+      "target": "cicd-pipeline.md: 그래프 Tab·Enter, axe"
+    },
+    {
+      "id": "NFR7.11",
+      "status": "N/A",
+      "target": "문구 묶음 코드, 인프라 자원 없음"
+    },
+    {
+      "id": "NFR8.4",
+      "status": "N/A",
+      "target": "코드 안 시간 변환, 인프라 자원 없음"
+    },
+    {
+      "id": "NFR9.10",
+      "status": "OK",
+      "target": "cicd-pipeline.md: time-rules 95% 관문; monitoring-design.md: 커버리지 지표"
+    },
+    {
+      "id": "NFR10.6",
+      "status": "N/A",
+      "target": "화면 빈 상태 코드, 인프라 자원 없음"
+    },
+    {
+      "id": "NFR11.5",
+      "status": "OK",
+      "target": "cicd-pipeline.md: lint time-rules 입구"
+    },
+    {
+      "id": "NFR11.6",
+      "status": "OK",
+      "target": "cicd-pipeline.md: lint 경계"
+    },
+    {
+      "id": "NFR6.34",
+      "status": "OK",
+      "target": "monitoring-design.md: unplacedEvents·brokenDispositions"
+    },
+    {
+      "id": "NFR6.35",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 색인 열쇠, peopleView"
+    },
+    {
+      "id": "NFR6.36",
+      "status": "N/A",
+      "target": "코드 안 더하기만 변경, 인프라 자원 없음"
+    },
+    {
+      "id": "NFR7.10",
+      "status": "OK",
+      "target": "cicd-pipeline.md: 끝-끝 패널"
+    },
+    {
+      "id": "NFR11.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md: lint 경계 유지"
+    },
+    {
+      "id": "NFR9.7",
+      "status": "OK",
+      "target": "cicd-pipeline.md: 기존 시험 고치기 원칙"
+    },
+    {
+      "id": "NFR9.11",
+      "status": "OK",
+      "target": "cicd-pipeline.md: 1번 의존 설치·license·audit, 5번 check:bundle"
+    }
+  ]
+}

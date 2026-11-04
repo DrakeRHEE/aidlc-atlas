@@ -1,0 +1,588 @@
+// ESLint flat config.
+// Boundary rules (see nfr-design/logical-components.md and security-design.md):
+//   NFR11.1 - outside src/server/record-reader/, only its entry file index.ts may be imported.
+//   NFR5.1  - inside src/server/record-reader/, only safe-fs.ts may import the fs modules.
+//   NFR2.8  - nothing under src/server/ may spawn processes or threads.
+//   NFR5.2  - (U2) write-capable fs functions may be imported only by src/server/app-settings/
+//             (the app data folder) and src/server/source-registry/git/ (Git clones).
+//             safe-fs.ts may import `open`, which it only ever calls with the read-only 'r' flag.
+//   BR24.1  - (U3) src/server/org-directory/ moved to src/server/u3-hierarchy-people/; nothing
+//             may import the old folder.
+//   BR25.1  - (U3) U4-U8 server folders import only u3-hierarchy-people/directory.ts (C11).
+//   NFR2.19 - (U3) no RegExp built at run time inside src/server/u3-hierarchy-people/.
+//   NFR11.5 - (U4) src/shared/time-rules/ is imported only through its index.ts, and its
+//             files never read the clock (Date.now(), new Date()).
+//   NFR2.26 - (U4) no RegExp built at run time inside src/server/u4-decisions-time/.
+//   NFR2.28 - (U4) react-markdown and remark-gfm are imported only in
+//             src/web/u4-decisions-time/markdown/, which is loaded with import() only.
+//   NFR5.7  - (U5) src/server/u5-cost/ imports no file system or network module, uses no
+//             fetch / XMLHttpRequest / WebSocket and builds no RegExp at run time; its
+//             ledger/ never reads the clock (NFR8.5).
+//   NFR11.7 - (U5) U4-U8 server folders import only src/server/u5-cost/index.ts; U1-U3
+//             server folders import no U5 file at all (no dependency cycle).
+//   NFR5.8  - (U6) src/server/u6-governance/ imports no process, write-capable fs or network
+//             module, uses no fetch / XMLHttpRequest / WebSocket and builds no RegExp at run
+//             time (NFR2.34); its rules/ never reads the clock.
+//   NFR11.8 - (U6) U1-U5 server folders and the web UI import no U6 server file at all; U7 and
+//             U8 import only src/server/u6-governance/index.ts (BR53.1).
+//   NFR5.9  - (U7) src/server/u7-demo/ imports no process, write-capable fs or network module,
+//             uses no fetch / XMLHttpRequest / WebSocket and builds no RegExp at run time; it
+//             reaches U4 and U5 only through their index.ts. BR60.1: U1-U6 server folders and
+//             the web UI outside src/web/u7-demo/ import no U7 file (main.ts registers it).
+// Flat config replaces (does not merge) a rule set by an earlier block for the same file,
+// so each server block below repeats the full restriction list it needs.
+import tseslint from 'typescript-eslint';
+import react from 'eslint-plugin-react';
+import reactHooks from 'eslint-plugin-react-hooks';
+import prettier from 'eslint-config-prettier';
+
+const PROCESS_MODULES = [
+  'child_process',
+  'node:child_process',
+  'worker_threads',
+  'node:worker_threads',
+];
+const FS_MODULES = ['fs', 'node:fs', 'fs/promises', 'node:fs/promises'];
+
+const processMessage = 'U1 never runs external programs or threads (NFR2.8).';
+const fsMessage = 'Inside record-reader, only safe-fs.ts touches the file system (NFR5.1).';
+const readerMessage =
+  'Use only src/server/record-reader/index.ts from outside the record reader (NFR11.1).';
+
+const asPaths = (names, message) => names.map((name) => ({ name, message }));
+
+/** Matches dynamic import('x') and require('x') of the given module names. */
+const dynamicLoadSelectors = (names, message) => {
+  const pattern = `/^(${names.map((n) => n.replace('/', '\\/')).join('|')})$/`;
+  return [
+    { selector: `ImportExpression[source.value=${pattern}]`, message },
+    { selector: `CallExpression[callee.name='require'][arguments.0.value=${pattern}]`, message },
+  ];
+};
+
+/** fs functions that create, change or delete files (plus the module objects that carry them). */
+const FS_WRITE_NAMES = [
+  'default',
+  'promises',
+  'appendFile',
+  'appendFileSync',
+  'chmod',
+  'chmodSync',
+  'chown',
+  'chownSync',
+  'copyFile',
+  'copyFileSync',
+  'cp',
+  'cpSync',
+  'createWriteStream',
+  'link',
+  'linkSync',
+  'mkdir',
+  'mkdirSync',
+  'mkdtemp',
+  'mkdtempSync',
+  'open',
+  'openSync',
+  'rename',
+  'renameSync',
+  'rm',
+  'rmSync',
+  'rmdir',
+  'rmdirSync',
+  'symlink',
+  'symlinkSync',
+  'truncate',
+  'truncateSync',
+  'unlink',
+  'unlinkSync',
+  'utimes',
+  'utimesSync',
+  'writeFile',
+  'writeFileSync',
+  'write',
+  'writeSync',
+];
+const fsWriteMessage =
+  'Only src/server/app-settings/ and src/server/source-registry/git/ may write files (NFR5.2).';
+const fsWriteRestrictions = (allowed = []) =>
+  FS_MODULES.map((name) => ({
+    name,
+    importNames: FS_WRITE_NAMES.filter((n) => !allowed.includes(n)),
+    message: fsWriteMessage,
+  }));
+
+const recordReaderInternals = {
+  group: ['**/record-reader/*', '!**/record-reader/index.ts', '!**/record-reader/index.js'],
+  message: readerMessage,
+};
+
+const movedOrgDirectory = {
+  group: ['**/org-directory', '**/org-directory/**'],
+  message: 'The hierarchy code moved to src/server/u3-hierarchy-people/ (BR24.1).',
+};
+
+const u3Internals = {
+  group: [
+    '**/u3-hierarchy-people/**',
+    '!**/u3-hierarchy-people/directory.ts',
+    '!**/u3-hierarchy-people/directory.js',
+  ],
+  message: 'Other units use only src/server/u3-hierarchy-people/directory.ts (C11, BR25.1).',
+};
+
+const regExpMessage = 'Search and filters never build a RegExp at run time (NFR2.19).';
+const runtimeRegExpSelectors = [
+  { selector: "NewExpression[callee.name='RegExp']", message: regExpMessage },
+  { selector: "CallExpression[callee.name='RegExp']", message: regExpMessage },
+];
+
+// U4 (reliability-design.md NFR11.5, NFR6.33; tech-stack-decisions.md boundary rules).
+const timeRulesInternals = {
+  group: ['**/time-rules/*', '!**/time-rules/index.ts', '!**/time-rules/index.js'],
+  message: 'Use only src/shared/time-rules/index.ts (C12, NFR11.5).',
+};
+const MARKDOWN_MODULES = ['react-markdown', 'remark-gfm'];
+const markdownMessage =
+  'The markdown packages are imported only in src/web/u4-decisions-time/markdown/ (NFR2.28).';
+const markdownFolderStatic = {
+  // Relative imports name the folder only ('../markdown/x.tsx'); no other web folder is
+  // called markdown.
+  group: ['**/markdown/*'],
+  allowTypeImports: true,
+  message: 'The markdown viewer is loaded only with a dynamic import() (NFR9.11).',
+};
+const webServerImports = {
+  group: ['**/server/**'],
+  message: 'The web UI imports only from src/shared.',
+};
+const clockMessage = 'Time rules never read the clock; the caller passes now (NFR6.33).';
+const clockSelectorsWith = (message) => [
+  {
+    selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']",
+    message,
+  },
+  { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message },
+];
+const clockSelectors = clockSelectorsWith(clockMessage);
+
+// U5 (nfr-design/logical-components.md boundary rules, security-design.md NFR5.7, NFR11.7).
+const NET_MODULES = [
+  'http',
+  'node:http',
+  'https',
+  'node:https',
+  'net',
+  'node:net',
+  'dgram',
+  'node:dgram',
+  'tls',
+  'node:tls',
+  'dns',
+  'node:dns',
+  'dns/promises',
+  'node:dns/promises',
+  'undici',
+  'isomorphic-git',
+];
+const u5ReadOnlyMessage =
+  'U5 reads the snapshot object only: no file system and no network (NFR5.7).';
+const u5Internals = {
+  // Relative imports name the folder only ('../u5-cost/register.ts').
+  group: ['**/u5-cost/**', '!**/u5-cost/index.ts', '!**/u5-cost/index.js'],
+  message: 'Other units use only src/server/u5-cost/index.ts (costSummary, BR43.1, NFR11.7).',
+};
+const u5Whole = {
+  // U1-U3 are below U5 in the unit order: no U5 file at all, index.ts included (no cycle).
+  group: ['**/u5-cost', '**/u5-cost/**'],
+  message: 'U1-U3 never import U5 (the units depend on earlier units only, NFR11.7).',
+};
+const u5ServerInternals = {
+  group: ['**/server/u5-cost/**', '!**/server/u5-cost/index.ts', '!**/server/u5-cost/index.js'],
+  message: 'Other units use only src/server/u5-cost/index.ts (costSummary, BR43.1, NFR11.7).',
+};
+const u5Globals = ['fetch', 'XMLHttpRequest', 'WebSocket'].map((name) => ({
+  name,
+  message: u5ReadOnlyMessage,
+}));
+const u5Syntax = [
+  ...dynamicLoadSelectors(PROCESS_MODULES, processMessage),
+  ...dynamicLoadSelectors([...FS_MODULES, ...NET_MODULES], u5ReadOnlyMessage),
+  ...runtimeRegExpSelectors,
+];
+const u5ClockSelectors = clockSelectorsWith(
+  'The cost ledger never reads the clock; src/server/u5-cost/index.ts passes now (NFR8.5).',
+);
+
+// U6 (nfr-design/logical-components.md boundary rules, security-design.md NFR5.8, NFR2.34,
+// reliability-design.md NFR11.8).
+const u6ReadOnlyMessage =
+  'U6 reads the snapshot and writes only through the U2 section window: no process, no ' +
+  'file writes and no network (NFR5.8).';
+const u6Whole = {
+  // U1-U5 are below U6 in the unit order: no U6 file at all, index.ts included (no cycle).
+  group: ['**/u6-governance', '**/u6-governance/**'],
+  message: 'U1-U5 never import U6 (the units depend on earlier units only, NFR11.8).',
+};
+const u6ServerWhole = {
+  group: ['**/server/u6-governance', '**/server/u6-governance/**'],
+  message: 'The web UI never imports the U6 server (NFR11.8).',
+};
+const u6Internals = {
+  group: ['**/u6-governance/**', '!**/u6-governance/index.ts', '!**/u6-governance/index.js'],
+  message: 'Other units use only src/server/u6-governance/index.ts (BR53.1, NFR11.8).',
+};
+const u6Globals = ['fetch', 'XMLHttpRequest', 'WebSocket'].map((name) => ({
+  name,
+  message: u6ReadOnlyMessage,
+}));
+const u6Syntax = [
+  ...dynamicLoadSelectors(PROCESS_MODULES, processMessage),
+  ...dynamicLoadSelectors([...FS_MODULES, ...NET_MODULES], u6ReadOnlyMessage),
+  ...runtimeRegExpSelectors,
+];
+const u6ClockSelectors = clockSelectorsWith(
+  'The U6 rules never read the clock; src/server/u6-governance/index.ts passes now (NFR8.6).',
+);
+
+// U7 (nfr-design/logical-components.md boundary rules, security-design.md NFR5.9, BR60.1).
+const u7ReadOnlyMessage =
+  'U7 reads the snapshot and demo/demo-guide.json only: no process, no file writes and no ' +
+  'network (NFR5.9).';
+const u7Whole = {
+  // U1-U6 are below U7 in the unit order: no U7 file at all (no cycle). main.ts is outside
+  // the unit folders and registers U7.
+  group: ['**/u7-demo', '**/u7-demo/**'],
+  message: 'U1-U6 never import U7 (the units depend on earlier units only, BR60.1).',
+};
+const u4Internals = {
+  group: [
+    '**/u4-decisions-time/**',
+    '!**/u4-decisions-time/index.ts',
+    '!**/u4-decisions-time/index.js',
+  ],
+  message: 'U7 uses only src/server/u4-decisions-time/index.ts (BR60.1).',
+};
+const u7Globals = ['fetch', 'XMLHttpRequest', 'WebSocket'].map((name) => ({
+  name,
+  message: u7ReadOnlyMessage,
+}));
+const u7Syntax = [
+  ...dynamicLoadSelectors(PROCESS_MODULES, processMessage),
+  ...dynamicLoadSelectors([...FS_MODULES, ...NET_MODULES], u7ReadOnlyMessage),
+  ...runtimeRegExpSelectors,
+];
+
+export default tseslint.config(
+  {
+    ignores: [
+      'node_modules/',
+      'dist/',
+      'coverage/',
+      'playwright-report/',
+      'test-results/',
+      '.claude/',
+      'aidlc/',
+      'demo/',
+    ],
+  },
+  ...tseslint.configs.recommended,
+  {
+    files: ['**/*.{ts,tsx}'],
+    plugins: { react, 'react-hooks': reactHooks },
+    settings: { react: { version: 'detect' } },
+    rules: {
+      ...react.configs.recommended.rules,
+      ...react.configs['jsx-runtime'].rules,
+      ...reactHooks.configs.recommended.rules,
+      'react/no-danger': 'error',
+      'react/prop-types': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
+    },
+  },
+  {
+    // Every server file outside the record reader and the two writing folders.
+    files: ['src/server/**/*.ts'],
+    ignores: [
+      'src/server/record-reader/**',
+      'src/server/app-settings/**',
+      'src/server/source-registry/git/**',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [...asPaths(PROCESS_MODULES, processMessage), ...fsWriteRestrictions()],
+          patterns: [recordReaderInternals, movedOrgDirectory, timeRulesInternals],
+        },
+      ],
+      'no-restricted-syntax': ['error', ...dynamicLoadSelectors(PROCESS_MODULES, processMessage)],
+    },
+  },
+  {
+    // U1-U3 server folders: the generic restrictions again (flat config replaces the list),
+    // plus no import of any U5 file (NFR11.7; index.ts too, so U5 -> U3 stays one-way).
+    files: [
+      'src/server/u1-walking-skeleton/**/*.ts',
+      'src/server/u2-ingestion/**/*.ts',
+      'src/server/u3-hierarchy-people/**/*.ts',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [...asPaths(PROCESS_MODULES, processMessage), ...fsWriteRestrictions()],
+          patterns: [
+            recordReaderInternals,
+            movedOrgDirectory,
+            timeRulesInternals,
+            u5Whole,
+            u6Whole,
+            u7Whole,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // U3: same restrictions, plus no RegExp built at run time (NFR2.19).
+    files: ['src/server/u3-hierarchy-people/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...dynamicLoadSelectors(PROCESS_MODULES, processMessage),
+        ...runtimeRegExpSelectors,
+      ],
+    },
+  },
+  {
+    // U4-U8 server folders: the generic restrictions plus the C11 door into U3 (BR25.1).
+    // U5: the other unit folders reach U5 only through its index.ts (NFR11.7); U5's own
+    // block below replaces this list for its files.
+    files: ['src/server/u[4-8]-*/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [...asPaths(PROCESS_MODULES, processMessage), ...fsWriteRestrictions()],
+          patterns: [
+            recordReaderInternals,
+            movedOrgDirectory,
+            u3Internals,
+            timeRulesInternals,
+            u5Internals,
+            u6Internals,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // U4 server: the processes rule of the generic block, plus no RegExp built at run time
+    // (NFR2.26; search uses includes on normalized text only). U6: the U4-U8 import list again
+    // (flat config replaces it) with no U6 file at all (NFR11.8).
+    files: ['src/server/u4-decisions-time/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [...asPaths(PROCESS_MODULES, processMessage), ...fsWriteRestrictions()],
+          patterns: [
+            recordReaderInternals,
+            movedOrgDirectory,
+            u3Internals,
+            timeRulesInternals,
+            u5Internals,
+            u6Whole,
+            u7Whole,
+          ],
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        ...dynamicLoadSelectors(PROCESS_MODULES, processMessage),
+        ...runtimeRegExpSelectors,
+      ],
+    },
+  },
+  {
+    // U5 server (NFR5.7, NFR2.29): the U4 restriction list again (flat config replaces it),
+    // plus no file system or network module, no fetch / XMLHttpRequest / WebSocket, and no
+    // RegExp built at run time (the one cost pattern is a literal in ledger/money.ts).
+    files: ['src/server/u5-cost/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            ...asPaths(PROCESS_MODULES, processMessage),
+            ...fsWriteRestrictions(),
+            ...asPaths(FS_MODULES, u5ReadOnlyMessage),
+            ...asPaths(NET_MODULES, u5ReadOnlyMessage),
+          ],
+          patterns: [
+            recordReaderInternals,
+            movedOrgDirectory,
+            u3Internals,
+            timeRulesInternals,
+            u6Whole,
+            u7Whole,
+          ],
+        },
+      ],
+      'no-restricted-globals': ['error', ...u5Globals],
+      'no-restricted-syntax': ['error', ...u5Syntax],
+    },
+  },
+  {
+    // U5 cost ledger: the same syntax rules plus no clock (NFR8.5; index.ts passes now).
+    files: ['src/server/u5-cost/ledger/**/*.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...u5Syntax, ...u5ClockSelectors] },
+  },
+  {
+    // U6 server (NFR5.8, NFR2.34): the U4-U8 restriction list again (flat config replaces it),
+    // plus no network module, no fetch / XMLHttpRequest / WebSocket, no dynamic fs or network
+    // load and no RegExp built at run time. Reading fs functions stay allowed (the demo
+    // catalog); writes go through the U2 section window only.
+    files: ['src/server/u6-governance/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            ...asPaths(PROCESS_MODULES, processMessage),
+            ...fsWriteRestrictions(),
+            ...asPaths(NET_MODULES, u6ReadOnlyMessage),
+          ],
+          patterns: [
+            recordReaderInternals,
+            movedOrgDirectory,
+            u3Internals,
+            timeRulesInternals,
+            u5Internals,
+            u7Whole,
+          ],
+        },
+      ],
+      'no-restricted-globals': ['error', ...u6Globals],
+      'no-restricted-syntax': ['error', ...u6Syntax],
+    },
+  },
+  {
+    // U6 rules: the same syntax rules plus no clock (NFR8.6; index.ts passes now).
+    files: ['src/server/u6-governance/rules/**/*.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...u6Syntax, ...u6ClockSelectors] },
+  },
+  {
+    // U7 server (NFR5.9, BR60.1): the U4-U8 restriction list again (flat config replaces it),
+    // plus U4 through its index.ts only, no network module, no fetch / XMLHttpRequest /
+    // WebSocket, no dynamic fs or network load and no RegExp built at run time. Reading fs
+    // functions stay allowed (demo/demo-guide.json); nothing writes.
+    files: ['src/server/u7-demo/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            ...asPaths(PROCESS_MODULES, processMessage),
+            ...fsWriteRestrictions(),
+            ...asPaths(NET_MODULES, u7ReadOnlyMessage),
+          ],
+          patterns: [
+            recordReaderInternals,
+            movedOrgDirectory,
+            u3Internals,
+            timeRulesInternals,
+            u4Internals,
+            u5Internals,
+            u6Internals,
+          ],
+        },
+      ],
+      'no-restricted-globals': ['error', ...u7Globals],
+      'no-restricted-syntax': ['error', ...u7Syntax],
+    },
+  },
+  {
+    // U4 time rules (C12): pure functions; the caller passes `now` (NFR6.33).
+    files: ['src/shared/time-rules/**/*.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...clockSelectors] },
+  },
+  {
+    // The app data folder and Git clones: may write files, still no processes or threads.
+    files: ['src/server/app-settings/**/*.ts', 'src/server/source-registry/git/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: asPaths(PROCESS_MODULES, processMessage),
+          patterns: [recordReaderInternals, movedOrgDirectory],
+        },
+      ],
+      'no-restricted-syntax': ['error', ...dynamicLoadSelectors(PROCESS_MODULES, processMessage)],
+    },
+  },
+  {
+    // Record reader internals: no process modules, and fs only through safe-fs.ts.
+    files: ['src/server/record-reader/**/*.ts'],
+    ignores: ['src/server/record-reader/safe-fs.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [...asPaths(PROCESS_MODULES, processMessage), ...asPaths(FS_MODULES, fsMessage)],
+          patterns: [movedOrgDirectory],
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        ...dynamicLoadSelectors(PROCESS_MODULES, processMessage),
+        ...dynamicLoadSelectors(FS_MODULES, fsMessage),
+      ],
+    },
+  },
+  {
+    files: ['src/server/record-reader/safe-fs.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [...asPaths(PROCESS_MODULES, processMessage), ...fsWriteRestrictions(['open'])],
+        },
+      ],
+      'no-restricted-syntax': ['error', ...dynamicLoadSelectors(PROCESS_MODULES, processMessage)],
+    },
+  },
+  {
+    // The browser code shares only src/shared with the server. U4: the time rules only
+    // through their entry file, the markdown packages only inside the markdown folder, and
+    // that folder only through a dynamic import().
+    files: ['src/web/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: asPaths(MARKDOWN_MODULES, markdownMessage),
+          patterns: [
+            webServerImports,
+            timeRulesInternals,
+            markdownFolderStatic,
+            u5ServerInternals,
+            u6ServerWhole,
+            u7Whole,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // U4 markdown viewer: the one place the markdown packages are imported (NFR2.28).
+    files: ['src/web/u4-decisions-time/markdown/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [webServerImports, timeRulesInternals] }],
+    },
+  },
+  prettier,
+);

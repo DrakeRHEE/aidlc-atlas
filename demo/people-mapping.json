@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "people": [
+    {
+      "personId": "p-0d3a7c1e5b21",
+      "displayName": "Kim Minji",
+      "emails": ["kim@example.com"]
+    },
+    {
+      "personId": "p-1f6b2d8a9c40",
+      "displayName": "Lee Jun",
+      "emails": ["lee@example.com"]
+    },
+    {
+      "personId": "p-2a9e4f7b3d58",
+      "displayName": "Park Seoyeon",
+      "emails": ["park@example.com"]
+    },
+    {
+      "personId": "p-3c5d8e1f6a73",
+      "displayName": "park seoyeon",
+      "emails": ["seoyeon.park@example.com"]
+    }
+  ],
+  "cloneLinks": [
+    { "cloneId": "d72960f85ba5-aadeae2f1546", "personId": "p-0d3a7c1e5b21" },
+    { "cloneId": "8ff91a8e1e5e-9497efa6e535", "personId": "p-1f6b2d8a9c40" },
+    { "cloneId": "d1be96305b17-6a21d5164ddf", "personId": "p-2a9e4f7b3d58" },
+    { "cloneId": "17a6515ecb72-b36ee2a89f32", "personId": "p-3c5d8e1f6a73" },
+    { "cloneId": "6d3f27323307-2b69d8dd0656", "personId": "p-3c5d8e1f6a73" },
+    { "cloneId": "375f3f663d24-04b071b62b64", "personId": "p-1f6b2d8a9c40" }
+  ],
+  "botOverrides": []
+}

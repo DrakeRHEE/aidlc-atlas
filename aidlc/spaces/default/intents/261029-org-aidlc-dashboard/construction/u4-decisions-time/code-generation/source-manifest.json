@@ -1,0 +1,97 @@
+{
+  "stage": "code-generation",
+  "unit": "u4-decisions-time",
+  "version": 1,
+  "writes": [
+    {
+      "path": "src/shared/time-rules/"
+    },
+    {
+      "path": "src/shared/contracts/decisions.ts"
+    },
+    {
+      "path": "src/server/u4-decisions-time/"
+    },
+    {
+      "path": "src/web/u4-decisions-time/"
+    },
+    {
+      "path": "scripts/check-bundle.mjs"
+    },
+    {
+      "path": "tests/u4-decisions-time/"
+    },
+    {
+      "path": "tests/e2e/u4-decisions-time/"
+    },
+    {
+      "path": "src/shared/contracts/records.ts"
+    },
+    {
+      "path": "src/shared/contracts/index.ts"
+    },
+    {
+      "path": "src/server/record-reader/audit.ts"
+    },
+    {
+      "path": "src/server/record-reader/state.ts"
+    },
+    {
+      "path": "src/server/record-reader/intent-extras.ts"
+    },
+    {
+      "path": "src/server/record-reader/intents.ts"
+    },
+    {
+      "path": "src/server/record-reader/types.ts"
+    },
+    {
+      "path": "src/server/record-reader/index.ts"
+    },
+    {
+      "path": "src/server/u3-hierarchy-people/directory.ts"
+    },
+    {
+      "path": "src/server/main.ts"
+    },
+    {
+      "path": "src/web/u1-walking-skeleton/ExplorerPage.tsx"
+    },
+    {
+      "path": "src/web/u1-walking-skeleton/messages.ts"
+    },
+    {
+      "path": "src/web/u3-hierarchy-people/paths.ts"
+    },
+    {
+      "path": "eslint.config.js"
+    },
+    {
+      "path": "vite.config.ts"
+    },
+    {
+      "path": "vitest.config.ts"
+    },
+    {
+      "path": ".prettierignore"
+    },
+    {
+      "path": "package.json"
+    },
+    {
+      "path": "package-lock.json"
+    },
+    {
+      "path": "README.md"
+    },
+    {
+      "path": "tests/u3-hierarchy-people/server/cache.test.ts"
+    },
+    {
+      "path": "tests/u3-hierarchy-people/web/search.test.tsx"
+    },
+    {
+      "path": "tests/u1-walking-skeleton/web/app-shell.test.tsx"
+    }
+  ]
+}

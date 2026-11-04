@@ -1,0 +1,209 @@
+// U7 end to end (cicd-pipeline.md item 6) on the sample records (ATLAS_DEMO_SELF=off): the eight
+// scenes in order - each screen within 1 s, its highlight found within 3 s and its speaker
+// notes (AC5.1.1, NFR1.60, NFR11.9) -, a mode switch on scene 3 keeps the scene and says this
+// mode has no data (AC5.1.2), Esc closes the panel back to [시연 시작] (AC5.1.3) but not from an
+// open select, the role first screens with the same menu (AC5.4.1, AC5.4.2), the '샘플' wording
+// (BR58.1) and axe in light and dark (NFR7.16). Every test starts and ends in sample mode.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { E2E_PORT } from '../../../playwright.config.ts';
+
+const FACTOR = process.env.CI === 'true' ? 2 : 1;
+const SCENE_MS = 1_000 * FACTOR;
+const HIGHLIGHT_MS = 3_000 * FACTOR;
+const SWITCH_MS = 3_000 * FACTOR;
+const ORIGIN = `http://127.0.0.1:${E2E_PORT}`;
+const headers = { origin: ORIGIN };
+const ORDERS = 'github.com/demo-platform/orders';
+const CHECKOUT = `${ORDERS}/default/261015-checkout-redesign`;
+const enc = encodeURIComponent;
+
+async function reset(request: APIRequestContext): Promise<void> {
+  await request.put('/api/v1/settings', {
+    headers,
+    data: { dataMode: 'demo', language: 'ko', theme: 'light', autoIntervalMinutes: 5 },
+  });
+  await expect
+    .poll(
+      async () =>
+        ((await (await request.get('/api/v1/status')).json()) as { meta: { dataMode: string } })
+          .meta.dataMode,
+    )
+    .toBe('demo');
+}
+
+test.beforeEach(async ({ request }) => reset(request));
+test.afterEach(async ({ page, request }) => {
+  await page.evaluate(() => window.localStorage.clear()).catch(() => undefined);
+  await reset(request);
+});
+
+/** Scene screens and highlights (src/web/u7-demo/scenes.ts) on the sample data. */
+const SCENES = [
+  { title: '조직 전체를 한눈에', url: '/', highlight: '[data-testid="dashboard-card-orgs"]' },
+  {
+    title: '프로젝트와 팀',
+    url: `/projects/${enc(ORDERS)}`,
+    highlight: '[data-testid="project-space-table"]',
+  },
+  {
+    title: '누가 언제 무엇을 승인했나',
+    url: `/intents/${enc(CHECKOUT)}`,
+    highlight: '[data-testid="u4-graph-point"][data-letter="A"]',
+  },
+  {
+    title: '단계별 경과와 대기',
+    url: `/intents/${enc(CHECKOUT)}`,
+    highlight: '[data-testid="u4-timeline"]',
+  },
+  { title: '비용은 어디에 쓰였나', url: '/cost', highlight: '[data-testid="u5-share-model"]' },
+  {
+    title: '단계마다 만든 것',
+    url: `/intents/${enc(CHECKOUT)}`,
+    highlight: '[data-testid="u4-outputs"]',
+  },
+  {
+    title: '사내 도구 플러그인 적용 현황',
+    url: '/plugins?tab=status',
+    highlight: '[data-testid="u6-status-table"]',
+  },
+  { title: '참고한 사내 문서', url: '/documents', highlight: '[data-testid="u6-documents-table"]' },
+];
+
+async function seriousViolations(page: Page): Promise<string[]> {
+  const result = await new AxeBuilder({ page }).analyze();
+  return result.violations
+    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    .map(
+      (v) =>
+        `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.html.slice(0, 120)}`).join(', ')}`,
+    );
+}
+
+async function startGuide(page: Page): Promise<void> {
+  await page.goto('/explore');
+  await expect(page.getByTestId('intent-list-name-link').first()).toBeVisible();
+  await page.getByTestId('u7-demo-start').click();
+  await expect(page.getByTestId('u7-guide-panel')).toBeVisible();
+}
+
+const outlined = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate((el) => (el as HTMLElement).style.outline);
+
+test('plays the eight scenes: screen in 1 s, highlight in 3 s, speaker notes (AC5.1.1, NFR1.60)', async ({
+  page,
+}) => {
+  await startGuide(page);
+  for (let i = 0; i < SCENES.length; i += 1) {
+    const scene = SCENES[i]!;
+    const started = Date.now();
+    if (i > 0) await page.getByTestId('u7-guide-next').click();
+    await expect(page.getByTestId('u7-guide-title')).toHaveText(scene.title);
+    await expect(page.locator(scene.highlight).first()).toBeVisible({ timeout: SCENE_MS });
+    expect(Date.now() - started, `scene ${i + 1} screen`).toBeLessThan(SCENE_MS);
+    expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(scene.url);
+    const shown = Date.now();
+    await expect
+      .poll(() => outlined(page, scene.highlight), { timeout: HIGHLIGHT_MS })
+      .toContain('solid');
+    expect(Date.now() - shown, `scene ${i + 1} highlight`).toBeLessThan(HIGHLIGHT_MS);
+    await expect(page.getByTestId('u7-guide-highlight-missing')).toHaveCount(0);
+    expect((await page.getByTestId('u7-guide-notes').textContent())?.length ?? 0).toBeGreaterThan(
+      20,
+    );
+  }
+  await expect(page.getByTestId('u7-guide-position')).toHaveText('3막 거버넌스 · 2/2');
+  await page.getByTestId('u7-guide-finish').click();
+  await expect(page.getByTestId('u7-guide-panel')).toHaveCount(0);
+});
+
+test('stays on scene 3 after switching to real mode and says there is no data (AC5.1.2)', async ({
+  page,
+}) => {
+  await startGuide(page);
+  await page.getByTestId('u7-guide-next').click();
+  await page.getByTestId('u7-guide-next').click();
+  await expect(page.getByTestId('u7-guide-title')).toHaveText(SCENES[2]!.title);
+  await page.getByTestId('top-bar-mode-switch').click();
+  await expect(page.getByTestId('top-bar-data-mode')).toHaveText('데이터: 실제', {
+    timeout: SWITCH_MS,
+  });
+  await expect(page.getByTestId('u7-guide-no-data')).toHaveText(
+    '이 모드에는 보여줄 데이터가 없습니다',
+    { timeout: SWITCH_MS },
+  );
+  await expect(page.getByTestId('u7-guide-title')).toHaveText(SCENES[2]!.title);
+  await expect(page.getByTestId('u7-guide-position')).toHaveText('1막 추적 · 3/3');
+});
+
+test('closes with Esc and puts the focus back on [시연 시작] (AC5.1.3)', async ({ page }) => {
+  await startGuide(page);
+  await expect(page.getByTestId('u7-guide-title')).toBeFocused();
+  await page.getByTestId('u7-guide-next').click();
+  await expect(page.getByTestId('u7-guide-title')).toHaveText(SCENES[1]!.title);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('u7-guide-panel')).toHaveCount(0);
+  await expect(page.getByTestId('u7-demo-start')).toBeFocused();
+  await expect(page.getByTestId('u7-demo-start')).toHaveText('▶ 시연 시작');
+});
+
+test('keeps the panel open when Esc closes an open select', async ({ page }) => {
+  await startGuide(page);
+  await page.getByTestId('u7-role-select').getByRole('button').click();
+  await expect(page.getByRole('option', { name: '감사' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('option', { name: '감사' })).toHaveCount(0);
+  await expect(page.getByTestId('u7-guide-panel')).toBeVisible();
+});
+
+test('opens the first screen of a role and keeps every menu item (AC5.4.1, AC5.4.2)', async ({
+  page,
+}) => {
+  // A screen without its own extra navigation (the explorer adds its tree below the menu).
+  await page.goto('/cost');
+  const menu = page.getByTestId('shell-navigation').getByRole('link');
+  await expect(menu.first()).toBeVisible();
+  const count = await menu.count();
+  for (const [label, path] of [
+    ['감사', '/decisions'],
+    ['확산 담당', '/plugins?tab=status'],
+  ] as const) {
+    await page.getByTestId('u7-role-select').getByRole('button').click();
+    await page.getByRole('option', { name: label }).click();
+    await expect(page).toHaveURL(new RegExp(`${path.replace('?', '\\?')}$`));
+    await expect(menu).toHaveCount(count);
+  }
+  // Opening the app at '/' goes to the stored role's first screen.
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/plugins\?tab=status$/);
+});
+
+test("calls the sample data '샘플' in the top bar", async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('top-bar-data-mode')).toHaveText('데이터: 샘플');
+  await expect(page.getByTestId('u7-demo-start')).toHaveText('▶ 시연 시작');
+  // ATLAS_DEMO_SELF=off: this repository is not a source, so there is no notice line.
+  await expect(page.getByTestId('dashboard-card-orgs')).toBeVisible();
+  await expect(page.getByTestId('u7-sample-notice')).toHaveCount(0);
+});
+
+test('has no serious or critical axe findings with the guide open in light and dark (NFR7.16)', async ({
+  page,
+}) => {
+  // No colour transitions while axe measures contrast (as in the U3 axe test).
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const findings: string[] = [];
+  await startGuide(page);
+  for (const theme of ['light', 'dark'] as const) {
+    if (theme === 'dark') {
+      await page.getByTestId('top-bar-theme').click();
+      await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
+    }
+    await expect.poll(() => outlined(page, SCENES[0]!.highlight)).toContain('solid');
+    for (const v of await seriousViolations(page)) findings.push(`${theme} ${v}`);
+  }
+  expect(findings).toEqual([]);
+});

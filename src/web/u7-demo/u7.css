@@ -1,0 +1,46 @@
+/* U7 top-bar controls on the dark top bar (contrast AA in light and dark themes) and the guide panel. */
+.u7-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.u7-top__control {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 12px;
+  border: 1px solid #ffffff;
+  border-radius: 14px;
+  background: #0f141a;
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.u7-top__control[aria-pressed='true'] {
+  background: #ffffff;
+  color: #0f141a;
+}
+
+.u7-top__control:focus-visible {
+  outline: 2px solid #7fc4ff;
+  outline-offset: 2px;
+}
+
+.u7-top__role {
+  min-width: 150px;
+}
+
+.u7-panel__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.u7-panel__title:focus-visible {
+  outline: 2px solid #0972d3;
+  outline-offset: 2px;
+}

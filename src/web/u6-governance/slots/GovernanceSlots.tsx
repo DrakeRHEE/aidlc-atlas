@@ -1,0 +1,225 @@
+// The four C13 slots U6 fills (BR51.1, BR50.2, C19-1, C19-4; AC2.4.1's plugin part, AC4.3.2):
+//   project.summary.pluginsEnabled - '플러그인 켜짐 n/m' (to the status tab of that project),
+//     '카탈로그 없음' with [카탈로그로], or '플러그인 확인 불가 (이유)' - never '0/0';
+//   project.summary.versions - '2.11.2 (Claude Code)' badges with '최신보다 낮음 (최신 x)';
+//   intent.detail.version - '버전 2.11.2 (추정)' or '2.10.4 → 2.11.2 (추정)', basis to open;
+//   intent.detail.documents - documents linked to the intent / for the whole space.
+// Each slot loads on its own after the screen is drawn (NFR1.56); a failure shows
+// '불러오지 못함' in that slot only.
+import Badge from '@cloudscape-design/components/badge';
+import Box from '@cloudscape-design/components/box';
+import ExpandableSection from '@cloudscape-design/components/expandable-section';
+import Link from '@cloudscape-design/components/link';
+import SpaceBetween from '@cloudscape-design/components/space-between';
+import { useCallback } from 'react';
+import type { ReferenceDocument } from '../../../shared/contracts/index.ts';
+import { useT } from '../../app-shell/messages.ts';
+import type { SlotProps } from '../../app-shell/registry.ts';
+import { followHandler } from '../../app-shell/router.ts';
+import { useShell } from '../../app-shell/shell-context.tsx';
+import { fetchDocuments, fetchIntentVersion, fetchProjectVersions, fetchStatus } from '../api.ts';
+import { harnessLabel, intentVersionText, localTime, reasonText, versionText } from '../format.ts';
+import { pluginsHref } from '../paths.ts';
+import { useGovernanceLoad } from './use-load.ts';
+
+function Failed() {
+  const t = useT();
+  return (
+    <Box color="text-status-error" data-testid="u6-slot-failed">
+      {t('u6.slot.failed')}
+    </Box>
+  );
+}
+
+function Pending() {
+  const t = useT();
+  return <Box data-testid="u6-slot-pending">{t('u6.pending')}</Box>;
+}
+
+export function ProjectPlugins({ context }: SlotProps) {
+  const t = useT();
+  const projectKey = context.projectKey ?? '';
+  const load = useCallback(() => fetchStatus({ projectKey }).then((r) => r.data), [projectKey]);
+  const { value, failed } = useGovernanceLoad(projectKey ? `u6:plugins:${projectKey}` : null, load);
+  const row = value?.rows[0];
+  let body;
+  if (failed) body = <Failed />;
+  else if (value === null) body = <Pending />;
+  else if (value.entries.length === 0) {
+    body = (
+      <SpaceBetween direction="horizontal" size="xs">
+        <span data-testid="u6-slot-plugins-value">{t('u6.slot.noCatalog')}</span>
+        <Link href={pluginsHref()} onFollow={followHandler(pluginsHref())}>
+          {t('u6.slot.toCatalog')}
+        </Link>
+      </SpaceBetween>
+    );
+  } else if (!row) body = <Failed />;
+  else if (row.summary.unknownReason !== null) {
+    const file = row.cells.flat().find((l) => l.f)?.f ?? null;
+    body = (
+      <span data-testid="u6-slot-plugins-value">
+        {t('u6.slot.pluginsUnknown', { reason: reasonText(t, row.summary.unknownReason, file) })}
+      </span>
+    );
+  } else {
+    const href = pluginsHref({ tab: 'status', projectKey });
+    body = (
+      <Link href={href} onFollow={followHandler(href)} data-testid="u6-slot-plugins-value">
+        {t('u6.slot.pluginsEnabled', { n: row.summary.enabled, m: row.summary.offered })}
+      </Link>
+    );
+  }
+  return (
+    <div data-testid="u6-slot-plugins">
+      <Box variant="awsui-key-label">{t('u6.slot.plugins')}</Box>
+      {body}
+    </div>
+  );
+}
+
+export function ProjectVersions({ context }: SlotProps) {
+  const t = useT();
+  const projectKey = context.projectKey ?? '';
+  const load = useCallback(
+    () => fetchProjectVersions(projectKey).then((r) => r.data),
+    [projectKey],
+  );
+  const { value, failed } = useGovernanceLoad(
+    projectKey ? `u6:versions:${projectKey}` : null,
+    load,
+  );
+  return (
+    <div data-testid="u6-slot-versions">
+      <Box variant="awsui-key-label">{t('u6.slot.versions')}</Box>
+      {failed ? (
+        <Failed />
+      ) : value === null ? (
+        <Pending />
+      ) : value.length === 0 ? (
+        <span data-testid="u6-slot-version-badge">{t('u6.version.none')}</span>
+      ) : (
+        <SpaceBetween direction="horizontal" size="xs">
+          {value.map((v) => (
+            <span key={v.harness} data-testid="u6-slot-version-badge">
+              <Badge color={v.isOlder ? 'severity-medium' : 'blue'}>
+                {t('u6.version.badge', {
+                  version: versionText(t, v.frameworkVersion, v.stampUnreadable),
+                  harness: harnessLabel(t, v.harness),
+                })}
+              </Badge>
+              {v.isOlder && v.newestVersion && (
+                <Box variant="small" display="inline" data-testid="u6-slot-version-older">
+                  {' '}
+                  {t('u6.version.older', { newest: v.newestVersion })}
+                </Box>
+              )}
+              {v.clonesDiffer && (
+                <Box variant="small" display="inline">
+                  {' '}
+                  {t('u6.status.clonesDiffer')}
+                </Box>
+              )}
+            </span>
+          ))}
+        </SpaceBetween>
+      )}
+    </div>
+  );
+}
+
+export function IntentVersion({ context }: SlotProps) {
+  const t = useT();
+  const intentKey = context.intentKey ?? '';
+  const load = useCallback(() => fetchIntentVersion(intentKey).then((r) => r.data), [intentKey]);
+  const { value, failed } = useGovernanceLoad(
+    intentKey ? `u6:intent-version:${intentKey}` : null,
+    load,
+  );
+  return (
+    <div data-testid="u6-slot-intent-version">
+      {failed ? (
+        <Failed />
+      ) : value === null ? (
+        <Pending />
+      ) : (
+        <SpaceBetween size="xxs">
+          {value.map((e) => (
+            <div key={e.harness}>
+              <Box variant="strong" data-testid="u6-slot-intent-version-value">
+                {intentVersionText(t, e)}
+                {value.length > 1 || e.harness !== 'claude'
+                  ? ` · ${harnessLabel(t, e.harness)}`
+                  : ''}
+              </Box>
+              <ExpandableSection variant="footer" headerText={t('u6.version.basisTitle')}>
+                <Box variant="small" data-testid="u6-slot-intent-version-basis">
+                  {t(`u6.version.basis.${e.basis}`)}
+                </Box>
+              </ExpandableSection>
+            </div>
+          ))}
+        </SpaceBetween>
+      )}
+    </div>
+  );
+}
+
+function DocList({ docs, testId }: { docs: readonly ReferenceDocument[]; testId: string }) {
+  const { lang } = useShell();
+  return (
+    <ul data-testid={testId}>
+      {docs.map((d) => (
+        <li key={d.documentId}>
+          <span data-testid="u6-slot-doc-title">{d.title}</span>
+          {d.kind ? ` · ${d.kind}` : ''}
+          {d.lastSyncedAt ? ` · ${localTime(d.lastSyncedAt, lang) ?? ''}` : ''}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function IntentDocuments({ context }: SlotProps) {
+  const t = useT();
+  const intentKey = context.intentKey ?? '';
+  const load = useCallback(() => fetchDocuments({ intentKey }).then((r) => r.data), [intentKey]);
+  const { value, failed } = useGovernanceLoad(
+    intentKey ? `u6:intent-docs:${intentKey}` : null,
+    load,
+  );
+  let body;
+  if (failed) body = <Failed />;
+  else if (value === null) body = <Pending />;
+  else {
+    const linked = value.filter(
+      (d) => d.scope === 'intents' && d.linkedIntents.some((l) => l.intentKey === intentKey),
+    );
+    const space = value.filter((d) => d.scope === 'space');
+    body =
+      linked.length === 0 && space.length === 0 ? (
+        <Box data-testid="u6-slot-no-docs">{t('u6.slot.noDocs')}</Box>
+      ) : (
+        <SpaceBetween size="s">
+          <div>
+            <Box variant="h4">{t('u6.slot.linkedDocs')}</Box>
+            {linked.length === 0 ? (
+              <Box data-testid="u6-slot-no-linked">{t('u6.slot.noLinked')}</Box>
+            ) : (
+              <DocList docs={linked} testId="u6-slot-linked-docs" />
+            )}
+          </div>
+          <div>
+            <Box variant="h4">{t('u6.slot.spaceDocs')}</Box>
+            <DocList docs={space} testId="u6-slot-space-docs" />
+          </div>
+        </SpaceBetween>
+      );
+  }
+  return (
+    <div data-testid="u6-slot-documents">
+      <Box variant="h3">{t('u6.slot.documents')}</Box>
+      {body}
+    </div>
+  );
+}

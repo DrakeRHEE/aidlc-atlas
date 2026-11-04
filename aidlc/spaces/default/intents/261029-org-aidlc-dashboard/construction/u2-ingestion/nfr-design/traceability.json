@@ -1,0 +1,314 @@
+{
+  "stage": "nfr-design",
+  "unit": "u2-ingestion",
+  "upstream_ids": [
+    "NFR1.1",
+    "NFR1.9",
+    "NFR1.10",
+    "NFR1.11",
+    "NFR1.12",
+    "NFR1.20",
+    "NFR1.21",
+    "NFR1.13",
+    "NFR1.14",
+    "NFR1.15",
+    "NFR6.9",
+    "NFR2.1",
+    "NFR2.8",
+    "NFR4.1",
+    "NFR5.1",
+    "NFR2.9",
+    "NFR2.10",
+    "NFR2.13",
+    "NFR2.14",
+    "NFR2.15",
+    "NFR2.3",
+    "NFR2.11",
+    "NFR4.2",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR5.2",
+    "NFR5.3",
+    "NFR2.7",
+    "NFR2.12",
+    "NFR5.4",
+    "NFR1.16",
+    "NFR6.22",
+    "NFR1.17",
+    "NFR1.18",
+    "NFR1.19",
+    "NFR6.1",
+    "NFR6.8",
+    "NFR8.1",
+    "NFR10.1",
+    "NFR10.3",
+    "NFR11.1",
+    "NFR6.21",
+    "NFR6.10",
+    "NFR6.11",
+    "NFR6.12",
+    "NFR6.13",
+    "NFR6.14",
+    "NFR6.15",
+    "NFR8.2",
+    "NFR10.4",
+    "NFR11.2"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "performance-design.md: 시작 읽기는 네트워크 없이, Git 동기화는 listen 뒤"
+    },
+    {
+      "id": "NFR1.9",
+      "status": "OK",
+      "target": "performance-design.md: U1 빌드 표식 유지, 데모 감사 기록 생성은 별도 명령"
+    },
+    {
+      "id": "NFR1.10",
+      "status": "OK",
+      "target": "performance-design.md: 출처 동시 읽기 + 한 번에 바이트 읽기 + 스냅샷 때 한 번 색인"
+    },
+    {
+      "id": "NFR1.11",
+      "status": "OK",
+      "target": "performance-design.md: 메모리 커서 stat 비교, 색인 재사용"
+    },
+    {
+      "id": "NFR1.12",
+      "status": "OK",
+      "target": "performance-design.md: prefixDigest 비교와 이어 읽기를 같은 핸들로, 파일 열기 1회"
+    },
+    {
+      "id": "NFR1.20",
+      "status": "OK",
+      "target": "performance-design.md: 출처마다 이력 한 번 훑기 + 대상 경로 하위 트리만 비교"
+    },
+    {
+      "id": "NFR1.21",
+      "status": "OK",
+      "target": "performance-design.md: 최초 작성자 캐시 + 이전 HEAD부터의 커밋 차이만"
+    },
+    {
+      "id": "NFR1.13",
+      "status": "OK",
+      "target": "performance-design.md: 얼린 스냅샷 읽기 + 1,000항목마다 setImmediate 양보"
+    },
+    {
+      "id": "NFR1.14",
+      "status": "OK",
+      "target": "performance-design.md: 멈춤 신호 + 결과 버림 + 즉시 새 모드 읽기"
+    },
+    {
+      "id": "NFR1.15",
+      "status": "OK",
+      "target": "performance-design.md: 검사 + 원자적 쓰기만 하고 응답, 다시 읽기는 뒤에서 예약"
+    },
+    {
+      "id": "NFR6.9",
+      "status": "OK",
+      "target": "reliability-design.md: 무응답 30초 타이머(헤더·본문 바이트마다 재설정) + 전체 5분 + AbortSignal.any"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "security-design.md: 127.0.0.1 바인딩 유지, 바꾸는 설정 없음"
+    },
+    {
+      "id": "NFR2.8",
+      "status": "OK",
+      "target": "security-design.md: git 프로그램 미실행, 프로세스 안 isomorphic-git만, child_process 금지 유지"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "security-design.md: 데모 감사 기록 생성기도 지어낸 이름·example 이메일, U1 검사 시험이 생성 결과까지 훑음"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "security-design.md: 로컬 출처는 읽기 전용 fs로만"
+    },
+    {
+      "id": "NFR2.9",
+      "status": "OK",
+      "target": "security-design.md: 토큰 칸 없음 + 저장 직전 토큰 값 검사 + redactSecrets + 로거 redact"
+    },
+    {
+      "id": "NFR2.10",
+      "status": "OK",
+      "target": "security-design.md: 동기화별 HTTP 클라이언트, redirect manual, 같은 origin만 최대 5번"
+    },
+    {
+      "id": "NFR2.13",
+      "status": "OK",
+      "target": "security-design.md: fetch 기본 TLS 검증, 오류 코드별 문구, NODE_EXTRA_CA_CERTS 안내"
+    },
+    {
+      "id": "NFR2.14",
+      "status": "OK",
+      "target": "security-design.md: isomorphic-git은 외부 프로그램·hook 미실행, 표식 파일 시험"
+    },
+    {
+      "id": "NFR2.15",
+      "status": "OK",
+      "target": "security-design.md: 5초 AbortController + 읽기 전용 fs가 매 호출 중단 확인"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "security-design.md: U1 Origin 훅이 U2 상태 변경 경로에 그대로"
+    },
+    {
+      "id": "NFR2.11",
+      "status": "OK",
+      "target": "security-design.md: Origin 훅 + 경로별 403 시험"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "security-design.md: assertOutsideRepo: 가장 가까운 있는 상위 realpath, mkdir 전에 검사"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "security-design.md: mkdir 0o700, 넓으면 chmod + warn, 파일 0o600"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "security-design.md: 구역별 Promise 큐 + tmp·fsync·rename·폴더 fsync"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "security-design.md: createReadOnlyGitFs: 쓰기 함수는 ReadOnlyFsError"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "security-design.md: sourceId 형식 검사 + repos realpath 접두사 확인 후 rm"
+    },
+    {
+      "id": "NFR2.7",
+      "status": "OK",
+      "target": "security-design.md: readInsideRoot를 createSafeFs(root) 안으로"
+    },
+    {
+      "id": "NFR2.12",
+      "status": "OK",
+      "target": "security-design.md: Fastify 스키마 + URL 파싱 검사 + 절대 경로 검사"
+    },
+    {
+      "id": "NFR5.4",
+      "status": "OK",
+      "target": "security-design.md: createSafeFs(~/.claude)로 installed_plugins.json만"
+    },
+    {
+      "id": "NFR1.16",
+      "status": "OK",
+      "target": "scalability-design.md: 커서는 해석 결과만, 긴 글자 2,000자, 이전 스냅샷 수거"
+    },
+    {
+      "id": "NFR6.22",
+      "status": "OK",
+      "target": "scalability-design.md: HTTP 클라이언트 바이트 계수, 200MB 넘으면 abort"
+    },
+    {
+      "id": "NFR1.17",
+      "status": "OK",
+      "target": "scalability-design.md: 상한 없음, 20 초과 meta.warnings + warn"
+    },
+    {
+      "id": "NFR1.18",
+      "status": "OK",
+      "target": "scalability-design.md: createLimiter(3)"
+    },
+    {
+      "id": "NFR1.19",
+      "status": "OK",
+      "target": "scalability-design.md: 출처당 읽기 2개 + UV_THREADPOOL_SIZE 16 유지"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "reliability-design.md: Promise.allSettled + failedSources, Git 실패도 그 출처에만"
+    },
+    {
+      "id": "NFR6.8",
+      "status": "OK",
+      "target": "reliability-design.md: withTimeout 10초가 기록·BR15·Git 이력 읽기를 감쌈"
+    },
+    {
+      "id": "NFR8.1",
+      "status": "OK",
+      "target": "reliability-design.md: UTC 보관 유지"
+    },
+    {
+      "id": "NFR10.1",
+      "status": "OK",
+      "target": "reliability-design.md: npm start 유지, 데이터 폴더는 앱이 만듦"
+    },
+    {
+      "id": "NFR10.3",
+      "status": "OK",
+      "target": "reliability-design.md: 데모 감사 기록이 없어도 U1처럼 뜸"
+    },
+    {
+      "id": "NFR11.1",
+      "status": "OK",
+      "target": "reliability-design.md: 해석은 record-reader 한 곳 유지"
+    },
+    {
+      "id": "NFR6.21",
+      "status": "OK",
+      "target": "reliability-design.md: tmp clone + rename, 첫 쓰기 직전 표식 제거, 로컬 처리 2분, 시작 시 .tmp-* 정리"
+    },
+    {
+      "id": "NFR6.10",
+      "status": "OK",
+      "target": "reliability-design.md: trigger startup은 Git 동기화 건너뜀, listen 뒤 post-startup"
+    },
+    {
+      "id": "NFR6.11",
+      "status": "OK",
+      "target": "reliability-design.md: 항목 단위 try, 줄바꿈 없는 마지막 항목은 다음 읽기로"
+    },
+    {
+      "id": "NFR6.12",
+      "status": "OK",
+      "target": "reliability-design.md: 같은 핸들 fstat 크기까지만 읽기"
+    },
+    {
+      "id": "NFR6.13",
+      "status": "OK",
+      "target": "reliability-design.md: RereadManager 상태 하나 + 끝에서 한 번 바꿔 끼우기 + stale 결과 버림"
+    },
+    {
+      "id": "NFR6.14",
+      "status": "OK",
+      "target": "reliability-design.md: 모두 failed면 같은 모드 유지·다른 모드 빈 스냅샷"
+    },
+    {
+      "id": "NFR6.15",
+      "status": "OK",
+      "target": "reliability-design.md: broken 이름으로 바꾸고 그 구역만 기본값"
+    },
+    {
+      "id": "NFR8.2",
+      "status": "OK",
+      "target": "reliability-design.md: 시간대 있는 ISO 8601만, UTC 보관, Intl 표시"
+    },
+    {
+      "id": "NFR10.4",
+      "status": "OK",
+      "target": "reliability-design.md: 구역 파일 없으면 데모, 실제 모드 + 출처 0이면 처음 켤 때 안내"
+    },
+    {
+      "id": "NFR11.2",
+      "status": "OK",
+      "target": "reliability-design.md: record-reader 안에만, U1 ESLint 경계"
+    }
+  ]
+}

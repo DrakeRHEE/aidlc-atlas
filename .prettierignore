@@ -1,0 +1,19 @@
+# Build and test output
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+
+# AI-DLC framework and records (not hand-formatted application code)
+.claude/
+aidlc/
+aidlc.settings.json
+aidlc.settings.local.json
+.mcp.json
+
+# Demo records keep the exact AI-DLC on-disk format
+demo/
+tests/u4-decisions-time/fixtures/real-shape/
+tests/u5-cost/fixtures/real-shape/

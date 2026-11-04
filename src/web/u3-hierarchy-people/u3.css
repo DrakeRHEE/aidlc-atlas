@@ -1,0 +1,4 @@
+/* U3 top-bar search: a fixed width so the dark top bar keeps its layout. */
+.u3-search {
+  width: 320px;
+}

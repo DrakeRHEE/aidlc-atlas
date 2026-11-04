@@ -1,0 +1,236 @@
+{
+  "stage": "nfr-design",
+  "unit": "u5-cost",
+  "upstream_ids": [
+    "NFR1.1",
+    "NFR1.44",
+    "NFR1.10",
+    "NFR1.16",
+    "NFR1.45",
+    "NFR6.45",
+    "NFR1.46",
+    "NFR1.47",
+    "NFR1.48",
+    "NFR2.1",
+    "NFR2.28",
+    "NFR5.1",
+    "NFR5.6",
+    "NFR2.29",
+    "NFR2.30",
+    "NFR2.31",
+    "NFR5.7",
+    "NFR2.16",
+    "NFR1.19",
+    "NFR1.30",
+    "NFR1.33",
+    "NFR1.41",
+    "NFR1.49",
+    "NFR1.50",
+    "NFR1.51",
+    "NFR6.41",
+    "NFR6.42",
+    "NFR6.47",
+    "NFR6.43",
+    "NFR6.44",
+    "NFR8.5",
+    "NFR10.7",
+    "NFR10.5",
+    "NFR11.7",
+    "NFR9.12",
+    "NFR7.12",
+    "NFR7.13",
+    "NFR6.46"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.1",
+      "status": "N/A",
+      "target": "앞 단위(U1~U4) 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR1.44",
+      "status": "N/A",
+      "target": "앞 단위(U1~U4) 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR1.10",
+      "status": "N/A",
+      "target": "앞 단위(U1~U4) 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR1.16",
+      "status": "N/A",
+      "target": "앞 단위(U1~U4) 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR1.45",
+      "status": "OK",
+      "target": "performance-design.md: 묶음 캐시 + 요청 때 정수 덧셈, 시간대별 날짜 한 번"
+    },
+    {
+      "id": "NFR6.45",
+      "status": "OK",
+      "target": "observability-design.md: cost-built/cost-slow 줄"
+    },
+    {
+      "id": "NFR1.46",
+      "status": "OK",
+      "target": "performance-design.md: byIntent Map 조회 + 미리 계산한 전체 합"
+    },
+    {
+      "id": "NFR1.47",
+      "status": "OK",
+      "target": "performance-design.md: 요청 하나로 화면 전체, 범위 목록 한 번"
+    },
+    {
+      "id": "NFR1.48",
+      "status": "OK",
+      "target": "performance-design.md: 자리별 따로 불러오기(AbortController), 목록 키 모아 한 번"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "N/A",
+      "target": "앞 단위(U1~U4) 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR2.28",
+      "status": "N/A",
+      "target": "앞 단위(U1~U4) 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "N/A",
+      "target": "앞 단위(U1~U4) 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR5.6",
+      "status": "N/A",
+      "target": "앞 단위(U1~U4) 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR2.29",
+      "status": "OK",
+      "target": "security-design.md: Fastify 스키마 + 라우트 확인, 400 details.fields만, 404 key 없음"
+    },
+    {
+      "id": "NFR2.30",
+      "status": "OK",
+      "target": "security-design.md: JSX 글자, 막대 너비 숫자만, URLSearchParams·encodeURIComponent, 고정 오류 문구"
+    },
+    {
+      "id": "NFR2.31",
+      "status": "OK",
+      "target": "security-design.md + observability-design.md: 수와 시간만 로그"
+    },
+    {
+      "id": "NFR5.7",
+      "status": "OK",
+      "target": "security-design.md: 순수 함수 + ESLint 파일·네트워크 import·전역 금지, GET만"
+    },
+    {
+      "id": "NFR2.16",
+      "status": "N/A",
+      "target": "앞 단위(U1~U4) 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR1.19",
+      "status": "N/A",
+      "target": "앞 단위(U1~U4) 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR1.30",
+      "status": "N/A",
+      "target": "앞 단위(U1~U4) 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR1.33",
+      "status": "N/A",
+      "target": "앞 단위(U1~U4) 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR1.41",
+      "status": "N/A",
+      "target": "앞 단위(U1~U4) 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR1.49",
+      "status": "OK",
+      "target": "scalability-design.md: 한 번 훑기, 응답 크기 고정, 시드 고정 합성 스냅샷"
+    },
+    {
+      "id": "NFR1.50",
+      "status": "OK",
+      "target": "scalability-design.md: 작은 얼린 객체, 이름 글자 짧음"
+    },
+    {
+      "id": "NFR1.51",
+      "status": "OK",
+      "target": "scalability-design.md: snapshotId 한 칸, WeakRef 시험"
+    },
+    {
+      "id": "NFR6.41",
+      "status": "OK",
+      "target": "reliability-design.md: 던지지 않는 해석 함수 + 인텐트별 try"
+    },
+    {
+      "id": "NFR6.42",
+      "status": "OK",
+      "target": "reliability-design.md: addCents + 성질 시험 500조"
+    },
+    {
+      "id": "NFR6.47",
+      "status": "OK",
+      "target": "reliability-design.md: 정수부 8자리 상한 + Number.isSafeInteger"
+    },
+    {
+      "id": "NFR6.43",
+      "status": "OK",
+      "target": "reliability-design.md + logical-components.md: snapshotId 열쇠, 소속은 요청 때 C11, 스냅샷 맞추기 반복"
+    },
+    {
+      "id": "NFR6.44",
+      "status": "OK",
+      "target": "reliability-design.md: tests/u5-cost/fixtures/real-shape/ 지어낸 조각 + 확인 시험"
+    },
+    {
+      "id": "NFR8.5",
+      "status": "OK",
+      "target": "reliability-design.md: createPeriod({ timeZone, now }) 주입, meta.timeZone"
+    },
+    {
+      "id": "NFR10.7",
+      "status": "OK",
+      "target": "reliability-design.md: hasCostEver·includedIntentCount·status로 빈 상태"
+    },
+    {
+      "id": "NFR10.5",
+      "status": "N/A",
+      "target": "앞 단위(U1~U4) 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR11.7",
+      "status": "OK",
+      "target": "logical-components.md 경계 규칙 + reliability-design.md: ESLint, costSummary 입구"
+    },
+    {
+      "id": "NFR9.12",
+      "status": "OK",
+      "target": "reliability-design.md: vitest include + ledger 95% 임계값"
+    },
+    {
+      "id": "NFR7.12",
+      "status": "OK",
+      "target": "reliability-design.md: Table + 장식 막대 + 글자, 토큰 명암비 시험, Link 이동"
+    },
+    {
+      "id": "NFR7.13",
+      "status": "OK",
+      "target": "reliability-design.md: messages ko·en, 키 같음 시험"
+    },
+    {
+      "id": "NFR6.46",
+      "status": "OK",
+      "target": "observability-design.md: 인텐트별 수를 범위로 더해 meta, 화면 각주"
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "stage": "nfr-design",
+  "unit": "u7-demo",
+  "upstream_ids": [
+    "NFR1.60",
+    "NFR1.61",
+    "NFR1.62",
+    "NFR6.57",
+    "NFR6.58",
+    "NFR6.59",
+    "NFR6.60",
+    "NFR6.61",
+    "NFR8.7",
+    "NFR10.9",
+    "NFR7.16",
+    "NFR7.17",
+    "NFR6.62",
+    "NFR9.14",
+    "NFR11.9",
+    "NFR4.5",
+    "NFR2.37",
+    "NFR2.38",
+    "NFR2.39",
+    "NFR2.40",
+    "NFR5.9"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.60",
+      "status": "OK",
+      "target": "performance-design.md: navigate + rAF/MutationObserver 3초·해제"
+    },
+    {
+      "id": "NFR1.61",
+      "status": "OK",
+      "target": "performance-design.md: 설정 메모리·snapshotId 캐시"
+    },
+    {
+      "id": "NFR1.62",
+      "status": "OK",
+      "target": "performance-design.md: 닫힌 패널에선 샘플 모드 안내 줄용 /demo/featured 한 번(dataVersion마다, GuideProvider에 보관)뿐, 실제 모드 0"
+    },
+    {
+      "id": "NFR6.57",
+      "status": "OK",
+      "target": "performance-design.md: statusMeta.dataMode 전환 끝 한 번"
+    },
+    {
+      "id": "NFR6.58",
+      "status": "OK",
+      "target": "performance-design.md: 느슨한 읽기·key 대조·자동 고르기"
+    },
+    {
+      "id": "NFR6.59",
+      "status": "OK",
+      "target": "performance-design.md: DEMO_INTENTS + demo:audit:check"
+    },
+    {
+      "id": "NFR6.60",
+      "status": "OK",
+      "target": "performance-design.md: 가짜 origin 임시 앱 루트 서버 시험"
+    },
+    {
+      "id": "NFR6.61",
+      "status": "OK",
+      "target": "performance-design.md: 기대값만 고침"
+    },
+    {
+      "id": "NFR8.7",
+      "status": "OK",
+      "target": "performance-design.md: Date.parse UTC"
+    },
+    {
+      "id": "NFR10.9",
+      "status": "OK",
+      "target": "performance-design.md: info Alert"
+    },
+    {
+      "id": "NFR7.16",
+      "status": "OK",
+      "target": "performance-design.md: 제목 포커스, Esc 규칙, LiveRegion, Select, axe"
+    },
+    {
+      "id": "NFR7.17",
+      "status": "OK",
+      "target": "performance-design.md: messages ko·en"
+    },
+    {
+      "id": "NFR6.62",
+      "status": "OK",
+      "target": "performance-design.md: demo-featured 로그"
+    },
+    {
+      "id": "NFR9.14",
+      "status": "OK",
+      "target": "performance-design.md: include, 경로 기준 없음"
+    },
+    {
+      "id": "NFR11.9",
+      "status": "OK",
+      "target": "performance-design.md + logical-components.md: scenes.ts 하나 + 끝-끝"
+    },
+    {
+      "id": "NFR4.5",
+      "status": "OK",
+      "target": "security-design.md: demo-data 시험 범위 demo/ 전체 + 이름 허용 목록"
+    },
+    {
+      "id": "NFR2.37",
+      "status": "OK",
+      "target": "security-design.md: demo:self 조건부 안내·배지"
+    },
+    {
+      "id": "NFR2.38",
+      "status": "OK",
+      "target": "security-design.md: messages 상수, encodeURIComponent"
+    },
+    {
+      "id": "NFR2.39",
+      "status": "OK",
+      "target": "security-design.md: 알려진 id만, 서버 요청 없음"
+    },
+    {
+      "id": "NFR2.40",
+      "status": "OK",
+      "target": "security-design.md: key만 응답"
+    },
+    {
+      "id": "NFR5.9",
+      "status": "OK",
+      "target": "security-design.md: GET 하나 + ESLint"
+    }
+  ]
+}

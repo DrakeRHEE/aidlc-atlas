@@ -1,0 +1,235 @@
+// Start-up (W6, extending U1 W1): config -> app data folder (checked before it is created)
+// -> section files -> start-up read without network -> bind 127.0.0.1 -> post-startup read
+// with Git sync (only when Git hosting sources are active) -> automatic re-reads.
+// The first snapshot is complete before the server accepts requests (BR4.5).
+// Run directly with `npm run serve` (dist/server/main.js) or `npm run dev` (this file).
+import { realpathSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import type { FastifyInstance } from 'fastify';
+import type { Logger } from 'pino';
+import {
+  openAppSettings,
+  prepareDataDir,
+  resolveDataDir,
+  type AppSettings,
+} from './app-settings/index.ts';
+import { BIND_HOST, loadConfig, portInUseMessage, type AppConfig } from './config.ts';
+import { createApp } from './http/app.ts';
+import { createLogger } from './log.ts';
+import type { ReadOptions, SourceInput } from './record-reader/index.ts';
+import { RereadManager } from './reread/manager.ts';
+import type { Snapshot } from './snapshot/index.ts';
+import { createGitSync } from './source-registry/git/sync.ts';
+import { APP_ROOT, listDemoSources } from './u1-walking-skeleton/demo-sources.ts';
+import { u1Routes } from './u1-walking-skeleton/routes.ts';
+import { u2Routes } from './u2-ingestion/routes.ts';
+import type { DirectoryQuery } from './u3-hierarchy-people/directory.ts';
+import { createU3 } from './u3-hierarchy-people/register.ts';
+import { createU4 } from './u4-decisions-time/register.ts';
+import { createU5 } from './u5-cost/register.ts';
+import { createU6 } from './u6-governance/register.ts';
+import { createU7 } from './u7-demo/register.ts';
+
+export interface StartOptions {
+  readonly env: NodeJS.ProcessEnv;
+  readonly logger: Logger;
+  readonly appRoot?: string;
+  /** Overrides the demo source list (tests). */
+  readonly sources?: readonly SourceInput[];
+  readonly readOptions?: Omit<ReadOptions, 'logger' | 'state' | 'signal'>;
+}
+
+export interface RunningServer {
+  readonly app: FastifyInstance;
+  readonly config: AppConfig;
+  /** The snapshot of the start-up read. */
+  readonly snapshot: Snapshot;
+  readonly manager: RereadManager;
+  readonly settings: AppSettings;
+  /** U3: the C11 door for later units. */
+  readonly directory: DirectoryQuery;
+  readonly dataDir: string;
+  readonly url: string;
+  close(): Promise<void>;
+}
+
+export type StartResult =
+  | { readonly ok: true; readonly server: RunningServer }
+  | { readonly ok: false; readonly exitCode: 1 };
+
+/** NFR6.3: one line per source, a totals line, then the address. */
+function logReadSummary(logger: Logger, snapshot: Snapshot, totalMs: number): void {
+  for (const s of snapshot.sources) {
+    const tail =
+      s.status === 'ok'
+        ? `spaces=${s.spaceCount} intents=${s.intentCount}`
+        : `reason=${s.failureReason ?? 'unknown'}`;
+    logger.info(
+      { sourceId: s.sourceId, status: s.status, ms: s.durationMs },
+      `source=${s.sourceId} status=${s.status} ${tail} ms=${s.durationMs}`,
+    );
+  }
+  logger.info(
+    {
+      workspaces: snapshot.workspaceCount,
+      spaces: snapshot.spaces.length,
+      intents: snapshot.intents.length,
+      issues: snapshot.issues.length,
+      ms: totalMs,
+    },
+    `workspaces=${snapshot.workspaceCount} spaces=${snapshot.spaces.length} ` +
+      `intents=${snapshot.intents.length} issues=${snapshot.issues.length} ms=${totalMs}`,
+  );
+}
+
+/** W6 steps 1-2: the app data folder and its section files; null when start-up must stop. */
+async function openData(env: NodeJS.ProcessEnv, appRoot: string, logger: Logger) {
+  const resolved = resolveDataDir({ env, platform: process.platform, home: homedir() });
+  const prepared = resolved.ok ? await prepareDataDir(resolved.path, appRoot, logger) : resolved;
+  if (!prepared.ok) {
+    logger.error(prepared.message);
+    return null;
+  }
+  const settings = await openAppSettings({ dataDir: prepared.path, logger, env });
+  return { dataDir: prepared.path, settings };
+}
+
+export async function startServer(options: StartOptions): Promise<StartResult> {
+  const { logger } = options;
+  const appRoot = options.appRoot ?? APP_ROOT;
+  const started = performance.now();
+  const loaded = loadConfig(options.env, appRoot);
+  if (!loaded.ok) {
+    logger.error(loaded.message);
+    return { ok: false, exitCode: 1 };
+  }
+  const { config } = loaded;
+  const data = await openData(options.env, appRoot, logger);
+  if (data === null) return { ok: false, exitCode: 1 };
+  const { dataDir, settings } = data;
+  const git = createGitSync({ dataDir, logger, env: options.env, maxBytes: config.gitMaxBytes });
+  await git.cleanupTemp();
+  const manager = new RereadManager({
+    settings,
+    demoSources: async () =>
+      options.sources ?? (await listDemoSources(appRoot, { includeSelf: config.includeSelf })),
+    git,
+    logger,
+    ...(options.readOptions ? { readOptions: options.readOptions } : {}),
+  });
+  manager.request('startup');
+  await manager.idle();
+  const snapshot = manager.get();
+  logReadSummary(logger, snapshot, Math.round(performance.now() - started));
+
+  const u3 = createU3({ store: manager, settings, appRoot, logger });
+  const u4 = createU4({ store: manager, directory: u3.directory, logger });
+  const u5 = createU5({ store: manager, directory: u3.directory, logger });
+  const app = await createApp({
+    port: config.port,
+    logger,
+    devMode: config.devMode,
+    webRoot: join(appRoot, 'dist', 'web'),
+    routes: [
+      {
+        plugin: u1Routes,
+        options: { store: manager, appVersion: config.appVersion, serveStatus: false },
+      },
+      { plugin: u2Routes, options: { manager, settings } },
+      u3.routes,
+      u4.routes,
+      u5.routes,
+      createU6({
+        store: manager,
+        settings,
+        directory: u3.directory,
+        logger,
+        env: options.env,
+        appRoot,
+      }).routes,
+      createU7({ store: manager, decisions: u4.runtime.index, cost: u5.ledger, logger, appRoot })
+        .routes,
+    ],
+  });
+  try {
+    await app.listen({ host: BIND_HOST, port: config.port });
+  } catch (err) {
+    manager.close();
+    const code = (err as { code?: unknown }).code;
+    if (code === 'EADDRINUSE') logger.error(portInUseMessage(config.port));
+    else
+      logger.error(
+        { err: { name: (err as Error).name, message: (err as Error).message } },
+        'server failed to start',
+      );
+    await app.close();
+    return { ok: false, exitCode: 1 };
+  }
+  const url = `http://${BIND_HOST}:${config.port}`;
+  logger.info(`AIDLC Atlas: ${url}`);
+  // BR11.1: Git hosting sources are synced only after binding, so a silent host never
+  // delays start-up (NFR6.10).
+  const s = settings.getSettings();
+  if (s.dataMode === 'real' && settings.listSources().some((r) => r.kind === 'git-hosting')) {
+    setImmediate(() => manager.request('post-startup'));
+  }
+  return {
+    ok: true,
+    server: {
+      app,
+      config,
+      snapshot,
+      manager,
+      settings,
+      directory: u3.directory,
+      dataDir,
+      url,
+      close: async () => {
+        manager.close();
+        await manager.idle();
+        await app.close();
+      },
+    },
+  };
+}
+
+/** Process entry: installs last-resort error handlers and shutdown signals. */
+async function runAsProcess(): Promise<void> {
+  const logger = createLogger({
+    level: process.env.ATLAS_LOG_LEVEL,
+    format: process.env.ATLAS_LOG_FORMAT,
+    isTTY: Boolean(process.stdout.isTTY),
+  });
+  process.on('unhandledRejection', (reason) => {
+    logger.error({ err: { message: String(reason) } }, 'unhandled promise rejection');
+  });
+  process.on('uncaughtException', (err) => {
+    logger.error({ err: { name: err.name, message: err.message } }, 'uncaught exception');
+    process.exit(1);
+  });
+  try {
+    const result = await startServer({ env: process.env, logger });
+    if (!result.ok) {
+      process.exitCode = result.exitCode;
+      return;
+    }
+    const shutdown = (): void => {
+      void result.server.close().finally(() => process.exit(0));
+    };
+    process.once('SIGINT', shutdown);
+    process.once('SIGTERM', shutdown);
+  } catch (err) {
+    logger.error(
+      { err: { name: (err as Error).name, message: (err as Error).message } },
+      'start-up failed',
+    );
+    process.exitCode = 1;
+  }
+}
+
+const entry = process.argv[1];
+if (entry !== undefined && import.meta.url === pathToFileURL(realpathSync(entry)).href) {
+  void runAsProcess();
+}

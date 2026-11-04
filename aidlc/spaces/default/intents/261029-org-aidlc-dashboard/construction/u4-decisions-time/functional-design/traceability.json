@@ -1,0 +1,319 @@
+{
+  "stage": "functional-design",
+  "unit": "u4-decisions-time",
+  "upstream_ids": [
+    "AC2.1.1",
+    "AC2.1.2",
+    "AC2.1.3",
+    "AC2.4.1",
+    "AC2.4.2",
+    "AC2.4.3",
+    "AC2.5.1",
+    "AC2.5.2",
+    "AC2.5.3",
+    "AC2.7.1",
+    "AC2.7.2",
+    "AC2.7.3",
+    "AC2.10.1",
+    "AC2.10.2",
+    "AC2.10.3",
+    "AC2.10.4",
+    "AC2.11.1",
+    "AC2.11.2",
+    "AC2.11.3",
+    "AC2.12.1",
+    "AC2.12.2",
+    "AC2.12.3",
+    "AC2.12.4",
+    "AC2.13.1",
+    "AC2.13.2",
+    "AC2.13.3",
+    "AC2.13.4",
+    "AC2.13.5",
+    "AC3.1.1",
+    "AC3.1.2",
+    "AC3.1.3",
+    "AC3.2.1",
+    "AC3.2.2",
+    "AC3.2.3"
+  ],
+  "coverage": [
+    {
+      "id": "AC2.1.1",
+      "status": "OK",
+      "target": "BR33.1, BR33.2, BR33.4"
+    },
+    {
+      "id": "AC2.1.2",
+      "status": "N/A",
+      "target": "delivered by u3-hierarchy-people (대시보드 3초)"
+    },
+    {
+      "id": "AC2.1.3",
+      "status": "N/A",
+      "target": "delivered by u3-hierarchy-people (카드 이동)"
+    },
+    {
+      "id": "AC2.4.1",
+      "status": "OK",
+      "target": "BR33.1, BR33.5"
+    },
+    {
+      "id": "AC2.4.2",
+      "status": "N/A",
+      "target": "delivered by u3-hierarchy-people (repos.json 묶음)"
+    },
+    {
+      "id": "AC2.4.3",
+      "status": "N/A",
+      "target": "delivered by u3-hierarchy-people (팀 하나면 요약)"
+    },
+    {
+      "id": "AC2.5.1",
+      "status": "OK",
+      "target": "BR33.1, BR33.3"
+    },
+    {
+      "id": "AC2.5.2",
+      "status": "N/A",
+      "target": "delivered by u3-hierarchy-people (같은 이름 팀)"
+    },
+    {
+      "id": "AC2.5.3",
+      "status": "N/A",
+      "target": "delivered by u3-hierarchy-people (빈 팀)"
+    },
+    {
+      "id": "AC2.7.1",
+      "status": "N/A",
+      "target": "delivered by u3-hierarchy-people (상단 검색)"
+    },
+    {
+      "id": "AC2.7.2",
+      "status": "OK",
+      "target": "BR33.5"
+    },
+    {
+      "id": "AC2.7.3",
+      "status": "N/A",
+      "target": "delivered by u3-hierarchy-people (세 번 안)"
+    },
+    {
+      "id": "AC2.10.1",
+      "status": "OK",
+      "target": "BR30.2, BR26.1, BR26.9"
+    },
+    {
+      "id": "AC2.10.2",
+      "status": "OK",
+      "target": "BR26.5, BR30.2"
+    },
+    {
+      "id": "AC2.10.3",
+      "status": "OK",
+      "target": "BR26.5, BR30.2"
+    },
+    {
+      "id": "AC2.10.4",
+      "status": "OK",
+      "target": "BR30.2"
+    },
+    {
+      "id": "AC2.11.1",
+      "status": "OK",
+      "target": "BR32.1"
+    },
+    {
+      "id": "AC2.11.2",
+      "status": "OK",
+      "target": "BR32.2, BR30.3"
+    },
+    {
+      "id": "AC2.11.3",
+      "status": "OK",
+      "target": "BR32.1"
+    },
+    {
+      "id": "AC2.12.1",
+      "status": "OK",
+      "target": "BR28.1, BR28.2, BR28.3"
+    },
+    {
+      "id": "AC2.12.2",
+      "status": "OK",
+      "target": "BR29.2"
+    },
+    {
+      "id": "AC2.12.3",
+      "status": "OK",
+      "target": "BR29.3"
+    },
+    {
+      "id": "AC2.12.4",
+      "status": "OK",
+      "target": "BR29.1"
+    },
+    {
+      "id": "AC2.13.1",
+      "status": "OK",
+      "target": "BR29.5"
+    },
+    {
+      "id": "AC2.13.2",
+      "status": "OK",
+      "target": "BR29.1"
+    },
+    {
+      "id": "AC2.13.3",
+      "status": "OK",
+      "target": "BR29.1"
+    },
+    {
+      "id": "AC2.13.4",
+      "status": "OK",
+      "target": "BR29.6"
+    },
+    {
+      "id": "AC2.13.5",
+      "status": "OK",
+      "target": "BR29.1"
+    },
+    {
+      "id": "AC3.1.1",
+      "status": "OK",
+      "target": "BR28.4, BR30.1"
+    },
+    {
+      "id": "AC3.1.2",
+      "status": "OK",
+      "target": "BR27.3, BR30.1"
+    },
+    {
+      "id": "AC3.1.3",
+      "status": "OK",
+      "target": "BR30.1"
+    },
+    {
+      "id": "AC3.2.1",
+      "status": "OK",
+      "target": "BR31.1, BR31.2, BR34.3"
+    },
+    {
+      "id": "AC3.2.2",
+      "status": "OK",
+      "target": "BR31.1"
+    },
+    {
+      "id": "AC3.2.3",
+      "status": "OK",
+      "target": "BR31.1"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "BR1.1",
+      "status": "N/A",
+      "target": "U1 규칙을 가리키는 참조 (u1-walking-skeleton rules.md)"
+    },
+    {
+      "id": "BR5.5",
+      "status": "N/A",
+      "target": "U1 규칙을 가리키는 참조 (u1-walking-skeleton rules.md)"
+    },
+    {
+      "id": "BR9.3",
+      "status": "N/A",
+      "target": "U2 규칙을 가리키는 참조 (u2-ingestion rules.md)"
+    },
+    {
+      "id": "BR9.4",
+      "status": "N/A",
+      "target": "U2 규칙을 가리키는 참조 (u2-ingestion rules.md)"
+    },
+    {
+      "id": "BR18.5",
+      "status": "N/A",
+      "target": "U3 규칙을 가리키는 참조 (u3-hierarchy-people rules.md)"
+    },
+    {
+      "id": "BR25.1",
+      "status": "N/A",
+      "target": "U3 규칙을 가리키는 참조 (u3-hierarchy-people rules.md)"
+    },
+    {
+      "id": "BR26.2",
+      "status": "N/A",
+      "target": "승인 화면 답 합치기 (Q1, 계약 리뷰 R-08)"
+    },
+    {
+      "id": "BR26.3",
+      "status": "N/A",
+      "target": "이벤트 단계·단위 정하기 (C14, Q2)"
+    },
+    {
+      "id": "BR26.4",
+      "status": "N/A",
+      "target": "선택지 분해 (계약 리뷰 R-09)"
+    },
+    {
+      "id": "BR26.6",
+      "status": "N/A",
+      "target": "결정자 U3 연결 (FR3, C11)"
+    },
+    {
+      "id": "BR26.7",
+      "status": "N/A",
+      "target": "시각순 합치기 (C5, C9)"
+    },
+    {
+      "id": "BR27.1",
+      "status": "N/A",
+      "target": "일반 단계 실행 (FR5.1)"
+    },
+    {
+      "id": "BR27.2",
+      "status": "N/A",
+      "target": "단계 × 단위 실행 (Q2)"
+    },
+    {
+      "id": "BR28.5",
+      "status": "N/A",
+      "target": "UTC·반올림 (C12)"
+    },
+    {
+      "id": "BR29.4",
+      "status": "N/A",
+      "target": "레인 색 (FR7.1)"
+    },
+    {
+      "id": "BR34.1",
+      "status": "N/A",
+      "target": "기록 읽기 넓히기 (C14, Q2)"
+    },
+    {
+      "id": "BR35.1",
+      "status": "N/A",
+      "target": "시간 규칙 공유 모듈 (C12, ADR-002)"
+    },
+    {
+      "id": "BR26.8",
+      "status": "N/A",
+      "target": "QUESTION_ANSWERED 단독 답 (Q1, R-08)"
+    },
+    {
+      "id": "BR26.9",
+      "status": "N/A",
+      "target": "지적 처리 두 형식 (FR6.1, AC2.10.1)"
+    },
+    {
+      "id": "BR34.2",
+      "status": "N/A",
+      "target": "상태 파일 Stage Progress (C9, C14)"
+    },
+    {
+      "id": "BR34.3",
+      "status": "N/A",
+      "target": "source-manifest writes 수 (AC3.2.1, C14)"
+    }
+  ]
+}

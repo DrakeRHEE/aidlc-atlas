@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>AIDLC Atlas — 화면 상세 시안 (mockups.md 보기용)</title>
+<style>
+  :root {
+    --nav-bg: #0f1b2a; --nav-fg: #d1d5db; --accent: #0972d3; --border: #d1d5db;
+    --bg: #f2f3f3; --card: #ffffff; --text: #16191f; --muted: #5f6b7a;
+    --ok: #037f0c; --warn: #8d6605; --err: #d91515;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Amazon Ember", "Noto Sans KR", system-ui, sans-serif; color: var(--text); background: var(--bg); font-size: 14px; }
+  a { color: var(--accent); }
+  .skip { position: absolute; left: -999px; } .skip:focus { left: 8px; top: 8px; background: #fff; padding: 6px; z-index: 10; }
+  header { background: var(--nav-bg); color: #fff; display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+  header .brand { font-weight: 700; font-size: 16px; margin-right: 12px; }
+  header input { flex: 1; max-width: 360px; padding: 6px 10px; border-radius: 6px; border: 1px solid #414d5c; background: #192534; color: #fff; }
+  header .spacer { flex: 1; }
+  .btn { border: 1px solid var(--accent); background: #fff; color: var(--accent); padding: 6px 14px; border-radius: 16px; font-weight: 700; cursor: pointer; font-size: 13px; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  header .btn { border-color: #8ea8c3; }
+  .toggle { color: #fff; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .layout { display: flex; min-height: calc(100vh - 52px); }
+  nav { width: 210px; background: #fff; border-right: 1px solid var(--border); padding: 12px 0; }
+  nav button { display: block; width: 100%; text-align: left; background: none; border: none; padding: 9px 20px; font-size: 14px; color: var(--text); cursor: pointer; border-left: 3px solid transparent; }
+  nav button[aria-current="page"] { border-left-color: var(--accent); color: var(--accent); font-weight: 700; background: #f0f6fd; }
+  main { flex: 1; padding: 16px 24px 40px; min-width: 0; }
+  .crumb { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  h1 { font-size: 22px; margin: 4px 0 14px; display: flex; align-items: center; gap: 12px; }
+  h1 .right { margin-left: auto; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .kpi .label { color: var(--muted); font-size: 12px; } .kpi .value { font-size: 22px; font-weight: 700; margin-top: 4px; } .kpi .sub { font-size: 11px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e9ebed; font-size: 13px; }
+  th { color: var(--muted); font-weight: 700; background: #fafafa; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; border: 1px solid; }
+  .pill.ok { color: var(--ok); border-color: var(--ok); } .pill.warn { color: var(--warn); border-color: var(--warn); } .pill.err { color: var(--err); border-color: var(--err); } .pill.na { color: var(--muted); border-color: var(--muted); }
+  .note { background: #f0f6fd; border: 1px solid #b5d6f4; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; }
+  .states { color: var(--muted); font-size: 12px; border-top: 1px dashed var(--border); padding-top: 8px; margin-top: 8px; }
+  .timeline { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+  .stage { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; min-width: 120px; background: #fafafa; }
+  .stage.done { border-color: var(--ok); } .stage.wait { border-color: var(--warn); } .stage .t { font-size: 12px; color: var(--muted); }
+  .feed li { list-style: none; border-bottom: 1px solid #e9ebed; padding: 8px 0; } .feed { padding: 0; margin: 0; }
+  .feed .time { color: var(--muted); width: 60px; display: inline-block; } .feed .kind { font-weight: 700; width: 90px; display: inline-block; }
+  details summary { cursor: pointer; } details .body { margin: 6px 0 0 150px; color: #333; font-size: 13px; }
+  .split { display: flex; gap: 16px; } .tree { width: 240px; } .tree ul { padding-left: 16px; margin: 4px 0; } .tree li { margin: 3px 0; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 12px; } .tabs span { padding: 6px 12px; } .tabs span.on { border-bottom: 3px solid var(--accent); font-weight: 700; }
+  .bar { height: 14px; background: var(--accent); border-radius: 3px; display: inline-block; vertical-align: middle; }
+  aside#demo { position: fixed; right: 16px; top: 68px; width: 340px; background: #fff; border: 2px solid var(--accent); border-radius: 12px; padding: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.18); display: none; }
+  aside#demo.open { display: block; }
+  aside#demo .act { font-weight: 700; color: var(--accent); } aside#demo .memo { background: #fafafa; border-radius: 6px; padding: 8px; margin: 8px 0; font-size: 13px; }
+  aside#demo .ctrl { display: flex; gap: 8px; justify-content: flex-end; }
+  .hl { outline: 3px solid #ff9900; outline-offset: 3px; border-radius: 8px; }
+  .meta { font-size: 12px; color: var(--muted); }
+  .wfnote { font-size: 12px; color: #8d6605; margin-bottom: 10px; }
+  /* Dark theme (Q3) */
+  body.dark { --bg: #0f141a; --card: #161d26; --text: #e9ebed; --muted: #a4b0bf; --border: #414d5c; --accent: #539fe5; --ok: #29ad32; --warn: #e0ca57; --err: #ff7a7a; }
+  body.dark nav { background: #161d26; }
+  body.dark nav button[aria-current="page"] { background: #1b2a3a; }
+  body.dark th { background: #1b232d; }
+  body.dark th, body.dark td, body.dark .feed li { border-bottom-color: #2c3642; }
+  body.dark .stage, body.dark aside#demo .memo { background: #1b232d; }
+  body.dark aside#demo { background: #161d26; }
+  body.dark .note { background: #13263a; border-color: #2d4f73; }
+  body.dark .btn { background: #161d26; }
+  body.dark .btn.primary { background: var(--accent); color: #0f141a; }
+  body.dark details .body { color: #d1d5db; }
+  body.dark svg text { fill: #d1d5db; }
+  body.dark svg rect[fill="#ffffff"] { fill: #161d26; } body.dark svg rect[fill="#f4f6f8"] { fill: #1b232d; }
+  .seg { display: inline-flex; border: 1px solid #8ea8c3; border-radius: 16px; overflow: hidden; }
+  .seg button { background: transparent; color: #fff; border: none; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #8ea8c3; color: #0f1b2a; font-weight: 700; }
+  .refresh { color: #d1d5db; font-size: 12px; display: flex; gap: 6px; align-items: center; }
+  .skeleton { background: linear-gradient(90deg, #e9ebed, #f4f6f8); border-radius: 8px; height: 64px; }
+  body.dark .skeleton { background: #232c37; }
+  .alert { border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; border: 1px solid; }
+  .alert.warn { border-color: var(--warn); } .alert.info { border-color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header>
+  <span class="brand">AIDLC Atlas</span>
+  <input aria-label="검색" placeholder="조직·팀·인텐트·사람 검색">
+  <span class="spacer"></span>
+  <span class="seg" role="group" aria-label="언어"><button type="button" aria-pressed="true">KO</button><button type="button" aria-pressed="false">EN</button></span>
+  <span class="seg" role="group" aria-label="테마"><button type="button" id="themeLight" aria-pressed="true">라이트</button><button type="button" id="themeDark" aria-pressed="false">다크</button></span>
+  <span class="refresh"><span id="lastRead">마지막 읽기 09:58</span><button class="btn" type="button" id="refreshBtn">다시 읽기</button></span>
+  <label class="toggle"><input type="checkbox" id="demoMode"> <span id="demoState">데이터: 실제</span></label>
+  <button class="btn primary" type="button" id="startDemo">▶ 시연 시작</button>
+</header>
+<div class="layout">
+  <nav aria-label="주 메뉴" id="nav"></nav>
+  <main id="main"></main>
+</div>
+<aside id="demo" aria-label="시연 가이드">
+  <div class="act" id="demoAct"></div>
+  <div id="demoScene"></div>
+  <div class="memo" id="demoMemo"></div>
+  <div class="ctrl">
+    <button class="btn" type="button" id="demoPrev">이전</button>
+    <button class="btn primary" type="button" id="demoNext">다음</button>
+    <button class="btn" type="button" id="demoClose">닫기</button>
+  </div>
+</aside>
+<script>
+// Sample data for the participant decision graph (S5-a). Times are minutes from 07:35.
+// Stage bands match the wireframes.md example: Intent 07:35-09:45, Feasibility 09:45-10:50, Scope 10:50-11:40, Mockups 11:40-.
+const gStages = [
+  { name: "Intent Capture", from: 0, to: 130 }, { name: "Feasibility", from: 130, to: 195 },
+  { name: "Scope", from: 195, to: 245 }, { name: "Rough Mockups", from: 245, to: 380 }
+];
+const gLanes = [
+  { who: "kim@", via: "git", color: "#0972d3" },
+  { who: "lee@", via: "매핑표", color: "#7d2fd0" },
+  { who: "park@", via: "git", color: "#037f0c" },
+  { who: "AI 리뷰어", via: "에이전트", color: "#7d8998" },
+  { who: "미확인", via: "매핑 필요", color: "#b0b7bf" }
+];
+// s start, w = approval-wait start (dotted from w to e), e decision; kind A/R/a/D/RV
+const gEvents = [
+  { l: 0, s: 5, w: 75, e: 130, k: "A", st: "Intent Capture", d: "승인 — 리뷰 지적 5건 위험 수락" },
+  { l: 1, s: 15, e: 50, k: "a", st: "Intent Capture", d: "Q3 성공 지표 답변" },
+  { l: 3, s: 115, e: 125, k: "RV", st: "Intent Capture", d: "리뷰: 준비됨, 지적 5건" },
+  { l: 0, s: 130, w: 170, e: 195, k: "A", st: "Feasibility", d: "승인 — 하니스별 비용 범위 확정" },
+  { l: 2, s: 135, e: 165, k: "a", st: "Feasibility", d: "Q5 조회 전용 경계: 플러그인 방식 제안" },
+  { l: 4, s: 140, e: 158, k: "a", st: "Feasibility", d: "Q6 사내 도구 형태 답변 (결정자 미확인)" },
+  { l: 0, s: 195, w: 227, e: 245, k: "A", st: "Scope", d: "승인 — Must C1~C10" },
+  { l: 1, s: 200, e: 222, k: "D", st: "Scope", d: "우선순위 조정: C12 Should로" },
+  { l: 3, s: 225, e: 232, k: "RV", st: "Scope", d: "리뷰: 준비됨" },
+  { l: 0, s: 250, w: 320, e: 345, k: "R", st: "Rough Mockups", d: "변경 요청 — 참여자별 의사결정 그래프 추가", link: 3 },
+  { l: 3, s: 355, e: 368, k: "RV", st: "Rough Mockups", d: "재검토: 변경 요청 반영 확인" }
+];
+const gKind = { A: "승인", R: "변경 요청", a: "답변", D: "리뷰 지적 처리", RV: "AI 리뷰" };
+function fmtTime(m) { const t = 7 * 60 + 35 + m; return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); }
+function hrs(m) { return (m / 60).toFixed(1) + "h"; }
+function waitOf(ev) { return ev.w !== undefined ? ev.e - ev.w : 0; }
+function lbl(ev) { const w = waitOf(ev); return "경과 " + hrs(ev.e - ev.s) + (w ? " (대기 " + hrs(w) + ")" : ""); }
+function decisionGraphSvg() {
+  const L = 110, px = 2.2, top = 46, lh = 44, W = L + 390 * px + 30, H = top + gLanes.length * lh + 26;
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="참여자별 의사결정 그래프" style="font-family:inherit">`;
+  gStages.forEach((st, i) => {
+    const x = L + st.from * px, w = (st.to - st.from) * px;
+    s += `<rect x="${x}" y="22" width="${w}" height="${H - 30}" fill="${i % 2 ? "#ffffff" : "#f4f6f8"}" stroke="#e9ebed"/>`;
+    s += `<text x="${x + 6}" y="16" font-size="12" font-weight="700" fill="#414d5c">${st.name}</text>`;
+    s += `<text x="${x + 2}" y="${H - 6}" font-size="10" fill="#7d8998">${fmtTime(st.from)}</text>`;
+  });
+  gLanes.forEach((ln, i) => {
+    const y = top + i * lh;
+    s += `<text x="8" y="${y + 4}" font-size="12" font-weight="700" fill="${ln.color}">${ln.who}</text>`;
+    s += `<text x="8" y="${y + 17}" font-size="10" fill="#7d8998">(${ln.via})</text>`;
+    s += `<line x1="${L}" y1="${y}" x2="${W - 20}" y2="${y}" stroke="${ln.color}" stroke-opacity=".18" stroke-width="2"/>`;
+  });
+  gEvents.forEach((ev, idx) => {
+    const ln = gLanes[ev.l], y = top + ev.l * lh, x1 = L + ev.s * px, x2 = L + ev.e * px;
+    if (ev.link !== undefined) {
+      const y2 = top + ev.link * lh;
+      s += `<path d="M${x2} ${y} C ${x2 + 20} ${y}, ${x2 + 10} ${y2}, ${x2 + 30} ${y2}" fill="none" stroke="${ln.color}" stroke-width="2" stroke-dasharray="4 3"/>`;
+    }
+    const xw = ev.w !== undefined ? L + ev.w * px : x2;
+    s += `<line x1="${x1}" y1="${y}" x2="${xw}" y2="${y}" stroke="${ln.color}" stroke-width="4" stroke-linecap="round"/>`;
+    if (xw < x2) s += `<line x1="${xw}" y1="${y}" x2="${x2}" y2="${y}" stroke="${ln.color}" stroke-width="3" stroke-dasharray="2 4" stroke-linecap="round"/>`;
+    s += `<circle cx="${x1}" cy="${y}" r="4" fill="#fff" stroke="${ln.color}" stroke-width="2"/>`;
+    if (ev.e - ev.s >= 25) s += `<text class="tlabel" x="${(x1 + x2) / 2}" y="${y - 9}" font-size="12" text-anchor="middle" fill="#414d5c">${lbl(ev)}</text>`;
+    const shape = ev.k === "RV" ? `<rect x="${x2 - 10}" y="${y - 10}" width="20" height="20" rx="4" fill="${ln.color}"/>`
+      : ev.k === "R" ? `<polygon points="${x2},${y - 12} ${x2 + 12},${y} ${x2},${y + 12} ${x2 - 12},${y}" fill="${ln.color}"/>`
+      : `<circle cx="${x2}" cy="${y}" r="11" fill="${ln.color}"/>`;
+    s += `<g class="gnode" tabindex="0" role="button" data-ev="${idx}" style="cursor:pointer" aria-label="${ln.who} ${ev.st} ${gKind[ev.k]} ${hrs(ev.e - ev.s)}">${shape}<text x="${x2}" y="${y + 4}" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">${ev.k}</text></g>`;
+  });
+  return s + `</svg><div class="meta">● 승인(A)·답변(a)·지적 처리(D) &nbsp; ◆ 변경 요청(R) &nbsp; ■ AI 리뷰(RV) &nbsp; ━ 참여 구간 &nbsp; ┈ 승인 대기 &nbsp; ╌ 변경 요청이 넘겨진 곳 &nbsp; · 시간은 경과 시간(작업 시간 추정 아님)</div>`;
+}
+function decisionGraphTable() {
+  return `<table><thead><tr><th>사람</th><th>단계</th><th>결정</th><th>결정 시각</th><th>경과 시간</th><th>대기 시간</th><th>내용</th></tr></thead><tbody>` +
+    gEvents.map(ev => `<tr><td>${gLanes[ev.l].who}</td><td>${ev.st}</td><td>${gKind[ev.k]}</td><td>${fmtTime(ev.e)}</td><td>${hrs(ev.e - ev.s)}</td><td>${waitOf(ev) ? hrs(waitOf(ev)) : "—"}</td><td>${ev.d}</td></tr>`).join("") + `</tbody></table>`;
+}
+function selectNode(g) {
+  const ev = gEvents[+g.dataset.ev], ln = gLanes[ev.l];
+  const extra = ev.l === 4 ? ` &nbsp; <a href="#" data-go="s10">매핑표에서 연결</a>` : "";
+  document.getElementById("graphSel").innerHTML = `<b style="color:${ln.color}">${ln.who}</b> <span class="meta">(${ln.via})</span> · ${ev.st} · <b>${gKind[ev.k]}</b> · ${fmtTime(ev.s)} → ${fmtTime(ev.e)} (<b>${lbl(ev)}</b>) · ${ev.d} &nbsp; <a href="#s5-feed">피드에서 열기</a>${extra}`;
+}
+document.addEventListener("click", e => { const g = e.target.closest(".gnode"); if (g) selectNode(g); });
+document.addEventListener("keydown", e => { const g = e.target.closest && e.target.closest(".gnode"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); selectNode(g); } });
+const screens = {
+  s1: { menu: "대시보드", crumb: "대시보드", html: `
+    <div class="wfnote">상세 시안 보기용입니다. 숫자·이름은 데모 예시입니다. 원본: mockups.md S1 · 상태 미리보기:
+      <select id="stateSel" aria-label="화면 상태 미리보기"><option value="ok">정상</option><option value="empty">비어 있음</option><option value="loading">읽는 중</option><option value="partial">일부 실패</option></select></div>
+    <div id="s1-state"></div>
+    <h1 id="s1-title">대시보드</h1>
+    <div class="kpis" id="s1-kpis">
+      <div class="kpi"><div class="label">조직</div><div class="value">3</div></div>
+      <div class="kpi"><div class="label">프로젝트</div><div class="value">7</div></div>
+      <div class="kpi"><div class="label">팀(스페이스)</div><div class="value">12</div></div>
+      <div class="kpi"><div class="label">인텐트</div><div class="value">48</div></div>
+      <div class="kpi"><div class="label">진행 중</div><div class="value">9</div></div>
+      <div class="kpi"><div class="label">경과 시간</div><div class="value">312h</div></div>
+      <div class="kpi"><div class="label">총 비용</div><div class="value">$1,240*</div><div class="sub"><a href="#" data-go="s7">* 추정치 · Claude Code 작업만 · 14건 제외</a></div></div>
+      <div class="kpi"><div class="label">의사결정</div><div class="value">870</div></div>
+    </div>
+    <div class="card" id="s1-versions"><h2>AI-DLC 버전 분포</h2>
+      <table><thead><tr><th>AI-DLC 버전</th><th>하니스</th><th>프로젝트 수</th></tr></thead><tbody>
+      <tr><td><a href="#" data-go="sp">2.11.2</a></td><td>Claude Code</td><td>4</td></tr>
+      <tr><td><a href="#" data-go="sp">2.10.4</a></td><td>Kiro</td><td>2</td></tr>
+      <tr><td><span class="pill err">? 확인 불가</span></td><td>—</td><td>1</td></tr>
+      </tbody></table><div class="meta" style="margin-top:6px">출처: 프로젝트 하니스 폴더의 버전 표식 파일(tools/data/aidlc-stamp.json)</div></div>
+    <div class="card"><h2>조직</h2>
+      <table><thead><tr><th>조직</th><th>프로젝트</th><th>팀</th><th>인텐트</th><th>진행 중</th><th>경과</th><th>비용*</th></tr></thead><tbody>
+      <tr><td><a href="#" data-go="s2">Platform</a></td><td>3</td><td>4</td><td>18</td><td>3</td><td>120h</td><td>$510</td></tr>
+      <tr><td><a href="#" data-go="s2">Commerce</a></td><td>3</td><td>5</td><td>21</td><td>4</td><td>140h</td><td>$600</td></tr>
+      <tr><td><a href="#" data-go="s2">Data</a></td><td>1</td><td>3</td><td>9</td><td>2</td><td>52h</td><td>$130</td></tr>
+      </tbody></table></div>
+    <div class="card"><h2>최근 의사결정 <a href="#" data-go="s6" style="font-size:13px;font-weight:400;margin-left:8px">모두 보기</a></h2>
+      <table><tbody>
+      <tr><td>2026-10-28</td><td><span class="pill ok">✓ 승인</span></td><td>Requirements Analysis</td><td>kim@ <span class="meta">(git)</span></td><td>aidlc-atlas / team-a</td></tr>
+      <tr><td>2026-10-28</td><td><span class="pill warn">↺ 변경 요청</span></td><td>Domain Design</td><td>lee@ <span class="meta">(매핑표)</span></td><td>aidlc-atlas / team-b</td></tr>
+      <tr><td>2026-10-27</td><td><span class="pill ok">✓ 승인</span></td><td>Scope Definition</td><td>park@ <span class="meta">(git)</span></td><td>platform-auth / team-c</td></tr>
+      </tbody></table></div>
+    <div class="states">상태: 비어 있음 → "아직 연결된 기록이 없습니다" + [설정으로] [데모 켜기] · 읽는 중 → 뼈대 표시 · 일부 실패 → "저장소 2곳을 읽지 못했습니다" 알림, 합계에 "일부" 표시</div>` },
+  s2: { menu: "조직", crumb: "조직 > Platform", html: `
+    <h1>Platform</h1>
+    <div class="split">
+      <div class="card tree" aria-label="조직 트리"><b>조직 → 프로젝트 → 팀</b>
+        <ul><li>▾ Platform<ul>
+          <li>▾ <a href="#" data-go="s2p">aidlc-atlas</a><ul><li><a href="#" data-go="s3">team-a</a></li><li>team-b</li></ul></li>
+          <li>▸ platform-auth</li><li>▸ platform-infra</li></ul></li>
+          <li>▸ Commerce</li><li>▸ Data</li><li>▸ 미분류 (1)</li></ul></div>
+      <div style="flex:1">
+        <div class="kpis"><div class="kpi"><div class="label">프로젝트</div><div class="value">3</div></div><div class="kpi"><div class="label">팀</div><div class="value">4</div></div><div class="kpi"><div class="label">인텐트</div><div class="value">18</div></div><div class="kpi"><div class="label">경과</div><div class="value">120h</div></div><div class="kpi"><div class="label">비용</div><div class="value">$510*</div><div class="sub"><a href="#" data-go="s7">* 추정치 · Claude Code만</a></div></div></div>
+        <div class="card"><h2>프로젝트</h2><table><thead><tr><th>프로젝트 (AI-DLC 워크스페이스)</th><th>저장소</th><th>팀</th><th>인텐트</th><th>진행 중</th><th>조직 매핑</th></tr></thead><tbody>
+          <tr><td><a href="#" data-go="s2p">aidlc-atlas</a></td><td>2</td><td>2</td><td>9</td><td>2</td><td>자동(저장소 위치)</td></tr>
+          <tr><td>platform-auth</td><td>1</td><td>1</td><td>5</td><td>1</td><td>관리자 지정</td></tr>
+          <tr><td>platform-infra</td><td>3</td><td>1</td><td>4</td><td>0</td><td>자동(저장소 위치)</td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+    <div class="states">조직에 매핑되지 않은 프로젝트는 "미분류"에 따로 보여 합계가 맞게 함. 트리는 화살표 키로 이동·펼치기.</div>` },
+  s2p: { menu: "프로젝트", crumb: "조직 > Platform > aidlc-atlas", html: `
+    <h1>aidlc-atlas <span class="pill na">프로젝트</span></h1>
+    <div class="meta" style="margin:-8px 0 8px">조직 Platform (자동: 저장소 위치) · 저장소 atlas-repo, atlas-ui · 하니스 Claude Code, Kiro</div>
+    <div style="margin:0 0 12px;display:flex;gap:8px"><span class="pill ok" title=".claude/tools/data/aidlc-stamp.json 기준">AI-DLC 2.11.2 · Claude Code</span><span class="pill warn" title=".kiro/tools/data/aidlc-stamp.json 기준 — 최신보다 낮음">AI-DLC 2.10.4 · Kiro</span></div>
+    <div class="kpis" id="s2p-kpis"><div class="kpi"><div class="label">팀</div><div class="value">2</div></div><div class="kpi"><div class="label">인텐트</div><div class="value">9</div></div><div class="kpi"><div class="label">진행 중</div><div class="value">2</div></div><div class="kpi"><div class="label">경과</div><div class="value">46h</div></div><div class="kpi"><div class="label">비용</div><div class="value">$190*</div><div class="sub"><a href="#" data-go="s7">* 추정치 · Claude Code만</a></div></div><div class="kpi"><div class="label">플러그인 켜짐</div><div class="value">1/3</div></div></div>
+    <div class="tabs"><span>인텐트</span><span class="on">팀</span><span>플러그인</span><span>사내 문서</span></div>
+    <div class="card"><table><thead><tr><th>팀(스페이스)</th><th>인텐트</th><th>진행 중</th><th>참여자</th><th>경과</th></tr></thead><tbody>
+      <tr><td><a href="#" data-go="s3">team-a</a></td><td>7</td><td>1</td><td>4</td><td>38h</td></tr>
+      <tr><td>team-b</td><td>2</td><td>1</td><td>2</td><td>8h</td></tr>
+    </tbody></table></div>
+    <div class="states">프로젝트 = AI-DLC 워크스페이스(aidlc/ 폴더가 있는 저장소 또는 repos.json으로 묶인 저장소 묶음). 플러그인은 프로젝트 단위로 켜짐. 업무 과제 단위 묶음은 이후 인텐트.</div>` },
+  s3: { menu: "프로젝트", crumb: "조직 > Platform > aidlc-atlas > team-a", html: `
+    <h1>team-a</h1>
+    <div class="meta" style="margin:-8px 0 12px">프로젝트 aidlc-atlas · 조직 Platform</div>
+    <div class="kpis"><div class="kpi"><div class="label">인텐트</div><div class="value">7</div><div class="sub">진행 1 · 완료 6</div></div><div class="kpi"><div class="label">참여자</div><div class="value">4</div></div><div class="kpi"><div class="label">경과</div><div class="value">38h</div></div><div class="kpi"><div class="label">비용</div><div class="value">$160*</div><div class="sub"><a href="#" data-go="s7">* 추정치 · Claude Code 작업만</a></div></div></div>
+    <div class="tabs"><span class="on">인텐트</span><span>참여자</span><span>사내 문서</span></div>
+    <div class="card"><table><thead><tr><th>인텐트</th><th>플랜</th><th>현재 단계</th><th>상태</th><th>시작</th><th>경과</th><th>비용*</th><th>참여자</th></tr></thead><tbody>
+      <tr><td><a href="#" data-go="s5">261029-org-aidlc-dashboard</a></td><td>mvp</td><td>Rough Mockups</td><td><span class="pill warn">◷ 진행 중</span></td><td>10-29</td><td>4.1h</td><td>$18.2</td><td>3</td></tr>
+      <tr><td>261015-billing-export</td><td>feature</td><td>—</td><td><span class="pill ok">✓ 완료</span></td><td>10-15</td><td>12.3h</td><td>$44.0</td><td>3</td></tr>
+      <tr><td>261002-login-bugfix</td><td>bugfix</td><td>—</td><td><span class="pill ok">✓ 완료</span></td><td>10-02</td><td>1.1h</td><td>정보 없음 <span class="meta">(Kiro)</span></td><td>1</td></tr>
+    </tbody></table></div>` },
+  s4: { menu: "인텐트", crumb: "인텐트", html: `
+    <h1>인텐트</h1>
+    <div class="card" style="display:flex;gap:10px;flex-wrap:wrap">필터: <span class="pill na">조직 ▾</span><span class="pill na">프로젝트 ▾</span><span class="pill na">팀 ▾</span><span class="pill na">상태 ▾</span><span class="pill na">플랜 ▾</span><span class="pill na">기간 ▾</span><span class="pill na">하니스 ▾</span><span class="pill na">AI-DLC 버전 ▾</span></div>
+    <div class="card"><table><thead><tr><th>인텐트</th><th>프로젝트 / 팀</th><th>AI-DLC 버전</th><th>현재 단계</th><th>진행률</th><th>경과</th><th>비용*</th><th>마지막 활동</th></tr></thead><tbody>
+      <tr><td><a href="#" data-go="s5">261029-org-aidlc-dashboard</a></td><td>aidlc-atlas / team-a</td><td>2.11.2 <span class="meta">(추정)</span></td><td>Rough Mockups</td><td>4/19</td><td>4.1h</td><td>$18.2</td><td>방금</td></tr>
+      <tr><td>261020-search-reindex</td><td>search / team-x</td><td>정보 없음 <span class="meta">(이력 없음)</span></td><td>Code Generation</td><td>11/14</td><td>9.0h</td><td>정보 없음 <span class="meta">(Codex)</span></td><td>2시간 전</td></tr>
+    </tbody></table><div class="meta" style="margin-top:8px">48개 중 1~20 · ‹ 1 2 3 ›</div></div>` },
+  sp: { menu: "프로젝트", crumb: "프로젝트", html: `
+    <h1>프로젝트</h1>
+    <div class="card"><table><thead><tr><th>프로젝트</th><th>조직</th><th>팀</th><th>인텐트</th><th>진행 중</th><th>경과</th><th>비용*</th><th>마지막 활동</th></tr></thead><tbody>
+      <tr><td><a href="#" data-go="s2p">aidlc-atlas</a></td><td>Platform</td><td>2</td><td>9</td><td>2</td><td>46h</td><td>$190</td><td>방금</td></tr>
+      <tr><td>platform-auth</td><td>Platform</td><td>1</td><td>5</td><td>1</td><td>40h</td><td>$170</td><td>어제</td></tr>
+      <tr><td>billing</td><td>Commerce</td><td>2</td><td>8</td><td>2</td><td>61h</td><td>$240</td><td>3시간 전</td></tr>
+    </tbody></table></div>` },
+  s5: { menu: "인텐트", crumb: "조직 > Platform > aidlc-atlas > team-a > 261029-org-aidlc-dashboard", html: `
+    <h1>261029-org-aidlc-dashboard <span class="pill na">mvp</span> <span class="pill warn">◷ 진행 중</span></h1>
+    <div class="meta" style="margin:-8px 0 12px">프로젝트 aidlc-atlas · 팀 team-a · 조직 Platform · 하니스 Claude Code · <span title="인텐트 시작 시각의 버전 표식 파일 값을 Git 이력에서 찾은 추정치">AI-DLC 2.11.2 (추정)</span></div>
+    <div class="card" id="s5-timeline"><h2>단계 타임라인</h2>
+      <div class="timeline">
+        <div class="stage done">✓ Intent Capture<div class="t">2.2h</div></div>
+        <div class="stage done">✓ Feasibility<div class="t">1.1h</div></div>
+        <div class="stage done">✓ Scope<div class="t">0.8h</div></div>
+        <div class="stage wait">◷ Mockups<div class="t">승인 대기 3일</div></div>
+        <div class="stage">○ Requirements<div class="t">—</div></div>
+        <div class="stage">○ …</div>
+      </div>
+      <div class="meta">✓ 완료 · ◷ 진행/승인 대기 · ○ 예정 — 단계를 누르면 아래 피드가 그 단계로 걸러짐</div></div>
+    <div class="card" id="s5-graph"><h2>참여자별 의사결정 그래프 <span class="meta" style="font-weight:400">필터: [단계 ▾] [사람 ▾] [시간 표시 ✓]</span></h2>
+      <div style="overflow-x:auto">${decisionGraphSvg()}</div>
+      <div id="graphSel" class="note" style="margin-top:8px">점을 누르면 사람·단계·결정·걸린 시간이 여기에 보입니다.</div>
+      <details><summary class="meta">표로 보기 (접근성용 같은 내용)</summary>${decisionGraphTable()}</details></div>
+    <div class="card" id="s5-artifacts"><h2>산출물 <span class="meta" style="font-weight:400">필터: [단계 ▾]</span></h2>
+      <table><thead><tr><th>단계</th><th>산출물</th><th></th></tr></thead><tbody>
+        <tr><td>Intent Capture</td><td>intent-statement.md</td><td><a href="#">열기</a></td></tr>
+        <tr><td>Intent Capture</td><td>stakeholder-map.md</td><td><a href="#">열기</a></td></tr>
+        <tr><td>Feasibility</td><td>feasibility-assessment.md · constraint-register.md · raid-log.md</td><td><a href="#">열기</a></td></tr>
+        <tr><td>Scope</td><td>scope-document.md · intent-backlog.md</td><td><a href="#">열기</a></td></tr>
+        <tr><td>Rough Mockups</td><td>wireframes.md · user-flow.md <span class="pill warn">◷ 승인 대기</span></td><td><a href="#">열기</a></td></tr>
+      </tbody></table><div class="meta" style="margin-top:6px">유닛 0 · 코드 변경 0 · 문서 9</div></div>
+    <div class="card" id="s5-summary"><b>요약</b> — 경과 4.1h (대기 1.6h) · 비용 $18.2* <span class="meta">(추정, Claude Code 작업만 · 모델별: opus $16.1 / sonnet $2.1)</span></div>
+    <div class="card" id="s5-feed"><h2>이벤트 피드 <span class="meta" style="font-weight:400">필터: [전체 ▾] [사람 ▾]</span></h2>
+      <ul class="feed">
+        <li><details id="s5-approve"><summary><span class="time">09:45</span><span class="kind">✓ 승인</span>Intent Capture — kim@ <span class="meta">(git)</span></summary><div class="body">사람의 답변: "Approve" · 리뷰 지적 5건 → 수락한 위험 5 · 산출물: intent-statement.md, stakeholder-map.md</div></details></li>
+        <li><details><summary><span class="time">09:40</span><span class="kind">🔍 리뷰</span>준비됨, 지적 5건 (Major 2)</summary><div class="body">R-01 성공 지표 목표치 없음 (Major) · R-02 조회 전용 경계 (Major) · …</div></details></li>
+        <li><details><summary><span class="time">08:50</span><span class="kind">💬 답변</span>Q12 MVP 경계: 범위 정의에서 우선순위로</summary><div class="body">원문: "1번으로 하되... 여기서 진행하지 못한 내용들을 다음 인텐트에서 진행할 수 있게끔 어딘가 내용을 남기고 싶어"</div></details></li>
+        <li><details><summary><span class="time">07:40</span><span class="kind">❓ 질문</span>Q1 해결하려는 핵심 문제 (선택지 4개)</summary><div class="body">선택지: 가시성 부족 / 책임 추적 부족 / 투입 대비 성과 / 표준·거버넌스</div></details></li>
+      </ul><button class="btn" type="button" style="margin-top:8px">더 보기</button></div>
+    <div class="states">결정자 옆 (git)/(매핑표)는 사람 연결 근거. 타 하니스 인텐트는 "이 하니스는 비용 정보를 남기지 않습니다". 읽지 못한 기록 줄은 별도 알림.</div>` },
+  s6: { menu: "의사결정", crumb: "의사결정", html: `
+    <h1>의사결정 찾기</h1>
+    <div class="card"><input aria-label="의사결정 검색" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px" placeholder="단어, 사람, 팀, 단계로 검색"><div style="margin-top:8px;display:flex;gap:8px"><span class="pill na">기간 ▾</span><span class="pill na">종류: 승인/변경 요청/답변/리뷰 처리 ▾</span></div></div>
+    <div class="card"><table><thead><tr><th>시각</th><th>종류</th><th>단계</th><th>인텐트</th><th>결정자</th><th>요약</th></tr></thead><tbody>
+      <tr><td>10-29 08:03</td><td><span class="pill ok">✓ 승인</span></td><td>Intent Capture</td><td><a href="#" data-go="s5">261029-org-aidlc-dashboard</a></td><td>kim@ <span class="meta">(git)</span></td><td>리뷰 지적 5건 위험 수락</td></tr>
+      <tr><td>10-28 15:20</td><td><span class="pill warn">↺ 변경 요청</span></td><td>Domain Design</td><td>261020-search-reindex</td><td>미확인 <a href="#" data-go="s10">매핑하기</a></td><td>"엔티티 소유권을 다시 나눠줘"</td></tr>
+    </tbody></table></div>` },
+  s7: { menu: "비용", crumb: "비용", html: `
+    <h1>비용</h1>
+    <div class="note">ⓘ 비용은 하니스 단가표로 계산한 추정치이며 Claude Code 작업만 포함합니다. 다른 하니스 작업 14건은 제외됨.</div>
+    <div class="kpis"><div class="kpi"><div class="label">이번 달</div><div class="value">$1,240</div><div class="sub">추정치</div></div><div class="kpi"><div class="label">인텐트당 평균</div><div class="value">$36</div></div></div>
+    <div class="card"><h2>모델별</h2>
+      <div>opus <span class="bar" style="width:240px"></span> $980 (79%)</div>
+      <div>sonnet <span class="bar" style="width:55px"></span> $230 (19%)</div>
+      <div>haiku <span class="bar" style="width:6px"></span> $30 (2%)</div></div>
+    <div class="card"><h2>인텐트별 순위</h2><table><tbody><tr><td>1</td><td>261015-billing-export</td><td>$44.0</td></tr><tr><td>2</td><td>261029-org-aidlc-dashboard</td><td>$18.2</td></tr></tbody></table></div>` },
+  s8: { menu: "플러그인", crumb: "플러그인", html: `
+    <h1>사내 도구·플러그인</h1>
+    <div class="tabs"><span>카탈로그</span><span class="on">적용 현황</span></div>
+    <div class="card" id="s8-matrix"><table><thead><tr><th>프로젝트 (저장소)</th><th>하니스</th><th>jira-sync</th><th>confluence-publish</th><th>figma-link</th></tr></thead><tbody>
+      <tr><td>aidlc-atlas (atlas-repo)</td><td>Claude Code</td><td><span class="pill ok">● 켜짐</span></td><td><span class="pill warn">◐ 설치됨·꺼짐</span></td><td><span class="pill na">○ 미적용</span></td></tr>
+      <tr><td>billing (billing-api)</td><td>Kiro</td><td><span class="pill ok">● 켜짐</span></td><td><span class="pill na">○ 미적용</span></td><td><span class="pill na">○ 미적용</span></td></tr>
+      <tr><td>search (search-svc)</td><td>Codex</td><td><span class="pill err">? 확인 불가</span></td><td><span class="pill err">? 확인 불가</span></td><td><span class="pill na">○ 미적용</span></td></tr>
+    </tbody></table></div>
+    <div class="states">카탈로그 탭: 사내 도구와 플러그인 등록·수정·삭제(삭제는 확인 대화상자). "스페이스에 적용" 버튼은 이번 범위 밖이라 없음.</div>` },
+  s9: { menu: "사내 문서", crumb: "사내 문서", html: `
+    <h1>참고한 사내 문서</h1>
+    <div class="card" id="s9-docs"><table><thead><tr><th>제목</th><th>종류</th><th>스페이스</th><th>연결된 인텐트</th><th>마지막 동기화</th></tr></thead><tbody>
+      <tr><td>결제 도메인 용어집</td><td>PDF</td><td>team-b</td><td>261015-billing-export</td><td>10-15</td></tr>
+      <tr><td>보안 아키텍처 가이드</td><td>Markdown</td><td>team-a</td><td>스페이스 전체</td><td>10-20</td></tr>
+    </tbody></table></div>
+    <div class="states">등록된 문서가 없으면 "이 스페이스에는 등록된 사내 문서가 없습니다".</div>` },
+  s10: { menu: "설정", crumb: "설정", html: `
+    <h1>설정</h1>
+    <div class="card"><h2>데이터 출처</h2><table><tbody>
+      <tr><td>로컬</td><td>~/workspace/aidlc-atlas</td><td><span class="pill ok">✓ 10분 전</span></td></tr>
+      <tr><td>Git</td><td>git.example.com/platform/*</td><td><span class="pill err">✕ 2곳 실패: 권한 없음</span></td></tr>
+    </tbody></table><button class="btn" type="button" style="margin-top:8px">+ 추가</button></div>
+    <div class="card"><h2>사람 매핑표</h2><table><thead><tr><th>기기·클론 ID</th><th>사람</th><th>근거</th></tr></thead><tbody>
+      <tr><td>842f57d10c7d-09802b48e168</td><td>kim@</td><td>git</td></tr><tr><td>a1b2c3-d4e5f6</td><td><input aria-label="사람 입력" placeholder="미확인 — 입력"></td><td>—</td></tr></tbody></table></div>
+    <div class="card"><h2>조직 매핑 · 데모 모드 · 언어</h2>자동 매핑 결과 목록과 관리자 수정 / 데모 모드 켜기·끄기(상단 스위치와 같은 값) / 기본 언어</div>` }
+};
+const order = ["s1","s2","sp","s4","s6","s7","s8","s9","s10"];
+const menuLabels = { s1:"대시보드", s2:"조직", sp:"프로젝트", s4:"인텐트", s6:"의사결정", s7:"비용", s8:"플러그인", s9:"사내 문서", s10:"설정" };
+const nav = document.getElementById("nav"), main = document.getElementById("main");
+order.forEach(id => { const b = document.createElement("button"); b.textContent = menuLabels[id]; b.dataset.go = id; nav.appendChild(b); });
+function show(id, hl) {
+  const s = screens[id];
+  main.innerHTML = `<div class="crumb">${s.crumb}</div>` + s.html;
+  nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", menuLabels[b.dataset.go] === s.menu ? "page" : "false"));
+  if (hl) { const el = document.getElementById(hl); if (el) { el.classList.add("hl"); if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({ block: "center" }); } }
+}
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); show(g.dataset.go); } });
+const scenes = [
+  { act: "1막 추적 (1/3)", scene: "조직 대시보드 요약", go: "s1", hl: "s1-kpis", memo: "조직 전체에서 AI-DLC로 진행 중인 일을 한눈에 봅니다." },
+  { act: "1막 추적 (2/3)", scene: "프로젝트 하나로 내려가기", go: "s2p", hl: "s2p-kpis", memo: "프로젝트(AI-DLC 워크스페이스)에 어떤 팀이 참여하고 어떤 인텐트가 있는지 봅니다." },
+  { act: "1막 추적 (3/3)", scene: "누가, 어느 단계에서, 무엇을 결정했나", go: "s5", hl: "s5-graph", memo: "참여자별 의사결정 그래프에서 사람마다 색이 다른 레인을 따라 결정 점을 짚고, 점을 눌러 근거를 보여줍니다." },
+  { act: "2막 성과 (1/3)", scene: "단계별·사람별 소요 시간", go: "s5", hl: "s5-timeline", memo: "단계마다 걸린 시간과 승인 대기, 그래프 선 위의 사람별 시간을 보여줍니다." },
+  { act: "2막 성과 (2/3)", scene: "비용 (모델·에이전트별)", go: "s7", memo: "Claude Code 작업의 추정 비용을 보여줍니다." },
+  { act: "2막 성과 (3/3)", scene: "산출물", go: "s5", hl: "s5-artifacts", memo: "단계마다 어떤 문서·유닛·코드가 나왔는지 산출물 영역에서 보여줍니다." },
+  { act: "3막 거버넌스 (1/2)", scene: "플러그인 적용 현황", go: "s8", hl: "s8-matrix", memo: "어느 프로젝트(저장소)에 사내 도구 플러그인이 켜져 있는지 보여줍니다." },
+  { act: "3막 거버넌스 (2/2)", scene: "참고한 사내 문서", go: "s9", hl: "s9-docs", memo: "인텐트가 참고한 사내 문서를 보여줍니다." }
+];
+let si = 0; const panel = document.getElementById("demo");
+function scene() { const s = scenes[si]; document.getElementById("demoAct").textContent = s.act; document.getElementById("demoScene").textContent = s.scene; document.getElementById("demoMemo").textContent = "발표 메모: " + s.memo; show(s.go, s.hl); }
+document.getElementById("startDemo").onclick = () => { si = 0; panel.classList.add("open"); scene(); };
+document.getElementById("demoNext").onclick = () => { if (si < scenes.length - 1) { si++; scene(); } };
+document.getElementById("demoPrev").onclick = () => { if (si > 0) { si--; scene(); } };
+document.getElementById("demoClose").onclick = () => { panel.classList.remove("open"); show("s1"); document.getElementById("startDemo").focus(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && panel.classList.contains("open")) document.getElementById("demoClose").click(); });
+let current = "s1";
+const _show = show;
+show = function (id, hl) { current = id; _show(id, hl); };
+document.getElementById("demoMode").addEventListener("change", e => {
+  document.getElementById("demoState").textContent = e.target.checked ? "데이터: 데모" : "데이터: 실제";
+  // Switching mode keeps the current screen (and demo scene) and only reloads its data.
+  if (panel.classList.contains("open")) scene(); else show(current);
+});
+// Theme switch (Q3)
+function setTheme(dark) {
+  document.body.classList.toggle("dark", dark);
+  document.getElementById("themeDark").setAttribute("aria-pressed", String(dark));
+  document.getElementById("themeLight").setAttribute("aria-pressed", String(!dark));
+}
+document.getElementById("themeDark").onclick = () => setTheme(true);
+document.getElementById("themeLight").onclick = () => setTheme(false);
+// Refresh control: busy guard (AC1.3.3)
+let reading = false;
+document.getElementById("refreshBtn").onclick = () => {
+  const lr = document.getElementById("lastRead");
+  if (reading) { lr.textContent = "이미 읽는 중"; return; }
+  reading = true; lr.textContent = "읽는 중…";
+  setTimeout(() => { reading = false; const d = new Date(); lr.textContent = "마지막 읽기 " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }, 1500);
+};
+// Dashboard state preview (empty / loading / partial)
+document.addEventListener("change", e => {
+  if (e.target.id !== "stateSel") return;
+  const v = e.target.value, box = document.getElementById("s1-state");
+  const kpis = document.getElementById("s1-kpis");
+  kpis.style.display = v === "empty" ? "none" : "";
+  box.innerHTML = v === "empty" ? `<div class="card" style="text-align:center;padding:40px"><h2>아직 연결된 기록이 없습니다</h2><p class="meta">설정에서 폴더나 저장소를 추가하거나 데모 데이터를 켜세요.</p><button class="btn" type="button" data-go="s10">설정으로</button> <button class="btn primary" type="button" onclick="document.getElementById('demoMode').click()">데모 켜기</button></div>`
+    : v === "loading" ? `<div class="kpis"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>`
+    : v === "partial" ? `<div class="alert warn" role="alert">⚠ 저장소 2곳을 읽지 못했습니다. 아래 합계는 읽은 부분만의 값입니다(일부). <a href="#" data-go="s10">자세히</a></div>`
+    : "";
+  if (v === "loading") kpis.style.display = "none";
+});
+show("s1");
+</script>
+</body>
+</html>

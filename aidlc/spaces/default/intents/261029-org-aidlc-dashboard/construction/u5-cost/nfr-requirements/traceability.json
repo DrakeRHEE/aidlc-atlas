@@ -1,0 +1,74 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u5-cost",
+  "upstream_ids": [
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4",
+    "NFR5",
+    "NFR6",
+    "NFR7",
+    "NFR8",
+    "NFR9",
+    "NFR10",
+    "NFR11"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1",
+      "status": "OK",
+      "target": "NFR1.45, NFR1.46, NFR1.47, NFR1.48, NFR1.49, NFR1.50, NFR1.51"
+    },
+    {
+      "id": "NFR2",
+      "status": "OK",
+      "target": "NFR2.29, NFR2.30, NFR2.31"
+    },
+    {
+      "id": "NFR3",
+      "status": "N/A",
+      "target": "U5는 관리 정보를 저장하지 않음 (요청 때 스냅샷에서 계산)"
+    },
+    {
+      "id": "NFR4",
+      "status": "N/A",
+      "target": "U5는 저장소에 데이터를 더하지 않음 — 시험 고정 입력은 지어낸 값(NFR6.44)"
+    },
+    {
+      "id": "NFR5",
+      "status": "OK",
+      "target": "NFR5.7"
+    },
+    {
+      "id": "NFR6",
+      "status": "OK",
+      "target": "NFR6.41, NFR6.42, NFR6.43, NFR6.44, NFR6.45, NFR6.46, NFR6.47"
+    },
+    {
+      "id": "NFR7",
+      "status": "OK",
+      "target": "NFR7.12, NFR7.13"
+    },
+    {
+      "id": "NFR8",
+      "status": "OK",
+      "target": "NFR8.5"
+    },
+    {
+      "id": "NFR9",
+      "status": "OK",
+      "target": "NFR9.12"
+    },
+    {
+      "id": "NFR10",
+      "status": "OK",
+      "target": "NFR10.7"
+    },
+    {
+      "id": "NFR11",
+      "status": "OK",
+      "target": "NFR11.7"
+    }
+  ]
+}

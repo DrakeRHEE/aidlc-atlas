@@ -1,0 +1,74 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u7-demo",
+  "upstream_ids": [
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4",
+    "NFR5",
+    "NFR6",
+    "NFR7",
+    "NFR8",
+    "NFR9",
+    "NFR10",
+    "NFR11"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1",
+      "status": "OK",
+      "target": "NFR1.60, NFR1.61, NFR1.62"
+    },
+    {
+      "id": "NFR2",
+      "status": "OK",
+      "target": "NFR2.37, NFR2.38, NFR2.39, NFR2.40"
+    },
+    {
+      "id": "NFR3",
+      "status": "N/A",
+      "target": "U7은 관리 정보를 저장하지 않음 (역할은 브라우저 localStorage)"
+    },
+    {
+      "id": "NFR4",
+      "status": "OK",
+      "target": "NFR4.5"
+    },
+    {
+      "id": "NFR5",
+      "status": "OK",
+      "target": "NFR5.9"
+    },
+    {
+      "id": "NFR6",
+      "status": "OK",
+      "target": "NFR6.57, NFR6.58, NFR6.59, NFR6.60, NFR6.61, NFR6.62"
+    },
+    {
+      "id": "NFR7",
+      "status": "OK",
+      "target": "NFR7.16, NFR7.17"
+    },
+    {
+      "id": "NFR8",
+      "status": "OK",
+      "target": "NFR8.7"
+    },
+    {
+      "id": "NFR9",
+      "status": "OK",
+      "target": "NFR9.14"
+    },
+    {
+      "id": "NFR10",
+      "status": "OK",
+      "target": "NFR10.9"
+    },
+    {
+      "id": "NFR11",
+      "status": "OK",
+      "target": "NFR11.9"
+    }
+  ]
+}

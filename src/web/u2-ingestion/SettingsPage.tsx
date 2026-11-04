@@ -1,0 +1,362 @@
+// Settings screen S8 (BR13.3, BR8.1-BR8.4, BR7.1, NFR1.17, NFR7.3): the source table (kind,
+// location, role, status, failure reason, last read, remove with confirmation), the add form
+// (field-level errors; values stay on failure, AC1.1.5) and the automatic read interval.
+import Alert from '@cloudscape-design/components/alert';
+import Box from '@cloudscape-design/components/box';
+import Button from '@cloudscape-design/components/button';
+import Container from '@cloudscape-design/components/container';
+import Form from '@cloudscape-design/components/form';
+import FormField from '@cloudscape-design/components/form-field';
+import Header from '@cloudscape-design/components/header';
+import Input from '@cloudscape-design/components/input';
+import Modal from '@cloudscape-design/components/modal';
+import Select from '@cloudscape-design/components/select';
+import SpaceBetween from '@cloudscape-design/components/space-between';
+import StatusIndicator from '@cloudscape-design/components/status-indicator';
+import Table from '@cloudscape-design/components/table';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  MAX_AUTO_INTERVAL_MINUTES,
+  MIN_AUTO_INTERVAL_MINUTES,
+  SOURCE_WARNING_THRESHOLD,
+  type RegisteredSourceKind,
+  type Source,
+} from '../../shared/contracts/index.ts';
+import { ApiClientError } from '../api/client.ts';
+import { useT, type Translate } from '../app-shell/messages.ts';
+import { ShellLayout } from '../app-shell/ShellLayout.tsx';
+import { useShell } from '../app-shell/shell-context.tsx';
+import { addSource, fetchSources, removeSource, saveSettings } from './api.ts';
+import { formatTime, setU2State, useU2State } from './store.ts';
+
+type FieldErrors = Partial<Record<'location' | 'tokenEnvVar', string>>;
+
+function statusCell(t: Translate, s: Source) {
+  if (s.status === 'ok' && s.failureReason) {
+    return (
+      <StatusIndicator type="warning">
+        {t('u2.settings.status.stale', {
+          reason: s.failureMessage ?? t(`u1.shell.partial.reason.${s.failureReason}`),
+        })}
+      </StatusIndicator>
+    );
+  }
+  const type = s.status === 'ok' ? 'success' : s.status === 'failed' ? 'error' : 'pending';
+  return <StatusIndicator type={type}>{t(`u2.settings.status.${s.status}`)}</StatusIndicator>;
+}
+
+function SourceTable(props: { sources: readonly Source[]; onRemove: (s: Source) => void }) {
+  const t = useT();
+  const { lang } = useShell();
+  const dash = t('u1.dash');
+  return (
+    <div data-testid="settings-source-table">
+      <Table
+        variant="embedded"
+        items={[...props.sources]}
+        trackBy="sourceId"
+        empty={<Box textAlign="center">{t('u2.settings.sources.empty')}</Box>}
+        columnDefinitions={[
+          {
+            id: 'kind',
+            header: t('u2.settings.col.kind'),
+            cell: (s) => t(`u2.settings.kind.${s.kind}`),
+          },
+          { id: 'location', header: t('u2.settings.col.location'), cell: (s) => s.location },
+          {
+            id: 'role',
+            header: t('u2.settings.col.role'),
+            cell: (s) => (s.role ? t(`u2.settings.role.${s.role}`) : dash),
+          },
+          { id: 'status', header: t('u2.settings.col.status'), cell: (s) => statusCell(t, s) },
+          {
+            id: 'reason',
+            header: t('u2.settings.col.reason'),
+            cell: (s) =>
+              s.status === 'failed' && s.failureReason
+                ? `${t(`u1.shell.partial.reason.${s.failureReason}`)}${s.failureMessage ? ` — ${s.failureMessage}` : ''}`
+                : dash,
+          },
+          {
+            id: 'lastRead',
+            header: t('u2.settings.col.lastRead'),
+            cell: (s) => formatTime(s.lastReadAt, lang) ?? dash,
+          },
+          {
+            id: 'actions',
+            header: t('u2.settings.col.actions'),
+            cell: (s) => (
+              <Button
+                variant="inline-link"
+                ariaLabel={`${t('u2.settings.remove')} ${s.location}`}
+                data-testid="settings-source-remove"
+                onClick={() => props.onRemove(s)}
+              >
+                {t('u2.settings.remove')}
+              </Button>
+            ),
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+function AddSourceForm(props: { onAdded: () => void }) {
+  const t = useT();
+  const { reportError } = useShell();
+  const [kind, setKind] = useState<RegisteredSourceKind>('local');
+  const [location, setLocation] = useState('');
+  const [tokenEnvVar, setTokenEnvVar] = useState('');
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [done, setDone] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const kindOptions = (['local', 'git-hosting'] as const).map((value) => ({
+    value,
+    label: t(`u2.settings.kind.${value}`),
+  }));
+
+  const submit = (): void => {
+    setBusy(true);
+    setDone(null);
+    addSource({
+      kind,
+      location,
+      ...(kind === 'git-hosting' && tokenEnvVar !== '' ? { tokenEnvVar } : {}),
+    })
+      .then(
+        (res) => {
+          setErrors({});
+          setDone(
+            res && res.data.status === 'not-read-yet'
+              ? t('u2.settings.add.done')
+              : t('u2.settings.add.exists'),
+          );
+          setLocation('');
+          setTokenEnvVar('');
+          props.onAdded();
+        },
+        (err: unknown) => {
+          if (err instanceof ApiClientError && err.code === 'INVALID_INPUT') {
+            const fields =
+              (err.details.fields as Array<{ field: string; reason: string }> | undefined) ?? [];
+            const next: FieldErrors = {};
+            for (const f of fields) {
+              const field =
+                f.field.replace(/^\//, '') === 'tokenEnvVar' ? 'tokenEnvVar' : 'location';
+              const key = `u2.settings.reason.${f.reason}`;
+              const text = t(key);
+              next[field] = text === key ? t('u2.settings.reason.unknown') : text;
+            }
+            setErrors(
+              Object.keys(next).length > 0 ? next : { location: t('u2.settings.reason.unknown') },
+            );
+          } else reportError(err);
+        },
+      )
+      .finally(() => setBusy(false));
+  };
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+      data-testid="settings-add-form"
+    >
+      <Form
+        actions={
+          <Button
+            variant="primary"
+            formAction="submit"
+            loading={busy}
+            data-testid="settings-add-submit"
+          >
+            {t('u2.settings.add.submit')}
+          </Button>
+        }
+      >
+        <SpaceBetween size="m">
+          <FormField label={t('u2.settings.add.kind')}>
+            <div data-testid="settings-add-kind">
+              <Select
+                selectedOption={kindOptions.find((o) => o.value === kind) ?? null}
+                options={kindOptions}
+                onChange={(e) => setKind(e.detail.selectedOption.value as RegisteredSourceKind)}
+              />
+            </div>
+          </FormField>
+          <FormField
+            label={t('u2.settings.add.location')}
+            description={t(
+              kind === 'local' ? 'u2.settings.add.location.local' : 'u2.settings.add.location.git',
+            )}
+            errorText={errors.location}
+          >
+            <Input
+              value={location}
+              onChange={(e) => setLocation(e.detail.value)}
+              data-testid="settings-add-location"
+            />
+          </FormField>
+          {kind === 'git-hosting' && (
+            <FormField
+              label={t('u2.settings.add.token')}
+              description={t('u2.settings.add.token.hint')}
+              errorText={errors.tokenEnvVar}
+            >
+              <Input
+                value={tokenEnvVar}
+                onChange={(e) => setTokenEnvVar(e.detail.value)}
+                data-testid="settings-add-token"
+              />
+            </FormField>
+          )}
+          {done && (
+            <Box data-testid="settings-add-done" color="text-status-success">
+              {done}
+            </Box>
+          )}
+        </SpaceBetween>
+      </Form>
+    </form>
+  );
+}
+
+function IntervalForm() {
+  const t = useT();
+  const { reportError, refreshStatus, status } = useShell();
+  const u2 = useU2State();
+  const saved = u2.settings?.autoIntervalMinutes ?? status?.autoIntervalMinutes ?? 5;
+  // The field shows the saved value until the person types (draft).
+  const [draft, setValue] = useState<string | null>(null);
+  const value = draft ?? String(saved);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const submit = (): void => {
+    const n = Number(value);
+    if (!Number.isInteger(n) || n < MIN_AUTO_INTERVAL_MINUTES || n > MAX_AUTO_INTERVAL_MINUTES) {
+      setMessage({ ok: false, text: t('u2.settings.interval.invalid') });
+      return;
+    }
+    saveSettings({ autoIntervalMinutes: n }).then(
+      (res) => {
+        if (res) setU2State({ settings: res.data });
+        setMessage({ ok: true, text: t('u2.settings.interval.saved') });
+        refreshStatus();
+      },
+      (err: unknown) => {
+        if (err instanceof ApiClientError && err.code === 'INVALID_INPUT') {
+          setMessage({ ok: false, text: t('u2.settings.interval.invalid') });
+        } else reportError(err);
+      },
+    );
+  };
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+      data-testid="settings-interval-form"
+    >
+      <SpaceBetween size="s" direction="horizontal">
+        <FormField
+          label={t('u2.settings.interval.label')}
+          errorText={message && !message.ok ? message.text : undefined}
+        >
+          <Input
+            type="number"
+            inputMode="numeric"
+            value={value}
+            onChange={(e) => setValue(e.detail.value)}
+            data-testid="settings-interval-input"
+          />
+        </FormField>
+        <Box padding={{ top: 'xl' }}>
+          <Button formAction="submit" data-testid="settings-interval-save">
+            {t('u2.settings.interval.save')}
+          </Button>
+        </Box>
+      </SpaceBetween>
+      {message?.ok && (
+        <Box color="text-status-success" data-testid="settings-interval-saved">
+          {message.text}
+        </Box>
+      )}
+    </form>
+  );
+}
+
+export function SettingsPage() {
+  const t = useT();
+  const { reportError, dataVersion } = useShell();
+  const u2 = useU2State();
+  const [pending, setPending] = useState<Source | null>(null);
+  const reload = useCallback(() => {
+    fetchSources().then(
+      (res) => setU2State({ sources: res.data }),
+      (err: unknown) => reportError(err),
+    );
+  }, [reportError]);
+  useEffect(reload, [reload, dataVersion]);
+  const sources = u2.sources ?? [];
+
+  return (
+    <ShellLayout breadcrumbs={[{ text: t('u2.settings.title'), href: '/settings' }]}>
+      <SpaceBetween size="l">
+        <Header variant="h1">{t('u2.settings.title')}</Header>
+        <Container header={<Header variant="h2">{t('u2.settings.sources.title')}</Header>}>
+          <SpaceBetween size="m">
+            {sources.length > SOURCE_WARNING_THRESHOLD && (
+              <Alert type="warning" data-testid="settings-too-many">
+                {t('u2.settings.sources.tooMany')}
+              </Alert>
+            )}
+            <SourceTable sources={sources} onRemove={setPending} />
+          </SpaceBetween>
+        </Container>
+        <Container header={<Header variant="h2">{t('u2.settings.add.title')}</Header>}>
+          <AddSourceForm onAdded={reload} />
+        </Container>
+        <Container header={<Header variant="h2">{t('u2.settings.interval.title')}</Header>}>
+          <IntervalForm />
+        </Container>
+      </SpaceBetween>
+      <Modal
+        visible={pending !== null}
+        onDismiss={() => setPending(null)}
+        header={t('u2.settings.remove.confirmTitle')}
+        footer={
+          <Box float="right">
+            <SpaceBetween size="xs" direction="horizontal">
+              <Button
+                variant="link"
+                onClick={() => setPending(null)}
+                data-testid="settings-remove-cancel"
+              >
+                {t('u2.settings.remove.cancel')}
+              </Button>
+              <Button
+                variant="primary"
+                data-testid="settings-remove-confirm"
+                onClick={() => {
+                  const target = pending;
+                  setPending(null);
+                  if (target)
+                    removeSource(target.sourceId).then(reload, (err: unknown) => reportError(err));
+                }}
+              >
+                {t('u2.settings.remove')}
+              </Button>
+            </SpaceBetween>
+          </Box>
+        }
+      >
+        <span data-testid="settings-remove-body">
+          {pending ? t('u2.settings.remove.confirmBody', { location: pending.location }) : null}
+        </span>
+      </Modal>
+    </ShellLayout>
+  );
+}

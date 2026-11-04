@@ -1,0 +1,6 @@
+{
+  "enabledPlugins": {
+    "jira-sync@demo-market": true,
+    "figma-handoff@demo-market": false
+  }
+}
