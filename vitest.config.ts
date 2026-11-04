@@ -15,6 +15,36 @@ import react from '@vitejs/plugin-react';
 //   web    - U1 and U2 screen tests (jsdom + React Testing Library)
 const SERVER_ENV = { ATLAS_DEMO_SELF: 'off' };
 
+// Per-path line coverage targets and the unit that owns each one.
+const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owner: string]> = [
+  // U4 path target (NFR9.10, ADR-002): the shared time rules.
+  ['src/shared/time-rules/**', 'u4-decisions-time'],
+  // U5 path target (NFR9.12): the cost ledger (money arithmetic).
+  ['src/server/u5-cost/ledger/**', 'u5-cost'],
+  // U6 path target (NFR9.13): the plugin status, version and document rules.
+  ['src/server/u6-governance/rules/**', 'u6-governance'],
+  // U8 path targets (NFR9.15): the report numbers and the export file formats.
+  ['src/server/u8-reports-analytics/calc/**', 'u8-reports-analytics'],
+  ['src/web/u8-reports-analytics/export/{csv,markdown,escape,pages}.ts', 'u8-reports-analytics'],
+];
+
+/**
+ * Every path target applies to a full run. A unit-scoped run (`vitest run tests/<unit>`)
+ * checks only the targets that unit owns: another unit's path is not exercised by these tests,
+ * so its figure there says nothing (Build and Test, per-unit evidence). No value is lowered.
+ */
+function pathTargets(): Record<string, { lines: number }> {
+  const scoped = new Set(
+    process.argv.flatMap((arg) => /^tests\/(u\d-[a-z-]+)/.exec(arg)?.slice(1) ?? []),
+  );
+  return Object.fromEntries(
+    PATH_TARGETS.filter(([, owner]) => scoped.size === 0 || scoped.has(owner)).map(([glob]) => [
+      glob,
+      { lines: 95 },
+    ]),
+  );
+}
+
 export default defineConfig({
   test: {
     projects: [
@@ -104,18 +134,7 @@ export default defineConfig({
       exclude: ['src/web/u8-reports-analytics/export/render.ts'],
       reporter: ['text', 'html', 'json-summary'],
       reportsDirectory: 'coverage',
-      thresholds: {
-        lines: 80,
-        // U4 path target (NFR9.10, ADR-002): the shared time rules.
-        'src/shared/time-rules/**': { lines: 95 },
-        // U5 path target (NFR9.12): the cost ledger (money arithmetic).
-        'src/server/u5-cost/ledger/**': { lines: 95 },
-        // U6 path target (NFR9.13): the plugin status, version and document rules.
-        'src/server/u6-governance/rules/**': { lines: 95 },
-        // U8 path targets (NFR9.15): the report numbers and the export file formats.
-        'src/server/u8-reports-analytics/calc/**': { lines: 95 },
-        'src/web/u8-reports-analytics/export/{csv,markdown,escape,pages}.ts': { lines: 95 },
-      },
+      thresholds: { lines: 80, ...pathTargets() },
     },
   },
 });

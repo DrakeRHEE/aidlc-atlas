@@ -64,7 +64,7 @@
     { "path": "README.md" },
     { "path": "tests/u8-reports-analytics/fixtures/u8-setup.ts" },
     { "path": "tests/u8-reports-analytics/fixtures/synthetic.ts" },
-    { "path": "tests/u8-reports-analytics/server/time-rules.test.ts" },
+    { "path": "tests/u4-decisions-time/server/time-rules-period.test.ts" },
     { "path": "tests/u8-reports-analytics/server/period.test.ts" },
     { "path": "tests/u8-reports-analytics/server/summary.test.ts" },
     { "path": "tests/u8-reports-analytics/server/analytics.test.ts" },

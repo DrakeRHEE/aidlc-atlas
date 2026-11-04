@@ -1,6 +1,7 @@
 // C12 period functions added by U8 (BR68.4, BR62.3, NFR6.65): clipping a run and its waits to
 // [startMs, endMs), open runs and open waits up to now, skipped runs, the all-time equality with
-// intentTotal, and waitEntries keeping the recorded open state and closer.
+// intentTotal, and waitEntries keeping the recorded open state and closer. Kept with the U4
+// tests because U4 owns the time-rules module and its 95% path target (moved in Build and Test).
 import { describe, expect, it } from 'vitest';
 import {
   intentTotal,
@@ -10,8 +11,9 @@ import {
   runWaits,
   waitEntries,
 } from '../../../src/shared/time-rules/index.ts';
-import { at, run } from '../../u4-decisions-time/fixtures/time-inputs.ts';
-import { ms } from '../fixtures/u8-setup.ts';
+import { at, run } from '../fixtures/time-inputs.ts';
+
+const ms = (iso: string): number => Date.parse(iso);
 
 const ALL = [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY] as const;
 
