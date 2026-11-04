@@ -20,11 +20,11 @@ export interface AppConfig {
   readonly devMode: boolean;
   readonly appVersion: string;
   readonly appRoot: string;
-  /** U2: received-bytes limit per Git sync (ATLAS_GIT_MAX_BYTES, tests; default 150 MB). */
+  /** U2: received-bytes limit per Git sync (ATLAS_GIT_MAX_BYTES, tests; default 120 MB). */
   readonly gitMaxBytes: number;
 }
 
-export const DEFAULT_GIT_MAX_BYTES = 150 * 1024 * 1024;
+export const DEFAULT_GIT_MAX_BYTES = 120 * 1024 * 1024;
 
 /** ATLAS_GIT_MAX_BYTES: a positive integer; anything else means the default. */
 export function parseGitMaxBytes(value: string | undefined): number {
