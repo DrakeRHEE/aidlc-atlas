@@ -6,14 +6,16 @@
 // 3. Redirects are handled here (redirect: 'manual'): 307/308 resend the same method and body;
 //    301/302/303 are followed only for GET; at most 5; every target is checked as in 1.
 // 4. The response body is passed on chunk by chunk (no copy kept), counting bytes for the
-//    200 MB limit; a 30 s no-data timer restarts on headers and on every chunk.
+//    150 MB limit; a 30 s no-data timer restarts on headers and on every chunk.
 // TLS verification stays Node's default; nothing here can turn it off.
 import type { SourceFailureReason } from '../../../shared/contracts/index.ts';
 
 export const MAX_REQUEST_BODY = 1024 * 1024;
 export const MAX_REDIRECTS = 5;
 export const IDLE_TIMEOUT_MS = 30_000;
-export const DEFAULT_MAX_BYTES = 200 * 1024 * 1024;
+// 150 MB: isomorphic-git holds about 6x the received pack while syncing (measured on Linux
+// CI), so one sync stays under about 1 GB (NFR6.22, revised in the CI Pipeline stage).
+export const DEFAULT_MAX_BYTES = 150 * 1024 * 1024;
 
 export const SYNC_MESSAGES = {
   otherHost: '다른 호스트로 이동',

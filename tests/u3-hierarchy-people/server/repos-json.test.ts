@@ -19,6 +19,9 @@ import {
   writeFiles,
 } from '../../u1-walking-skeleton/server/helpers/workspace.ts';
 
+// Timing targets get the 2x GitHub Actions allowance (U3 performance-requirements.md, as U1).
+const ALLOW = process.env.CI ? 2 : 1;
+
 let tmp: string;
 beforeEach(() => {
   tmp = makeTmpDir('atlas-repos-');
@@ -161,12 +164,12 @@ describe('repos.json bundles', () => {
     const huge = `/*${'x'.repeat(5 * 1024 * 1024)}*/ { "repos": [] }`;
     const started = performance.now();
     const stripped = stripJsonComments(huge);
-    expect(performance.now() - started).toBeLessThan(100);
+    expect(performance.now() - started).toBeLessThan(100 * ALLOW);
     expect(JSON.parse(stripped ?? 'null')).toEqual({ repos: [] });
     expect(stripJsonComments(`/*${'x'.repeat(5 * 1024 * 1024)}`)).toBeNull();
     const fileStarted = performance.now();
     const { workspace, issues } = await readBundle({ 'repos.json': huge });
-    expect(performance.now() - fileStarted).toBeLessThan(1000);
+    expect(performance.now() - fileStarted).toBeLessThan(1000 * ALLOW);
     expect(workspace.repositories).toEqual([]);
     expect(reasons(issues)).toEqual(['unreadable-file']);
   });
