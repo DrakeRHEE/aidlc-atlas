@@ -23,6 +23,9 @@ import type { DirectoryQuery, PeopleView } from '../u3-hierarchy-people/director
 import { buildTimeline } from './timeline/build.ts';
 import type { Timeline, TimelineIntent, TimelineLogger } from './timeline/types.ts';
 
+// U8 (performance-design.md NFR1.63): the timeline type, for units that read IndexSlot.timeline().
+export type { Timeline } from './timeline/types.ts';
+
 const MAX_ATTEMPTS = 5;
 
 /** NFKC + lower case (BR32.1): search compares with includes on these texts only. */

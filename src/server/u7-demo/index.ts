@@ -13,6 +13,8 @@ import type { Snapshot, SnapshotStore } from '../snapshot/index.ts';
 import { chooseAuto, fromGuide, targetsOf, type DemoLogger, type GuideKeys } from './featured.ts';
 
 export { loadDemoGuide, type DemoLogger, type GuideKeys } from './featured.ts';
+// U8 (BR61.1): the sample reference period of the report screen.
+export { loadReportPeriod, type ReportPeriodDates } from './featured.ts';
 
 const MAX_ATTEMPTS = 5;
 

@@ -59,7 +59,7 @@ describe('demo mapping table', () => {
 
   it('links only clone ids that are demo audit file names', () => {
     const known = new Set(demoCloneIds());
-    expect(known.size).toBe(9);
+    expect(known.size).toBe(11);
     const linked = mapping().cloneLinks.map((l) => l.cloneId);
     expect(linked.filter((id) => !known.has(id))).toEqual([]);
     expect(new Set(linked).size).toBe(linked.length);

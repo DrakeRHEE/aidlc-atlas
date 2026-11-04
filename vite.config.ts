@@ -29,6 +29,9 @@ function markdownPackages(): ReadonlySet<string> {
 
 const MARKDOWN_PACKAGES = markdownPackages();
 
+/** U8 (NFR1.67): the export libraries of the `report-export` chunk. */
+const REPORT_EXPORT_PACKAGES: ReadonlySet<string> = new Set(['html-to-image', 'jspdf']);
+
 /** The package name of a module id inside node_modules, or null. */
 function packageOf(id: string): string | null {
   const normalized = id.split('\\').join('/');
@@ -40,7 +43,8 @@ function packageOf(id: string): string | null {
 }
 
 // Web UI build (performance-design.md, security-design.md):
-// - assetsInlineLimit 0: no data: URIs are generated, so the CSP need not allow them;
+// - assetsInlineLimit 0: the build generates no data: URIs; the CSP's only image exception
+//   (img-src data:) is for the U8 report export, whose pictures are made in the browser;
 // - hashed asset names (Vite default) allow one-year caching of /assets/*;
 // - U4: a manifest (dist/web/.vite/manifest.json) for scripts/check-bundle.mjs, and the
 //   markdown packages in their own `markdown` chunk (Vite 8 / Rolldown codeSplitting groups,
@@ -71,6 +75,17 @@ export default defineConfig({
               test: (id: string) => {
                 const pkg = packageOf(id);
                 return pkg !== null && MARKDOWN_PACKAGES.has(pkg);
+              },
+            },
+            {
+              // U8 (NFR1.67): the two export libraries, reached only through the report
+              // screen's import() of export/render.ts. Their own optional imports (jsPDF's
+              // html2canvas, dompurify, canvg) stay separate lazy chunks nobody loads.
+              name: 'report-export',
+              includeDependenciesRecursively: false,
+              test: (id: string) => {
+                const pkg = packageOf(id);
+                return pkg !== null && REPORT_EXPORT_PACKAGES.has(pkg);
               },
             },
           ],

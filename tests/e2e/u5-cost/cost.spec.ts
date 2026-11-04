@@ -1,10 +1,10 @@
 // U5 end to end (cicd-pipeline.md item 4) on the demo records: the cost screen in 1 s
-// (NFR1.47), the dashboard card ($118.11*, two exclusions for an unknown harness, two intents
+// (NFR1.47), the dashboard card ($141.74*, two exclusions for an unknown harness, two intents
 // in progress), all time and a custom period covering every demo cost record give the same
 // total, this month / last month change the address and the period text without an error,
 // the scope pickers and the table links by keyboard, the ranking into the intent detail, the
 // demo's zero broken / shrinking cost counts, and axe in light and dark (NFR7.12). The demo
-// cost records span 2026-08-10T00:30Z to 2026-10-21T22:53Z, so 2026-08-01 ~ 2026-10-31 covers
+// cost records span 2026-08-10T00:30Z to 2026-10-23T22:07Z, so 2026-08-01 ~ 2026-10-31 covers
 // them in any time zone; the presets depend on the clock, so only their shape is checked here.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
@@ -14,7 +14,8 @@ const FACTOR = process.env.CI === 'true' ? 2 : 1;
 const SCREEN_MS = 1_000 * FACTOR;
 const ORIGIN = `http://127.0.0.1:${E2E_PORT}`;
 const headers = { origin: ORIGIN };
-const DEMO_TOTAL = '$118.11*';
+// U8 (BR68.3) added the sample intent dashboard-filters ($23.63): $118.11 -> $141.74.
+const DEMO_TOTAL = '$141.74*';
 
 async function reset(request: APIRequestContext): Promise<void> {
   await request.put('/api/v1/settings', {
@@ -70,7 +71,7 @@ test('opens the cost screen with total, table, ranking and bars within 1 s (NFR1
   expect(Date.now() - again).toBeLessThan(SCREEN_MS);
 });
 
-test('shows $118.11* on the dashboard with two unknown-harness and two other-harness (U7 billing) exclusions and two in progress', async ({
+test('shows $141.74* on the dashboard with two unknown-harness and two other-harness (U7 billing) exclusions and two in progress', async ({
   page,
 }) => {
   await page.goto('/');
@@ -94,6 +95,7 @@ test('gives the same total for all time and for 2026-08-01 ~ 2026-10-31', async 
     'order-history-export',
     'usage-metrics-pipeline',
     'refund-automation',
+    'dashboard-filters',
     'checkout-redesign',
   ]);
 });
@@ -172,7 +174,7 @@ test('opens the intent detail from the ranking, and the demo has no broken or sh
     data: { totalUsd: string };
     meta: { brokenCostFields: number; nonMonotonicCostStages: number; timeZone: string };
   };
-  expect(answer.data.totalUsd).toBe('118.11');
+  expect(answer.data.totalUsd).toBe('141.74');
   expect(answer.meta.brokenCostFields).toBe(0);
   expect(answer.meta.nonMonotonicCostStages).toBe(0);
   expect(answer.meta.timeZone.length).toBeGreaterThan(0);

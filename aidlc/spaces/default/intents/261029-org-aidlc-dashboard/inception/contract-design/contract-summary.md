@@ -712,6 +712,14 @@ components:
 
 - **U7 기능 설계에서 바꾸거나 더함 (더하는 변경)**: `/demo/featured` 응답에 `mode`(demo·real)·`basis`(config·auto·none)·`selfIncluded`(지금 출처에 이 저장소 자신이 있음). 샘플 모드는 저장소 `demo/demo-guide.json`(featuredProjectKey, featuredIntentKey), 실제 모드는 자동(사람 의사결정 수 + 비용 기록 5점). `featuredPersonId`는 늘 null. 화면 문구의 '데모'는 '샘플'로 부르되 API 값(`dataMode: demo`)과 구역·폴더 이름은 그대로. C13에 자리 `project.header.badges`(소유 u7-demo), U1 앱 틀 등록에 `splitPanel` 자리(더하기만).
 - **U7 코드 생성에서 더함 (더하는 변경)**: 공유 계약 `src/shared/contracts/demo.ts` — `FeaturedTargets`, 응답 필드 순서 상수 `DEMO_REQUIRED_FIELDS`(mode, featuredProjectKey, featuredIntentKey, featuredPersonId, basis, selfIncluded), `FEATURED_BASES`, `DemoGuideConfig`(schemaVersion 1), key 길이 상한 `MAX_DEMO_GUIDE_KEY_LENGTH = 4096`, 역할 목록 `ROLE_IDS`(none, executive, team-lead, adoption, auditor, developer). `/demo/featured`는 GET만, querystring 없음. 스냅샷이 5번 넘게 어긋나면 409 `READ_IN_PROGRESS`. 자동 결과는 snapshotId 한 칸에 캐시하고, 화면은 `dataVersion|dataMode`마다 한 번 받는다.
+- **U8 코드 생성에서 더함 (더하는 변경)**: 공유 계약 `src/shared/contracts/reports.ts` — `REPORT_PRESETS`, `ANALYTICS_KINDS`, `PERIOD_ANALYTICS`(bottleneck, quality), 날짜 한계 `REPORT_MIN_DATE`·`REPORT_MAX_DATE`, `MAX_TIME_ZONE_LENGTH`(64)·`TIME_ZONE_PATTERN`, 응답 필드 순서 상수 `REPORT_REQUIRED_FIELDS`, 날짜 도우미(`addDays`, `mondayOf`, `monthEndOf`, `reportPresetRange`, `dateInZone`), 응답 meta `ReportMeta` = C1 Meta + `timeZone`(+ 요약의 `defaultPeriod`). 400 응답은 `details.fields: [{ field }]`만(값 없음), 모르는 query 이름은 field `query`. U7 입구 `loadReportPeriod(appRoot, logger)`.
+- **U8 기능 설계에서 바꾸거나 더함**: `/reports/summary`의 `from`·`to`·`timeZone`은 선택으로 느슨하게 한다. from·to는 둘 다 있거나 둘 다 없어야 하며, 없으면 서버가 처음 기간(실제 모드 지난주, 샘플 모드 샘플 기준 기간)을 쓰고 meta.defaultPeriod로 알린다. timeZone은 주면 서버 시간대(meta.timeZone)와 같아야 하고, 다르면 400 INVALID_INPUT(field timeZone)이다. U5 비용과 같은 날짜 경계를 쓰기 위해서다. 서버 시간대는 U5 `CostLedger.timeZone` 하나에서 나와 U4·U8이 같은 값을 쓰며, 화면은 성공 응답의 meta.timeZone으로만 안다(오류 응답에는 meta가 없음). 기간은 [from 00:00, to 다음 날 00:00)이고, 00:00이 없는 날은 그날의 첫 유효 시각이다. 스키마의 `periodStart`·`periodEnd`·`timeZone` 세 칸은 `period: { from, to, timeZone }` 하나로 묶는다(startMs·endMs는 응답에 없음). 샘플 기준 기간은 U7이 `demo/demo-guide.json`의 선택 필드 `reportPeriod`를 읽어 입구 함수 `loadReportPeriod(appRoot, logger)`로 준다(`loadDemoGuide` 반환 모양은 그대로)(`DemoGuideConfig`에 선택 필드로 더함). PeriodSummary는 `metrics`를 `totals`로 부르고 `hasActivity`, `completedWithoutTime`을 더한다. meta에 `defaultPeriod`(`{ preset, from, to, basis: today | sample }`, 샘플 모드는 `demo/demo-guide.json`의 `reportPeriod`)를 둔다. `byOrg[]`의 줄은 `{ orgKey(U3 그대로, 미분류 = unassigned), orgName(U3 displayName), metrics }`로 정한다. 비용은 U5 `summary({ level: org, from, to })` 한 번으로 받는다. SummaryMetrics에 `costExcludedIntents`를 더하고, `costUsd`는 기간 안에 비용 정보가 없을 때 null이다. 시간 값은 반올림 전 숫자다. 경과·대기 시간은 서버가 C12로 계산한다(U4와 같은 단계 실행 정의: approved + 진행 중 실행을 기간으로 자름). 서버와 화면이 같은 언어(TypeScript)라 위 대안 계약은 쓰지 않는다. 분석 응답은 다음 넷이다.
+  - `bottleneck` → `{ byStage, byOrg }`: BottleneckRow `{ group, key, label, closedWaits, avgWaitHours, openWaits, otherClosedWaits, changeRequests }`
+  - `quality` → `{ granularity: week|month, buckets: { bucketStart, bucketEnd, reviews, notReady, findingsCritical, findingsMajor, findingsMinor, findingsOther }[], coverage: 'none' }`
+  - `org-comparison` → `{ rows: { orgKey, orgName, intentCount, completedCount, completionRate, avgElapsedHours, pluginAdoptionRate, pluginLinesCounted, pluginLinesUnknown }[] }`
+  - `rule-spread` → `{ groups: { text, spaces, spaceCount, firstLearnedAt, files }[], bySpace: { spaceKey, label, learnedCount }[] }`
+
+  bottleneck·quality는 `from`·`to`를 선택으로 받고, 둘이 없으면 지금까지 전체를 센다. org-comparison·rule-spread에 `from`·`to`가 오면 400 INVALID_INPUT이다. `tool-links`는 이번 버전에 등록하지 않으며 404를 돌려준다(US5.9는 다음 인텐트로 넘김). 모든 경로에서 스냅샷이 5번 넘게 어긋나면 409 `READ_IN_PROGRESS`다. 응답에 사람 이름은 없다. 화면 라우트는 `/reports`(메뉴 '보고', 탭 다섯)다.
 
 ## C9 읽은 결과 스냅샷 (U2 → U3~U8)
 
@@ -847,6 +855,8 @@ rules:
 ```
 
 - **U4 기능 설계에서 바꿈**: 세 함수에 `now` 인자를 받는다. `laneSummary` 추가. Segment에 `unit`. 미확인 personKey는 'unresolved:' + cloneId(클론별). 끝이 시작보다 이른 구간은 0.
+- **U8 코드 생성에서 확인**: 아래 함수들이 `src/shared/time-rules/index.ts`에서 그대로 내보내진다(`WaitEntry`, `PeriodRunTotal` 타입 포함).
+- **U8 기능 설계에서 더함 (더하는 변경)**: 기존 `runWaits`를 입구에서 내보내고, `waitEntries(run, now)` → `{ start, end, open, closedBy }[]`(runWaits와 같은 자르기·합치기 + 원본 열림·closedBy)를 더한다. 순수 함수 `periodRunTotal(run, now, startMs, endMs)` → `{ elapsedHours, waitHours, open }`를 더한다. skipped 실행은 0이고, 나머지는 runSpan과 runWaits(C12 규칙으로 합친 뒤)를 각각 [startMs, endMs)와 겹친 길이로 계산한다. `periodIntentTotal(runs, now, startMs, endMs)`도 더한다. approved 실행과 끝나지 않은 실행의 합이다. 기간이 모든 기록을 덮고 끝나지 않은 실행이 없으면 `intentTotal`과 같다. 기존 함수는 바꾸지 않는다. U8 기간 요약과 병목이 쓰며, 이 모듈은 계속 U4 소유다(R-01).
 
 AC2.12.1(07:40 질문 → 08:50 답 → 09:45 승인: 실선 1.2h + 점선 0.9h, "경과 2.1h (대기 0.9h)")과 AC3.1.1(2.2h + 1.1h + 0.8h = 4.1h, 대기 1.6h)이 이 모듈의 기준 시험이다.
 
@@ -895,6 +905,7 @@ empty-slot:
 
 - U1은 문구 묶음의 틀(빈 ko/en 묶음)과 상단 표시줄 자리를 처음부터 만든다. U2는 그 자리에 데이터 모드·언어·마지막 읽기를 채운다(작업 단위 리뷰 R-02).
 - **U7 코드 생성에서 더함 (더하는 변경)**: 숫자 자리 `project.header.badges`(소유 u7-demo, U3 프로젝트 상세 머리의 제목 바로 아래, context `{ projectKey, sourceIds }`). 앱 틀 등록 `UnitRegistration.splitPanel?: { component, header }`(패널이 열렸을 때만 그 요소를 `AppLayout`에 넘김, 등록 단위가 하나면 그것)과 `UnitRegistration.provider?: ComponentType<{ children }>`(앱 틀이 자기 상태 안에서 라우트 화면을 감쌈). 앱 틀 상태 `ShellState.splitPanel`(open, size, position, 라우트가 바뀌어도 유지)과 단위용 훅 `useSplitPanel()` → `{ isOpen, open, close }`. U7은 샘플 모드 안내 줄을 기존 `useNotices` 자리(상단 막대 바로 아래 알림 줄)로 그린다.
+- **U8 코드 생성에서 더함 (더하는 변경)**: 라우트 `/reports`와 메뉴 '보고'(U8 등록, 앱 틀 C13 자리만 씀). 숫자 자리는 쓰지 않는다.
 
 ## C14 AI-DLC 2.x 기록 읽기 계약 (External → U1, U2)
 

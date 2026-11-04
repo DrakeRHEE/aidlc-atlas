@@ -100,6 +100,65 @@ export async function loadDemoGuide(
   return parsed.keys;
 }
 
+// U8 (BR61.1, C8 U8 addition): the sample reference period of the report screen, the optional
+// `reportPeriod: { from, to }` of demo-guide.json. Read loosely and separately, so the shape
+// loadDemoGuide returns stays as it was. Anything unusable gives null (the report screen then
+// starts with last week).
+
+/** A YYYY-MM-DD that names a real calendar day within 2000-01-01 ~ 2100-12-31 (NFR2.41). */
+function isReportDate(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length !== 10) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (value < '2000-01-01' || value > '2100-12-31') return false;
+  const time = Date.parse(`${value}T00:00:00Z`);
+  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === value;
+}
+
+export interface ReportPeriodDates {
+  readonly from: string;
+  readonly to: string;
+}
+
+/** The reportPeriod of demo-guide.json text; null when missing or not two real dates from <= to. */
+export function parseReportPeriod(text: string): ReportPeriodDates | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const period = (value as { reportPeriod?: unknown } | null)?.reportPeriod;
+  if (typeof period !== 'object' || period === null) return null;
+  const { from, to } = period as { from?: unknown; to?: unknown };
+  if (!isReportDate(from) || !isReportDate(to) || from > to) return null;
+  return { from, to };
+}
+
+/**
+ * Reads demo-guide.json once for its reportPeriod (read only, NFR5.9). A missing or broken file
+ * is already reported by loadDemoGuide; here only a present but unusable reportPeriod logs one
+ * warn line (reason code only, no values).
+ */
+export async function loadReportPeriod(
+  appRoot: string,
+  logger?: DemoLogger,
+): Promise<ReportPeriodDates | null> {
+  let text: string;
+  try {
+    text = await readFile(join(appRoot, DEMO_GUIDE_FILE), 'utf8');
+  } catch {
+    return null;
+  }
+  const period = parseReportPeriod(text);
+  if (period === null && text.includes('"reportPeriod"')) {
+    logger?.warn(
+      { event: 'demo-guide-unreadable', reason: 'invalid-report-period' },
+      'demo-guide-unreadable',
+    );
+  }
+  return period;
+}
+
 /** BR58.2: the snapshot holds the app repository's own records. */
 export const isSelfIncluded = (snapshot: Snapshot): boolean =>
   snapshot.sources.some((s) => s.sourceId === SELF_SOURCE_ID && s.status === 'ok');

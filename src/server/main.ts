@@ -30,7 +30,9 @@ import { createU3 } from './u3-hierarchy-people/register.ts';
 import { createU4 } from './u4-decisions-time/register.ts';
 import { createU5 } from './u5-cost/register.ts';
 import { createU6 } from './u6-governance/register.ts';
+import { loadReportPeriod } from './u7-demo/index.ts';
 import { createU7 } from './u7-demo/register.ts';
+import { createU8 } from './u8-reports-analytics/register.ts';
 
 export interface StartOptions {
   readonly env: NodeJS.ProcessEnv;
@@ -39,6 +41,8 @@ export interface StartOptions {
   /** Overrides the demo source list (tests). */
   readonly sources?: readonly SourceInput[];
   readonly readOptions?: Omit<ReadOptions, 'logger' | 'state' | 'signal'>;
+  /** U8 (NFR8.8): the server's time zone (tests); default this computer's. */
+  readonly timeZone?: string;
 }
 
 export interface RunningServer {
@@ -124,9 +128,20 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
   const snapshot = manager.get();
   logReadSummary(logger, snapshot, Math.round(performance.now() - started));
 
+  // U8 (NFR8.8, BR61.3): one time zone decided here and given to U4, U5 and U8, so search
+  // dates, cost dates and report periods share the same day boundaries.
+  const timeZone = options.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   const u3 = createU3({ store: manager, settings, appRoot, logger });
-  const u4 = createU4({ store: manager, directory: u3.directory, logger });
-  const u5 = createU5({ store: manager, directory: u3.directory, logger });
+  const u4 = createU4({ store: manager, directory: u3.directory, logger, timeZone });
+  const u5 = createU5({ store: manager, directory: u3.directory, logger, timeZone });
+  const u6 = createU6({
+    store: manager,
+    settings,
+    directory: u3.directory,
+    logger,
+    env: options.env,
+    appRoot,
+  });
   const app = await createApp({
     port: config.port,
     logger,
@@ -141,16 +156,19 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
       u3.routes,
       u4.routes,
       u5.routes,
-      createU6({
-        store: manager,
-        settings,
-        directory: u3.directory,
-        logger,
-        env: options.env,
-        appRoot,
-      }).routes,
+      u6.routes,
       createU7({ store: manager, decisions: u4.runtime.index, cost: u5.ledger, logger, appRoot })
         .routes,
+      createU8({
+        store: manager,
+        decisions: u4.runtime.index,
+        cost: u5.ledger,
+        governance: u6.governance,
+        directory: u3.directory,
+        reportPeriod: loadReportPeriod(appRoot, logger),
+        timeZone: u5.ledger.timeZone,
+        logger,
+      }).routes,
     ],
   });
   try {

@@ -2,7 +2,8 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 // Four projects share one coverage report (cicd-pipeline.md section 7; U7 adds its server and
-// screen tests to the server and web projects without a path target, NFR9.14). The line-coverage
+// screen tests to the server and web projects without a path target, NFR9.14; U8 adds its
+// tests the same way, with two path targets, NFR9.15). The line-coverage
 // floor (80%) is the project-wide target from team.md Testing Posture and is never lowered
 // to pass a step.
 //   server - U1-U6 server tests (Git and memory tests run in their own projects), plus the
@@ -34,6 +35,8 @@ export default defineConfig({
             'tests/u6-governance/web/**/*.test.ts',
             'tests/u7-demo/server/**/*.test.ts',
             'tests/u7-demo/web/**/*.test.ts',
+            'tests/u8-reports-analytics/server/**/*.test.ts',
+            'tests/u8-reports-analytics/web/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -87,6 +90,7 @@ export default defineConfig({
             'tests/u5-cost/web/**/*.test.tsx',
             'tests/u6-governance/web/**/*.test.tsx',
             'tests/u7-demo/web/**/*.test.tsx',
+            'tests/u8-reports-analytics/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },
@@ -95,6 +99,9 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
+      // U8 (NFR9.15): the wrapper of the two drawing libraries is covered by the end-to-end
+      // tests (jsdom cannot draw a canvas); it is left out of every coverage figure.
+      exclude: ['src/web/u8-reports-analytics/export/render.ts'],
       reporter: ['text', 'html', 'json-summary'],
       reportsDirectory: 'coverage',
       thresholds: {
@@ -105,6 +112,9 @@ export default defineConfig({
         'src/server/u5-cost/ledger/**': { lines: 95 },
         // U6 path target (NFR9.13): the plugin status, version and document rules.
         'src/server/u6-governance/rules/**': { lines: 95 },
+        // U8 path targets (NFR9.15): the report numbers and the export file formats.
+        'src/server/u8-reports-analytics/calc/**': { lines: 95 },
+        'src/web/u8-reports-analytics/export/{csv,markdown,escape,pages}.ts': { lines: 95 },
       },
     },
   },

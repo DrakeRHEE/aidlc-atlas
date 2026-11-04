@@ -42,12 +42,12 @@ async function timed(action: () => Promise<void>, done: () => Promise<void>): Pr
   return Date.now() - started;
 }
 
-test('shows the 8 sample intents on the first screen within 3 seconds (NFR1.2)', async ({
+test('shows the 9 sample intents on the first screen within 3 seconds (NFR1.2)', async ({
   page,
 }) => {
   const started = Date.now();
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(8);
+  await expect(rows(page)).toHaveCount(9);
   expect(Date.now() - started).toBeLessThan(FIRST_SCREEN_MS);
   await expect(page.getByTestId('top-bar-data-mode')).toHaveText('데이터: 샘플');
   await expect(tree(page).getByTestId('explorer-tree-org-link')).toHaveText([
@@ -61,7 +61,7 @@ test('narrows org -> project -> team -> intent with a growing breadcrumb, each w
   page,
 }) => {
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(8);
+  await expect(rows(page)).toHaveCount(9);
   const steps: number[] = [];
   steps.push(
     await timed(
@@ -105,7 +105,7 @@ test('narrows org -> project -> team -> intent with a growing breadcrumb, each w
 
 test('can be used with the keyboard only: tree, list and breadcrumb (NFR7.2)', async ({ page }) => {
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(8);
+  await expect(rows(page)).toHaveCount(9);
   const active = () =>
     page.evaluate(() => {
       const el = document.activeElement;
@@ -124,13 +124,13 @@ test('can be used with the keyboard only: tree, list and breadcrumb (NFR7.2)', a
   await page.keyboard.press('ArrowRight');
   expect(await active()).toBe('|demo-data');
   await page.keyboard.press('Enter');
-  await expect(rows(page)).toHaveCount(2);
+  await expect(rows(page)).toHaveCount(3);
   await focusOn('weekly-digest');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('intent-detail-header')).toContainText('weekly-digest');
   await focusOn('전체', 'Shift+Tab');
   await page.keyboard.press('Enter');
-  await expect(rows(page)).toHaveCount(8);
+  await expect(rows(page)).toHaveCount(9);
 });
 
 test('has no serious or critical axe violations (NFR7.1)', async ({ page }) => {
@@ -141,7 +141,7 @@ test('has no serious or critical axe violations (NFR7.1)', async ({ page }) => {
       .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
   };
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(8);
+  await expect(rows(page)).toHaveCount(9);
   expect(await check()).toEqual([]);
   await tree(page).getByText('demo-platform', { exact: true }).click();
   await expect(rows(page)).toHaveCount(5);
@@ -155,7 +155,7 @@ test('produces no Content-Security-Policy violations (NFR2.5)', async ({ page })
   const violations = await watchCsp(page);
   const response = await page.goto('/explore');
   expect(response?.headers()['content-security-policy']).toContain("script-src 'self'");
-  await expect(rows(page)).toHaveCount(8);
+  await expect(rows(page)).toHaveCount(9);
   await tree(page).getByText('미분류', { exact: true }).click();
   await expect(rows(page)).toHaveCount(1);
   await rows(page).first().click();

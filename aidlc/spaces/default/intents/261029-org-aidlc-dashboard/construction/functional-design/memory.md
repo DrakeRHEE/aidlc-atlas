@@ -12,6 +12,8 @@
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
+- 2026-11-04T10:40:00Z — [unit u8-reports-analytics] 샘플 감사 기록의 지적 처리에 severity를 더하려고 생성기를 고치되 난수는 더 쓰지 않기로 했다; 난수를 쓰면 기존 샘플 값이 모두 바뀌어 U2~U7 시험 기대값이 크게 흔들린다.
+- 2026-11-04T10:40:00Z — [unit u8-reports-analytics] 보고의 timeZone을 서버 시간대와 같을 때만 받기로 했다; U5 비용이 서버 시간대의 날짜로 기간을 나누므로 다른 시간대를 받으면 시간과 비용의 기간 경계가 어긋난다(같은 컴퓨터 앱이라 실제로 다를 일은 드묾).
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

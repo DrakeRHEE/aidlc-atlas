@@ -55,7 +55,7 @@ describe('fixed demo dataset', () => {
     }
   });
 
-  it('has 2 organizations plus unassigned, 4 projects, 6 teams and 8 intents (BR3.4, U7 BR54.1)', () => {
+  it('has 2 organizations plus unassigned, 4 projects, 6 teams and 9 intents (BR3.4, U7 BR54.1, U8 BR68.3)', () => {
     const workspaces = listDirs(DEMO_ROOT);
     const owners = new Set<string>();
     let unassigned = 0;
@@ -85,9 +85,9 @@ describe('fixed demo dataset', () => {
     expect(unassigned).toBe(1);
     expect(teams).toBe(6);
     expect(teamsWithoutIntents).toBe(1);
-    expect(statuses).toHaveLength(8);
+    expect(statuses).toHaveLength(9);
     expect(statuses.filter((s) => s === 'in-flight')).toHaveLength(5);
-    expect(statuses.filter((s) => s === 'complete')).toHaveLength(3);
+    expect(statuses.filter((s) => s === 'complete')).toHaveLength(4);
   });
 
   it('stores every intents.json as a JSON array of entries with slug, status and a record folder', () => {
@@ -110,7 +110,7 @@ describe('fixed demo dataset', () => {
 
   it('uses State Version 8 in every state file', () => {
     const stateFiles = listFiles(DEMO_ROOT).filter((f) => f.endsWith('/aidlc-state.md'));
-    expect(stateFiles).toHaveLength(8);
+    expect(stateFiles).toHaveLength(9);
     for (const file of stateFiles) {
       const text = readFileSync(join(DEMO_ROOT, file), 'utf8');
       expect(text, file).toMatch(/^- \*\*State Version\*\*: 8$/m);

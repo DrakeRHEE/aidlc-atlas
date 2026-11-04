@@ -1,14 +1,18 @@
 // A typed in-memory stand-in for the U1 API, used in place of apiGet (unit-test-instructions.md:
 // the API client is swapped for test responses; Cloudscape components render for real).
 import type {
+  AnalyticsData,
   Envelope,
   IntentDetail,
   IntentSummary,
   Meta,
   OrgSummary,
+  PeriodSummary,
   ProjectSummary,
   ReadStatus,
+  ReportMeta,
   SpaceSummary,
+  SummaryMetrics,
 } from '../../../../src/shared/contracts/index.ts';
 
 export interface FakeData {
@@ -118,6 +122,51 @@ export function demoData(): FakeData {
 
 const PAGE_SIZE = 20;
 
+/** U8: an answer of /reports/summary with no activity (C8 PeriodSummary). */
+export function emptySummary(from: string, to: string, dataMode: Meta['dataMode']): PeriodSummary {
+  const zero: SummaryMetrics = {
+    completedIntents: 0,
+    inFlightIntents: 0,
+    elapsedHours: 0,
+    waitHours: 0,
+    costUsd: null,
+    costExcludedIntents: 0,
+    decisionCount: 0,
+  };
+  return {
+    period: { from, to, timeZone: 'UTC' },
+    dataMode,
+    generatedAt: '2026-11-01T00:00:01.000Z',
+    hasActivity: false,
+    totals: zero,
+    byOrg: [],
+    completedWithoutTime: 0,
+  };
+}
+
+/** U8: meta of /reports/summary (the server's zone and the first period). */
+export const reportMeta = (meta: Meta): ReportMeta => ({
+  ...meta,
+  timeZone: 'UTC',
+  defaultPeriod: { preset: 'custom', from: '2026-10-01', to: '2026-10-31', basis: 'sample' },
+});
+
+/** U8: an empty answer of /analytics/{kind}. */
+export function emptyAnalytics(kind: string): AnalyticsData[keyof AnalyticsData] {
+  switch (kind) {
+    case 'bottleneck':
+      return { byStage: [], byOrg: [] };
+    case 'quality':
+      return { granularity: 'week', buckets: [], coverage: 'none' };
+    case 'org-comparison':
+      return { rows: [] };
+    case 'rule-spread':
+      return { groups: [], bySpace: [] };
+    default:
+      throw new Error(`fake api: unknown analytics kind ${kind}`);
+  }
+}
+
 /** Builds an apiGet replacement answering the U1 paths from `data`. */
 export function fakeApi(data: FakeData) {
   const meta: Meta = {
@@ -173,6 +222,17 @@ export function fakeApi(data: FakeData) {
         basis: 'none',
         selfIncluded: false,
       });
+    }
+    // U8 (C8): the report screen's summary and analytics, typed with the U8 contract; the
+    // first period is the sample reference period, nothing happened in it.
+    if (url.pathname === '/reports/summary') {
+      const from = url.searchParams.get('from') ?? '2026-10-01';
+      const to = url.searchParams.get('to') ?? '2026-10-31';
+      return { data: emptySummary(from, to, meta.dataMode), meta: reportMeta(meta) };
+    }
+    if (parts[0] === 'analytics' && parts.length === 2) {
+      const analyticsMeta: ReportMeta = { ...meta, timeZone: 'UTC' };
+      return { data: emptyAnalytics(parts[1] ?? ''), meta: analyticsMeta };
     }
     if (url.pathname === '/orgs') return ok(data.orgs);
     if (parts[0] === 'orgs') return ok(data.projects.filter((p) => p.orgKey === parts[1]));

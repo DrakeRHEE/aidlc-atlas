@@ -110,6 +110,14 @@ U7이 더한 것:
   | 감사      | 의사결정 찾기 `/decisions`                 |
   | 개발자    | 인텐트 `/intents`                          |
 
+U8이 더한 화면:
+
+- **보고** (`/reports`, 메뉴 "보고"): 탭 다섯 — **요약**(기본), **병목**, **품질**, **조직 비교**, **규칙 확산**. 고른 탭과 기간은 주소(`?tab=`·`preset`·`from`·`to`)에 남는다. 요약·병목·품질은 같은 기간을 함께 쓰고(탭을 바꿔도 유지), 조직 비교·규칙 확산은 지금까지 전체다.
+  - 기간: 이번 주·지난주·이번 달·지난달·직접 고르기. 주는 월요일에 시작하고, 날짜 경계는 서버(이 컴퓨터) 시간대로 정한다(응답 `meta.timeZone`, 비용과 같은 경계). 주소에 기간 없이 열면 서버가 처음 기간을 정한다: 실제 모드는 지난주, 샘플 모드는 **샘플 기준 기간**(`demo/demo-guide.json`의 `reportPeriod`, 2026-10-01 ~ 2026-10-31) — 샘플 기록은 날짜가 고정이라 오늘 기준 기간은 시간이 지나면 비기 때문이다. 화면에 "샘플 기준 기간"이 보인다.
+  - 요약: 완료 인텐트(기간 안에 끝남), 진행 인텐트(기간 끝에 아직 진행 중), 경과 시간(대기), 비용(추정), 사람 의사결정 수와 조직별 표. 경과·대기는 단계 실행을 기간으로 잘라 더하고, 진행 중인 단계는 지금까지를 넣는다(인텐트 상세 합계는 끝난 단계만). 기간 안 활동이 없으면 "이 기간에는 활동이 없습니다"와 그때 진행 중이던 인텐트 수만 보이고 내보내기는 꺼진다.
+  - 병목: 단계별·조직별 평균 승인 대기(결정으로 끝난 대기만 평균에 넣음), 아직 대기, 결정 없이 끝난 대기, 변경 요청 수. [평균 대기 순 | 변경 요청 순]. 품질: 주(92일 이하) 또는 달 칸마다 리뷰 수, NOT-READY 수, 승인 때 지적 처리의 심각도(Critical·Major·Minor·그 밖) — 막대와 같은 값의 글자·표, 아래에 "커버리지 정보 없음". 조직 비교: 인텐트 수, 완료율, 평균 경과 시간, 플러그인 적용률(확인 불가 줄은 분모에서 빼고 따로 보임). 규칙 확산: 여러 스페이스에 있는 같은 학습 규칙(`(learned 날짜)` 줄, org.md 제외)과 "N개 스페이스", 스페이스별 학습 규칙 수.
+  - 사내 도구 링크(지라·컨플루언스·피그마)는 다음 인텐트로 넘겼다(`/api/v1/analytics/tool-links`는 404).
+
 ### 시연 전 점검
 
 - **조직 3개·프로젝트 5개가 보이려면** 이 저장소에 Git 원격(`origin`)이 있고 `ATLAS_DEMO_SELF`가 `off`가 아니어야 한다. 그러면 샘플 워크스페이스 넷(insights, orders, sandbox, billing) + 이 저장소 = 프로젝트 5개, 조직 3개(`demo-data`, `demo-platform`, 이 저장소 원격의 조직) + 미분류 1(sandbox), 하니스 2종(Claude Code, Kiro)이 보인다.
@@ -158,6 +166,16 @@ U7이 더한 것:
 - **경과**는 단계 실행의 시작부터 끝까지(대기 포함), 진행 중이면 지금까지다. **요약 줄과 숫자 자리는 완료된 단계 실행만 더한다.** Construction은 단계 × 단위로 실행을 나누고, 단위 사건이 작업 뒤에 찍혀도 앞 단위 실행이 끝난 때부터 센다(겹쳐 세지 않음). 시간은 UTC로 계산하고 소수 첫째 자리로 보이며, 합은 반올림 전 값으로 더한다.
 - **자동 진행 승인**(사람이 미리 허락한 자동 진행의 단위 끝 승인, `Autonomous: true`)은 회색 테두리 A로 보이고 사람의 의사결정 수에 세지 않는다. 승인 화면에서 고른 답은 승인 하나로 합쳐 한 번만 센다.
 - **피드**: 이벤트를 시각순으로 200줄씩 보인다. 펼치면 질문·선택지·답 원문, 변경 요청 내용, 지적 처리(기록된 상태 그대로 + [지적 내용 보기]로 리뷰 사본), 리뷰 판정, 관련 산출물이 보인다. 기록 원문은 늘 글자로만 보인다.
+
+## 요약 내보내기
+
+- 요약 탭의 **[PDF] [PNG] [Markdown] [CSV]**는 지금 화면의 요약을 파일로 내려받는다. 파일 이름은 `atlas-summary-<from>_<to>.<pdf|png|md|csv>`이고, 파일은 브라우저의 내려받기 폴더에만 생긴다(서버에 내보내기 API는 없다).
+- **PDF·PNG**는 화면의 보고 영역(머리 줄·숫자 카드·조직별 표)을 브라우저 안에서 그림으로 그린 것이다(라이트 모양, 길면 PDF는 A4 가로 여러 쪽, PNG는 높이 16,000px을 넘으면 "PDF나 CSV를 쓰세요"). 글꼴은 끼워 넣지 않으므로 글자는 **이 컴퓨터의 시스템 글꼴**로 그려져 화면과 모양이 조금 다를 수 있다(숫자와 글은 같다). 그리는 라이브러리는 버튼을 처음 누를 때만 불러온다.
+- **Markdown**은 같은 값을 글로 담는다. 기록에서 온 글자(조직 이름)는 링크·이미지·HTML·표 칸 나눔이 생기지 않게 바꿔 적는다.
+- 내보낸 Markdown은 자동 링크를 막으려고 기록에서 온 글자의 `:`·`@` 뒤와 `www`와 마침표 사이에 보이지 않는 단어 결합자(U+2060)를 넣는다. 그래서 `.md` 파일을 글자로 찾을 때 `a@b` 같은 검색어가 맞지 않을 수 있다.
+- **CSV**는 조직별 줄과 `total` 줄(열 `row_type`, `org`, `completed_intents`, `in_flight_intents`, `elapsed_hours`, `wait_hours`, `cost_usd`, `cost_excluded_intents`, `decisions`), UTF-8 BOM과 CRLF다. 스프레드시트가 수식으로 실행하지 않도록 `=`·`+`·`-`·`@`·탭·줄바꿈으로 시작하는 값 앞에 작은따옴표(`'`)를 붙인다. 그래서 엑셀에서 열면 그런 이름 앞에 `'`가 글자로 보인다(알려진 동작이며, 값이 수식으로 실행되지 않게 하는 것이 목적이다).
+- 사용 라이브러리(내보내기 전용, 지연 불러오기): [html-to-image](https://github.com/bubkoo/html-to-image) 1.11.13(MIT), [jsPDF](https://github.com/parallax/jsPDF) 4.2.1(MIT).
+- CSP 예외 한 줄: `img-src 'self' data:` — PDF·PNG를 그릴 때 html-to-image가 보고 영역을 `data:image/svg+xml` 그림으로 불러와 캔버스에 그리기 때문이다. 스크립트·연결 쪽(`script-src`, `connect-src`)은 넓히지 않았다.
 
 ## 산출물 보기의 안전 규칙
 
@@ -248,7 +266,7 @@ U7이 더한 것:
 | `npm run demo:audit`                 | 샘플 감사 기록(`demo/workspaces/**/audit/`)을 고정 시드로 다시 만든다. 결과는 커밋한다. 새 인텐트는 생성기 `DEMO_INTENTS`의 **맨 끝**에 더한다(난수 흐름을 나눠 쓰므로 앞에 넣으면 기존 파일이 바뀐다)    |
 | `npm run demo:audit:check`           | 커밋된 샘플 감사 기록이 생성기 결과와 같은지만 확인한다(`verify` 안에서 돈다)                                                                                                                             |
 
-`npm run verify`는 끝-끝 시험 뒤에 `npm run check:bundle`(마크다운 묶음 크기 검사)까지 돌린다. 시간 규칙(`src/shared/time-rules/`), 비용 계산(`src/server/u5-cost/ledger/`), 플러그인·버전·문서 판정(`src/server/u6-governance/rules/`)은 줄 커버리지 95% 이상을 따로 검사한다.
+`npm run verify`는 끝-끝 시험 뒤에 `npm run check:bundle`(마크다운 묶음과 U8 `report-export` 묶음의 크기·분리 검사)까지 돌린다. 시간 규칙(`src/shared/time-rules/`), 비용 계산(`src/server/u5-cost/ledger/`), 플러그인·버전·문서 판정(`src/server/u6-governance/rules/`), 보고 계산(`src/server/u8-reports-analytics/calc/`), 내보내기 형식(`src/web/u8-reports-analytics/export/{csv,markdown,escape,pages}.ts`)은 줄 커버리지 95% 이상을 따로 검사한다.
 
 ## 폴더
 
@@ -259,7 +277,7 @@ U7이 더한 것:
 | `src/web/`                                                    | React + Cloudscape 화면. 각 작업 단위는 `src/web/u<n>-*/register.ts`로 앱 틀에 끼워진다               |
 | `src/shared/contracts/`                                       | 서버와 화면이 함께 쓰는 API 모양                                                                      |
 | `demo/workspaces/`                                            | 고정 샘플 기록(지어낸 이름, `example.com` 이메일, `github.com/demo-*` 주소만). billing은 Kiro 하니스  |
-| `demo/demo-guide.json`                                        | 시연 가이드의 샘플 모드 대표 프로젝트·인텐트(키만)                                                    |
+| `demo/demo-guide.json`                                        | 시연 가이드의 샘플 모드 대표 프로젝트·인텐트(키만)와 보고 화면의 샘플 기준 기간(`reportPeriod`)       |
 | `demo/people-mapping.json`                                    | 샘플 매핑표(지어낸 사람, `example.com` 이메일만). 샘플 모드에서만 쓴다                                |
 | `demo/plugin-catalog.json`                                    | 샘플 플러그인 카탈로그(지어낸 사내 도구, `docs.example.com` 링크만). 샘플 모드에서만 쓴다             |
 | `scripts/`                                                    | 빌드·개발 서버·샘플 감사 기록 생성기                                                                  |

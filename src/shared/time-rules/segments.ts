@@ -184,7 +184,7 @@ function waitsOfRun(
 }
 
 /** Waits never overlap each other: an overlapping later wait is cut to start after the earlier. */
-function mergeWaitsKeepingCloser(
+export function mergeWaitsKeepingCloser(
   waits: ReadonlyArray<Interval & { closedBy?: string }>,
 ): Array<Interval & { closedBy?: string }> {
   const sorted = [...waits].sort((a, b) => a[0] - b[0]);
@@ -217,6 +217,43 @@ export function participationSegments(
     const entry = byRun.get(run.stageRunId);
     if (entry) out.push(...workOfRun(run, entry, now));
     out.push(...waitsOfRun(run, closers, now));
+  }
+  return out;
+}
+
+/** U8 (BR68.4, BR64.1): one approval wait of a run, after the runWaits clamp and merge. */
+export interface WaitEntry {
+  /** UTC milliseconds. */
+  readonly start: number;
+  /** UTC milliseconds; an open wait ends at `now`. */
+  readonly end: number;
+  /** The recorded wait has no end (still waiting). */
+  readonly open: boolean;
+  /** eventId of the closing decision as recorded; null when none was recorded. */
+  readonly closedBy: string | null;
+}
+
+/**
+ * U8 (BR68.4): the run's waits clamped to its span and merged like runWaits (an overlapping
+ * later wait is cut to start after the earlier, keeping its closer), with the recorded open
+ * state and closedBy kept - runWaits turns an open end into `now` and a missing closedBy into
+ * '', so the bottleneck analysis could not tell them apart.
+ */
+export function waitEntries(run: RunInput, now: number): WaitEntry[] {
+  const [s, e] = runSpan(run, now);
+  const clamped = run.waitIntervals.flatMap((w) => {
+    const start = Math.max(s, toMs(w.start));
+    const end = Math.min(e, w.end === null ? now : toMs(w.end));
+    return end > start ? [{ start, end, open: w.end === null, closedBy: w.closedBy }] : [];
+  });
+  clamped.sort((a, b) => a.start - b.start);
+  const out: WaitEntry[] = [];
+  let reached = Number.NEGATIVE_INFINITY;
+  for (const w of clamped) {
+    const start = Math.max(w.start, reached);
+    if (w.end <= start) continue;
+    out.push({ start, end: w.end, open: w.open, closedBy: w.closedBy ?? null });
+    reached = w.end;
   }
   return out;
 }

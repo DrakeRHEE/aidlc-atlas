@@ -29,6 +29,12 @@
 //             uses no fetch / XMLHttpRequest / WebSocket and builds no RegExp at run time; it
 //             reaches U4 and U5 only through their index.ts. BR60.1: U1-U6 server folders and
 //             the web UI outside src/web/u7-demo/ import no U7 file (main.ts registers it).
+//   NFR5.10 - (U8) src/server/u8-reports-analytics/ imports no process, file system or network
+//             module, uses no fetch / XMLHttpRequest / WebSocket and builds no RegExp at run
+//             time; it reaches U3-U7 only through their doors; its calc/ never reads the
+//             clock. NFR11.10: U1-U7 and the web UI outside src/web/u8-reports-analytics/
+//             import no U8 file; html-to-image and jspdf are imported only by
+//             src/web/u8-reports-analytics/export/render.ts (NFR1.67).
 // Flat config replaces (does not merge) a rule set by an earlier block for the same file,
 // so each server block below repeats the full restriction list it needs.
 import tseslint from 'typescript-eslint';
@@ -50,6 +56,17 @@ const readerMessage =
   'Use only src/server/record-reader/index.ts from outside the record reader (NFR11.1).';
 
 const asPaths = (names, message) => names.map((name) => ({ name, message }));
+
+// U8 (NFR1.67, NFR11.10): the two export libraries are imported only by
+// src/web/u8-reports-analytics/export/render.ts, which the report screen loads with import().
+const EXPORT_LIBRARIES = ['html-to-image', 'jspdf'];
+const exportLibraryMessage =
+  'html-to-image and jspdf are imported only in src/web/u8-reports-analytics/export/render.ts ' +
+  '(NFR1.67, NFR11.10).';
+const exportLibraryPaths = asPaths(EXPORT_LIBRARIES, exportLibraryMessage);
+
+/** Every server block: no process modules (NFR2.8) and no export library (NFR11.10). */
+const serverPaths = () => [...asPaths(PROCESS_MODULES, processMessage), ...exportLibraryPaths];
 
 /** Matches dynamic import('x') and require('x') of the given module names. */
 const dynamicLoadSelectors = (names, message) => {
@@ -272,6 +289,46 @@ const u7Syntax = [
   ...runtimeRegExpSelectors,
 ];
 
+// U8 (nfr-design/security-design.md NFR5.10, reliability-design.md NFR11.10).
+const u8ReadOnlyMessage =
+  'U8 reads the snapshot and the U3-U7 doors only: no process, no file system and no ' +
+  'network (NFR5.10).';
+const u8Whole = {
+  // U1-U7 are below U8 in the unit order: no U8 file at all (no cycle). main.ts is outside
+  // the unit folders and registers U8.
+  group: ['**/u8-reports-analytics', '**/u8-reports-analytics/**'],
+  message: 'U1-U7 never import U8 (the units depend on earlier units only, NFR11.10).',
+};
+const u8ServerWhole = {
+  group: ['**/server/u8-reports-analytics', '**/server/u8-reports-analytics/**'],
+  message: 'The web UI never imports the U8 server (NFR11.10).',
+};
+const u8U4Door = {
+  group: [
+    '**/u4-decisions-time/**',
+    '!**/u4-decisions-time/index.ts',
+    '!**/u4-decisions-time/index.js',
+  ],
+  message: 'U8 uses only src/server/u4-decisions-time/index.ts (NFR11.10).',
+};
+const u8U7Door = {
+  group: ['**/u7-demo/**', '!**/u7-demo/index.ts', '!**/u7-demo/index.js'],
+  message: 'U8 uses only src/server/u7-demo/index.ts (NFR11.10).',
+};
+const u8Globals = ['fetch', 'XMLHttpRequest', 'WebSocket'].map((name) => ({
+  name,
+  message: u8ReadOnlyMessage,
+}));
+const u8Syntax = [
+  ...dynamicLoadSelectors(PROCESS_MODULES, processMessage),
+  ...dynamicLoadSelectors([...FS_MODULES, ...NET_MODULES], u8ReadOnlyMessage),
+  ...runtimeRegExpSelectors,
+];
+const u8ClockSelectors = clockSelectorsWith(
+  'The U8 calculations never read the clock; src/server/u8-reports-analytics/index.ts passes ' +
+    'now (NFR6.64).',
+);
+
 export default tseslint.config(
   {
     ignores: [
@@ -314,7 +371,7 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          paths: [...asPaths(PROCESS_MODULES, processMessage), ...fsWriteRestrictions()],
+          paths: [...serverPaths(), ...fsWriteRestrictions()],
           patterns: [recordReaderInternals, movedOrgDirectory, timeRulesInternals],
         },
       ],
@@ -333,7 +390,7 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          paths: [...asPaths(PROCESS_MODULES, processMessage), ...fsWriteRestrictions()],
+          paths: [...serverPaths(), ...fsWriteRestrictions()],
           patterns: [
             recordReaderInternals,
             movedOrgDirectory,
@@ -341,6 +398,7 @@ export default tseslint.config(
             u5Whole,
             u6Whole,
             u7Whole,
+            u8Whole,
           ],
         },
       ],
@@ -366,7 +424,7 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          paths: [...asPaths(PROCESS_MODULES, processMessage), ...fsWriteRestrictions()],
+          paths: [...serverPaths(), ...fsWriteRestrictions()],
           patterns: [
             recordReaderInternals,
             movedOrgDirectory,
@@ -388,7 +446,7 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          paths: [...asPaths(PROCESS_MODULES, processMessage), ...fsWriteRestrictions()],
+          paths: [...serverPaths(), ...fsWriteRestrictions()],
           patterns: [
             recordReaderInternals,
             movedOrgDirectory,
@@ -397,6 +455,7 @@ export default tseslint.config(
             u5Internals,
             u6Whole,
             u7Whole,
+            u8Whole,
           ],
         },
       ],
@@ -417,7 +476,7 @@ export default tseslint.config(
         'error',
         {
           paths: [
-            ...asPaths(PROCESS_MODULES, processMessage),
+            ...serverPaths(),
             ...fsWriteRestrictions(),
             ...asPaths(FS_MODULES, u5ReadOnlyMessage),
             ...asPaths(NET_MODULES, u5ReadOnlyMessage),
@@ -429,6 +488,7 @@ export default tseslint.config(
             timeRulesInternals,
             u6Whole,
             u7Whole,
+            u8Whole,
           ],
         },
       ],
@@ -452,7 +512,7 @@ export default tseslint.config(
         'error',
         {
           paths: [
-            ...asPaths(PROCESS_MODULES, processMessage),
+            ...serverPaths(),
             ...fsWriteRestrictions(),
             ...asPaths(NET_MODULES, u6ReadOnlyMessage),
           ],
@@ -463,6 +523,7 @@ export default tseslint.config(
             timeRulesInternals,
             u5Internals,
             u7Whole,
+            u8Whole,
           ],
         },
       ],
@@ -486,7 +547,7 @@ export default tseslint.config(
         'error',
         {
           paths: [
-            ...asPaths(PROCESS_MODULES, processMessage),
+            ...serverPaths(),
             ...fsWriteRestrictions(),
             ...asPaths(NET_MODULES, u7ReadOnlyMessage),
           ],
@@ -498,12 +559,50 @@ export default tseslint.config(
             u4Internals,
             u5Internals,
             u6Internals,
+            u8Whole,
           ],
         },
       ],
       'no-restricted-globals': ['error', ...u7Globals],
       'no-restricted-syntax': ['error', ...u7Syntax],
     },
+  },
+  {
+    // U8 server (NFR5.10, NFR11.10): the U4-U8 restriction list again (flat config replaces
+    // it), plus U4 and U7 through their index.ts only, no file system or network module at
+    // all, no fetch / XMLHttpRequest / WebSocket, no dynamic fs or network load and no RegExp
+    // built at run time. The demo guide is read by U7 (loadReportPeriod); U8 reads nothing.
+    files: ['src/server/u8-reports-analytics/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            ...serverPaths(),
+            ...fsWriteRestrictions(),
+            ...asPaths(FS_MODULES, u8ReadOnlyMessage),
+            ...asPaths(NET_MODULES, u8ReadOnlyMessage),
+          ],
+          patterns: [
+            recordReaderInternals,
+            movedOrgDirectory,
+            u3Internals,
+            timeRulesInternals,
+            u8U4Door,
+            u5Internals,
+            u6Internals,
+            u8U7Door,
+          ],
+        },
+      ],
+      'no-restricted-globals': ['error', ...u8Globals],
+      'no-restricted-syntax': ['error', ...u8Syntax],
+    },
+  },
+  {
+    // U8 calculations: the same syntax rules plus no clock (NFR6.64; index.ts passes now).
+    files: ['src/server/u8-reports-analytics/calc/**/*.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...u8Syntax, ...u8ClockSelectors] },
   },
   {
     // U4 time rules (C12): pure functions; the caller passes `now` (NFR6.33).
@@ -517,7 +616,7 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          paths: asPaths(PROCESS_MODULES, processMessage),
+          paths: serverPaths(),
           patterns: [recordReaderInternals, movedOrgDirectory],
         },
       ],
@@ -532,7 +631,7 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          paths: [...asPaths(PROCESS_MODULES, processMessage), ...asPaths(FS_MODULES, fsMessage)],
+          paths: [...serverPaths(), ...asPaths(FS_MODULES, fsMessage)],
           patterns: [movedOrgDirectory],
         },
       ],
@@ -549,7 +648,7 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          paths: [...asPaths(PROCESS_MODULES, processMessage), ...fsWriteRestrictions(['open'])],
+          paths: [...serverPaths(), ...fsWriteRestrictions(['open'])],
         },
       ],
       'no-restricted-syntax': ['error', ...dynamicLoadSelectors(PROCESS_MODULES, processMessage)],
@@ -564,7 +663,7 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          paths: asPaths(MARKDOWN_MODULES, markdownMessage),
+          paths: [...asPaths(MARKDOWN_MODULES, markdownMessage), ...exportLibraryPaths],
           patterns: [
             webServerImports,
             timeRulesInternals,
@@ -572,7 +671,44 @@ export default tseslint.config(
             u5ServerInternals,
             u6ServerWhole,
             u7Whole,
+            u8Whole,
+            u8ServerWhole,
           ],
+        },
+      ],
+    },
+  },
+  {
+    // U8 report screen (NFR11.10): the same web rules without u8Whole (its own folder), and the
+    // export libraries still forbidden; render.ts below is the one place they are imported.
+    files: ['src/web/u8-reports-analytics/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [...asPaths(MARKDOWN_MODULES, markdownMessage), ...exportLibraryPaths],
+          patterns: [
+            webServerImports,
+            timeRulesInternals,
+            markdownFolderStatic,
+            u5ServerInternals,
+            u6ServerWhole,
+            u7Whole,
+            u8ServerWhole,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // U8 export renderer: the one file that imports html-to-image and jspdf (NFR1.67).
+    files: ['src/web/u8-reports-analytics/export/render.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: asPaths(MARKDOWN_MODULES, markdownMessage),
+          patterns: [webServerImports, timeRulesInternals, markdownFolderStatic],
         },
       ],
     },

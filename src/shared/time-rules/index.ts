@@ -2,6 +2,8 @@
 // wait time are computed. The web UI (graph, timeline), the U4 server (totals) and later U8
 // import this entry file only (ESLint, NFR11.5). Pure functions: the same input gives the
 // same output, no clock (`now` is an argument), no files (NFR6.33).
+// U8 (BR68.4) added runWaits to this entry, and waitEntries, periodRunTotal and
+// periodIntentTotal (the period summary and the bottleneck analysis); nothing else changed.
 export {
   elapsedLabel,
   formatHours,
@@ -18,16 +20,22 @@ export {
   mergeIntervals,
   participationSegments,
   runSpan,
+  runWaits,
+  waitEntries,
   waitMsOf,
   type EventInput,
   type RunInput,
   type Segment,
+  type WaitEntry,
 } from './segments.ts';
 export {
   intentTotal,
+  periodIntentTotal,
+  periodRunTotal,
   runTotal,
   stageTotals,
   type IntentTotal,
+  type PeriodRunTotal,
   type RunTotal,
   type StageTotal,
   type UnitTotal,

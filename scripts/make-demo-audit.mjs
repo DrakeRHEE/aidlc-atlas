@@ -188,6 +188,43 @@ export const DEMO_INTENTS = [
       },
     ],
   },
+  // U8 (BR68.3): a sample intent finished in October, with a NOT-READY review, finding
+  // severities and one change request. Appended at the very end (after billing) so every file
+  // above keeps its bytes; only this item uses the optional fields `reviewVerdicts` (verdicts
+  // in order) and `findings` (severities of the approval's finding dispositions). The second
+  // clone starts about 17.5 days later, so the intent ends around 2026-10-24.
+  {
+    workspace: 'insights',
+    space: 'default',
+    dirName: '261006-dashboard-filters',
+    scope: 'feature',
+    start: '2026-10-06T01:00:00Z',
+    costs: true,
+    clones: [
+      {
+        stages: [
+          { name: 'intent-capture', questions: 1 },
+          { name: 'scope-definition', questions: 1 },
+          {
+            name: 'requirements-analysis',
+            questions: 2,
+            review: true,
+            reviewVerdicts: ['NOT-READY', 'READY'],
+            findings: ['Major', 'Minor', 'Minor'],
+          },
+        ],
+      },
+      {
+        startOffsetHours: 420,
+        stages: [
+          { name: 'user-stories', questions: 1, review: true, rejectOnce: true },
+          { name: 'functional-design', questions: 1 },
+          { name: 'code-generation', questions: 1, review: true },
+          { name: 'build-and-test', questions: 0 },
+        ],
+      },
+    ],
+  },
 ];
 
 const TITLES = {
@@ -260,7 +297,7 @@ function cloneText(intent, clone, rand) {
         'Message Id': msg(),
       });
     }
-    const review = (iteration) => {
+    const review = (iteration, verdict = 'READY') => {
       add('REVIEW_REQUESTED', {
         ...s,
         Reviewer: 'aidlc-product-lead-agent',
@@ -272,10 +309,12 @@ function cloneText(intent, clone, rand) {
         ...s,
         Reviewer: 'aidlc-product-lead-agent',
         Iteration: String(iteration),
-        Verdict: 'READY',
+        Verdict: verdict,
       });
     };
-    if (stage.review) review(1);
+    // U8: `reviewVerdicts` (one review per verdict); items without it review once, READY.
+    const verdicts = stage.reviewVerdicts ?? (stage.review ? ['READY'] : []);
+    verdicts.forEach((verdict, i) => review(i + 1, verdict));
     if (stage.open === 'in-progress') continue;
     add('STAGE_AWAITING_APPROVAL', { ...s, 'Open Decisions': '0' });
     if (stage.open === 'awaiting') continue;
@@ -284,7 +323,7 @@ function cloneText(intent, clone, rand) {
       const feedback = FEEDBACK[0];
       add('GATE_REJECTED', { ...s, Feedback: feedback, 'Message Id': msg() });
       add('STAGE_REVISING', { ...s, 'Revision count': '1', Feedback: feedback });
-      review(2);
+      review(stage.reviewVerdicts ? verdicts.length + 1 : 2);
       add('STAGE_AWAITING_APPROVAL', { ...s, 'Open Decisions': '0' }, [20, 120]);
     }
     const approval = {
@@ -293,7 +332,18 @@ function cloneText(intent, clone, rand) {
       'Person Reply': 'Approve',
       'Message Id': msg(),
     };
-    if (stage.review) {
+    if (stage.findings) {
+      // U8: one disposition per severity, with the severity text the U4 reader keeps.
+      approval['Review Finding Dispositions'] = JSON.stringify({
+        version: 1,
+        dispositions: stage.findings.map((severity, i) => ({
+          id: `R-${String(i + 1).padStart(2, '0')}`,
+          disposition: 'accepted-risk',
+          severity,
+          note: '(데모) 다음 단계에서 다룸',
+        })),
+      });
+    } else if (stage.review) {
       approval['Review Finding Dispositions'] = JSON.stringify({
         version: 1,
         dispositions: [

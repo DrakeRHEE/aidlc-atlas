@@ -1,0 +1,32 @@
+{
+  "stage": "functional-design",
+  "unit": "u8-reports-analytics",
+  "upstream_ids": ["AC5.2.1", "AC5.2.2", "AC5.3.1", "AC5.3.2", "AC5.3.3", "AC5.5.1", "AC5.6.1", "AC5.7.1", "AC5.8.1", "AC5.9.1"],
+  "coverage": [
+    { "id": "AC5.2.1", "status": "OK", "target": "BR61.1, BR61.2, BR62.1, BR62.2, BR62.3, BR62.4, BR62.5, BR62.6" },
+    { "id": "AC5.2.2", "status": "OK", "target": "BR62.7" },
+    { "id": "AC5.3.1", "status": "OK", "target": "BR63.1, BR63.2, BR63.5" },
+    { "id": "AC5.3.2", "status": "OK", "target": "BR63.3" },
+    { "id": "AC5.3.3", "status": "OK", "target": "BR63.4" },
+    { "id": "AC5.5.1", "status": "OK", "target": "BR64.1, BR64.2, BR68.3" },
+    { "id": "AC5.6.1", "status": "OK", "target": "BR65.1, BR65.2, BR68.3" },
+    { "id": "AC5.7.1", "status": "OK", "target": "BR66.1, BR66.2" },
+    { "id": "AC5.8.1", "status": "OK", "target": "BR67.1, BR67.2, BR68.3" },
+    { "id": "AC5.9.1", "status": "N/A", "target": "다음 인텐트로 넘김 (Q1 A, BR69.1, deferred-backlog.md '사내 도구 실제 데이터 읽기')" }
+  ],
+  "reverse": [
+    { "id": "BR61.3", "status": "N/A", "target": "입력 검사 규칙 (NFR8, C8)" },
+    { "id": "BR68.1", "status": "N/A", "target": "스냅샷 일관성·오류 응답 공통 규칙 (C8, C9)" },
+    { "id": "BR68.2", "status": "N/A", "target": "화면 배치 규칙 (C13)" },
+    { "id": "BR69.1", "status": "N/A", "target": "범위에서 뺀 것의 기록 (Q1 A)" },
+    { "id": "BR68.4", "status": "N/A", "target": "C12 모듈 확장 제약 (R-01), BR62.3·BR64.1이 씀" },
+    { "id": "BR5.6", "status": "N/A", "target": "U3 규칙 참조 (상태 그룹), 이 단위 규칙 아님" },
+    { "id": "BR26.9", "status": "N/A", "target": "U4 규칙 참조 (지적 처리 읽기), 이 단위 규칙 아님" },
+    { "id": "BR28.3", "status": "N/A", "target": "U4 규칙 참조 (단계 실행 경과), 이 단위 규칙 아님" },
+    { "id": "BR28.4", "status": "N/A", "target": "U4 규칙 참조 (인텐트 합계), 이 단위 규칙 아님" },
+    { "id": "BR33.2", "status": "N/A", "target": "U4 규칙 참조 (사람 의사결정), 이 단위 규칙 아님" },
+    { "id": "BR38.1", "status": "N/A", "target": "U5 규칙 참조 (단계가 끝난 날), 이 단위 규칙 아님" },
+    { "id": "BR54.3", "status": "N/A", "target": "U7 규칙 참조 (샘플에 실제 정보 없음), 이 단위 규칙 아님" },
+    { "id": "BR58.1", "status": "N/A", "target": "U7 규칙 참조 ('샘플' 표기), 이 단위 규칙 아님" }
+  ]
+}

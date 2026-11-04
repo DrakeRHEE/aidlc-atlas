@@ -52,7 +52,7 @@ describe('demo audit logs', () => {
     const first = generateDemoAudit();
     const second = generateDemoAudit();
     expect([...second.entries()]).toEqual([...first.entries()]);
-    expect(first.size).toBe(9);
+    expect(first.size).toBe(11);
   });
 
   it('matches the committed files, as `npm run demo:audit:check` does', () => {
@@ -90,7 +90,7 @@ describe('demo audit logs', () => {
       filesFor(dirName).flatMap((rel) => entries(committed(rel)).map((e) => e.Event));
     const count = (dirName: string, event: string) =>
       events(dirName).filter((e) => e === event).length;
-    expect(DEMO_INTENTS).toHaveLength(8);
+    expect(DEMO_INTENTS).toHaveLength(9);
     expect(count('261015-checkout-redesign', 'REVIEW_COMPLETED')).toBe(3);
     expect(count('261015-checkout-redesign', 'GATE_APPROVED')).toBe(3);
     expect(count('261015-checkout-redesign', 'STAGE_AWAITING_APPROVAL')).toBe(4);

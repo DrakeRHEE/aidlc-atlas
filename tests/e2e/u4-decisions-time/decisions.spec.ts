@@ -12,6 +12,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { E2E_PORT } from '../../../playwright.config.ts';
 import { auditFile, buildWorkspace } from '../../u2-ingestion/fixtures/workspace-builder.ts';
+import { watchCsp } from '../helpers/csp.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
 const DETAIL_MS = 1_000 * FACTOR;
@@ -157,24 +158,6 @@ async function tabTo(page: Page, testId: string, max = 120): Promise<void> {
     if (found) return;
   }
   throw new Error(`could not reach ${testId} with Tab`);
-}
-
-async function watchCsp(page: Page): Promise<() => Promise<string[]>> {
-  const consoleViolations: string[] = [];
-  page.on('console', (msg) => {
-    if (/Content[- ]Security[- ]Policy/i.test(msg.text())) consoleViolations.push(msg.text());
-  });
-  await page.addInitScript(() => {
-    const store: string[] = [];
-    (window as unknown as { __csp: string[] }).__csp = store;
-    document.addEventListener('securitypolicyviolation', (e) => {
-      store.push(`${e.violatedDirective} ${e.blockedURI}`);
-    });
-  });
-  return async () => [
-    ...consoleViolations,
-    ...(await page.evaluate(() => (window as unknown as { __csp?: string[] }).__csp ?? [])),
-  ];
 }
 
 async function seriousViolations(page: Page): Promise<string[]> {

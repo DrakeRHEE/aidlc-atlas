@@ -1,7 +1,7 @@
 // BR28.3, BR28.4: elapsed and wait time of stage runs, stages and the intent.
 // Hours are returned unrounded; only the display rounds (BR28.5).
 import { spanMs, toHours } from './format.ts';
-import { runSpan, waitMsOf, type RunInput } from './segments.ts';
+import { mergeWaitsKeepingCloser, runSpan, runWaits, waitMsOf, type RunInput } from './segments.ts';
 
 export interface RunTotal {
   readonly stageRunId: string;
@@ -97,6 +97,66 @@ export function intentTotal(runs: readonly RunInput[], now: number): IntentTotal
   for (const run of runs) {
     if (run.outcome !== 'approved') continue;
     const total = runTotal(run, now);
+    elapsed += total.elapsedHours;
+    wait += total.waitHours;
+  }
+  return { elapsedHours: elapsed, waitHours: wait };
+}
+
+/** Milliseconds [a, b] and [startMs, endMs) have in common (open bounds as +-Infinity). */
+function overlapMs(a: number, b: number, startMs: number, endMs: number): number {
+  return spanMs(Math.max(a, startMs), Math.min(b, endMs));
+}
+
+export interface PeriodRunTotal {
+  readonly elapsedHours: number;
+  readonly waitHours: number;
+  /** Not finished (elapsed runs to `now`). */
+  readonly open: boolean;
+}
+
+/**
+ * U8 (BR68.4, BR62.3): the part of one run inside [startMs, endMs). Elapsed is the run span
+ * (BR28.3) clipped to the period, wait the merged waits (as waitMsOf merges them) each clipped
+ * to the period. Skipped runs are 0. With startMs = -Infinity and endMs = Infinity this equals
+ * runTotal.
+ */
+export function periodRunTotal(
+  run: RunInput,
+  now: number,
+  startMs: number,
+  endMs: number,
+): PeriodRunTotal {
+  if (run.outcome === 'skipped') return { elapsedHours: 0, waitHours: 0, open: false };
+  const [start, end] = runSpan(run, now);
+  let waitMs = 0;
+  for (const [a, b] of mergeWaitsKeepingCloser(runWaits(run, now))) {
+    waitMs += overlapMs(a, b, startMs, endMs);
+  }
+  return {
+    elapsedHours: toHours(overlapMs(start, end, startMs, endMs)),
+    waitHours: toHours(waitMs),
+    open: run.completedAt === null,
+  };
+}
+
+/**
+ * U8 (BR68.4, BR62.3): approved runs (as intentTotal) plus unfinished, not skipped runs, each
+ * clipped to [startMs, endMs). Over all time with no unfinished run it equals intentTotal.
+ */
+export function periodIntentTotal(
+  runs: readonly RunInput[],
+  now: number,
+  startMs: number,
+  endMs: number,
+): IntentTotal {
+  let elapsed = 0;
+  let wait = 0;
+  for (const run of runs) {
+    const counted =
+      run.outcome === 'approved' || (run.completedAt === null && run.outcome !== 'skipped');
+    if (!counted) continue;
+    const total = periodRunTotal(run, now, startMs, endMs);
     elapsed += total.elapsedHours;
     wait += total.waitHours;
   }

@@ -1,0 +1,242 @@
+{
+  "stage": "nfr-design",
+  "unit": "u8-reports-analytics",
+  "upstream_ids": [
+    "NFR1.1",
+    "NFR1.62",
+    "NFR1.52",
+    "NFR1.63",
+    "NFR1.64",
+    "NFR1.65",
+    "NFR1.66",
+    "NFR1.67",
+    "NFR2.1",
+    "NFR2.40",
+    "NFR4.1",
+    "NFR4.5",
+    "NFR5.1",
+    "NFR5.9",
+    "NFR2.41",
+    "NFR2.42",
+    "NFR2.43",
+    "NFR2.44",
+    "NFR2.45",
+    "NFR4.6",
+    "NFR5.10",
+    "NFR1.68",
+    "NFR1.69",
+    "NFR1.70",
+    "NFR6.63",
+    "NFR6.64",
+    "NFR6.65",
+    "NFR6.66",
+    "NFR6.67",
+    "NFR6.68",
+    "NFR8.8",
+    "NFR10.10",
+    "NFR11.10",
+    "NFR9.15",
+    "NFR7.18",
+    "NFR7.19",
+    "NFR6.69",
+    "NFR6.70",
+    "NFR6.71"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.1",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR1.62",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR1.52",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR1.63",
+      "status": "OK",
+      "target": "performance-design.md: U4 view()의 timeline을 한 번씩 훑음 + U5 summary() 한 번, 요약 캐시 없음"
+    },
+    {
+      "id": "NFR1.64",
+      "status": "OK",
+      "target": "performance-design.md: snapshotId+kind+기간 열쇠 캐시 8개, 칸 이진 검색"
+    },
+    {
+      "id": "NFR1.65",
+      "status": "OK",
+      "target": "performance-design.md: 탭별 API, AbortController, CSS 막대"
+    },
+    {
+      "id": "NFR1.66",
+      "status": "OK",
+      "target": "performance-design.md: render.ts import() + toCanvas skipFonts, Markdown·CSV는 화면 값으로"
+    },
+    {
+      "id": "NFR1.67",
+      "status": "OK",
+      "target": "performance-design.md: codeSplitting.groups report-export + check-bundle checkChunks(manifest) ①~③ + 음성 시험"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR2.40",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR4.5",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR5.9",
+      "status": "N/A",
+      "target": "앞 단위 요구를 기준선으로 인용만 함 — 그 단위 설계가 다룸"
+    },
+    {
+      "id": "NFR2.41",
+      "status": "OK",
+      "target": "security-design.md: querystring 스키마 + calc/period.ts 검사, field만 오류"
+    },
+    {
+      "id": "NFR2.42",
+      "status": "OK",
+      "target": "security-design.md: export/csv.ts 수식 막기 → 따옴표 순서, 속성 시험"
+    },
+    {
+      "id": "NFR2.43",
+      "status": "OK",
+      "target": "security-design.md: export/escape.ts 순서 있는 이스케이프, 마크다운 처리기로 그려 확인"
+    },
+    {
+      "id": "NFR2.44",
+      "status": "OK",
+      "target": "security-design.md: reports.ts 필드 순서 상수, GET만"
+    },
+    {
+      "id": "NFR2.45",
+      "status": "OK",
+      "target": "security-design.md: CSP img-src 'self' data: 한 항목, fetch 없음(toBlob), 헤더 단언 시험 + serve e2e 위반 감시"
+    },
+    {
+      "id": "NFR4.6",
+      "status": "OK",
+      "target": "security-design.md: demo-data.test.ts 범위, 기존 지어낸 이름만"
+    },
+    {
+      "id": "NFR5.10",
+      "status": "OK",
+      "target": "security-design.md: ESLint u8 서버 블록 + u8Whole + 라이브러리 import는 render.ts만"
+    },
+    {
+      "id": "NFR1.68",
+      "status": "OK",
+      "target": "scalability-design.md: 한 번 훑는 반복, 결과 줄만 정렬, N/2N 시험"
+    },
+    {
+      "id": "NFR1.69",
+      "status": "OK",
+      "target": "scalability-design.md: 캐시 8개, 스냅샷 바뀌면 비움, 응답 바이트 시험"
+    },
+    {
+      "id": "NFR1.70",
+      "status": "OK",
+      "target": "scalability-design.md: 16,000px 넘으면 쪽 단위로 나눠 그림, PNG 안내"
+    },
+    {
+      "id": "NFR6.63",
+      "status": "OK",
+      "target": "reliability-design.md: attempt()의 snapshotId 세 곳 비교, 5번 넘으면 409"
+    },
+    {
+      "id": "NFR6.64",
+      "status": "OK",
+      "target": "reliability-design.md: 끝까지 정해진 정렬, now 한 번 읽어 넘김"
+    },
+    {
+      "id": "NFR6.65",
+      "status": "OK",
+      "target": "reliability-design.md: periodIntentTotal=intentTotal 단위 시험 + /decisions/totals 통합 시험"
+    },
+    {
+      "id": "NFR6.66",
+      "status": "OK",
+      "target": "reliability-design.md: 깨진 값마다 대체 값, 계산 함수는 던지지 않음"
+    },
+    {
+      "id": "NFR6.67",
+      "status": "OK",
+      "target": "reliability-design.md: Blob이 생긴 뒤에만 내려받기, 실패 알림"
+    },
+    {
+      "id": "NFR6.68",
+      "status": "OK",
+      "target": "reliability-design.md: C12 새 함수만, 생성기 맨 끝 + 선택 필드, 해시 비교, demo:audit:check"
+    },
+    {
+      "id": "NFR8.8",
+      "status": "OK",
+      "target": "reliability-design.md: dayStartMs 후보 탐색(없는 자정·두 번 자정), CostLedger.timeZone 하나, 주입 시험"
+    },
+    {
+      "id": "NFR10.10",
+      "status": "OK",
+      "target": "reliability-design.md: 탭별 빈 상태 문구"
+    },
+    {
+      "id": "NFR11.10",
+      "status": "OK",
+      "target": "reliability-design.md: ESLint 블록 + lint-boundaries 시험"
+    },
+    {
+      "id": "NFR9.15",
+      "status": "OK",
+      "target": "reliability-design.md: thresholds 두 줄 + render.ts exclude + include"
+    },
+    {
+      "id": "NFR7.18",
+      "status": "OK",
+      "target": "reliability-design.md: Cloudscape 키보드, 막대 role=img + 표, loading, LiveRegion"
+    },
+    {
+      "id": "NFR7.19",
+      "status": "OK",
+      "target": "reliability-design.md: u8.* ko·en, 키 같음 시험"
+    },
+    {
+      "id": "NFR6.69",
+      "status": "OK",
+      "target": "observability-design.md: report-built debug / report-slow info"
+    },
+    {
+      "id": "NFR6.70",
+      "status": "OK",
+      "target": "observability-design.md: 허용 키 목록, 값·이름 없음, 키 집합 시험"
+    },
+    {
+      "id": "NFR6.71",
+      "status": "OK",
+      "target": "observability-design.md: useNotices 오류 + console.error 형식·이름, LiveRegion"
+    }
+  ]
+}

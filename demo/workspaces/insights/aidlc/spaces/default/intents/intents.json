@@ -14,5 +14,13 @@
     "scope": "feature",
     "status": "in-flight",
     "request": "c8f13a27"
+  },
+  {
+    "uuid": "0199b6e2-4d1a-7c35-9e48-6f2a0b8c3d51",
+    "slug": "dashboard-filters",
+    "dirName": "261006-dashboard-filters",
+    "scope": "feature",
+    "status": "complete",
+    "request": "4b7e2d19"
   }
 ]

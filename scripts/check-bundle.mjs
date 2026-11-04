@@ -1,46 +1,39 @@
-// `npm run check:bundle` (U4, cicd-pipeline.md item 5, NFR9.11): reads the Vite manifest of the
-// web build (dist/web/.vite/manifest.json) and checks that
+// `npm run check:bundle` (U4, cicd-pipeline.md item 5, NFR9.11; U8 NFR1.67): reads the Vite
+// manifest of the web build (dist/web/.vite/manifest.json; keys are relative to the Vite root
+// src/web) and checks that
 //   (a) the chunk named `markdown` (react-markdown, remark-gfm and their packages) is at most
-//       150 KB gzipped, and
-//   (b) no entry chunk reaches it through static imports - it is loaded only by the viewer's
-//       dynamic import(), so the first screen does not grow with it.
-// Run after a build (`npm run verify` runs it last, after the end-to-end tests built the app).
+//       150 KB gzipped and no entry chunk reaches it through static imports;
+//   (b) U8: exactly one chunk is named `report-export` (html-to-image and jspdf), it is at
+//       most 150 KB gzipped and holds a marker text of each library; no chunk an entry reaches
+//       through static imports holds those markers or is that chunk; report-export + the
+//       renderer chunk (the whole export path) together are at most 150 KB gzipped; and the export renderer
+//       (u8-reports-analytics/export/render.ts) is reached from an entry through
+//       dynamicImports only. jsPDF's own optional imports (html2canvas, dompurify, canvg) are
+//       separate lazy chunks nobody loads: they only must not be reached statically.
+// The checks are the pure function checkChunks(manifest, readFile); the part at the bottom runs
+// them on the real build (after `npm run build`; `npm run verify` runs it last).
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const WEB = join(ROOT, 'dist', 'web');
-const MANIFEST = join(WEB, '.vite', 'manifest.json');
-const CHUNK_NAME = 'markdown';
-const LIMIT_BYTES = 150 * 1024;
+export const LIMIT_BYTES = 150 * 1024;
+export const MARKDOWN_CHUNK = 'markdown';
+export const REPORT_EXPORT_CHUNK = 'report-export';
+export const RENDER_KEY = 'u8-reports-analytics/export/render.ts';
+/**
+ * Texts that survive minification, one per export library, chosen from the real build:
+ * jsPDF's argument error message and html-to-image's SVG data URL prefix.
+ */
+export const REPORT_EXPORT_MARKERS = [
+  { library: 'jspdf', text: 'Invalid argument passed to jsPDF' },
+  { library: 'html-to-image', text: 'data:image/svg+xml;charset=utf-8' },
+];
 
-function fail(message) {
-  console.error(`check:bundle: ${message}`);
-  process.exit(1);
-}
-
-if (!existsSync(MANIFEST)) fail('no build manifest; run `npm run build` first');
-const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'));
-const entries = Object.entries(manifest);
-
-const markdown = entries.filter(([, chunk]) => chunk.name === CHUNK_NAME);
-if (markdown.length !== 1)
-  fail(`expected one chunk named "${CHUNK_NAME}", found ${markdown.length}`);
-const [markdownKey, markdownChunk] = markdown[0];
-
-const bytes = readFileSync(join(WEB, markdownChunk.file));
-const gzipped = gzipSync(bytes, { level: 9 }).length;
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
-console.log(
-  `check:bundle: ${markdownChunk.file} ${kb(bytes.length)} raw, ${kb(gzipped)} gzip (limit ${kb(LIMIT_BYTES)})`,
-);
-if (gzipped > LIMIT_BYTES)
-  fail(`the markdown chunk is ${kb(gzipped)} gzipped, over ${kb(LIMIT_BYTES)}`);
 
-/** Every chunk a chunk reaches through static imports only. */
-function staticReach(start) {
+/** Every chunk key a chunk reaches through static imports (itself included). */
+export function staticReach(manifest, start) {
   const seen = new Set();
   const queue = [start];
   while (queue.length > 0) {
@@ -52,13 +45,135 @@ function staticReach(start) {
   return seen;
 }
 
-const starts = entries.filter(([, chunk]) => chunk.isEntry).map(([key]) => key);
-if (starts.length === 0) fail('no entry chunk in the manifest');
-for (const key of starts) {
-  if (staticReach(key).has(markdownKey)) {
-    fail(`entry ${key} imports the markdown chunk statically; it must load only through import()`);
+function namedChunk(manifest, name, errors) {
+  const found = Object.entries(manifest).filter(([, chunk]) => chunk.name === name);
+  if (found.length !== 1) {
+    errors.push(`expected one chunk named "${name}", found ${found.length}`);
+    return null;
   }
+  return found[0];
 }
-const dynamic = entries.some(([, chunk]) => (chunk.dynamicImports ?? []).length > 0);
-if (!dynamic) fail('no dynamic import found; the markdown viewer must be loaded with import()');
-console.log(`check:bundle: ok - not reached statically from ${starts.join(', ')}`);
+
+function sizeOf(name, chunk, readFile, lines, errors) {
+  const bytes = Buffer.from(readFile(chunk.file));
+  const gzipped = gzipSync(bytes, { level: 9 }).length;
+  lines.push(
+    `${name}: ${chunk.file} ${kb(bytes.length)} raw, ${kb(gzipped)} gzip (limit ${kb(LIMIT_BYTES)})`,
+  );
+  if (gzipped > LIMIT_BYTES)
+    errors.push(`the ${name} chunk is ${kb(gzipped)} gzipped, over ${kb(LIMIT_BYTES)}`);
+  return { bytes, gzipped };
+}
+
+/** (a) The U4 markdown chunk, as before. */
+function checkMarkdown(manifest, readFile, starts, lines, errors) {
+  const markdown = namedChunk(manifest, MARKDOWN_CHUNK, errors);
+  if (!markdown) return;
+  const [key, chunk] = markdown;
+  sizeOf(MARKDOWN_CHUNK, chunk, readFile, lines, errors);
+  for (const start of starts) {
+    if (staticReach(manifest, start).has(key)) {
+      errors.push(
+        `entry ${start} imports the markdown chunk statically; it must load only through import()`,
+      );
+    }
+  }
+  const dynamic = Object.values(manifest).some((c) => (c.dynamicImports ?? []).length > 0);
+  if (!dynamic)
+    errors.push('no dynamic import found; the markdown viewer must be loaded with import()');
+}
+
+/** (b) The U8 report-export chunk and the renderer that loads it. */
+function checkReportExport(manifest, readFile, starts, lines, errors) {
+  const found = namedChunk(manifest, REPORT_EXPORT_CHUNK, errors);
+  if (!found) return;
+  const [key, chunk] = found;
+  const { bytes, gzipped } = sizeOf(REPORT_EXPORT_CHUNK, chunk, readFile, lines, errors);
+  // The whole export path: the renderer chunk (with jsPDF's own required packages) + report-export.
+  const renderFile = manifest[RENDER_KEY]?.file;
+  if (renderFile) {
+    const renderGzip = gzipSync(Buffer.from(readFile(renderFile)), { level: 9 }).length;
+    const sum = gzipped + renderGzip;
+    lines.push(
+      `export path: ${REPORT_EXPORT_CHUNK} ${kb(gzipped)} + render ${kb(renderGzip)} = ${kb(sum)} gzip (limit ${kb(LIMIT_BYTES)})`,
+    );
+    if (sum > LIMIT_BYTES) {
+      errors.push(
+        `the export path (report-export + render) is ${kb(sum)} gzipped, over ${kb(LIMIT_BYTES)}`,
+      );
+    }
+  } else {
+    errors.push(`no chunk for ${RENDER_KEY} in the manifest`);
+  }
+  const text = bytes.toString('utf8');
+  for (const marker of REPORT_EXPORT_MARKERS) {
+    if (!text.includes(marker.text)) {
+      errors.push(
+        `the ${REPORT_EXPORT_CHUNK} chunk holds no ${marker.library} marker ("${marker.text}")`,
+      );
+    }
+  }
+  const reached = new Set(starts.flatMap((s) => [...staticReach(manifest, s)]));
+  if (reached.has(key)) errors.push(`an entry imports the ${REPORT_EXPORT_CHUNK} chunk statically`);
+  if (reached.has(RENDER_KEY)) errors.push(`an entry imports ${RENDER_KEY} statically`);
+  for (const k of reached) {
+    const file = manifest[k]?.file;
+    if (!file || k === key) continue;
+    const content = Buffer.from(readFile(file)).toString('utf8');
+    for (const marker of REPORT_EXPORT_MARKERS) {
+      if (content.includes(marker.text)) {
+        errors.push(`${file} (reached statically from an entry) holds ${marker.library} code`);
+      }
+    }
+  }
+  const dynamicFromEntry = starts.some((s) =>
+    (manifest[s]?.dynamicImports ?? []).includes(RENDER_KEY),
+  );
+  if (!dynamicFromEntry) errors.push(`${RENDER_KEY} is not loaded through an entry's import()`);
+  const optional = Object.keys(manifest).filter((k) => (chunk.dynamicImports ?? []).includes(k));
+  lines.push(
+    `${REPORT_EXPORT_CHUNK}: lazy optional chunks ${optional.map((k) => manifest[k].file).join(', ') || 'none'}`,
+  );
+}
+
+/**
+ * All checks over one manifest. `readFile(file)` gives a chunk file's bytes (file as written in
+ * the manifest, relative to dist/web). Returns the report lines and the errors (empty = pass).
+ */
+export function checkChunks(manifest, readFile) {
+  const lines = [];
+  const errors = [];
+  const starts = Object.entries(manifest)
+    .filter(([, chunk]) => chunk.isEntry)
+    .map(([key]) => key);
+  if (starts.length === 0) {
+    errors.push('no entry chunk in the manifest');
+    return { lines, errors };
+  }
+  checkMarkdown(manifest, readFile, starts, lines, errors);
+  checkReportExport(manifest, readFile, starts, lines, errors);
+  for (const start of starts) {
+    const file = manifest[start].file;
+    const gzipped = gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;
+    lines.push(`entry ${start}: ${file} ${kb(gzipped)} gzip`);
+  }
+  if (errors.length === 0) lines.push(`ok - not reached statically from ${starts.join(', ')}`);
+  return { lines, errors };
+}
+
+function main() {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const web = join(root, 'dist', 'web');
+  const manifestPath = join(web, '.vite', 'manifest.json');
+  if (!existsSync(manifestPath)) {
+    console.error('check:bundle: no build manifest; run `npm run build` first');
+    process.exit(1);
+  }
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  const { lines, errors } = checkChunks(manifest, (file) => readFileSync(join(web, file)));
+  for (const line of lines) console.log(`check:bundle: ${line}`);
+  for (const error of errors) console.error(`check:bundle: ${error}`);
+  if (errors.length > 0) process.exit(1);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

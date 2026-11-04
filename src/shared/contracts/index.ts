@@ -7,5 +7,6 @@ export * from './governance.ts';
 export * from './hierarchy.ts';
 export * from './people.ts';
 export * from './records.ts';
+export * from './reports.ts';
 export * from './sources.ts';
 export * from './status-group.ts';

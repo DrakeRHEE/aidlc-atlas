@@ -60,7 +60,7 @@ async function addSourceInUi(page: Page, location: string): Promise<void> {
 
 test('reads the demo audit logs with no unreadable records (BR14.1)', async ({ page, request }) => {
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(8);
+  await expect(rows(page)).toHaveCount(9);
   await expect(page.getByTestId('top-bar-last-read')).toContainText('마지막 읽기');
   await expect(page.getByTestId('top-bar-unreadable')).toHaveCount(0);
   const status = (await (await request.get('/api/v1/status')).json()) as {
@@ -73,13 +73,13 @@ test('shows the first-run guide in real mode without sources (NFR10.4, AC1.8.1)'
   page,
 }) => {
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(8);
+  await expect(rows(page)).toHaveCount(9);
   await page.getByTestId('top-bar-mode-switch').click();
   await expect(page.getByTestId('u2-first-run')).toHaveText('아직 연결된 기록이 없습니다');
   await expect(page.getByTestId('top-bar-data-mode')).toHaveText('데이터: 실제');
   await page.getByTestId('u2-first-run-demo').click();
   await expect(page.getByTestId('top-bar-data-mode')).toHaveText('데이터: 샘플');
-  await expect(rows(page)).toHaveCount(8);
+  await expect(rows(page)).toHaveCount(9);
 });
 
 test('adds a local source and shows its intents in real mode (AC1.1.1)', async ({ page }) => {
@@ -96,7 +96,7 @@ test('switches the data mode within 3 seconds and shows "switching" meanwhile (N
 }) => {
   await addSourceInUi(page, localWorkspace('beta'));
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(8);
+  await expect(rows(page)).toHaveCount(9);
   await page.evaluate(() => {
     const w = window as unknown as { __sawSwitching: boolean };
     w.__sawSwitching = false;
@@ -118,7 +118,7 @@ test('switches the data mode within 3 seconds and shows "switching" meanwhile (N
 
 test('switches the screen to English (AC1.7.1)', async ({ page }) => {
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(8);
+  await expect(rows(page)).toHaveCount(9);
   const names = await rows(page).allTextContents();
   await page.getByTestId('top-bar-lang-en').click();
   await expect(page.getByTestId('top-bar-reload')).toHaveText('Re-read');
@@ -181,7 +181,7 @@ test('works with the keyboard only and has no serious axe findings in light or d
   // color transitions so axe never samples a half-way color.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(8);
+  await expect(rows(page)).toHaveCount(9);
   expect(await seriousViolations(page)).toEqual([]);
   await tabTo(page, 'top-bar-reload');
   await page.keyboard.press('Enter');
@@ -208,7 +208,7 @@ test('works with the keyboard only and has no serious axe findings in light or d
 
 test('puts notices in the screen reader alert region (NFR7.4)', async ({ page }) => {
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(8);
+  await expect(rows(page)).toHaveCount(9);
   await page.getByTestId('top-bar-mode-switch').click();
   const guide = page.getByRole('status').filter({ hasText: '아직 연결된 기록이 없습니다' });
   await expect(guide).toHaveCount(1);

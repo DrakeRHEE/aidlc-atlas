@@ -46,7 +46,7 @@ describe('U3 hierarchy', () => {
     const sources = await listDemoSources(APP_ROOT, { includeSelf: false });
     const demo = buildDirectory((await loadSnapshot(sources)).snapshot, []);
     expect(demo.orgs.map((o) => [o.orgKey, o.name, o.projectCount, o.intentCount])).toEqual([
-      ['github.com/demo-data', 'demo-data', 1, 2],
+      ['github.com/demo-data', 'demo-data', 1, 3],
       ['github.com/demo-platform', 'demo-platform', 2, 5],
       ['unassigned', 'unassigned', 1, 1],
     ]);
@@ -54,7 +54,7 @@ describe('U3 hierarchy', () => {
       orgCount: 2,
       projectCount: 4,
       spaceCount: 6,
-      intentCount: 8,
+      intentCount: 9,
     });
   });
 

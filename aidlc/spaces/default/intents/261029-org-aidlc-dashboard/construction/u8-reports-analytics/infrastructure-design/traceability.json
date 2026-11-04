@@ -1,0 +1,176 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u8-reports-analytics",
+  "upstream_ids": [
+    "NFR1.63",
+    "NFR1.67",
+    "NFR1.68",
+    "NFR1.70",
+    "NFR1.69",
+    "NFR1.64",
+    "NFR1.65",
+    "NFR1.66",
+    "NFR2.41",
+    "NFR2.45",
+    "NFR4.6",
+    "NFR5.10",
+    "NFR2.5",
+    "NFR2.42",
+    "NFR2.43",
+    "NFR2.44",
+    "NFR6.63",
+    "NFR6.68",
+    "NFR7.18",
+    "NFR7.19",
+    "NFR8.8",
+    "NFR9.15",
+    "NFR10.10",
+    "NFR11.10",
+    "NFR6.64",
+    "NFR6.65",
+    "NFR6.66",
+    "NFR6.67"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.63",
+      "status": "OK",
+      "target": "infrastructure-specification.md Fastify 서비스 + monitoring-design.md 계산 시간 지표"
+    },
+    {
+      "id": "NFR1.67",
+      "status": "OK",
+      "target": "cicd-pipeline.md 4(codeSplitting 그룹 + checkChunks) + 관문 check:bundle"
+    },
+    {
+      "id": "NFR1.68",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2(server/scale.test.ts N과 2N 시간 비)"
+    },
+    {
+      "id": "NFR1.70",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2(export/pages.ts 순수 함수 + web/pages.test.ts 조직 200개 높이, 경로 기준 95%)"
+    },
+    {
+      "id": "NFR1.69",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2(server/routes.test.ts 응답 바이트·캐시 8개)"
+    },
+    {
+      "id": "NFR1.64",
+      "status": "OK",
+      "target": "infrastructure-specification.md 분석 캐시 8개 + monitoring-design.md 지표"
+    },
+    {
+      "id": "NFR1.65",
+      "status": "OK",
+      "target": "cicd-pipeline.md 8(요약 탭 1초 끝-끝)"
+    },
+    {
+      "id": "NFR1.66",
+      "status": "OK",
+      "target": "cicd-pipeline.md 8(네 형식 내려받기 시간) + monitoring-design.md"
+    },
+    {
+      "id": "NFR2.41",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2(라우트 통합 시험) + monitoring-design.md 400 경보"
+    },
+    {
+      "id": "NFR2.45",
+      "status": "OK",
+      "target": "cicd-pipeline.md 5(CSP 헤더 시험, 공용 watchCsp) + 8(내보내기 중 위반 0)"
+    },
+    {
+      "id": "NFR4.6",
+      "status": "OK",
+      "target": "cicd-pipeline.md 6(샘플 조각, 지어낸 값) + demo-data 시험"
+    },
+    {
+      "id": "NFR5.10",
+      "status": "OK",
+      "target": "cicd-pipeline.md 3(ESLint 블록) + infrastructure-specification.md 나가는 연결 없음"
+    },
+    {
+      "id": "NFR2.5",
+      "status": "OK",
+      "target": "cicd-pipeline.md 5(U1 CSP에 img-src 한 항목, 허용 완화 안)"
+    },
+    {
+      "id": "NFR2.42",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2(csv 순수 함수 시험) + 8(CSV 내려받기)"
+    },
+    {
+      "id": "NFR2.43",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2(escape·markdown 시험)"
+    },
+    {
+      "id": "NFR2.44",
+      "status": "OK",
+      "target": "infrastructure-specification.md 들어오는 연결 GET 둘"
+    },
+    {
+      "id": "NFR6.63",
+      "status": "OK",
+      "target": "infrastructure-specification.md 스냅샷 맞추기 반복 + monitoring-design.md 409 경보"
+    },
+    {
+      "id": "NFR6.68",
+      "status": "OK",
+      "target": "cicd-pipeline.md 6(shasum 비교, demo:audit:check) + 7 + 9"
+    },
+    {
+      "id": "NFR7.18",
+      "status": "OK",
+      "target": "cicd-pipeline.md 8(라이트·다크 axe)"
+    },
+    {
+      "id": "NFR7.19",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2(web/i18n.test.ts 키 같음)"
+    },
+    {
+      "id": "NFR8.8",
+      "status": "OK",
+      "target": "infrastructure-specification.md 시간대 + cicd-pipeline.md 7(main.ts 한 번 정하기)"
+    },
+    {
+      "id": "NFR9.15",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2(경로 기준 둘 + exclude) + 관문"
+    },
+    {
+      "id": "NFR10.10",
+      "status": "OK",
+      "target": "cicd-pipeline.md 8(빈 상태 문구)"
+    },
+    {
+      "id": "NFR11.10",
+      "status": "OK",
+      "target": "cicd-pipeline.md 3(ESLint + lint-boundaries)"
+    },
+    {
+      "id": "NFR6.64",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2(같은 입력 같은 결과 시험)"
+    },
+    {
+      "id": "NFR6.65",
+      "status": "OK",
+      "target": "monitoring-design.md 시간 정의 일치 지표(통합 시험)"
+    },
+    {
+      "id": "NFR6.66",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2(깨진 값 시험)"
+    },
+    {
+      "id": "NFR6.67",
+      "status": "OK",
+      "target": "monitoring-design.md 내보내기 실패 경보"
+    }
+  ]
+}

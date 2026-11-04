@@ -74,7 +74,7 @@ test('shows the hierarchy numbers and the organization list within 3 seconds (NF
   ]);
   expect(Date.now() - started).toBeLessThan(DASHBOARD_MS);
   await expect(cardValue(page, 'orgs')).toHaveText('2');
-  await expect(cardValue(page, 'intents')).toHaveText('8');
+  await expect(cardValue(page, 'intents')).toHaveText('9');
   await expect(cardValue(page, 'in-flight')).toHaveText('5');
   await expect(cardValue(page, 'unassigned')).toHaveText('1');
 });
@@ -149,7 +149,7 @@ test('moves through the tree with the seven keys of BR23.1 (AC2.2.2, NFR7.5)', a
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Space');
   await expect(page).toHaveURL(new RegExp(`orgKey=${encodeURIComponent('github.com/demo-data')}`));
-  await expect(page.getByTestId('intent-list-name-link')).toHaveCount(2);
+  await expect(page.getByTestId('intent-list-name-link')).toHaveCount(3);
 });
 
 test('works as a combobox: arrows, Enter opens the hit, Esc closes (NFR7.6, AC2.7.1)', async ({
@@ -247,7 +247,7 @@ test('links an unresolved clone through the mapping table, then resets the demo 
   };
   expect(
     view.data.attributions.filter((a) => a.displayName === 'Kim Minji' && a.basis === 'mapping'),
-  ).toHaveLength(2);
+  ).toHaveLength(3);
   await page.getByTestId('people-reset-demo').click();
   await expect(page.getByTestId('people-counts')).toHaveText('미확인 클론 3개(봇 0개)');
 });

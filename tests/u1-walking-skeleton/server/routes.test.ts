@@ -144,7 +144,7 @@ describe('U1 API routes', () => {
     const extra = await get(app, '/api/v1/intents?bar=complete&baz=mvp&foo=bar');
     expect(extra.status).toBe(200);
     expect(extra.body.data).toEqual(plain.body.data);
-    expect((plain.body.data as unknown[]).length).toBe(8);
+    expect((plain.body.data as unknown[]).length).toBe(9);
   });
 
   // U3 raised the key limit from 2048 to 4096 characters (NFR2.16).

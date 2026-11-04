@@ -22,7 +22,7 @@ describe('org directory', () => {
   it('maps the demo data to 2 organizations plus unassigned, 4 projects and 6 teams', async () => {
     const snapshot = await demoSnapshot();
     expect(snapshot.orgs.map((o) => [o.orgKey, o.name, o.projectCount, o.intentCount])).toEqual([
-      ['github.com/demo-data', 'demo-data', 1, 2],
+      ['github.com/demo-data', 'demo-data', 1, 3],
       ['github.com/demo-platform', 'demo-platform', 2, 5],
       ['unassigned', 'unassigned', 1, 1],
     ]);
@@ -40,7 +40,7 @@ describe('org directory', () => {
     const sum = (key: 'projectCount' | 'intentCount') =>
       snapshot.orgs.reduce((n, o) => n + o[key], 0);
     expect(sum('intentCount')).toBe(snapshot.intents.length);
-    expect(sum('intentCount')).toBe(8);
+    expect(sum('intentCount')).toBe(9);
     expect(sum('projectCount')).toBe(snapshot.projects.length);
   });
 

@@ -1,0 +1,64 @@
+// Organization comparison tab (W36 step 4; BR66, AC5.7.1): one table of all time - intents,
+// completion rate, average elapsed time and plugin adoption with the unknown lines; a missing
+// rate says why ('—' with no catalog or everything unknown).
+import Header from '@cloudscape-design/components/header';
+import Table from '@cloudscape-design/components/table';
+import type { OrgComparisonAnalytics, OrgComparisonRow } from '../../shared/contracts/index.ts';
+import { useT, type Translate } from '../app-shell/messages.ts';
+import { hoursText, oneDecimal, orgText } from './format.ts';
+
+function adoptionText(t: Translate, r: OrgComparisonRow): string {
+  if (r.pluginAdoptionRate === null) {
+    return r.pluginLinesUnknown > 0 ? t('u8.org.allUnknown') : t('u8.org.noCatalog');
+  }
+  const rate = t('u8.org.percent', { value: oneDecimal(r.pluginAdoptionRate) });
+  return r.pluginLinesUnknown > 0
+    ? `${rate} · ${t('u8.org.unknownLines', { count: r.pluginLinesUnknown })}`
+    : rate;
+}
+
+export function OrgComparisonTab({ data }: { data: OrgComparisonAnalytics }) {
+  const t = useT();
+  return (
+    <div data-testid="u8-org-comparison">
+      <Table<OrgComparisonRow>
+        variant="container"
+        header={<Header variant="h2">{t('u8.org.title')}</Header>}
+        items={[...data.rows]}
+        trackBy="orgKey"
+        empty={t('u8.org.empty')}
+        columnDefinitions={[
+          {
+            id: 'org',
+            header: t('u8.table.org'),
+            isRowHeader: true,
+            cell: (r) => (
+              <span data-testid="u8-org-comparison-name">{orgText(t, r.orgKey, r.orgName)}</span>
+            ),
+          },
+          { id: 'intents', header: t('u8.org.intents'), cell: (r) => r.intentCount },
+          { id: 'completed', header: t('u8.org.completed'), cell: (r) => r.completedCount },
+          {
+            id: 'rate',
+            header: t('u8.org.rate'),
+            cell: (r) =>
+              r.completionRate === null
+                ? t('u8.org.none')
+                : t('u8.org.percent', { value: oneDecimal(r.completionRate) }),
+          },
+          {
+            id: 'elapsed',
+            header: t('u8.org.avgElapsed'),
+            cell: (r) =>
+              r.avgElapsedHours === null ? t('u8.org.none') : hoursText(t, r.avgElapsedHours),
+          },
+          {
+            id: 'adoption',
+            header: t('u8.org.adoption'),
+            cell: (r) => <span data-testid="u8-org-adoption">{adoptionText(t, r)}</span>,
+          },
+        ]}
+      />
+    </div>
+  );
+}

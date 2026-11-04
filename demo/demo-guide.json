@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
   "featuredProjectKey": "github.com/demo-platform/orders",
-  "featuredIntentKey": "github.com/demo-platform/orders/default/261015-checkout-redesign"
+  "featuredIntentKey": "github.com/demo-platform/orders/default/261015-checkout-redesign",
+  "reportPeriod": { "from": "2026-10-01", "to": "2026-10-31" }
 }

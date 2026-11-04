@@ -23,13 +23,17 @@ export const VITE_DEV_PORT = 5173;
  * Content-Security-Policy for `npm run serve` (NFR2.5). Only the three relaxations allowed by
  * security-design.md may ever be added, and only when the browser reports a violation.
  * Added: font-src data: - Cloudscape's global stylesheet embeds its fonts as data: URIs,
- * which the build cannot avoid (the e2e test saw these as the only violations). The style
- * and image relaxations were not needed and stay off; scripts are never widened.
+ * which the build cannot avoid (the e2e test saw these as the only violations).
+ * Added by U8 (NFR2.45): img-src data: - the report export (PDF and PNG) draws the report area
+ * with html-to-image, which loads the area as a data:image/svg+xml picture into an Image before
+ * painting it on a canvas; this exception exists for that export only. The style relaxation
+ * was not needed and stays off; scripts and connections are never widened.
  */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self'",
   "font-src 'self' data:",
+  "img-src 'self' data:",
   "object-src 'none'",
   "base-uri 'none'",
   "frame-ancestors 'none'",

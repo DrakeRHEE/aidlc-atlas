@@ -35,6 +35,11 @@ export interface DemoGuideConfig {
   readonly schemaVersion: 1;
   readonly featuredProjectKey: string;
   readonly featuredIntentKey: string;
+  /**
+   * U8 (BR61.1): the sample reference period of the report screen. Optional; read loosely by
+   * U7 loadReportPeriod() (loadDemoGuide ignores it).
+   */
+  readonly reportPeriod?: { readonly from: string; readonly to: string };
 }
 
 /** The longest key demo-guide.json may carry (NFR2.40, the C1 key limit). */

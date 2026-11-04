@@ -42,7 +42,7 @@ describe('U3 hierarchy routes', () => {
       orgCount: 2,
       projectCount: 4,
       spaceCount: 6,
-      intentCount: 8,
+      intentCount: 9,
       inFlightCount: 5,
       unassignedProjectCount: 1,
     });

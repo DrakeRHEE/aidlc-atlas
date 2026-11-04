@@ -83,7 +83,7 @@ describe('per-source time limit (fake clock)', () => {
     const outcome = await promise;
     expect(outcome.results.map((r) => r.status)).toEqual(['failed', 'ok']);
     const insights = outcome.results[1];
-    expect(insights?.status === 'ok' && insights.workspace.spaces[0]?.intents.length).toBe(2);
+    expect(insights?.status === 'ok' && insights.workspace.spaces[0]?.intents.length).toBe(3);
   });
 
   it('discards a late result and starts no new reads after the limit', async () => {
