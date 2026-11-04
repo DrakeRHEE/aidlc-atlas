@@ -27,7 +27,6 @@ const QUOTE = 0x22;
 const BACKSLASH = 0x5c;
 const SLASH = 0x2f;
 const STAR = 0x2a;
-const NEWLINE = 0x0a;
 
 /**
  * Replaces // and /* *\/ comments with a space (a block comment keeps its newlines), leaving
@@ -60,22 +59,35 @@ export function stripJsonComments(text: string): string | null {
       case 'escape':
         state = 'string';
         break;
-      case 'line-comment':
-        if (ch === NEWLINE) {
-          out += ' ';
-          segmentStart = i; // the newline itself is copied with the next code segment
-          state = 'code';
+      // Comment bodies are skipped with indexOf (native, still one linear pass, no regular
+      // expressions) so a 5 MB comment stays fast under coverage instrumentation too.
+      case 'line-comment': {
+        const newline = text.indexOf('\n', i);
+        if (newline === -1) {
+          i = text.length;
+          break;
         }
+        out += ' ';
+        segmentStart = newline; // the newline itself is copied with the next code segment
+        state = 'code';
+        i = newline;
         break;
-      case 'block-comment':
-        if (ch === NEWLINE) out += '\n';
-        else if (ch === STAR && text.charCodeAt(i + 1) === SLASH) {
-          out += ' ';
-          i += 1;
-          segmentStart = i + 1;
-          state = 'code';
+      }
+      case 'block-comment': {
+        const close = text.indexOf('*/', i);
+        const end = close === -1 ? text.length : close;
+        for (let nl = text.indexOf('\n', i); nl !== -1 && nl < end; nl = text.indexOf('\n', nl + 1))
+          out += '\n';
+        if (close === -1) {
+          i = text.length;
+          break;
         }
+        out += ' ';
+        i = close + 1;
+        segmentStart = close + 2;
+        state = 'code';
         break;
+      }
     }
   }
   if (state === 'string' || state === 'escape' || state === 'block-comment') return null;
