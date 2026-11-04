@@ -53,6 +53,8 @@
 - 이름 짓기는 언어의 관례를 따른다(JS/TS는 camelCase, Python은 snake_case 등). 프로젝트 전용 이름 규칙은 두지 않는다.
 - **코드 주석과 식별자는 영어로**, 기획·설계 문서는 한국어로 쓴다. (Q9)
 - 에이전트는 코드 스타일을 제안하기 전에 프로젝트의 린터 설정을 먼저 읽고, 린터가 이미 다루는 것은 따로 제안하지 않는다.
+- 병합 전 CI 역할은 로컬 `npm run verify`가 맡는다(1인 개발, PR 없음, 로컬에서 `main`에 병합). GitHub Actions는 같은 검사를 `main` 푸시 뒤 다시 돌고, 실패하면 다음 작업을 반영하기 전에 고친다(fix-forward). 비공개 저장소의 GitHub Free에서는 브랜치 보호로 병합을 막을 수 없다. (learned 2026-11-04) <!-- cid:261029-org-aidlc-dashboard:ci-pipeline:ff3ab34db5eeaf53238f01dc9e6877fb16bbfa4e0960dd36ab3b0e9a8b47f6fd -->
+
 ## Forbidden
 
 <!-- Team-specific forbidden patterns -->
