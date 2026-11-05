@@ -1,0 +1,31 @@
+{
+  "stage": "code-generation",
+  "unit": "u10-visual-kit",
+  "version": 1,
+  "writes": [
+    { "path": "eslint.config.js" },
+    { "path": "scripts/check-bundle.d.mts" },
+    { "path": "scripts/check-bundle.mjs" },
+    { "path": "vitest.config.ts" },
+    { "path": "src/shared/time-rules/calendar.ts" },
+    { "path": "src/shared/time-rules/index.ts" },
+    { "path": "src/shared/time-rules/segments.ts" },
+    { "path": "src/web/app-shell/messages.ts" },
+    { "path": "src/web/app-shell/visual/" },
+    { "path": "src/web/main.tsx" },
+    { "path": "src/web/u1-walking-skeleton/IntentList.tsx" },
+    { "path": "src/web/u3-hierarchy-people/slots.tsx" },
+    { "path": "src/web/u4-decisions-time/outputs/StageOutputs.tsx" },
+    { "path": "src/web/u4-decisions-time/timeline/StageTimeline.tsx" },
+    { "path": "tests/e2e/helpers/axe.ts" },
+    { "path": "tests/e2e/u1-walking-skeleton/skeleton.spec.ts" },
+    { "path": "tests/e2e/u2-ingestion/ingestion.spec.ts" },
+    { "path": "tests/e2e/u3-hierarchy-people/hierarchy.spec.ts" },
+    { "path": "tests/e2e/u4-decisions-time/decisions.spec.ts" },
+    { "path": "tests/e2e/u5-cost/cost.spec.ts" },
+    { "path": "tests/e2e/u6-governance/governance.spec.ts" },
+    { "path": "tests/e2e/u7-demo/demo.spec.ts" },
+    { "path": "tests/e2e/u8-reports-analytics/reports.spec.ts" },
+    { "path": "tests/u10-visual-kit/" }
+  ]
+}

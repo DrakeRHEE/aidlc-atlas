@@ -6,9 +6,9 @@
 // demo's zero broken / shrinking cost counts, and axe in light and dark (NFR7.12). The demo
 // cost records span 2026-08-10T00:30Z to 2026-10-23T22:07Z, so 2026-08-01 ~ 2026-10-31 covers
 // them in any time zone; the presets depend on the clock, so only their shape is checked here.
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext } from '@playwright/test';
 import { E2E_PORT } from '../../../playwright.config.ts';
+import { axeViolations } from '../helpers/axe.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
 const SCREEN_MS = 1_000 * FACTOR;
@@ -41,16 +41,6 @@ async function reset(request: APIRequestContext): Promise<void> {
 
 test.beforeEach(async ({ request }) => reset(request));
 test.afterEach(async ({ request }) => reset(request));
-
-async function seriousViolations(page: Page): Promise<string[]> {
-  const result = await new AxeBuilder({ page }).analyze();
-  return result.violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map(
-      (v) =>
-        `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.html.slice(0, 120)}`).join(', ')}`,
-    );
-}
 
 test('opens the cost screen with total, table, ranking and bars within 1 s (NFR1.47)', async ({
   page,
@@ -187,7 +177,8 @@ test('opens the intent detail from the ranking, and the demo has no broken or sh
   await expect(page.getByTestId('u5-unreadable')).toHaveCount(0);
 });
 
-test('has no serious or critical axe findings on the cost screens in light and dark (NFR7.12)', async ({
+// U10 (BR83.4, NFR3.2): every axe impact counts now, through the shared helper.
+test('has no axe findings of any impact on the cost screens in light and dark (NFR7.12)', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -211,7 +202,7 @@ test('has no serious or critical axe findings on the cost screens in light and d
       await page.goto(url);
       await expect(page.getByTestId(ready).first()).toBeVisible();
       if (theme === 'dark') await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
-      for (const v of await seriousViolations(page)) findings.push(`${theme} ${url} ${v}`);
+      findings.push(...(await axeViolations(page, `${theme} ${url}`)));
     }
   }
   expect(findings).toEqual([]);

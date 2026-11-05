@@ -8,9 +8,9 @@
 // test-results/ (git-ignored) through testInfo.outputPath. Requests to data: and blob: are not
 // seen by page.on('request'); the CSP watcher is the check for those.
 import { readFileSync } from 'node:fs';
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
 import { E2E_PORT } from '../../../playwright.config.ts';
+import { axeViolations } from '../helpers/axe.ts';
 import { watchCsp } from '../helpers/csp.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
@@ -38,16 +38,6 @@ async function reset(request: APIRequestContext): Promise<void> {
 
 test.beforeEach(async ({ request }) => reset(request));
 test.afterEach(async ({ request }) => reset(request));
-
-async function seriousViolations(page: Page): Promise<string[]> {
-  const result = await new AxeBuilder({ page }).analyze();
-  return result.violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map(
-      (v) =>
-        `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.html.slice(0, 120)}`).join(', ')}`,
-    );
-}
 
 /** Requests that leave the app (data: and blob: are not reported by Playwright). */
 function watchOutside(page: Page): string[] {
@@ -216,7 +206,8 @@ test('has no tool-links analytics in this version (US5.9 left for the next inten
   expect(((await res.json()) as { error: { code: string } }).error.code).toBe('NOT_FOUND');
 });
 
-test('has no serious or critical axe findings on the report tabs in light and dark (NFR7.18)', async ({
+// U10 (BR83.4, NFR3.2): every axe impact counts now, through the shared helper.
+test('has no axe findings of any impact on the report tabs in light and dark (NFR7.18)', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -238,7 +229,7 @@ test('has no serious or critical axe findings on the report tabs in light and da
       await page.goto(url);
       await expect(page.getByTestId(ready).first()).toBeVisible();
       if (theme === 'dark') await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
-      for (const v of await seriousViolations(page)) findings.push(`${theme} ${url} ${v}`);
+      findings.push(...(await axeViolations(page, `${theme} ${url}`)));
     }
   }
   expect(findings).toEqual([]);

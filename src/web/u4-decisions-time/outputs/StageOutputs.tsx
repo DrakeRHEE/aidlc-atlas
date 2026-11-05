@@ -76,7 +76,11 @@ export function StageOutputs() {
                 data-stage={g.stage}
               >
                 <SpaceBetween direction="horizontal" size="s" alignItems="center">
-                  <Box variant="h4">{stageText(t, g.stage, g.unit)}</Box>
+                  {/* U10 (BR83.4, axe heading-order): h3 under the h2 container title,
+                      drawn at the h4 size it had. */}
+                  <Box variant="h3" fontSize="heading-s">
+                    {stageText(t, g.stage, g.unit)}
+                  </Box>
                   {g.awaitingApproval && (
                     <span data-testid="u4-output-awaiting">
                       <StatusIndicator type="pending">{t('u4.outputs.awaiting')}</StatusIndicator>

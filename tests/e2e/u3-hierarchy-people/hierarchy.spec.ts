@@ -4,9 +4,9 @@
 // AC2.7.3, AC2.9.1). The server is started by playwright.config.ts (demo data, temporary
 // ATLAS_DATA_DIR shared with the U1/U2 specs), so every save goes to the demo sections only
 // and is undone at the end of each test (cicd-pipeline.md item 2).
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { E2E_PORT } from '../../../playwright.config.ts';
+import { axeViolations } from '../helpers/axe.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
 const DASHBOARD_MS = 3_000 * FACTOR;
@@ -50,16 +50,6 @@ async function timed(action: () => Promise<void>, done: () => Promise<void>): Pr
   await action();
   await done();
   return Date.now() - started;
-}
-
-async function seriousViolations(page: Page): Promise<string[]> {
-  const result = await new AxeBuilder({ page }).analyze();
-  return result.violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map(
-      (v) =>
-        `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.failureSummary ?? ''}`).join(', ')}`,
-    );
 }
 
 test('shows the hierarchy numbers and the organization list within 3 seconds (NFR1.22, AC2.1.2)', async ({
@@ -252,7 +242,8 @@ test('links an unresolved clone through the mapping table, then resets the demo 
   await expect(page.getByTestId('people-counts')).toHaveText('미확인 클론 3개(봇 0개)');
 });
 
-test('has no serious or critical axe findings on the U3 screens in light and dark (NFR7.5)', async ({
+// U10 (BR83.4, NFR3.2): every axe impact counts now, through the shared helper.
+test('has no axe findings of any impact on the U3 screens in light and dark (NFR7.5)', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -276,7 +267,7 @@ test('has no serious or critical axe findings on the U3 screens in light and dar
       await page.goto(url);
       await expect(page.getByTestId(ready).first()).toBeVisible();
       if (theme === 'dark') await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
-      for (const v of await seriousViolations(page)) findings.push(`${theme} ${url} ${v}`);
+      findings.push(...(await axeViolations(page, `${theme} ${url}`)));
     }
   }
   expect(findings).toEqual([]);

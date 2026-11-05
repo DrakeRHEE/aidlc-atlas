@@ -5,10 +5,10 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { E2E_PORT } from '../../../playwright.config.ts';
 import { buildWorkspace } from '../../u2-ingestion/fixtures/workspace-builder.ts';
+import { axeViolations } from '../helpers/axe.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
 const SWITCH_MS = 3_000 * FACTOR;
@@ -164,17 +164,9 @@ async function settleTheme(page: Page, dark: boolean): Promise<void> {
     .toBe(true);
 }
 
-async function seriousViolations(page: Page): Promise<string[]> {
-  const result = await new AxeBuilder({ page }).analyze();
-  return result.violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map(
-      (v) =>
-        `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.html.slice(0, 120)} ${n.failureSummary ?? ''}`).join(', ')}`,
-    );
-}
-
-test('works with the keyboard only and has no serious axe findings in light or dark (NFR7.3)', async ({
+// U10 (BR83.4, NFR3.2): every axe impact counts now, through the shared helper; the four checks
+// stay four assertions.
+test('works with the keyboard only and has no axe findings of any impact in light or dark (NFR7.3)', async ({
   page,
 }) => {
   // Colors are checked after the theme change settles; reduced motion removes Cloudscape's
@@ -182,13 +174,13 @@ test('works with the keyboard only and has no serious axe findings in light or d
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/explore');
   await expect(rows(page)).toHaveCount(9);
-  expect(await seriousViolations(page)).toEqual([]);
+  expect(await axeViolations(page, 'light /explore')).toEqual([]);
   await tabTo(page, 'top-bar-reload');
   await page.keyboard.press('Enter');
   await tabTo(page, 'top-bar-theme');
   await page.keyboard.press('Enter');
   await settleTheme(page, true);
-  expect(await seriousViolations(page)).toEqual([]);
+  expect(await axeViolations(page, 'dark /explore')).toEqual([]);
   await page.goto('/settings');
   await tabTo(page, 'settings-add-location');
   await page.keyboard.type(localWorkspace('gamma'));
@@ -198,12 +190,12 @@ test('works with the keyboard only and has no serious axe findings in light or d
   await tabTo(page, 'settings-source-remove');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('settings-remove-body')).toBeVisible();
-  expect(await seriousViolations(page)).toEqual([]);
+  expect(await axeViolations(page, 'dark /settings remove dialog')).toEqual([]);
   await page.keyboard.press('Escape');
   await tabTo(page, 'top-bar-theme');
   await page.keyboard.press('Enter');
   await settleTheme(page, false);
-  expect(await seriousViolations(page)).toEqual([]);
+  expect(await axeViolations(page, 'light /settings')).toEqual([]);
 });
 
 test('puts notices in the screen reader alert region (NFR7.4)', async ({ page }) => {

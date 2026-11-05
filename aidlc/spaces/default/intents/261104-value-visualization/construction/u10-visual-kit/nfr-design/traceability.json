@@ -1,0 +1,30 @@
+{
+  "stage": "nfr-design",
+  "unit": "u10-visual-kit",
+  "upstream_ids": ["NFR1.1", "NFR2.1", "NFR2.2", "NFR2.3", "NFR3.1", "NFR3.2", "NFR3.3", "NFR3.4", "NFR4.1", "NFR5.1", "NFR6.1", "NFR7.1", "NFR7.2", "NFR8.1", "NFR8.2", "NFR9.1", "NFR9.2", "NFR9.3", "NFR10.1", "NFR10.2", "NFR10.3", "NFR11.1", "NFR11.2"],
+  "coverage": [
+    { "id": "NFR1.1", "status": "OK", "target": "logical-components.md 2.3: seeded 2000-intent input, pure-call timing, O(N log N) merge and two-pointer week split" },
+    { "id": "NFR2.1", "status": "OK", "target": "security-design.md 1: semantic-colors.css imported in main.tsx into the entry CSS, no style attributes from markup, CSP unchanged" },
+    { "id": "NFR2.2", "status": "OK", "target": "security-design.md 2: ESLint block after src/web/** repeating its paths and patterns plus router, registry, api, other units" },
+    { "id": "NFR2.3", "status": "OK", "target": "security-design.md 3: text children only, react/no-danger, markup test vector" },
+    { "id": "NFR3.1", "status": "OK", "target": "logical-components.md 2.1: token-match and WCAG contrast tests in vitest node" },
+    { "id": "NFR3.2", "status": "OK", "target": "logical-components.md 2.5: tests/e2e/helpers/axe.ts returning violation lists, all grades, same checks per spec" },
+    { "id": "NFR3.3", "status": "OK", "target": "logical-components.md 1: part tests for meter, img label and aria-hidden glyphs" },
+    { "id": "NFR3.4", "status": "OK", "target": "logical-components.md 1: part tests that colour always comes with glyph or text (BR80.2)" },
+    { "id": "NFR4.1", "status": "OK", "target": "security-design.md 4: fabricated names and fixed 2026 times only" },
+    { "id": "NFR5.1", "status": "OK", "target": "security-design.md 2: no fs imports in the visual folder, tests only read the installed Cloudscape CSS" },
+    { "id": "NFR6.1", "status": "OK", "target": "security-design.md 5: invalid intervals dropped, unknown meaning drawn as neutral, server time zone exception" },
+    { "id": "NFR7.1", "status": "OK", "target": "logical-components.md 1 and 3: only new functions in time-rules, existing time-rules tests unchanged" },
+    { "id": "NFR7.2", "status": "OK", "target": "no new mechanism: existing tests stay green; changed expectations (axe helper move) keep the check count and the reason goes in the code summary (team.md)" },
+    { "id": "NFR8.1", "status": "OK", "target": "logical-components.md 1: calendar.ts week and wall-clock functions with DST vectors from rules BR81.2 and BR81.4" },
+    { "id": "NFR8.2", "status": "OK", "target": "logical-components.md 1: format.ts with ko and en tests, new labels in both catalogs" },
+    { "id": "NFR9.1", "status": "OK", "target": "logical-components.md 2.4: PATH_TARGETS owners list keeps time-rules at 95% for u10" },
+    { "id": "NFR9.2", "status": "OK", "target": "logical-components.md 2.4: regex u\\d+-, settings test, first step of code generation" },
+    { "id": "NFR9.3", "status": "OK", "target": "logical-components.md 2.4: visual folder line coverage reported in the code summary, more tests below 80%" },
+    { "id": "NFR10.1", "status": "OK", "target": "logical-components.md 2.6: staticReach sum of JS and CSS, ENTRY_GZIP_LIMIT in checkChunks, gzip level 9, unit tests" },
+    { "id": "NFR10.2", "status": "OK", "target": "no new mechanism: package.json dependencies unchanged, checked in review and by npm audit in CI" },
+    { "id": "NFR10.3", "status": "OK", "target": "logical-components.md 2.6: per-unit share recorded in each code summary, total enforced by NFR10.1" },
+    { "id": "NFR11.1", "status": "OK", "target": "security-design.md 2 and logical-components.md 1: one public door visual/index.ts, TS colour list as single source" },
+    { "id": "NFR11.2", "status": "OK", "target": "logical-components.md 3: shared colour list and parts in VisualKit only, other units import through the door (ESLint)" }
+  ]
+}

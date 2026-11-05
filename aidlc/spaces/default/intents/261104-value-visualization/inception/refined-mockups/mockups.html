@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>AIDLC Atlas — 시각화 개선 화면 시안 (미리보기)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* Preview only: hex values copied from the installed Cloudscape 3.0.1407 tokens (design-system-mapping.md section 2). */
+  :root {
+    --bg: #ffffff; --bg-soft: #f4f4f4; --text: #000716; --text-2: #5f6b7a; --line: #8c8c94;
+    --cat1: #688ae8; --cat2: #c33d69; --cat3: #2ea597; --cat4: #8456ce; --cat6: #3759ce; --neutral: #8c8c94;
+    --g-ok: #67a353; --g-high: #ba2e0f; --g-low: #b2911c; --g-info: #3184c2; --g-medium: #cc5f21;
+    --t-ok: #00802f; --t-err: #db0000; --t-warn: #855900; --t-info: #006ce0; --t-inactive: #656871;
+    --k-A: #03524a; --k-R: #780d35; --k-a: #273ea5; --k-D: #4a238b; --k-RV: #7e3103; --k-text: #ffffff;
+  }
+  [data-theme="dark"] {
+    --bg: #161d26; --bg-soft: #1b232d; --text: #e9ebed; --text-2: #a4a4ad; --line: #8c8c94;
+    --cat1: #486de8; --cat2: #e07f9d; --cat3: #018977; --cat4: #b088f5; --cat6: #8ea9ff; --neutral: #8c8c94;
+    --g-ok: #69ae34; --g-high: #fe6e73; --g-low: #dfb52c; --g-info: #08aad2; --g-medium: #f89256;
+    --t-ok: #2bb534; --t-err: #ff7a7a; --t-warn: #fbd332; --t-info: #42b4ff; --t-inactive: #a4a4ad;
+    --k-A: #94e0d0; --k-R: #ffdfe8; --k-a: #c3d1ff; --k-D: #efe2ff; --k-RV: #ffc6a4; --k-text: #0f141a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 "Amazon Ember", "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; gap: 12px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0 auto 0 0; }
+  main { max-width: 1280px; margin: 0 auto; padding: 16px; }
+  section { margin: 0 0 32px; }
+  h2 { font-size: 18px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 1279px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 687px) { .cards { grid-template-columns: 1fr; } }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; background: var(--bg); }
+  .card .label { color: var(--text-2); font-size: 12px; font-weight: 700; }
+  .card .big { font-size: 32px; font-weight: 700; }
+  .card .sub, .card .meaning { color: var(--text-2); font-size: 12px; }
+  .alert { border: 1px solid var(--t-info); border-left-width: 4px; border-radius: 8px; padding: 8px 12px; margin-top: 12px; }
+  .alert.warn { border-color: var(--g-medium); }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+  .tabs button { background: none; border: 0; padding: 8px 12px; color: var(--text); cursor: pointer; font: inherit; }
+  .tabs button[aria-selected="true"] { border-bottom: 3px solid var(--t-info); font-weight: 700; }
+  button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--t-info); outline-offset: 2px; }
+  .badge { display: inline-block; border: 1px solid currentColor; border-radius: 10px; padding: 0 8px; font-size: 12px; margin: 2px; }
+  .ok { color: var(--t-ok); } .err { color: var(--t-err); } .warn { color: var(--t-warn); } .na { color: var(--t-inactive); } .info { color: var(--t-info); }
+  .na.dashed { border-style: dashed; }
+  .kind { border: 0; color: var(--k-text); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .seg button { border: 0; background: none; color: var(--text); padding: 2px 12px; font: inherit; }
+  .seg button[aria-pressed="true"] { background: var(--t-info); color: var(--bg); }
+  .gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .gauges figure { margin: 0; text-align: center; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+  [role="tree"] { list-style: none; padding-left: 0; }
+  [role="tree"] ul { list-style: none; padding-left: 20px; }
+  [role="treeitem"] > span { display: inline-block; padding: 2px 4px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: left; }
+  .heat td { text-align: center; width: 28px; height: 24px; font-size: 12px; }
+  svg text { fill: var(--text); font-size: 12px; }
+  svg text.mark { font-size: 9px; fill: #ffffff; }
+  .note { color: var(--text-2); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AIDLC Atlas — 화면 시안 미리보기</h1>
+  <span>데이터: 샘플 ●</span>
+  <button type="button" id="theme">테마 바꾸기 (라이트/다크)</button>
+</header>
+<main>
+<p class="note">숫자는 샘플 모양을 흉내 낸 예시다. 글자 배치와 상태는 <code>mockups.md</code>, 부품 동작은 <code>interaction-spec.md</code>, 색 토큰은 <code>design-system-mapping.md</code> 2절이 기준이다. 이 미리보기의 색 값은 설치된 Cloudscape 토큰 값을 옮긴 것이다.</p>
+
+<section aria-labelledby="s1">
+  <h2 id="s1">1. 대시보드 히어로</h2>
+  <h3 id="hero-title" tabindex="-1">핵심 지표</h3>
+  <div class="cards">
+    <div class="card" role="region" aria-labelledby="c1">
+      <div class="label" id="c1">사람 차례</div><div class="big num">18%</div>
+      <div class="sub num">사람을 기다린 시간 22.4시간 / 124시간</div>
+      <svg width="140" height="32" role="img" aria-label="최근 8주: 12%, 15%, 21%, 17%, 11%, 10%, 16%, 이번 주 진행 중 18%"><polyline fill="none" stroke="var(--cat6)" stroke-width="2" points="5,24 22,20 39,12 56,18 73,26 90,27 107,19"/><circle cx="124" cy="16" r="3" fill="none" stroke="var(--cat6)" stroke-width="2"/></svg>
+      <div class="meaning">전체 경과 중 사람 차례</div>
+    </div>
+    <div class="card" role="region" aria-labelledby="c2">
+      <div class="label" id="c2">비용 (추정)</div><div class="big num">$141.74</div>
+      <div class="sub">8주 합계</div>
+      <svg width="140" height="32" role="img" aria-label="최근 8주 비용: $12.10, $18.40, $24.00, $15.20, $20.10, $27.30, $17.94, 이번 주 진행 중 $6.70"><polyline fill="none" stroke="var(--cat6)" stroke-width="2" points="5,24 22,16 39,8 56,20 73,12 90,4 107,16"/><circle cx="124" cy="20" r="3" fill="none" stroke="var(--cat6)" stroke-width="2"/></svg>
+      <div class="meaning">단계가 끝난 날 기준</div>
+    </div>
+    <div class="card" role="region" aria-labelledby="c3">
+      <div class="label" id="c3">사람 결정 추적률</div><div class="big num">92%</div>
+      <div class="sub num">결정 64건 중 59건 책임자 확인</div>
+      <svg width="140" height="32" role="img" aria-label="최근 8주: 95%, 95%, 88%, 95%, 95%, 95%, 95%, 이번 주 진행 중 95%"><polyline fill="none" stroke="var(--cat6)" stroke-width="2" points="5,6 22,6 39,10 56,6 73,6 90,6 107,6"/><circle cx="124" cy="6" r="3" fill="none" stroke="var(--cat6)" stroke-width="2"/></svg>
+      <div class="meaning">결정마다 책임자가 남음</div>
+    </div>
+    <div class="card" role="region" aria-labelledby="c4">
+      <div class="label" id="c4">자동화율</div><div class="big num">41%</div>
+      <div class="sub num">승인 34건 중 14건 자동 진행</div>
+      <svg width="140" height="32" role="img" aria-label="최근 8주: 10%, 18%, 기록 없음, 30%, 35%, 38%, 44%, 이번 주 진행 중 47%"><polyline fill="none" stroke="var(--cat6)" stroke-width="2" points="5,28 22,24"/><polyline fill="none" stroke="var(--cat6)" stroke-width="2" points="56,20 73,16 90,16 107,12"/><circle cx="124" cy="10" r="3" fill="none" stroke="var(--cat6)" stroke-width="2"/></svg>
+      <div class="meaning">단계 승인 중 자동 · 3주차는 승인 기록 없음(선 끊김)</div>
+    </div>
+  </div>
+  <p class="note">○ = 이번 주(진행 중) · <button type="button" aria-expanded="false">표로 보기</button> (네 지표의 8주 값을 한 표로)</p>
+  <div class="cards">
+    <div class="card" role="region" aria-labelledby="e1"><div class="label" id="e1">자동화율</div><div class="big">—</div><div class="sub">이 기간에 승인 기록이 없습니다</div></div>
+    <div class="card" role="region" aria-labelledby="e2"><div class="label" id="e2">비용 (추정)</div><div class="big">비용 정보 없음</div><div class="sub">Claude Code 작업이 없어 비용 정보가 없습니다</div></div>
+    <div class="card" role="region" aria-labelledby="e3"><div class="label" id="e3">비용 (추정)</div><div class="big num">$0.00</div><div class="sub">8주 합계 · 기록은 있으나 이 기간에 0</div></div>
+  </div>
+  <div class="alert" role="region" aria-label="시작하기 안내">
+    <strong>시작하기</strong> — <button type="button">① 출처 등록</button> <button type="button">② 샘플 모드 켜기</button> <button type="button">③ ▶ 시연 시작</button> <button type="button" aria-label="안내 닫기">✕</button>
+  </div>
+</section>
+
+<section aria-labelledby="s2">
+  <h2 id="s2">2. 인텐트 상세 — 탭</h2>
+  <p>checkout-redesign · 진행 중 · 단계 9/15 &nbsp;|&nbsp; 완료 인텐트 예: org-aidlc-dashboard · <span class="badge ok">✓ 완료</span> 끝난 단계 14 / 14</p>
+  <div class="tabs" role="tablist" aria-label="인텐트 상세">
+    <button role="tab" aria-selected="false" tabindex="-1">요약</button>
+    <button role="tab" aria-selected="false" tabindex="-1">타임라인</button>
+    <button role="tab" aria-selected="false" tabindex="-1">의사결정</button>
+    <button role="tab" aria-selected="false" tabindex="-1">산출물</button>
+    <button role="tab" aria-selected="true" tabindex="0">추적</button>
+  </div>
+
+  <h3>2.5 추적 탭</h3>
+  <div class="gauges">
+    <figure><svg width="160" height="90" role="meter" aria-labelledby="g1" aria-valuemin="0" aria-valuemax="7" aria-valuenow="6" aria-valuetext="7개 중 6개 코드·시험 연결"><path d="M10 80 A70 70 0 0 1 150 80" fill="none" stroke="var(--line)" stroke-width="12"/><path d="M10 80 A70 70 0 0 1 138 44" fill="none" stroke="var(--g-ok)" stroke-width="12"/><text x="80" y="76" text-anchor="middle" class="num">6 / 7</text></svg><figcaption id="g1">상위 FR · 코드·시험 연결</figcaption></figure>
+    <figure><svg width="160" height="90" role="meter" aria-labelledby="g2" aria-valuemin="0" aria-valuemax="24" aria-valuenow="21" aria-valuetext="24개 중 21개 코드·시험 연결"><path d="M10 80 A70 70 0 0 1 150 80" fill="none" stroke="var(--line)" stroke-width="12"/><path d="M10 80 A70 70 0 0 1 141 52" fill="none" stroke="var(--g-ok)" stroke-width="12"/><text x="80" y="76" text-anchor="middle" class="num">21 / 24</text></svg><figcaption id="g2">하위 FR · 코드·시험 연결</figcaption></figure>
+    <figure><svg width="160" height="90" role="meter" aria-labelledby="g3" aria-valuemin="0" aria-valuemax="44" aria-valuenow="40" aria-valuetext="44개 중 40개 충족"><path d="M10 80 A70 70 0 0 1 150 80" fill="none" stroke="var(--line)" stroke-width="12"/><path d="M10 80 A70 70 0 0 1 145 60" fill="none" stroke="var(--g-ok)" stroke-width="12"/><text x="80" y="76" text-anchor="middle" class="num">Met 40 / 44</text></svg><figcaption id="g3">NFR 판정 · 시험 판정</figcaption></figure>
+  </div>
+  <p>FR 쪽: <span class="badge na">∅ 해당 없음 3</span><span class="badge info">⋯ 진행 중 1</span><span class="badge na dashed">⊘ 판정할 수 없음 0</span><span class="badge err">✕ 끊김 2</span><br>
+     NFR 쪽: <span class="badge err">✕ 충족 안 됨 1</span><span class="badge warn">⏸ 확인 안 됨 1</span><span class="badge na">∅ 해당 없음 2</span><br>
+     공통: <span class="badge warn">⚠ 읽기 문제 2</span></p>
+  <div class="alert warn" role="region" aria-label="읽기 문제">
+    <strong>⚠ 읽기 문제 2</strong> — 일부 기록을 읽지 못해 그 부분만 빼고 보여 줍니다. <button type="button" aria-expanded="true">자세히</button>
+    <ul><li>construction/u2-…/code-generation/traceability.json — JSON 형식 오류</li><li>construction/build-and-test/build-and-test-summary.md — 판정 표 12번째 줄 열 수가 다름</li></ul>
+  </div>
+  <ul role="tree" aria-label="추적 트리">
+    <li role="treeitem" aria-expanded="false" aria-level="1" aria-setsize="5" aria-posinset="1" tabindex="-1"><span>▸ FR1 요구사항 구현 추적 뷰 <span class="badge ok">● 이어짐 9/9</span></span></li>
+    <li role="treeitem" aria-expanded="true" aria-level="1" aria-setsize="5" aria-posinset="2" tabindex="0"><span>▾ FR3 단계 타임라인 <span class="badge ok">◐ 일부 1/3</span></span>
+      <ul role="group">
+        <li role="treeitem" aria-level="2" tabindex="-1"><span>FR3.1 수평 간트 <span class="badge err">✕ 끊김: code-generation에 기록 없음</span></span></li>
+        <li role="treeitem" aria-level="2" tabindex="-1"><span>FR3.2 대기 빗금 <span class="badge na dashed">⊘ 이 계획에는 user-stories 단계가 없음</span></span></li>
+        <li role="treeitem" aria-level="2" tabindex="-1"><span>FR3.3 진행 중 표시 <span class="badge info">⋯ 아직 만들어지지 않은 단계: code-generation</span></span></li>
+        <li role="treeitem" aria-expanded="true" aria-level="2" tabindex="-1"><span>▾ FR3.4 페이즈 색 <span class="badge ok">● 이어짐</span></span>
+          <ul role="group">
+            <li role="treeitem" aria-level="3" tabindex="-1"><span>작업 단위: U9 <span class="badge warn">⚠ 단위 폴더를 찾지 못함</span></span></li>
+            <li role="treeitem" aria-level="3" tabindex="-1"><span>AC3.2.1 (U3) — 코드 파일: src/web/u3-…/Gantt.tsx</span></li>
+            <li role="treeitem" aria-level="3" tabindex="-1"><span>AC3.2.1 (U5) — 코드 파일: src/web/u5-…/Legend.tsx</span></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li role="treeitem" aria-expanded="true" aria-level="1" aria-setsize="5" aria-posinset="3" tabindex="-1"><span>▾ FR5.2 피드 기본값 <span class="badge warn">⏸ 미룸</span></span>
+      <ul role="group">
+        <li role="treeitem" aria-level="2" tabindex="-1"><span><span class="badge warn">⏸ 미룸: nfr-requirements</span> <span class="badge na">∅ 해당 없음: user-stories</span></span></li>
+        <li role="treeitem" aria-level="2" tabindex="-1"><span><span class="badge warn">? 알 수 없는 상태: Blocked</span></span></li>
+      </ul>
+    </li>
+    <li role="treeitem" aria-expanded="true" aria-level="1" aria-setsize="5" aria-posinset="4" tabindex="-1"><span>▾ NFR1 성능 <span class="badge ok">충족 1 / 5</span></span>
+      <ul role="group">
+        <li role="treeitem" aria-level="2" tabindex="-1"><span>NFR1.1 <span class="badge ok">✓ 판정: 충족</span></span></li>
+        <li role="treeitem" aria-level="2" tabindex="-1"><span>NFR1.2 <span class="badge err">✕ 판정: 충족 안 됨</span></span></li>
+        <li role="treeitem" aria-level="2" tabindex="-1"><span>NFR1.3 <span class="badge warn">⏸ 판정: 확인 안 됨</span></span></li>
+        <li role="treeitem" aria-level="2" tabindex="-1"><span>NFR1.4 <span class="badge na">∅ 판정: 해당 없음</span></span></li>
+        <li role="treeitem" aria-level="2" tabindex="-1"><span>NFR1.5 <span class="badge warn">? 알 수 없는 판정: Partial</span></span></li>
+      </ul>
+    </li>
+    <li role="treeitem" aria-expanded="false" aria-level="1" aria-setsize="5" aria-posinset="5" tabindex="-1"><span>▸ 스토리를 알 수 없는 인수 기준 1</span></li>
+  </ul>
+
+  <h3>2.2 타임라인 탭 — 수평 간트</h3>
+  <p><button type="button" aria-expanded="false" aria-controls="unit-rows">▸ code-generation 단위 3개 펼치기</button></p>
+  <svg width="100%" height="140" viewBox="0 0 900 140" role="group" aria-label="단계 타임라인">
+    <defs>
+      <pattern id="hatch2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--bg)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--cat2)" stroke-width="3"/></pattern>
+    </defs>
+    <text x="0" y="14">페이즈 / 단계</text><text x="220" y="14" class="num">10/15</text><text x="420" y="14" class="num">10/19</text><text x="620" y="14" class="num">10/23</text><line x1="860" y1="18" x2="860" y2="140" stroke="var(--text-2)" stroke-dasharray="3 3"/><text x="830" y="14">지금</text>
+    <g role="list" aria-label="단계 막대">
+      <rect x="0" y="28" width="10" height="10" fill="var(--cat2)"/><text x="16" y="38">인셉션 · intent-capture</text>
+      <g role="listitem" tabindex="0" aria-label="intent-capture, 10/15 09:00부터 10/15 19:00까지, 경과 10.0시간, 대기 2.0시간"><rect x="220" y="26" width="40" height="14" fill="var(--cat2)"/><rect x="260" y="26" width="20" height="14" fill="url(#hatch2)"/></g>
+      <rect x="0" y="58" width="10" height="10" fill="var(--cat2)"/><text x="16" y="68">인셉션 · requirements</text>
+      <g role="listitem" tabindex="-1" aria-label="requirements-analysis, 10/16 09:10부터 10/18 14:02까지, 경과 52.9시간, 대기 11.0시간"><rect x="280" y="56" width="110" height="14" fill="var(--cat2)"/><rect x="390" y="56" width="50" height="14" fill="url(#hatch2)"/></g>
+      <rect x="0" y="88" width="10" height="10" fill="var(--cat3)"/><text x="16" y="98">구축 · code-generation (3)</text>
+      <g role="listitem" tabindex="-1" aria-label="code-generation, 10/21 10:00부터 지금까지, 진행 중"><rect x="600" y="86" width="260" height="14" fill="var(--cat3)"/><text x="866" y="98">→ 진행 중</text></g>
+    </g>
+    <text x="0" y="128">범례: ■ 작업 구간 · 빗금 = 승인 대기 · → 진행 중 · 줄 머리에 페이즈 이름</text>
+  </svg>
+
+  <h3>2.3 의사결정 탭 — 확대·묶음·미니맵</h3>
+  <p><button type="button">－ 축소</button> <button type="button">＋ 확대</button> <button type="button">◀ 왼쪽으로</button> <button type="button">▶ 오른쪽으로</button> <button type="button">확대 해제</button> <span class="num" tabindex="-1">표시: 10/15 ~ 10/24 (전체)</span></p>
+  <svg width="100%" height="150" viewBox="0 0 1000 150" role="group" aria-label="의사결정 그래프, 방향키로 이동">
+    <line x1="330" y1="0" x2="330" y2="110" stroke="var(--text-2)" stroke-dasharray="2 4"/><text x="334" y="12">requirements</text>
+    <line x1="660" y1="0" x2="660" y2="110" stroke="var(--text-2)" stroke-dasharray="2 4"/><text x="664" y="12">user-stories</text>
+    <text x="0" y="34">이수진</text><line x1="80" y1="30" x2="1000" y2="30" stroke="var(--line)"/>
+    <g role="button" tabindex="0" aria-label="승인, 이수진, 10월 15일 11:20, intent-capture" data-testid="u4-graph-point" data-letter="A"><circle cx="130" cy="30" r="10" fill="#0972d3" stroke="#ffffff" stroke-width="1.5"/><text x="130" y="33" text-anchor="middle" class="mark" aria-hidden="true">A</text></g>
+    <g role="button" tabindex="-1" aria-label="변경 요청, 이수진, 10월 16일 08:05, requirements-analysis" data-testid="u4-graph-point" data-letter="R"><rect x="212" y="22" width="16" height="16" fill="#0972d3" stroke="#ffffff" stroke-width="1.5"/><text x="220" y="33" text-anchor="middle" class="mark" aria-hidden="true">R</text></g>
+    <g role="button" tabindex="-1" aria-label="점 12개, 10월 18일 09:00~11:30, 눌러서 확대"><circle cx="520" cy="30" r="12" fill="var(--bg)" stroke="#0972d3" stroke-width="2"/><text x="520" y="34" text-anchor="middle" class="num">12</text></g>
+    <text x="0" y="64">박민호</text><line x1="80" y1="60" x2="1000" y2="60" stroke="var(--line)"/>
+    <g role="button" tabindex="-1" aria-label="승인, 박민호, 10월 16일 15:40, requirements-analysis" data-testid="u4-graph-point" data-letter="A"><circle cx="280" cy="60" r="10" fill="#c33d69" stroke="#ffffff" stroke-width="1.5"/><text x="280" y="63" text-anchor="middle" class="mark" aria-hidden="true">A</text></g>
+    <text x="0" y="94">AI</text><line x1="80" y1="90" x2="1000" y2="90" stroke="var(--line)"/>
+    <g role="button" tabindex="-1" aria-label="점 5개, 10월 15일 09:00~10:10, 눌러서 확대"><circle cx="170" cy="90" r="12" fill="var(--bg)" stroke="#7d8998" stroke-width="2"/><text x="170" y="94" text-anchor="middle" class="num">5</text></g>
+    <g role="button" tabindex="-1" aria-label="점 31개, 10월 17일 13:00~10월 18일 02:00, 눌러서 확대"><circle cx="460" cy="90" r="12" fill="var(--bg)" stroke="#7d8998" stroke-width="2"/><text x="460" y="94" text-anchor="middle" class="num">31</text></g>
+    <g role="button" tabindex="-1" aria-label="점 48개, 10월 21일 10:00~10월 22일 18:00, 눌러서 확대"><circle cx="820" cy="90" r="12" fill="var(--bg)" stroke="#7d8998" stroke-width="2"/><text x="820" y="94" text-anchor="middle" class="num">48</text></g>
+    <rect x="80" y="118" width="920" height="24" fill="var(--bg-soft)" stroke="var(--line)"/><text x="90" y="134">미니맵 — 끌어서 구간 선택, 손잡이는 좌우 키(한 칸 = 전체의 1/100)</text>
+    <rect x="80" y="118" width="6" height="24" fill="var(--t-info)" role="slider" tabindex="0" aria-label="보이는 범위 시작" aria-valuemin="0" aria-valuemax="12960" aria-valuenow="0" aria-valuetext="10월 15일 09:00"/>
+    <rect x="994" y="118" width="6" height="24" fill="var(--t-info)" role="slider" tabindex="0" aria-label="보이는 범위 끝" aria-valuemin="0" aria-valuemax="12960" aria-valuenow="12960" aria-valuetext="10월 24일 09:00"/>
+  </svg>
+  <p>피드 <span class="seg" role="group" aria-label="피드 보기"><button type="button" aria-pressed="true">사람 결정만</button><button type="button" aria-pressed="false">전체 보기</button></span></p>
+  <table><tbody>
+    <tr><td class="num">10/22 14:02</td><td>(이) 이수진</td><td><span class="badge kind" style="background:var(--k-A)">● A 승인</span></td><td>requirements-analysis</td></tr>
+    <tr><td class="num">10/21 09:15</td><td>(박) 박민호</td><td><span class="badge kind" style="background:var(--k-R)">■ R 변경 요청</span></td><td>user-stories</td></tr>
+    <tr><td class="num">10/20 17:30</td><td>(이) 이수진</td><td><span class="badge kind" style="background:var(--k-a)">• a 답변</span></td><td>requirements-analysis</td></tr>
+  </tbody></table>
+  <p class="note">배지 견본: <span class="badge kind" style="background:var(--k-D)">◆ D 지적 처리</span><span class="badge kind" style="background:var(--k-RV)">⬡ RV AI 리뷰</span><span class="badge na">○ 자동 승인</span></p>
+</section>
+
+<section aria-labelledby="s3">
+  <h2 id="s3">3. 메뉴 "추적" — 인텐트별 목록</h2>
+  <table>
+    <thead><tr><th>인텐트</th><th>조직 › 프로젝트 › 팀</th><th>상위 FR</th><th>하위 FR</th><th>NFR Met</th><th>끊김</th></tr></thead>
+    <tbody>
+      <tr><td>checkout-redesign</td><td>demo-platform › orders › default</td><td class="num">6/7 <progress max="7" value="6" aria-label="상위 FR 7개 중 6개"></progress></td><td class="num">21/24 <progress max="24" value="21" aria-label="하위 FR 24개 중 21개"></progress></td><td class="num">40/44 <progress max="44" value="40" aria-label="NFR 44개 중 40개 충족"></progress></td><td class="num">2</td></tr>
+      <tr><td>billing-export <span class="badge ok">✓ 완료</span></td><td>demo-platform › billing › default</td><td class="num">5/5 <progress max="5" value="5" aria-label="상위 FR 5개 중 5개"></progress></td><td class="num">12/12 <progress max="12" value="12" aria-label="하위 FR 12개 중 12개"></progress></td><td class="num">30/31 <progress max="31" value="30" aria-label="NFR 31개 중 30개 충족"></progress></td><td class="num">0</td></tr>
+      <tr><td>usage-metrics-pipeline</td><td>demo-data › insights › default</td><td colspan="4">추적 정보 없음</td></tr>
+    </tbody>
+  </table>
+  <p class="note">한 쪽 50줄 · ‹ 1 2 3 … 40 › (Cloudscape Pagination)</p>
+</section>
+
+<section aria-labelledby="s4">
+  <h2 id="s4">4. 비용 — 도넛 (Cloudscape PieChart donut 자리)</h2>
+  <svg width="220" height="180" role="img" aria-label="모델별 비중: opus 61%, sonnet 30%, haiku 9%, 합계 $141.74">
+    <circle cx="90" cy="90" r="60" fill="none" stroke="#962249" stroke-width="24" stroke-dasharray="230 377" transform="rotate(-90 90 90)"/>
+    <circle cx="90" cy="90" r="60" fill="none" stroke="#096f64" stroke-width="24" stroke-dasharray="113 377" stroke-dashoffset="-230" transform="rotate(-90 90 90)"/>
+    <circle cx="90" cy="90" r="60" fill="none" stroke="#6237a7" stroke-width="24" stroke-dasharray="34 377" stroke-dashoffset="-343" transform="rotate(-90 90 90)"/>
+    <text x="90" y="94" text-anchor="middle" class="num">$141.74</text>
+  </svg>
+  <p class="note">■ opus 61% · ■ sonnet 30% · ■ haiku 9% — 범례에 이름과 비율 글자. 색은 모델·에이전트 범위(범주색 7~)라 페이즈 색과 겹치지 않는다.</p>
+</section>
+
+<section aria-labelledby="s5">
+  <h2 id="s5">5. 보고 — 활동 히트맵</h2>
+  <table class="heat" role="grid" aria-label="요일·시간별 활동">
+    <thead><tr><th></th><th role="columnheader">0</th><th role="columnheader">4</th><th role="columnheader">8</th><th role="columnheader">12</th><th role="columnheader">16</th><th role="columnheader">20</th></tr></thead>
+    <tbody>
+      <tr><th role="rowheader">월</th><td role="gridcell" tabindex="0" aria-label="월요일 0시 2건" style="background:color-mix(in srgb,var(--cat6) 10%,transparent)">2</td><td role="gridcell" tabindex="-1" aria-label="월요일 4시 6건" style="background:color-mix(in srgb,var(--cat6) 25%,transparent)">6</td><td role="gridcell" tabindex="-1" aria-label="월요일 8시 30건" style="background:color-mix(in srgb,var(--cat6) 35%,transparent)">30</td><td role="gridcell" tabindex="-1" aria-label="월요일 12시 22건" style="background:color-mix(in srgb,var(--cat6) 30%,transparent)">22</td><td role="gridcell" tabindex="-1" aria-label="월요일 16시 11건" style="background:color-mix(in srgb,var(--cat6) 20%,transparent)">11</td><td role="gridcell" tabindex="-1" aria-label="월요일 20시 4건" style="background:color-mix(in srgb,var(--cat6) 15%,transparent)">4</td></tr>
+      <tr><th role="rowheader">화</th><td role="gridcell" tabindex="-1" aria-label="화요일 0시 3건" style="background:color-mix(in srgb,var(--cat6) 12%,transparent)">3</td><td role="gridcell" tabindex="-1" aria-label="화요일 4시 5건" style="background:color-mix(in srgb,var(--cat6) 20%,transparent)">5</td><td role="gridcell" tabindex="-1" aria-label="화요일 8시 34건" style="background:color-mix(in srgb,var(--cat6) 40%,transparent)">34</td><td role="gridcell" tabindex="-1" aria-label="화요일 12시 18건" style="background:color-mix(in srgb,var(--cat6) 28%,transparent)">18</td><td role="gridcell" tabindex="-1" aria-label="화요일 16시 9건" style="background:color-mix(in srgb,var(--cat6) 18%,transparent)">9</td><td role="gridcell" tabindex="-1" aria-label="화요일 20시 7건" style="background:color-mix(in srgb,var(--cat6) 16%,transparent)">7</td></tr>
+    </tbody>
+  </table>
+  <p class="note">칸마다 수 글자를 함께 써 색만으로 읽지 않게 한다. 칸 바탕은 글자 대비 4.5:1을 넘도록 진하기 상한(40%)을 둔다. 실제 화면은 24시간 열.</p>
+</section>
+</main>
+<script>
+  document.getElementById('theme').addEventListener('click', function () {
+    var root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  });
+</script>
+</body>
+</html>

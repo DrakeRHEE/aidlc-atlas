@@ -9,7 +9,9 @@
 //       renderer chunk (the whole export path) together are at most 150 KB gzipped; and the export renderer
 //       (u8-reports-analytics/export/render.ts) is reached from an entry through
 //       dynamicImports only. jsPDF's own optional imports (html2canvas, dompurify, canvg) are
-//       separate lazy chunks nobody loads: they only must not be reached statically.
+//       separate lazy chunks nobody loads: they only must not be reached statically;
+//   (c) U10 (NFR10.1): what index.html loads first (the entry chunk, its static imports and
+//       their CSS files) is at most ENTRY_GZIP_LIMIT bytes gzipped.
 // The checks are the pure function checkChunks(manifest, readFile); the part at the bottom runs
 // them on the real build (after `npm run build`; `npm run verify` runs it last).
 import { existsSync, readFileSync } from 'node:fs';
@@ -21,6 +23,13 @@ export const LIMIT_BYTES = 150 * 1024;
 export const MARKDOWN_CHUNK = 'markdown';
 export const REPORT_EXPORT_CHUNK = 'report-export';
 export const RENDER_KEY = 'u8-reports-analytics/export/render.ts';
+/**
+ * U10 (NFR10.1): the most index.html may load first, gzipped (entryGzipBytes). Baseline
+ * measured 2026-11-05 on commit b4cb379 (before U10): 678,890 bytes (entry JS 431,065 +
+ * rolldown-runtime 431 + entry CSS 247,394), plus 30,720 (30 KB) for the value-visualization
+ * intent. The baseline is not measured again inside that intent.
+ */
+export const ENTRY_GZIP_LIMIT = 678_890 + 30_720;
 /**
  * Texts that survive minification, one per export library, chosen from the real build:
  * jsPDF's argument error message and html-to-image's SVG data URL prefix.
@@ -43,6 +52,24 @@ export function staticReach(manifest, start) {
     for (const next of manifest[key]?.imports ?? []) queue.push(next);
   }
   return seen;
+}
+
+/**
+ * U10 (NFR10.1): the gzip size of everything index.html loads first - the entry chunk, every
+ * chunk it reaches through static imports (rolldown-runtime included) and each of their `css`
+ * files. Chunks reached only through dynamicImports are left out. gzip level 9, as above.
+ */
+export function entryGzipBytes(manifest, readFile, entry = 'index.html') {
+  const files = new Set();
+  for (const key of staticReach(manifest, entry)) {
+    const chunk = manifest[key];
+    if (!chunk) continue;
+    files.add(chunk.file);
+    for (const css of chunk.css ?? []) files.add(css);
+  }
+  let total = 0;
+  for (const file of files) total += gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;
+  return { bytes: total, files: [...files].sort() };
 }
 
 function namedChunk(manifest, name, errors) {
@@ -136,6 +163,27 @@ function checkReportExport(manifest, readFile, starts, lines, errors) {
   );
 }
 
+/** (c) U10: what index.html loads first stays within ENTRY_GZIP_LIMIT (NFR10.1). */
+function checkEntryLimit(manifest, readFile, starts, lines, errors) {
+  const entry = starts.includes('index.html') ? 'index.html' : starts[0];
+  const { bytes, files } = entryGzipBytes(manifest, readFile, entry);
+  lines.push(
+    `entry load ${entry}: ${bytes} bytes gzip over ${files.length} files (limit ${ENTRY_GZIP_LIMIT})`,
+  );
+  // An entry that loads no JS file means the manifest shape changed: fail instead of passing
+  // with a near-zero sum (U10 code review).
+  if (!files.some((f) => f.endsWith('.js'))) {
+    errors.push(
+      `${entry}: the entry load found no JS file in the manifest; the build shape changed`,
+    );
+  }
+  if (bytes > ENTRY_GZIP_LIMIT) {
+    errors.push(
+      `${entry} loads ${bytes} bytes gzipped at start (JS + CSS), over the limit ${ENTRY_GZIP_LIMIT}`,
+    );
+  }
+}
+
 /**
  * All checks over one manifest. `readFile(file)` gives a chunk file's bytes (file as written in
  * the manifest, relative to dist/web). Returns the report lines and the errors (empty = pass).
@@ -157,6 +205,7 @@ export function checkChunks(manifest, readFile) {
     const gzipped = gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;
     lines.push(`entry ${start}: ${file} ${kb(gzipped)} gzip`);
   }
+  checkEntryLimit(manifest, readFile, starts, lines, errors);
   if (errors.length === 0) lines.push(`ok - not reached statically from ${starts.join(', ')}`);
   return { lines, errors };
 }

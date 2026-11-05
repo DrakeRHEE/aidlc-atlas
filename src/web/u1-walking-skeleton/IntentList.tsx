@@ -104,6 +104,9 @@ export function IntentList({ scope, response, loading }: IntentListProps) {
         }
         header={
           <Header
+            // U10 (BR83.4, axe page-has-heading-one): the list title is the explorer's
+            // level-one heading; the tag changes, the look stays.
+            headingTagOverride="h1"
             counter={`(${page.total})`}
             description={
               page.total > PAGE_SIZE

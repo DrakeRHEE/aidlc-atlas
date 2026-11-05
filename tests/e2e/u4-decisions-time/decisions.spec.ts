@@ -8,10 +8,10 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { E2E_PORT } from '../../../playwright.config.ts';
 import { auditFile, buildWorkspace } from '../../u2-ingestion/fixtures/workspace-builder.ts';
+import { axeViolations } from '../helpers/axe.ts';
 import { watchCsp } from '../helpers/csp.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
@@ -160,16 +160,6 @@ async function tabTo(page: Page, testId: string, max = 120): Promise<void> {
   throw new Error(`could not reach ${testId} with Tab`);
 }
 
-async function seriousViolations(page: Page): Promise<string[]> {
-  const result = await new AxeBuilder({ page }).analyze();
-  return result.violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map(
-      (v) =>
-        `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.html.slice(0, 120)}`).join(', ')}`,
-    );
-}
-
 test('opens the demo intent detail with summary, timeline, graph, feed and outputs within 1 s (NFR1.34)', async ({
   page,
 }) => {
@@ -294,7 +284,8 @@ test('shows hostile markdown as text with no CSP violation and no outside reques
   expect(await violations()).toEqual([]);
 });
 
-test('has no serious or critical axe findings on the U4 screens in light and dark (NFR7.9)', async ({
+// U10 (BR83.4, NFR3.2): every axe impact counts now, through the shared helper.
+test('has no axe findings of any impact on the U4 screens in light and dark (NFR7.9)', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -314,7 +305,7 @@ test('has no serious or critical axe findings on the U4 screens in light and dar
       await page.goto(url);
       await expect(page.getByTestId(ready).first()).toBeVisible();
       if (theme === 'dark') await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
-      for (const v of await seriousViolations(page)) findings.push(`${theme} ${url} ${v}`);
+      findings.push(...(await axeViolations(page, `${theme} ${url}`)));
     }
   }
   expect(findings).toEqual([]);

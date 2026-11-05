@@ -1,0 +1,192 @@
+// U10 shared semantic colours (US3.2 AC3.2.1, AC3.2.2; BR80.1-BR80.6; NFR3.1, NFR3.4,
+// NFR11.1): one row per meaning, one range per graphic token, values equal to the installed
+// Cloudscape theme (BR80.3 procedure), semantic-colors.css equal to the list, contrast 4.5 / 3.0
+// in light and dark, glyphs, and the semanticColor / modelAgentColor vectors.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { SHELL_MESSAGES } from '../../../src/web/app-shell/messages.ts';
+import {
+  ALL_THEME_VALUES,
+  MODEL_AGENT_COLORS,
+  modelAgentColor,
+  SEMANTIC_COLORS,
+  SEMANTIC_MEANINGS,
+  semanticColor,
+  UNKNOWN_LABEL_KEY,
+  type SemanticMeaning,
+} from '../../../src/web/app-shell/visual/colors.ts';
+import { contrastRatio } from '../../../src/web/u5-cost/format.ts';
+import { APP_ROOT } from '../../u1-walking-skeleton/server/helpers/demo.ts';
+import {
+  cssBlocks,
+  installedTables,
+  kebabOf,
+  themeTables,
+  tokenValues,
+  TokenError,
+} from '../helpers/cloudscape-tokens.ts';
+
+const BACKGROUND = { light: '#ffffff', dark: '#161d26' } as const;
+const THEMES = ['light', 'dark'] as const;
+const SHARED_TOKEN = 'colorChartsStatusNeutral';
+
+describe('semantic colour list (BR80.1, BR80.2)', () => {
+  it('has one row for every SemanticMeaning with a ko and en name (BR80.1, AC3.2.1)', () => {
+    expect(SEMANTIC_COLORS.map((c) => c.meaning)).toEqual([...SEMANTIC_MEANINGS]);
+    expect(new Set(SEMANTIC_COLORS.map((c) => c.meaning)).size).toBe(27);
+    for (const c of SEMANTIC_COLORS) {
+      expect(SHELL_MESSAGES.ko[c.labelKey]?.trim(), c.labelKey).toBeTruthy();
+      expect(SHELL_MESSAGES.en[c.labelKey]?.trim(), c.labelKey).toBeTruthy();
+      expect(c.graphic.cssVar).toBe(`--atlas-g-${c.meaning.replace('.', '-')}`);
+      expect(c.text.cssVar).toBe(`--atlas-t-${c.meaning.replace('.', '-')}`);
+    }
+    const vars = ALL_THEME_VALUES.map((v) => v.cssVar);
+    expect(new Set(vars).size).toBe(vars.length);
+  });
+
+  it('uses each graphic token for one range only, except the neutral token (BR80.1)', () => {
+    const ranges = new Map<string, Set<string>>();
+    const add = (token: string, range: string) =>
+      ranges.set(token, (ranges.get(token) ?? new Set()).add(range));
+    for (const c of SEMANTIC_COLORS) add(c.graphic.sourceToken, c.range);
+    for (const m of MODEL_AGENT_COLORS) add(m.sourceToken, 'model-agent');
+    const shared = [...ranges].filter(([, set]) => set.size > 1).map(([token]) => token);
+    expect(shared).toEqual([SHARED_TOKEN]);
+    // The one allowed share: N/A and cannot-judge (status), neutral, and the autonomous border.
+    expect([...ranges.get(SHARED_TOKEN)!].sort()).toEqual(['kind', 'neutral', 'status']);
+    expect(
+      SEMANTIC_COLORS.filter(
+        (c) => c.range === 'kind' && c.graphic.sourceToken === SHARED_TOKEN,
+      ).map((c) => c.meaning),
+    ).toEqual(['kind.autonomous']);
+  });
+
+  it('draws a glyph for every meaning but series.value and neutral (BR80.2, NFR3.4)', () => {
+    const withoutGlyph = SEMANTIC_COLORS.filter((c) => c.glyph === null).map((c) => c.meaning);
+    expect(withoutGlyph).toEqual(['series.value', 'neutral']);
+    for (const c of SEMANTIC_COLORS.filter((x) => x.glyph !== null))
+      expect([...c.glyph!], c.meaning).toHaveLength(1);
+  });
+});
+
+describe('values against the installed Cloudscape theme (BR80.3)', () => {
+  it('equals the light and dark value of every source token', () => {
+    const tables = installedTables();
+    const meaningOf = new Map(
+      SEMANTIC_COLORS.flatMap((c) => [
+        [c.graphic.cssVar, c.meaning],
+        [c.text.cssVar, c.meaning],
+      ]),
+    );
+    const mismatches: string[] = [];
+    let checked = 0;
+    for (const value of ALL_THEME_VALUES) {
+      if (value.sourceToken === 'fixed') continue;
+      const actual = tokenValues(tables, value.sourceToken);
+      checked += 1;
+      if (actual.light !== value.light || actual.dark !== value.dark) {
+        mismatches.push(
+          `${meaningOf.get(value.cssVar) ?? 'model-agent'} ${value.cssVar} (${value.sourceToken}): ` +
+            `expected ${value.light}/${value.dark}, installed ${actual.light}/${actual.dark}`,
+        );
+      }
+    }
+    expect(mismatches).toEqual([]);
+    expect(checked).toBe(ALL_THEME_VALUES.length - 5);
+  });
+
+  it('reports a missing token, an ambiguous name or an unresolved chain instead of skipping', () => {
+    expect(kebabOf('colorChartsPaletteCategorical17')).toBe('color-charts-palette-categorical-17');
+    const css = `@layer x {
+      body { --color-a-111111:#123456; --color-b-222222:var(--color-a-111111);
+             --color-loop-333333:var(--color-loop-333333); --color-text-444444:inherit;
+             --color-two-aaaaaa:#000000; --color-two-bbbbbb:#ffffff; }
+      .awsui-context-flashbar:not(#\\9) { --color-b-222222:#ff0000; }
+      @media not print { .awsui-dark-mode:not(#\\9) { --color-a-111111:#abcdef; } }
+    }`;
+    const tables = themeTables(css);
+    // Context blocks are ignored; the dark table overlays the light one along the chain.
+    expect(tokenValues(tables, 'colorB')).toEqual({ light: '#123456', dark: '#abcdef' });
+    expect(() => tokenValues(tables, 'colorMissing')).toThrow(TokenError);
+    expect(() => tokenValues(tables, 'colorTwo')).toThrow(/found 2/);
+    expect(() => tokenValues(tables, 'colorLoop')).toThrow(/longer than 10/);
+    expect(() => tokenValues(tables, 'colorText')).toThrow(/not a #rrggbb/);
+  });
+});
+
+describe('semantic-colors.css (BR80.5)', () => {
+  it('holds exactly the list in :root (light) and body.awsui-dark-mode (dark), unwrapped', () => {
+    const css = readFileSync(
+      join(APP_ROOT, 'src/web/app-shell/visual/semantic-colors.css'),
+      'utf8',
+    );
+    const blocks = cssBlocks(css);
+    expect(blocks.map((b) => [b.selector, b.atRules])).toEqual([
+      [':root', []],
+      ['body.awsui-dark-mode', []],
+    ]);
+    expect(blocks[0]!.declarations).toEqual(ALL_THEME_VALUES.map((v) => [v.cssVar, v.light]));
+    expect(blocks[1]!.declarations).toEqual(ALL_THEME_VALUES.map((v) => [v.cssVar, v.dark]));
+    const main = readFileSync(join(APP_ROOT, 'src/web/main.tsx'), 'utf8');
+    const imports = main.split('\n').filter((l) => l.startsWith('import '));
+    expect(imports.slice(0, 2)).toEqual([
+      "import '@cloudscape-design/global-styles/index.css';",
+      "import './app-shell/visual/semantic-colors.css';",
+    ]);
+  });
+});
+
+describe('contrast in light and dark (BR80.4, NFR3.1, AC3.2.2)', () => {
+  it('keeps text 4.5:1 and graphics 3:1 on both backgrounds, kind badge text 4.5:1 on its colour', () => {
+    const failures: string[] = [];
+    const need = (what: string, ratio: number, min: number) => {
+      if (ratio < min) failures.push(`${what}: ${ratio.toFixed(2)} < ${min}`);
+    };
+    for (const theme of THEMES) {
+      for (const c of SEMANTIC_COLORS) {
+        need(`${theme} ${c.graphic.cssVar}`, contrastRatio(c.graphic[theme], BACKGROUND[theme]), 3);
+        const onBadge = c.range === 'kind' && c.text.sourceToken === 'fixed';
+        const behind = onBadge ? c.graphic[theme] : BACKGROUND[theme];
+        need(`${theme} ${c.text.cssVar}`, contrastRatio(c.text[theme], behind), 4.5);
+      }
+      for (const m of MODEL_AGENT_COLORS)
+        need(`${theme} ${m.cssVar}`, contrastRatio(m[theme], BACKGROUND[theme]), 3);
+    }
+    expect(failures).toEqual([]);
+    // Spot values from design-system-mapping.md section 2 (same installed values).
+    expect(contrastRatio('#c33d69', '#ffffff')).toBeCloseTo(5.01, 2);
+    expect(contrastRatio('#ffffff', '#03524a')).toBeCloseTo(9.09, 2);
+  });
+});
+
+describe('semanticColor and modelAgentColor (C25, BR80.6)', () => {
+  it('gives var() references, the glyph and the key; unknown values become neutral + unknown', () => {
+    expect(semanticColor('trace.broken')).toEqual({
+      meaning: 'trace.broken',
+      graphic: 'var(--atlas-g-trace-broken)',
+      text: 'var(--atlas-t-trace-broken)',
+      glyph: '✕',
+      labelKey: 'u10.visual.meaning.trace.broken',
+    });
+    expect(semanticColor('neutral').glyph).toBe('');
+    const unknown = semanticColor('trace.new-status' as SemanticMeaning);
+    expect(unknown).toEqual({ ...semanticColor('neutral'), labelKey: UNKNOWN_LABEL_KEY });
+    expect(SHELL_MESSAGES.ko[UNKNOWN_LABEL_KEY]).toBe('알 수 없음');
+    expect([0, 3, 4, 8, 9, 20].map((i) => modelAgentColor(i))).toEqual([
+      'var(--atlas-g-model-1)',
+      'var(--atlas-g-model-4)',
+      'var(--atlas-g-model-5)',
+      'var(--atlas-g-model-9)',
+      'var(--atlas-g-neutral)',
+      'var(--atlas-g-neutral)',
+    ]);
+    expect(
+      MODEL_AGENT_COLORS.map((m) => m.sourceToken.replace('colorChartsPaletteCategorical', '')),
+    ).toEqual(['7', '8', '9', '10', '16', '17', '18', '19', '20']);
+    expect([modelAgentColor(-1), modelAgentColor(1.5)]).toEqual([
+      'var(--atlas-g-neutral)',
+      'var(--atlas-g-neutral)',
+    ]);
+  });
+});

@@ -99,8 +99,10 @@ export function StageTimeline() {
                   data-stage={row.stage}
                   data-status={row.status}
                 >
+                  {/* U10 (BR83.4, axe heading-order): h3 under the h2 container title,
+                      drawn at the h4 size it had. */}
                   {heading && (
-                    <Box variant="h4" padding={{ top: 's' }}>
+                    <Box variant="h3" fontSize="heading-s" padding={{ top: 's' }}>
                       {row.phase}
                     </Box>
                   )}

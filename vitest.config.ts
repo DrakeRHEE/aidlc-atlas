@@ -3,7 +3,8 @@ import react from '@vitejs/plugin-react';
 
 // Four projects share one coverage report (cicd-pipeline.md section 7; U7 adds its server and
 // screen tests to the server and web projects without a path target, NFR9.14; U8 adds its
-// tests the same way, with two path targets, NFR9.15). The line-coverage
+// tests the same way, with two path targets, NFR9.15; U10 adds tests/u10-visual-kit/ to the
+// server and web projects and makes each path target's owner a list, BR83.3). The line-coverage
 // floor (80%) is the project-wide target from team.md Testing Posture and is never lowered
 // to pass a step.
 //   server - U1-U6 server tests (Git and memory tests run in their own projects), plus the
@@ -15,33 +16,53 @@ import react from '@vitejs/plugin-react';
 //   web    - U1 and U2 screen tests (jsdom + React Testing Library)
 const SERVER_ENV = { ATLAS_DEMO_SELF: 'off' };
 
-// Per-path line coverage targets and the unit that owns each one.
-const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owner: string]> = [
+// Per-path line coverage targets and the units that own each one. U10 (BR83.3): the owner is
+// a list, because the later units of the value-visualization intent extend the same paths
+// (U10-U13 add time rules, U12-U13 extend the cost ledger and the report numbers).
+export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonly string[]]> = [
   // U4 path target (NFR9.10, ADR-002): the shared time rules.
-  ['src/shared/time-rules/**', 'u4-decisions-time'],
+  [
+    'src/shared/time-rules/**',
+    [
+      'u4-decisions-time',
+      'u10-visual-kit',
+      'u11-intent-detail',
+      'u12-dashboard-hero',
+      'u13-cost-report-charts',
+    ],
+  ],
   // U5 path target (NFR9.12): the cost ledger (money arithmetic).
-  ['src/server/u5-cost/ledger/**', 'u5-cost'],
+  ['src/server/u5-cost/ledger/**', ['u5-cost', 'u12-dashboard-hero', 'u13-cost-report-charts']],
   // U6 path target (NFR9.13): the plugin status, version and document rules.
-  ['src/server/u6-governance/rules/**', 'u6-governance'],
+  ['src/server/u6-governance/rules/**', ['u6-governance']],
   // U8 path targets (NFR9.15): the report numbers and the export file formats.
-  ['src/server/u8-reports-analytics/calc/**', 'u8-reports-analytics'],
-  ['src/web/u8-reports-analytics/export/{csv,markdown,escape,pages}.ts', 'u8-reports-analytics'],
+  [
+    'src/server/u8-reports-analytics/calc/**',
+    ['u8-reports-analytics', 'u12-dashboard-hero', 'u13-cost-report-charts'],
+  ],
+  ['src/web/u8-reports-analytics/export/{csv,markdown,escape,pages}.ts', ['u8-reports-analytics']],
 ];
 
+/** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
+export const UNIT_TEST_PATH = /^tests\/(u\d+-[a-z-]+)/;
+
+/** The units named by the test paths among the command-line arguments. */
+export function scopedUnits(argv: readonly string[]): string[] {
+  return argv.flatMap((arg) => UNIT_TEST_PATH.exec(arg)?.slice(1) ?? []);
+}
+
 /**
- * Every path target applies to a full run. A unit-scoped run (`vitest run tests/<unit>`)
- * checks only the targets that unit owns: another unit's path is not exercised by these tests,
- * so its figure there says nothing (Build and Test, per-unit evidence). No value is lowered.
+ * Every path target applies to a full run (no unit named). A unit-scoped run
+ * (`vitest run tests/<unit>`) checks only the targets whose owners include that unit: another
+ * unit's path is not exercised by these tests, so its figure there says nothing (Build and
+ * Test, per-unit evidence). No value is lowered.
  */
-function pathTargets(): Record<string, { lines: number }> {
-  const scoped = new Set(
-    process.argv.flatMap((arg) => /^tests\/(u\d-[a-z-]+)/.exec(arg)?.slice(1) ?? []),
-  );
+export function pathTargets(units: readonly string[]): Record<string, { lines: number }> {
+  const scoped = new Set(units);
   return Object.fromEntries(
-    PATH_TARGETS.filter(([, owner]) => scoped.size === 0 || scoped.has(owner)).map(([glob]) => [
-      glob,
-      { lines: 95 },
-    ]),
+    PATH_TARGETS.filter(
+      ([, owners]) => scoped.size === 0 || owners.some((owner) => scoped.has(owner)),
+    ).map(([glob]) => [glob, { lines: 95 }]),
   );
 }
 
@@ -67,6 +88,7 @@ export default defineConfig({
             'tests/u7-demo/web/**/*.test.ts',
             'tests/u8-reports-analytics/server/**/*.test.ts',
             'tests/u8-reports-analytics/web/**/*.test.ts',
+            'tests/u10-visual-kit/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -121,6 +143,7 @@ export default defineConfig({
             'tests/u6-governance/web/**/*.test.tsx',
             'tests/u7-demo/web/**/*.test.tsx',
             'tests/u8-reports-analytics/web/**/*.test.tsx',
+            'tests/u10-visual-kit/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },
@@ -134,7 +157,7 @@ export default defineConfig({
       exclude: ['src/web/u8-reports-analytics/export/render.ts'],
       reporter: ['text', 'html', 'json-summary'],
       reportsDirectory: 'coverage',
-      thresholds: { lines: 80, ...pathTargets() },
+      thresholds: { lines: 80, ...pathTargets(scopedUnits(process.argv)) },
     },
   },
 });

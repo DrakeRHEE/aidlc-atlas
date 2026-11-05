@@ -33,7 +33,8 @@ export type EventInput = Pick<
   | 'occurredAt'
 >;
 
-type Interval = [number, number];
+/** A time span [start, end] in UTC milliseconds (end > start). U10 (C24) exports it. */
+export type Interval = [number, number];
 
 /** The run's span [start, end]; open runs end at `now` (BR28.3). */
 export function runSpan(run: RunInput, now: number): Interval {
@@ -256,6 +257,67 @@ export function waitEntries(run: RunInput, now: number): WaitEntry[] {
     reached = w.end;
   }
   return out;
+}
+
+/** Index of the latest value in a sorted list that is <= limit, or -1 (binary search). */
+function latestIndexAtOrBefore(sorted: readonly number[], limit: number): number {
+  let lo = 0;
+  let hi = sorted.length - 1;
+  let found = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if ((sorted[mid] as number) <= limit) {
+      found = mid;
+      lo = mid + 1;
+    } else hi = mid - 1;
+  }
+  return found;
+}
+
+/**
+ * U10 (BR81.1 (b)): question -> answer waits of one run. Each human answer (letter a) closes
+ * the latest question received in the run at or before it; an answer with no question before
+ * it makes no wait, and a question already closed by an earlier answer is not closed again.
+ * Clamped to the run's span [start, end].
+ */
+function questionWaits(entry: RunEvents, start: number, end: number): Interval[] {
+  const closed = new Set<number>();
+  const out: Interval[] = [];
+  for (const decision of entry.decisions) {
+    if (decision.letter !== 'a') continue;
+    const answeredAt = toMs(decision.occurredAt);
+    const index = latestIndexAtOrBefore(entry.questions, answeredAt);
+    if (index < 0 || closed.has(index)) continue;
+    closed.add(index);
+    const a = Math.max(start, entry.questions[index] as number);
+    const b = Math.min(end, answeredAt);
+    if (b > a) out.push([a, b]);
+  }
+  return out;
+}
+
+/**
+ * U10 C24 humanWaitIntervals(runs, events, now) (BR81.1, FR2.1): the time people were waited
+ * on - every approval wait of runWaits (closed by a person or automatically; an open wait
+ * ends at `now`) united with the question -> answer waits, merged so an overlap counts once.
+ * Skipped runs count nothing. Sorted by start; empty input gives [].
+ */
+export function humanWaitIntervals(
+  runs: readonly RunInput[],
+  events: readonly EventInput[],
+  now: number,
+): Interval[] {
+  const byRun = eventsByRun(events);
+  const all: Interval[] = [];
+  for (const run of runs) {
+    if (run.outcome === 'skipped') continue;
+    for (const w of runWaits(run, now)) all.push([w[0], w[1]]);
+    const entry = byRun.get(run.stageRunId);
+    if (!entry) continue;
+    const [s, e] = runSpan(run, now);
+    all.push(...questionWaits(entry, s, e));
+  }
+  return mergeIntervals(all);
 }
 
 /** Total length of one run's waits in milliseconds (open waits up to `now`). */

@@ -1,0 +1,28 @@
+## Review
+
+**Verdict:** NOT-READY
+**Reviewer:** aidlc-product-lead-agent
+**Date:** 2026-11-05
+**Iteration:** 1
+**Verdict Dictated:** no
+
+### Findings
+
+| ID | Severity | Location | Finding | Required action | Status |
+|---|---|---|---|---|---|
+| R-01 | Major | aidlc/spaces/default/intents/261104-value-visualization/inception/user-stories/stories.md > US1.1 (AC1.1.1 ~ AC1.1.3) | 요구사항 FR1.3의 핵심 숫자인 FR 구현 게이지를 고정 입력으로 판정하는 인수 기준이 없다. AC1.1.1은 "n/m이 보인다"만 말하고, "구현됨"의 조건(스토리에서 이어진 인수 기준 하나 이상이 코드 생성 고리에서 OK로 코드 또는 시험 파일에 닿음 + 그 하위 FR 아래 끊긴 고리 없음)을 검사하는 기준이 없다. 상위 FR 계산(하위가 모두 구현 또는 해당 없음), 하위 FR이 없는 상위 FR을 하위 하나로 보는 규칙, 하위 FR이 모두 N/A인 상위 FR을 분모에서 빼는 규칙, 끊긴 고리가 있으면 "구현 안 됨"이 되는 경우, 코드 생성 고리가 "아직 끝나지 않음"이면 분모에 넣고 "진행 중"으로 두는 경우(AC1.3.3은 화면 글자만 말하고 게이지 효과를 말하지 않음), "판정할 수 없음" 수가 따로 보이는지(AC1.3.2는 분모 제외만 말함)도 모두 시험 기준이 없다. QA가 "FR 16/16" 같은 숫자의 맞고 틀림을 정할 수 없다. | AC2.1.2·AC2.1.3처럼 고정 입력 기대값 인수 기준을 더한다. 예: 하위 FR 5개 중 구현 3, 해당 없음 1, 끊김 1이면 하위 "3/4, 해당 없음 1", 상위 FR 비율은 얼마. 하위 FR 없는 상위 FR, 전부 N/A인 상위 FR, 아직 끝나지 않은 단계, 끊김이 있는 경우를 각각 한 건 이상 포함한다. | New |
+| R-02 | Major | aidlc/spaces/default/intents/261104-value-visualization/inception/user-stories/stories.md > US2.1 (AC2.1.1 ~ AC2.1.5) | 히어로 넷 가운데 비용과 공통 계산 규칙에 인수 기준이 없다. (1) 비용: 8주 합계, 단계가 끝난 날 기준, 아는 금액만 더함, 추정 표시, 비용 없음/0일 때 표시 중 어느 것도 기준이 없다(분모가 없어 AC2.1.4의 "—" 규칙도 적용되지 않음). (2) 주 경계: 단계 실행·대기 구간을 월요일 시작 주 경계로 잘라 나눠 넣는 규칙과 결정을 결정 시각의 주에 넣는 규칙, 이번 주는 오늘까지라는 규칙이 시험 기준에 없다. (3) 사람 결정의 정의(자동 진행 승인과 AI·봇 제외, 미확인 참여자는 분모에 들고 분자에는 안 듦)가 AC2.1.3의 숫자 하나로만 암시된다. (4) "큰 숫자 옆에 사람을 기다린 시간(시간)"을 쓰라는 요구가 기준에 없다. (5) AC2.1.4는 자동화율만 예로 들어, 사람 차례 비율·추적률의 분모 0 주가 같은 방식인지 불분명하다. | 비용 지표용 고정 입력 기준(예: 주 경계에 걸친 단계의 비용 귀속, 추정 표시)과 주 경계 분할 기준(예: 일요일 23시에 시작해 월요일 02시에 끝난 대기 구간이 두 주에 3시간 나눠 들어감)을 더한다. 사람 결정에서 빠지는 종류를 명시한 기준과 "사람을 기다린 시간" 글자 표시 기준을 더하고, AC2.1.4를 네 지표 모두에 적용하거나 지표별로 나눈다. | New |
+| R-03 | Major | aidlc/spaces/default/intents/261104-value-visualization/inception/user-stories/stories.md > US1.2, US1.3 (FR1.2, FR1.3, FR1.5가 정한 사슬 규칙) | 추적 사슬의 모서리 규칙 여럿이 어떤 인수 기준에도 없다. 요구사항에는 있고 QA가 시험할 기준이 없는 것: 작업 단위 `U{n}` 폴더 대응(없거나 둘 이상이면 짧은 이름만 보이고 "단위 폴더를 찾지 못함"), `AC{a}.{b}.{c}` 이름 규칙에 안 맞는 AC를 "스토리를 알 수 없는 인수 기준"으로 모으기, 같은 ID가 여러 단위 파일에 나올 때 단위 이름을 함께 보이기, 상위 NFR 아래 상세 NFR과 판정이 펼쳐지는 구조와 트리 끝의 두 묶음("팀·계약 목표"(ID가 `T`로 시작), "상위 NFR을 찾지 못한 상세 NFR"), `Deferred`의 "미룸(넘겨받는 곳)" 화면과 `N/A`의 이유 글자 표시, 진행 기록을 읽지 못하면 "끝났음"으로 보는 규칙, 판정 Not Met·Unverified의 색과 글자 표시. 또 FR1.1이 요구하는 판정 표(`## Target Verification Matrix`) 읽기도 AC1.1.1이 "있는 인텐트"로만 암시한다. 이 규칙들은 감사 담당(P5)이 "진짜 끊김과 계획상 없음"을 구별하는 목적의 중심이다. | US1.2·US1.3에 위 규칙마다 Given/When/Then을 더한다(최소: 단위 폴더 없음/중복, 규칙에 안 맞는 AC 묶음, 중복 ID의 단위 이름 표시, T 접두 목표와 미분류 상세 NFR 묶음, Deferred·N/A 표시, 진행 기록 읽기 실패, Not Met·Unverified 표시). 나눌 수 있으면 스토리를 둘로 쪼갠다. | New |
+| R-04 | Minor | aidlc/spaces/default/intents/261104-value-visualization/inception/user-stories/stories.md > AC1.4.1 | 요구사항 FR1.6은 목록 열을 "FR 구현 비율, NFR Met 비율, 끊긴 고리 수"로 정했는데 AC1.4.1은 "하위 FR 연결 비율"이라고만 쓴다(상위 FR 비율 누락 여부 불명). 추적 기록이 없는 인텐트가 목록에서 어떻게 한 줄로 보이는지(FR1.7)도 없다. | 보이는 열을 FR1.6과 같은 이름으로 맞추고, 추적 정보 없음 줄의 표시를 기준 하나로 더한다. | New |
+| R-05 | Minor | aidlc/spaces/default/intents/261104-value-visualization/inception/user-stories/stories.md > AC7.3.2 (FR7.6) | FR7.6은 목록·메뉴 화면 제목 "<화면 이름> — AIDLC Atlas"와 상세 화면 제목을 모두 정했는데 상세 제목만 기준이 있다. | 목록·메뉴 화면 제목 기준을 더한다. | New |
+| R-06 | Minor | aidlc/spaces/default/intents/261104-value-visualization/inception/user-stories/stories.md > AC6.3.1, AC6.3.2 | 증감 계산에 고정 입력 예가 없다("▲/▼ 값"이 퍼센트인지 절대값인지, 증감 없음, 직전과 이번이 모두 0일 때 표시가 정해지지 않음). AC6.1.2의 "기존 문구"는 어떤 글자인지 이 문서만으로 알 수 없다. | 직전 10, 이번 15이면 "▲ 50%"처럼 기대값을 적고, 같을 때와 0/0일 때 표시를 정한다. "기존 문구"는 실제 U5 문구를 적거나 참조 위치를 적는다. | New |
+| R-07 | Minor | aidlc/spaces/default/intents/261104-value-visualization/inception/user-stories/stories.md > 스토리 의존 관계, US8.4, US1.x | 의존 목록에 빠진 것: US1.1~US1.4가 열리는 "추적 탭"은 US5.1(탭 틀)이 있어야 하고 US1.4도 마찬가지다. US8.4의 콘솔 오류는 FR8.6이 파비콘 404를 원인으로 추정하고 FR7.6과 함께 푼다고 했는데 Could인 US7.3과의 순서가 적혀 있지 않다. | 의존 목록에 두 줄을 더하고, US7.3을 하지 않아도 US8.4가 단독으로 통과하는 조건(원인이 다를 때)을 한 줄 적는다. | New |
+| R-08 | Minor | aidlc/spaces/default/intents/261104-value-visualization/inception/user-stories/stories.md and traceability.json > NFR 처리 | NFR1~NFR11이 모두 "Deferred → nfr-requirements"인데 NFR1 성능 수치(AC1.2.3, AC1.4.3, AC4.1.1), NFR3 axe(머리말), NFR4(AC1.5.2), NFR7(AC5.1.3, AC5.3.1)은 스토리 인수 기준에도 들어 있어 소유가 둘이다. 이후 단계에서 수치가 바뀌면 어긋날 수 있다. 사용자에게 보이는 NFR6 견고성 동작(깨진 기록은 그 파일만 빠지고 읽기 문제 수로 셈)은 어느 스토리에도 없다. | 스토리 안의 NFR 수치는 "NFR1 참조"로 줄이거나 trace에 부분 소유로 적는다. 사용자 앞에 보이는 NFR6 동작은 US1.3에 기준 하나를 더하거나 넘기는 이유를 한 줄 적는다. | New |
+| R-09 | Minor | aidlc/spaces/default/intents/261104-value-visualization/inception/user-stories/stories.md > AC1.2.3, AC4.2.2, AC5.1.1, AC8.2.1, AC2.2.1 | 작은 모서리: [더 보기]가 100개씩 늘어나는지 없다(FR1.4), 점 중심 거리가 정확히 8px일 때 묶음인지 불분명(FR4.3 "8px 안"), 모르는 탭 값이 query에 있을 때 동작이 없다, "전체 m"이 SKIP 단계를 포함하는지 불분명, 샘플 모드인데 실제 모드에 출처가 없을 때 안내 카드를 보일지 불분명(FR2.3 문장 그대로의 모호함). | 각각 한 줄 기준이나 가정으로 정한다. 마지막 항목은 사람에게 확인한다. | New |
+| R-10 | Minor | aidlc/spaces/default/intents/261104-value-visualization/inception/user-stories/stories.md > US1.5 (AC1.5.3), US7.1, US7.2 | AC1.5.3은 인텐트 마무리 작업이라 사용자 시나리오가 아니고 US1.5의 독립성·가치를 흐린다. US7.1의 가치("정돈돼 보인다")와 US7.2(색 넓히기와 아바타는 서로 무관)의 묶음은 INVEST의 Small·Valuable을 약하게 한다. | AC1.5.3을 완료 조건 메모로 옮기거나 별도 항목으로 분리한다. US7.2는 색과 아바타로 나누는 것을 고려한다. | New |
+
+### Summary
+
+스토리는 FR 하위 ID 전체를 빠짐없이 잇고(traceability.json 확인), 우선순위(FR1~FR5 Must, FR6 Should, FR7~FR8 Could, FR3.5 Must)와 AC ID 이름 규칙이 일치하며, AC2.1.2(2.5/10 = 25%)와 AC2.1.3(6/8 = 75%, 3/8 = 37.5%)의 산식도 맞다. 그러나 가장 중요한 FR 구현 게이지, 히어로 비용·주 경계 규칙, 추적 사슬 모서리 규칙에 시험 가능한 인수 기준이 없어(Major 3건) 개발자와 QA가 질문 없이 시작할 수 없다. 이 판정은 자문(advisory)이며, 변경 요청으로 위 세 건을 보강하면 READY에 가깝다.
+
+NOT-READY

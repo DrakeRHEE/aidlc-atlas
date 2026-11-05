@@ -6,9 +6,9 @@
 // document screen, the intent-detail groups and an empty space (AC4.3.1-AC4.3.3), and axe in
 // light and dark (NFR7.14). Every test starts and ends with the demo catalog reset; no test
 // writes the real-mode section.
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { E2E_PORT } from '../../../playwright.config.ts';
+import { axeViolations } from '../helpers/axe.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
 const SCREEN_MS = 1_000 * FACTOR;
@@ -37,16 +37,6 @@ async function reset(request: APIRequestContext): Promise<void> {
 
 test.beforeEach(async ({ request }) => reset(request));
 test.afterEach(async ({ request }) => reset(request));
-
-async function seriousViolations(page: Page): Promise<string[]> {
-  const result = await new AxeBuilder({ page }).analyze();
-  return result.violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map(
-      (v) =>
-        `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.html.slice(0, 120)}`).join(', ')}`,
-    );
-}
 
 const catalogNames = (page: Page) => page.getByTestId('u6-catalog-name');
 const statusRow = (page: Page, label: string) =>
@@ -205,7 +195,8 @@ test('lists documents, groups them on the intent detail and says an empty space 
   );
 });
 
-test('has no serious or critical axe findings on the U6 screens in light and dark (NFR7.14)', async ({
+// U10 (BR83.4, NFR3.2): every axe impact counts now, through the shared helper.
+test('has no axe findings of any impact on the U6 screens in light and dark (NFR7.14)', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -226,13 +217,13 @@ test('has no serious or critical axe findings on the U6 screens in light and dar
       await page.goto(url);
       await expect(page.getByTestId(ready).first()).toBeVisible();
       if (theme === 'dark') await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
-      for (const v of await seriousViolations(page)) findings.push(`${theme} ${url} ${v}`);
+      findings.push(...(await axeViolations(page, `${theme} ${url}`)));
     }
     // The open form and the delete dialog too.
     await page.goto('/plugins');
     await page.getByTestId('u6-catalog-add').click();
     await expect(page.getByTestId('u6-form')).toBeVisible();
-    for (const v of await seriousViolations(page)) findings.push(`${theme} form ${v}`);
+    findings.push(...(await axeViolations(page, `${theme} form`)));
   }
   expect(findings).toEqual([]);
 });

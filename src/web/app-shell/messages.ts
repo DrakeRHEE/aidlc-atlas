@@ -3,6 +3,7 @@
 // start with 'u1.shell.'.
 import { createContext, useCallback, useContext } from 'react';
 import type { Lang, MessageBundle, UnitRegistration } from './registry.ts';
+import { VISUAL_MESSAGES } from './visual/messages.ts';
 
 export const SHELL_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
   ko: {
@@ -31,6 +32,8 @@ export const SHELL_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
     'u1.shell.error.code.NETWORK': '앱 서버에 연결하지 못했습니다. 앱이 실행 중인지 확인하세요.',
     'u1.shell.error.unknown': '알 수 없는 오류가 났습니다.',
     'u1.shell.switching': '데이터 모드를 바꾸는 중…',
+    // U10 (NFR8.2): the VisualKit meaning names and part texts (u10.visual.*).
+    ...VISUAL_MESSAGES.ko,
   },
   // Filled by U2 (BR13.5).
   en: {
@@ -60,6 +63,7 @@ export const SHELL_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
     'u1.shell.error.code.NETWORK': 'Could not reach the app server. Check that the app is running.',
     'u1.shell.error.unknown': 'An unknown error occurred.',
     'u1.shell.switching': 'Switching the data mode…',
+    ...VISUAL_MESSAGES.en,
   },
 };
 

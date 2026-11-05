@@ -1,0 +1,24 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u10-visual-kit",
+  "upstream_ids": ["NFR2.1", "NFR2.3", "NFR4.1", "NFR5.1", "NFR6.1", "NFR11.1", "NFR2.2", "NFR3.1", "NFR3.3", "NFR8.2", "NFR9.1", "NFR1.1", "NFR7.1", "NFR9.2", "NFR3.2", "NFR10.1", "NFR7.12"],
+  "coverage": [
+    { "id": "NFR2.1", "status": "OK", "target": "cicd-pipeline.md 2: e2e computed colour check and CSP violation watch inside npm run verify" },
+    { "id": "NFR2.3", "status": "OK", "target": "cicd-pipeline.md 2: part tests in the verify test step" },
+    { "id": "NFR4.1", "status": "OK", "target": "cicd-pipeline.md 1 (데이터·쓰기 규칙 row): demo:audit:check keeps sample records fabricated; U10 tests use fabricated values only" },
+    { "id": "NFR5.1", "status": "OK", "target": "cicd-pipeline.md 1 (데이터·쓰기 규칙 row): server-side fs write ESLint rules in the lint step; U10 has no write path" },
+    { "id": "NFR6.1", "status": "OK", "target": "cicd-pipeline.md 2: time function tests in the verify test step" },
+    { "id": "NFR11.1", "status": "OK", "target": "cicd-pipeline.md 2: ESLint visual block and boundary lint test" },
+    { "id": "NFR2.2", "status": "OK", "target": "cicd-pipeline.md 2: ESLint visual block and boundary lint test" },
+    { "id": "NFR3.1", "status": "OK", "target": "cicd-pipeline.md 2: token-match and contrast tests" },
+    { "id": "NFR3.3", "status": "OK", "target": "cicd-pipeline.md 2: part ARIA tests" },
+    { "id": "NFR8.2", "status": "OK", "target": "cicd-pipeline.md 2: ko and en format tests" },
+    { "id": "NFR9.1", "status": "OK", "target": "cicd-pipeline.md 2: coverage gate with time-rules owners list" },
+    { "id": "NFR1.1", "status": "OK", "target": "cicd-pipeline.md 2 and 3: performance test, local 200ms and CI 400ms limits" },
+    { "id": "NFR7.1", "status": "OK", "target": "cicd-pipeline.md 2: existing time-rules tests run unchanged" },
+    { "id": "NFR9.2", "status": "OK", "target": "cicd-pipeline.md 2: vitest config test, changed first in code generation" },
+    { "id": "NFR3.2", "status": "OK", "target": "cicd-pipeline.md 2: e2e axe all grades through the shared helper, light and dark" },
+    { "id": "NFR10.1", "status": "OK", "target": "cicd-pipeline.md 2: ENTRY_GZIP_LIMIT bundle step, baseline measured first" },
+    { "id": "NFR7.12", "status": "N/A", "target": "mention of the previous intent 261029-org-aidlc-dashboard U5 contrast test function in logical-components.md, not a requirement of this unit" }
+  ]
+}

@@ -35,6 +35,9 @@
 //             clock. NFR11.10: U1-U7 and the web UI outside src/web/u8-reports-analytics/
 //             import no U8 file; html-to-image and jspdf are imported only by
 //             src/web/u8-reports-analytics/export/render.ts (NFR1.67).
+//   BR83.2  - (U10) src/web/app-shell/visual/ (VisualKit) imports from the app shell only
+//             messages.ts and shell-context.tsx: no router, registry, ShellLayout, api client,
+//             other unit screen or fetch (NFR2.2, NFR11.1); the web rules still apply.
 // Flat config replaces (does not merge) a rule set by an earlier block for the same file,
 // so each server block below repeats the full restriction list it needs.
 import tseslint from 'typescript-eslint';
@@ -324,6 +327,44 @@ const u8Syntax = [
   ...dynamicLoadSelectors([...FS_MODULES, ...NET_MODULES], u8ReadOnlyMessage),
   ...runtimeRegExpSelectors,
 ];
+// U10 (nfr-design/security-design.md section 2, BR83.2, NFR2.2, NFR11.1): VisualKit reads only
+// the app shell's messages and context; no router, registry, layout, data requests or other
+// unit screens. The web block's lists are repeated as the same constants (flat config replaces
+// an earlier block's list for the same file).
+const WEB_RESTRICTED_PATHS = [...asPaths(MARKDOWN_MODULES, markdownMessage), ...exportLibraryPaths];
+const WEB_RESTRICTED_PATTERNS = [
+  webServerImports,
+  timeRulesInternals,
+  markdownFolderStatic,
+  u5ServerInternals,
+  u6ServerWhole,
+  u7Whole,
+  u8Whole,
+  u8ServerWhole,
+];
+const visualKitMessage =
+  'VisualKit reads only ../messages.ts and ../shell-context.tsx of the app shell: no router, ' +
+  'registry, layout, data requests or unit screens (BR83.2, NFR11.1).';
+const visualKitBoundary = {
+  group: [
+    '**/router.ts',
+    '**/router',
+    '**/registry.ts',
+    '**/registry',
+    '**/ShellLayout.tsx',
+    '**/ShellLayout',
+    '**/api',
+    '**/api/**',
+    '**/u[0-9]*-*',
+    '**/u[0-9]*-*/**',
+  ],
+  message: visualKitMessage,
+};
+const visualKitGlobals = ['fetch', 'XMLHttpRequest', 'WebSocket'].map((name) => ({
+  name,
+  message: 'VisualKit never requests data; screens pass it props (NFR2.2).',
+}));
+
 const u8ClockSelectors = clockSelectorsWith(
   'The U8 calculations never read the clock; src/server/u8-reports-analytics/index.ts passes ' +
     'now (NFR6.64).',
@@ -662,20 +703,24 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': [
         'error',
+        { paths: WEB_RESTRICTED_PATHS, patterns: WEB_RESTRICTED_PATTERNS },
+      ],
+    },
+  },
+  {
+    // U10 VisualKit (BR83.2, NFR2.2, NFR11.1): every web rule above again, plus no router,
+    // registry, ShellLayout, api client or other unit screen, and no fetch / XMLHttpRequest /
+    // WebSocket.
+    files: ['src/web/app-shell/visual/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
         {
-          paths: [...asPaths(MARKDOWN_MODULES, markdownMessage), ...exportLibraryPaths],
-          patterns: [
-            webServerImports,
-            timeRulesInternals,
-            markdownFolderStatic,
-            u5ServerInternals,
-            u6ServerWhole,
-            u7Whole,
-            u8Whole,
-            u8ServerWhole,
-          ],
+          paths: WEB_RESTRICTED_PATHS,
+          patterns: [...WEB_RESTRICTED_PATTERNS, visualKitBoundary],
         },
       ],
+      'no-restricted-globals': ['error', ...visualKitGlobals],
     },
   },
   {

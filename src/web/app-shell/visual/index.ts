@@ -1,0 +1,30 @@
+// U10 C25 VisualKit door: the shared semantic colours, the visual parts and the date formats.
+// Other units import only this file (NFR11.2). VisualKit reads only the app shell's messages
+// and context and never fetches data (BR83.2, NFR2.2; ESLint).
+export {
+  modelAgentColor,
+  SEMANTIC_COLORS,
+  SEMANTIC_MEANINGS,
+  semanticColor,
+  type ColorRange,
+  type SemanticColor,
+  type SemanticColorDefinition,
+  type SemanticMeaning,
+  type ThemeColorValue,
+} from './colors.ts';
+export { Avatar, type AvatarProps } from './Avatar.tsx';
+export {
+  DecisionKindBadge,
+  type DecisionKindBadgeProps,
+  type DecisionKindLetter,
+} from './DecisionKindBadge.tsx';
+export { formatDateTime, formatRelative, type VisualLang } from './format.ts';
+export {
+  HeroMetricCard,
+  type HeroMetricCardProps,
+  type HeroMetricStatus,
+} from './HeroMetricCard.tsx';
+export { Skeleton, type SkeletonProps, type SkeletonShape } from './Skeleton.tsx';
+export { Sparkline, type SparklineProps } from './Sparkline.tsx';
+export { StatusBadge, type StatusBadgeProps } from './StatusBadge.tsx';
+export { TraceGauge, type TraceGaugeProps } from './TraceGauge.tsx';

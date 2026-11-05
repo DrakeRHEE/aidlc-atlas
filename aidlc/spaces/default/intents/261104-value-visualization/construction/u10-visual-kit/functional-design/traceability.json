@@ -1,0 +1,25 @@
+{
+  "stage": "functional-design",
+  "unit": "u10-visual-kit",
+  "upstream_ids": ["AC3.2.1", "AC3.2.2"],
+  "coverage": [
+    { "id": "AC3.2.1", "status": "OK", "target": "BR80.1, BR80.2" },
+    { "id": "AC3.2.2", "status": "OK", "target": "BR80.3, BR80.4, BR80.5" }
+  ],
+  "reverse": [
+    { "id": "BR80.6", "status": "N/A", "target": "shared model-agent colour definition for US6.1 (u13) and US7.2 (u14)" },
+    { "id": "BR81.1", "status": "N/A", "target": "shared time rule for US2.1 (u12), contract C24" },
+    { "id": "BR81.2", "status": "N/A", "target": "shared time rule for US2.1 and US6.3 (u12, u13), contract C24" },
+    { "id": "BR81.3", "status": "N/A", "target": "shared time rule for US2.1 AC2.1.7 (u12), contract C24" },
+    { "id": "BR81.4", "status": "N/A", "target": "shared time rule for US6.4 (u13), contract C24" },
+    { "id": "BR81.5", "status": "N/A", "target": "compatibility constraint NFR7" },
+    { "id": "BR82.1", "status": "N/A", "target": "shared date format for US8.2 (u14), contract C25" },
+    { "id": "BR82.2", "status": "N/A", "target": "shared sparkline part for US2.1 (u12), contract C25" },
+    { "id": "BR82.3", "status": "N/A", "target": "shared gauge part for US1.1 (u9), contract C25" },
+    { "id": "BR82.4", "status": "N/A", "target": "avatar and skeleton declaration for US7.1 and US7.4 (u14), contract C25" },
+    { "id": "BR83.1", "status": "N/A", "target": "number slot ids for u9 and u12, contract C26" },
+    { "id": "BR83.2", "status": "N/A", "target": "module boundary NFR11, ADR-003" },
+    { "id": "BR83.3", "status": "N/A", "target": "test configuration NFR9" },
+    { "id": "BR83.4", "status": "N/A", "target": "accessibility gate NFR3, team.md" }
+  ]
+}

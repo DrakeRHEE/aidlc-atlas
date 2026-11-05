@@ -4,6 +4,15 @@
 // same output, no clock (`now` is an argument), no files (NFR6.33).
 // U8 (BR68.4) added runWaits to this entry, and waitEntries, periodRunTotal and
 // periodIntentTotal (the period summary and the bottleneck analysis); nothing else changed.
+// U10 (C24, BR81.5) added humanWaitIntervals, weekStartsOf, splitByWeeks, wallClockCell and
+// the Interval, WeekWindow and WallClockCell types; the earlier exports are unchanged.
+export {
+  splitByWeeks,
+  wallClockCell,
+  weekStartsOf,
+  type WallClockCell,
+  type WeekWindow,
+} from './calendar.ts';
 export {
   elapsedLabel,
   formatHours,
@@ -17,6 +26,7 @@ export {
   type HourWords,
 } from './format.ts';
 export {
+  humanWaitIntervals,
   mergeIntervals,
   participationSegments,
   runSpan,
@@ -24,6 +34,7 @@ export {
   waitEntries,
   waitMsOf,
   type EventInput,
+  type Interval,
   type RunInput,
   type Segment,
   type WaitEntry,

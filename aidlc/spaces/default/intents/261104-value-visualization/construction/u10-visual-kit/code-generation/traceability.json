@@ -1,0 +1,176 @@
+{
+  "stage": "code-generation",
+  "unit": "u10-visual-kit",
+  "upstream_ids": [
+    "AC3.2.1",
+    "AC3.2.2",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR2.3",
+    "NFR4.1",
+    "NFR5.1",
+    "NFR6.1",
+    "NFR11.1",
+    "BR80.1",
+    "BR80.2",
+    "BR80.3",
+    "BR80.4",
+    "BR80.5",
+    "BR80.6",
+    "BR81.1",
+    "BR81.2",
+    "BR81.3",
+    "BR81.4",
+    "BR81.5",
+    "BR82.1",
+    "BR82.2",
+    "BR82.3",
+    "BR82.4",
+    "BR83.1",
+    "BR83.2",
+    "BR83.3",
+    "BR83.4"
+  ],
+  "coverage": [
+    {
+      "id": "AC3.2.1",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/colors.ts"
+    },
+    {
+      "id": "AC3.2.2",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/semantic-colors.css"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "src/web/main.tsx"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "eslint.config.js"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/TraceGauge.tsx"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "tests/u10-visual-kit/server/time-rules-perf.test.ts"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "tests/u10-visual-kit/helpers/cloudscape-tokens.ts"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "src/shared/time-rules/calendar.ts"
+    },
+    {
+      "id": "NFR11.1",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/index.ts"
+    },
+    {
+      "id": "BR80.1",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/colors.ts"
+    },
+    {
+      "id": "BR80.2",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/DecisionKindBadge.tsx"
+    },
+    {
+      "id": "BR80.3",
+      "status": "OK",
+      "target": "tests/u10-visual-kit/helpers/cloudscape-tokens.ts"
+    },
+    {
+      "id": "BR80.4",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/colors.ts"
+    },
+    {
+      "id": "BR80.5",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/semantic-colors.css"
+    },
+    {
+      "id": "BR80.6",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/colors.ts"
+    },
+    {
+      "id": "BR81.1",
+      "status": "OK",
+      "target": "src/shared/time-rules/segments.ts"
+    },
+    {
+      "id": "BR81.2",
+      "status": "OK",
+      "target": "src/shared/time-rules/calendar.ts"
+    },
+    {
+      "id": "BR81.3",
+      "status": "OK",
+      "target": "src/shared/time-rules/calendar.ts"
+    },
+    {
+      "id": "BR81.4",
+      "status": "OK",
+      "target": "src/shared/time-rules/calendar.ts"
+    },
+    {
+      "id": "BR81.5",
+      "status": "OK",
+      "target": "src/shared/time-rules/index.ts"
+    },
+    {
+      "id": "BR82.1",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/format.ts"
+    },
+    {
+      "id": "BR82.2",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/Sparkline.tsx"
+    },
+    {
+      "id": "BR82.3",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/TraceGauge.tsx"
+    },
+    {
+      "id": "BR82.4",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/Avatar.tsx"
+    },
+    {
+      "id": "BR83.1",
+      "status": "OK",
+      "target": "src/web/u3-hierarchy-people/slots.tsx"
+    },
+    {
+      "id": "BR83.2",
+      "status": "OK",
+      "target": "eslint.config.js"
+    },
+    {
+      "id": "BR83.3",
+      "status": "OK",
+      "target": "vitest.config.ts"
+    },
+    {
+      "id": "BR83.4",
+      "status": "OK",
+      "target": "tests/e2e/helpers/axe.ts"
+    }
+  ]
+}

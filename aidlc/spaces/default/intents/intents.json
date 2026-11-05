@@ -6,5 +6,13 @@
     "scope": "mvp",
     "status": "complete",
     "request": "158a8d03"
+  },
+  {
+    "uuid": "01a1a757-0356-79f8-9e91-4711803e8539",
+    "slug": "value-visualization",
+    "dirName": "261104-value-visualization",
+    "scope": "classic",
+    "status": "in-flight",
+    "request": "9cacec60"
   }
 ]

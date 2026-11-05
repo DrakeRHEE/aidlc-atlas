@@ -4,9 +4,9 @@
 // mode has no data (AC5.1.2), Esc closes the panel back to [시연 시작] (AC5.1.3) but not from an
 // open select, the role first screens with the same menu (AC5.4.1, AC5.4.2), the '샘플' wording
 // (BR58.1) and axe in light and dark (NFR7.16). Every test starts and ends in sample mode.
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { E2E_PORT } from '../../../playwright.config.ts';
+import { axeViolations } from '../helpers/axe.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
 const SCENE_MS = 1_000 * FACTOR;
@@ -69,16 +69,6 @@ const SCENES = [
   },
   { title: '참고한 사내 문서', url: '/documents', highlight: '[data-testid="u6-documents-table"]' },
 ];
-
-async function seriousViolations(page: Page): Promise<string[]> {
-  const result = await new AxeBuilder({ page }).analyze();
-  return result.violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map(
-      (v) =>
-        `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.html.slice(0, 120)}`).join(', ')}`,
-    );
-}
 
 async function startGuide(page: Page): Promise<void> {
   await page.goto('/explore');
@@ -190,7 +180,8 @@ test("calls the sample data '샘플' in the top bar", async ({ page }) => {
   await expect(page.getByTestId('u7-sample-notice')).toHaveCount(0);
 });
 
-test('has no serious or critical axe findings with the guide open in light and dark (NFR7.16)', async ({
+// U10 (BR83.4, NFR3.2): every axe impact counts now, through the shared helper.
+test('has no axe findings of any impact with the guide open in light and dark (NFR7.16)', async ({
   page,
 }) => {
   // No colour transitions while axe measures contrast (as in the U3 axe test).
@@ -203,7 +194,7 @@ test('has no serious or critical axe findings with the guide open in light and d
       await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
     }
     await expect.poll(() => outlined(page, SCENES[0]!.highlight)).toContain('solid');
-    for (const v of await seriousViolations(page)) findings.push(`${theme} ${v}`);
+    findings.push(...(await axeViolations(page, theme)));
   }
   expect(findings).toEqual([]);
 });

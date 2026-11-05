@@ -3,8 +3,9 @@
 // The server is started by playwright.config.ts (build, then `npm run serve` on port 4781
 // with ATLAS_DEMO_SELF=off). Time limits double when CI=true (performance-requirements.md).
 import { spawn } from 'node:child_process';
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { SEMANTIC_COLORS } from '../../../src/web/app-shell/visual/colors.ts';
+import { axeViolations } from '../helpers/axe.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
 const FIRST_SCREEN_MS = 3_000 * FACTOR;
@@ -133,22 +134,53 @@ test('can be used with the keyboard only: tree, list and breadcrumb (NFR7.2)', a
   await expect(rows(page)).toHaveCount(9);
 });
 
-test('has no serious or critical axe violations (NFR7.1)', async ({ page }) => {
-  const check = async () => {
-    const result = await new AxeBuilder({ page }).analyze();
-    return result.violations
-      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-      .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
-  };
+// U10 (BR83.4, NFR3.2): every axe impact counts now, through the shared helper; the three checks
+// stay three assertions.
+test('has no axe violations of any impact (NFR7.1)', async ({ page }) => {
   await page.goto('/explore');
   await expect(rows(page)).toHaveCount(9);
-  expect(await check()).toEqual([]);
+  expect(await axeViolations(page, '/explore')).toEqual([]);
   await tree(page).getByText('demo-platform', { exact: true }).click();
   await expect(rows(page)).toHaveCount(5);
-  expect(await check()).toEqual([]);
+  expect(await axeViolations(page, '/explore demo-platform')).toEqual([]);
   await rows(page).first().click();
   await expect(page.getByTestId('intent-detail-header')).toBeVisible();
-  expect(await check()).toEqual([]);
+  expect(await axeViolations(page, 'intent detail')).toEqual([]);
+});
+
+// U10 (BR80.5, NFR2.1, AC3.2.2): the semantic colour variables arrive in the entry CSS and
+// switch with the theme on body - checked on three representative variables in light and dark.
+test('serves the semantic colour variables in the entry CSS and switches them with the theme (BR80.5)', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const violations = await watchCsp(page);
+  await page.goto('/explore');
+  await expect(rows(page)).toHaveCount(9);
+  const stylesheets = await page
+    .locator('link[rel="stylesheet"]')
+    .evaluateAll((links) => links.map((l) => (l as HTMLLinkElement).href));
+  const bodies = await Promise.all(
+    stylesheets.map(async (href) => (await page.request.get(href)).text()),
+  );
+  expect(bodies.some((css) => css.includes('--atlas-g-phase-inception'))).toBe(true);
+  const wanted = ['trace.broken', 'phase.inception', 'kind.A'] as const;
+  const graphic = wanted.map((m) => SEMANTIC_COLORS.find((c) => c.meaning === m)!.graphic);
+  const computed = () =>
+    page.evaluate(
+      (names) =>
+        names.map((n) => getComputedStyle(document.body).getPropertyValue(n).trim().toLowerCase()),
+      graphic.map((g) => g.cssVar),
+    );
+  expect(await computed()).toEqual(graphic.map((g) => g.light));
+  await page.getByTestId('top-bar-theme').click();
+  await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
+  expect(await computed()).toEqual(graphic.map((g) => g.dark));
+  // Back to light (the theme is saved in the app settings the other specs share).
+  await page.getByTestId('top-bar-theme').click();
+  await expect(page.locator('body.awsui-dark-mode')).toHaveCount(0);
+  await expect.poll(async () => (await computed())[0]).toBe(graphic[0]!.light);
+  expect(await violations()).toEqual([]);
 });
 
 test('produces no Content-Security-Policy violations (NFR2.5)', async ({ page }) => {

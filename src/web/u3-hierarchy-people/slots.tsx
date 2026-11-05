@@ -30,6 +30,10 @@ export const SLOT_OWNERS = {
   'search.footer.decisionSearch': 'u4-decisions-time',
   // U7 (C13, BR58.2): badges in the project detail header (context: projectKey, sourceIds).
   'project.header.badges': 'u7-demo',
+  // U10 (C26, BR83.1): the value-visualization slots. Not drawn until a unit fills them.
+  'dashboard.hero': 'u8-reports-analytics',
+  'intent.detail.trace': 'u9-traceability',
+  'intent.detail.traceSummary': 'u9-traceability',
 } as const;
 
 export type SlotId = keyof typeof SLOT_OWNERS;
