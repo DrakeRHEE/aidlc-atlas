@@ -3,7 +3,8 @@
 // the team intent list's elapsed and participants columns (one /totals?perIntent request per
 // team, BR33.1), and "의사결정에서 찾기" below the top-bar search (AC2.7.2). The numbers come
 // from the server's C12 computation (/decisions/totals). A slot that fails shows only
-// '불러오지 못함' in its own place.
+// '불러오지 못함' in its own place. U14 (BR103.1, BR103.2, BR102.1): the numbers are the shared
+// card with a card skeleton while they load, and recent decisions show the kind badge.
 import Box from '@cloudscape-design/components/box';
 import Container from '@cloudscape-design/components/container';
 import Header from '@cloudscape-design/components/header';
@@ -13,8 +14,10 @@ import type { IntentTotals, Totals } from '../../../shared/contracts/index.ts';
 import { useT } from '../../app-shell/messages.ts';
 import type { SlotComponent, SlotProps } from '../../app-shell/registry.ts';
 import { followHandler } from '../../app-shell/router.ts';
+import { MetricCard, Skeleton } from '../../app-shell/visual/index.ts';
 import { fetchIntentTotals, fetchRecent, fetchTotals } from '../api.ts';
-import { decisionName, elapsedText, localDateTime, personWithBasis, stageText } from '../format.ts';
+import { DecisionKind } from '../DecisionKind.tsx';
+import { elapsedText, localDateTime, personWithBasis, stageText, visualLang } from '../format.ts';
 import { decisionsHref, intentDetailHref } from '../paths.ts';
 import { useSlotLoad } from './use-load.ts';
 
@@ -35,15 +38,41 @@ export function DashboardElapsed() {
   const { value, failed } = useTotals(ALL_SCOPE, 'totals:all');
   return (
     <div data-testid="u4-slot-elapsed">
-      <Box variant="awsui-key-label">{t('u4.slot.elapsed')}</Box>
-      {failed ? (
-        <Failed />
-      ) : (
-        <Box variant="awsui-value-large">
-          {value ? elapsedText(t, value.elapsedHours, value.waitHours) : t('u4.loading')}
-        </Box>
-      )}
+      <SlotCard
+        label={t('u4.slot.elapsed')}
+        failed={failed}
+        value={value ? elapsedText(t, value.elapsedHours, value.waitHours) : null}
+      />
     </div>
+  );
+}
+
+/**
+ * U14 (BR103.1, BR103.2): a slot number as the shared card - the card skeleton while it
+ * loads, the earlier "불러오지 못함" in its place when it fails.
+ */
+function SlotCard(props: {
+  label: string;
+  failed: boolean;
+  value: string | null;
+  valueTestId?: string;
+}) {
+  const t = useT();
+  if (props.failed) {
+    return (
+      <>
+        <Box variant="awsui-key-label">{props.label}</Box>
+        <Failed />
+      </>
+    );
+  }
+  if (props.value === null) return <Skeleton shape="card" busyLabel={t('u4.loading')} />;
+  return (
+    <MetricCard
+      label={props.label}
+      value={props.value}
+      {...(props.valueTestId ? { testids: { value: props.valueTestId } } : {})}
+    />
   );
 }
 
@@ -52,16 +81,16 @@ export function DashboardDecisions() {
   const { value, failed } = useTotals(ALL_SCOPE, 'totals:all');
   return (
     <div data-testid="u4-slot-decisions">
-      <Box variant="awsui-key-label">{t('u4.slot.decisions')}</Box>
-      {failed ? (
-        <Failed />
-      ) : (
-        <Box variant="awsui-value-large" data-testid="u4-slot-decisions-value">
-          {value
+      <SlotCard
+        label={t('u4.slot.decisions')}
+        failed={failed}
+        value={
+          value
             ? t('u4.slot.decisionsValue', { human: value.humanDecisions, ai: value.aiReviews })
-            : t('u4.loading')}
-        </Box>
-      )}
+            : null
+        }
+        valueTestId="u4-slot-decisions-value"
+      />
     </div>
   );
 }
@@ -76,7 +105,7 @@ export function RecentDecisions() {
         {failed ? (
           <Failed />
         ) : value === null ? (
-          <Box>{t('u4.loading')}</Box>
+          <Skeleton shape="row" busyLabel={t('u4.loading')} />
         ) : value.length === 0 ? (
           <Box>{t('u4.slot.recentEmpty')}</Box>
         ) : (
@@ -85,9 +114,10 @@ export function RecentDecisions() {
               const href = intentDetailHref(h.intentKey, { event: h.eventId });
               return (
                 <li key={h.eventId} data-testid="u4-slot-recent-item">
-                  {localDateTime(h.occurredAt)} · {personWithBasis(t, h)} ·{' '}
+                  {localDateTime(h.occurredAt, visualLang(t))} · {personWithBasis(t, h)} ·{' '}
+                  {/* U14 (BR102.1): the kind badge with its full name is the link text. */}
                   <Link href={href} onFollow={followHandler(href)}>
-                    {`${h.letter ?? ''} ${decisionName(t, h)}`}
+                    <DecisionKind event={h} />
                   </Link>{' '}
                   · {stageText(t, h.stage, h.unit)} · {h.context.intentLabel}
                 </li>
@@ -110,12 +140,11 @@ export function ProjectElapsed({ context }: SlotProps) {
   );
   return (
     <div data-testid="u4-slot-project-elapsed">
-      <Box variant="awsui-key-label">{t('u4.slot.projectElapsed')}</Box>
-      {failed ? (
-        <Failed />
-      ) : (
-        <Box>{value ? elapsedText(t, value.elapsedHours, value.waitHours) : t('u4.loading')}</Box>
-      )}
+      <SlotCard
+        label={t('u4.slot.projectElapsed')}
+        failed={failed}
+        value={value ? elapsedText(t, value.elapsedHours, value.waitHours) : null}
+      />
     </div>
   );
 }

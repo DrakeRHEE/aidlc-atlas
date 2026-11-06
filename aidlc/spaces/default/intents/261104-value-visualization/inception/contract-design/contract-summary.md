@@ -571,6 +571,8 @@ exports:
     DecisionKindBadge: "{ letter: A|R|a|D|RV, autonomous: boolean }"
     Avatar: "{ name: string | null, unresolved: boolean }   # 선언은 U10, 구현은 U14(그 전에는 이름 글자만 그리는 기본 구현)"
     Skeleton: "{ shape: card | row | chart, busyLabel: string }   # 선언은 U10, 구현은 U14(그 전에는 Cloudscape spinner)"
+    MetricCard: "{ label, value, secondary?, href?, testids? }   # U14가 더함(더하는 변경, FR7.1). HeroMetricCard가 같은 틀 위에 스파크라인을 더함"
+    RelativeTime: "{ instant: string | null, focusable?: boolean, testid? }   # U14가 더함(더하는 변경, FR8.3). now는 앱 틀의 공유 1분 틱(useNow)"
   format:
     formatDateTime: "(instant, language: ko|en, timeZone) => string"
     formatRelative: "(instant, now, language) => string"
@@ -681,7 +683,7 @@ paths:
 ## 계약 소유 규칙
 
 - 각 계약의 주인은 위 표의 Owner 단위다. 공유 모양은 `src/shared/contracts/`(HTTP)와 제공 단위의 `index.ts`(모듈 문)에 둔다.
-- **더하는 변경**(새 경로, 새 선택 필드, enum 값 추가)은 주인 단위가 혼자 한다. 소비자는 모르는 필드를 무시한다(지금 화면 규칙). enum을 쓰는 화면은 모르는 값을 "알 수 없음"으로 그린다. 예외는 셋: C25의 Avatar·Skeleton 구현(U14), C20의 `CostLedger.daily`(U13), C28 모듈에 `trend`·`activity`·`auditTimes`를 더하는 일(U13) — 모두 위에 적은 대로이고, 주인이 정한 기존 모양은 바꾸지 않는다.
+- **더하는 변경**(새 경로, 새 선택 필드, enum 값 추가)은 주인 단위가 혼자 한다. 소비자는 모르는 필드를 무시한다(지금 화면 규칙). enum을 쓰는 화면은 모르는 값을 "알 수 없음"으로 그린다. 예외는 넷: C25의 Avatar·Skeleton 구현과 MetricCard·RelativeTime 더하기(U14, U14 기능 설계에서 더함 — 기존 부품 props는 그대로), C20의 `CostLedger.daily`(U13), C28 모듈에 `trend`·`activity`·`auditTimes`를 더하는 일(U13) — 모두 위에 적은 대로이고, 주인이 정한 기존 모양은 바꾸지 않는다.
 - **깨는 변경**(필드 삭제·이름 바꾸기·필수 필드 추가·뜻 바꾸기)은 제공·사용 단위를 **같은 커밋**에서 함께 바꾼다(지난 인텐트 규칙). `/api/v1`은 하나만 유지한다(새 버전 경로 없음).
 - **기존 경로의 응답은 바꾸지 않는다**(Q1 A, NFR7). 새 숫자는 모두 새 경로다.
 - 계약 시험: 새 경로마다 `*_REQUIRED_FIELDS` 검사와 봉투·오류 모양 시험, `no-store` 머리 시험을 둔다. nodePath는 문법 시험 벡터(맞음·400·404)를 둔다.

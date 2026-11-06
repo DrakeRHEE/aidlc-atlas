@@ -28,12 +28,13 @@ import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import { fetchFacets, fetchPeople } from '../u3-hierarchy-people/api.ts';
 import { useRequest } from '../u3-hierarchy-people/use-request.ts';
 import { fetchSearch } from './api.ts';
+import { DecisionKind } from './DecisionKind.tsx';
 import {
-  decisionName,
   localDateTime,
   paginationLabels,
   personWithBasis,
   stageText,
+  visualLang,
 } from './format.ts';
 import { decisionsHref, intentDetailHref } from './paths.ts';
 
@@ -239,7 +240,7 @@ export function DecisionSearchPage() {
                 {
                   id: 'time',
                   header: t('u4.search.column.time'),
-                  cell: (h) => localDateTime(h.occurredAt),
+                  cell: (h) => localDateTime(h.occurredAt, visualLang(t)),
                 },
                 {
                   id: 'person',
@@ -252,8 +253,9 @@ export function DecisionSearchPage() {
                   cell: (h) => {
                     const href = intentDetailHref(h.intentKey, { event: h.eventId });
                     return (
+                      // U14 (BR102.1): the kind badge with its full name is the link text.
                       <Link href={href} onFollow={followHandler(href)} data-testid="u4-search-hit">
-                        {`${h.letter ?? ''} ${decisionName(t, h)}`}
+                        <DecisionKind event={h} />
                       </Link>
                     );
                   },

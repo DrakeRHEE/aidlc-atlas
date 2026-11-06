@@ -2,6 +2,7 @@
 import type {
   DashboardCounts,
   IntentFacets,
+  IntentProgress,
   IntentStatusFilter,
   IntentSummary,
   Meta,
@@ -68,6 +69,9 @@ export const fetchSpace = (spaceKey: string, page: number) =>
 export const fetchFilteredIntents = (query: IntentQuery) =>
   apiGet<IntentSummary[]>(`/intents?${intentQueryString(query)}`);
 export const fetchFacets = () => apiGet<IntentFacets>('/intents/facets');
+/** U14 C29: the progress of these intents (complete ones, comma-free keys, at most 50). */
+export const fetchIntentProgress = (keys: readonly string[]) =>
+  apiGet<IntentProgress[]>(`/intents/progress?keys=${keys.map(enc).join(',')}`);
 export const searchHits = (q: string, signal?: AbortSignal) =>
   apiGet<SearchHit[]>(`/search?q=${enc(q)}`, signal ? { signal } : {});
 

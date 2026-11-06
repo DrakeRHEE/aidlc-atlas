@@ -9,6 +9,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import { E2E_PORT } from '../../../playwright.config.ts';
 import { buildWorkspace } from '../../u2-ingestion/fixtures/workspace-builder.ts';
 import { axeViolations } from '../helpers/axe.ts';
+import { chooseSetting, chooseSettingWithKeyboard, openSettings } from '../helpers/settings.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
 const SWITCH_MS = 3_000 * FACTOR;
@@ -120,12 +121,16 @@ test('switches the screen to English (AC1.7.1)', async ({ page }) => {
   await page.goto('/explore');
   await expect(rows(page)).toHaveCount(9);
   const names = await rows(page).allTextContents();
-  await page.getByTestId('top-bar-lang-en').click();
+  // U14 (BR99.1): language and re-read are items of the [⚙ 설정] menu.
+  await chooseSetting(page, 'top-bar-lang-en');
+  await openSettings(page);
   await expect(page.getByTestId('top-bar-reload')).toHaveText('Re-read');
+  await page.keyboard.press('Escape');
   await expect(page.getByTestId('top-bar-data-mode')).toHaveText('Data: Sample');
   await expect(page.getByTestId('shell-navigation')).toContainText('Settings');
   expect(await rows(page).allTextContents()).toEqual(names);
   await page.reload();
+  await openSettings(page);
   await expect(page.getByTestId('top-bar-reload')).toHaveText('Re-read');
 });
 
@@ -175,10 +180,10 @@ test('works with the keyboard only and has no axe findings of any impact in ligh
   await page.goto('/explore');
   await expect(rows(page)).toHaveCount(9);
   expect(await axeViolations(page, 'light /explore')).toEqual([]);
-  await tabTo(page, 'top-bar-reload');
-  await page.keyboard.press('Enter');
-  await tabTo(page, 'top-bar-theme');
-  await page.keyboard.press('Enter');
+  // U14 (BR99.1): Tab reaches [⚙ 설정]; the arrows reach [다시 읽기] and the dark theme.
+  await tabTo(page, 'top-bar-settings');
+  await chooseSettingWithKeyboard(page, 'top-bar-reload');
+  await chooseSettingWithKeyboard(page, 'top-bar-theme');
   await settleTheme(page, true);
   expect(await axeViolations(page, 'dark /explore')).toEqual([]);
   await page.goto('/settings');
@@ -192,8 +197,8 @@ test('works with the keyboard only and has no axe findings of any impact in ligh
   await expect(page.getByTestId('settings-remove-body')).toBeVisible();
   expect(await axeViolations(page, 'dark /settings remove dialog')).toEqual([]);
   await page.keyboard.press('Escape');
-  await tabTo(page, 'top-bar-theme');
-  await page.keyboard.press('Enter');
+  await tabTo(page, 'top-bar-settings');
+  await chooseSettingWithKeyboard(page, 'top-bar-theme');
   await settleTheme(page, false);
   expect(await axeViolations(page, 'light /settings')).toEqual([]);
 });

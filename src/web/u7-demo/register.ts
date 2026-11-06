@@ -17,6 +17,8 @@ const registration: UnitRegistration = {
   menu: [],
   messages: U7_MESSAGES,
   topBar: U7TopBar,
+  // U14 (BR99.1): [▶ 시연 시작] and the role stay last in the top bar.
+  topBarOrder: 30,
   splitPanel: { component: GuidePanel, header: 'u7.panel.header' },
   provider: GuideProvider,
   useNotices: useSampleNotice,

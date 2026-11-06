@@ -26,6 +26,15 @@ afterEach(() => {
   document.body.classList.remove('awsui-dark-mode');
 });
 
+/** U14 (BR99.1): language, theme and re-read are items of the [⚙ 설정] menu; open it first. */
+async function openSettings(): Promise<void> {
+  await userEvent.click(within(await screen.findByTestId('top-bar-settings')).getByRole('button'));
+}
+
+/** U14: a checked menu item (the test id is on the item; its state is on the inner element). */
+const checkedOf = (testId: string): string | null =>
+  within(screen.getByTestId(testId)).getByRole('menuitemcheckbox').getAttribute('aria-checked');
+
 describe('first run, guides, language and theme', () => {
   it('guides a real-mode user with no sources to settings or the demo (AC1.8.1, BR13.4)', async () => {
     fake.snapshotMode = 'real';
@@ -58,6 +67,7 @@ describe('first run, guides, language and theme', () => {
     fake.status = { ...fake.status, settingsDataMode: 'real' };
     fake.sources = [];
     fake.intentMissing = true;
+    await openSettings();
     await userEvent.click(screen.getByTestId('top-bar-reload'));
     expect((await screen.findByTestId('u2-notice-missing')).textContent).toBe(
       '이 모드에는 이 대상이 없습니다',
@@ -71,7 +81,9 @@ describe('first run, guides, language and theme', () => {
     renderApp();
     await waitFor(() => expect(screen.getAllByTestId('intent-list-name-link')).toHaveLength(6));
     const names = screen.getAllByTestId('intent-list-name-link').map((a) => a.textContent);
+    await openSettings();
     await userEvent.click(screen.getByTestId('top-bar-lang-en'));
+    await openSettings();
     await waitFor(() => expect(screen.getByTestId('top-bar-reload').textContent).toBe('Re-read'));
     expect(screen.getByTestId('top-bar-data-mode').textContent).toBe('Data: Sample');
     expect(within(screen.getByTestId('shell-navigation')).getByText('Settings')).toBeTruthy();
@@ -84,7 +96,9 @@ describe('first run, guides, language and theme', () => {
 
   it('saves language and theme choices so they survive a restart (AC1.7.3, BR13.6)', async () => {
     renderApp();
+    await openSettings();
     await userEvent.click(await screen.findByTestId('top-bar-lang-en'));
+    await openSettings();
     await userEvent.click(screen.getByTestId('top-bar-theme'));
     await waitFor(() =>
       expect(fake.sent.map((s) => s.body)).toEqual([{ language: 'en' }, { theme: 'dark' }]),
@@ -95,9 +109,8 @@ describe('first run, guides, language and theme', () => {
     fake.settings = { ...fake.settings, theme: 'dark', language: 'en' };
     renderApp();
     await waitFor(() => expect(document.body.classList.contains('awsui-dark-mode')).toBe(true));
-    expect(screen.getByTestId('top-bar-theme').getAttribute('aria-pressed')).toBe('true');
-    await waitFor(() =>
-      expect(screen.getByTestId('top-bar-lang-en').getAttribute('aria-pressed')).toBe('true'),
-    );
+    await openSettings();
+    expect(checkedOf('top-bar-theme')).toBe('true');
+    await waitFor(() => expect(checkedOf('top-bar-lang-en')).toBe('true'));
   });
 });

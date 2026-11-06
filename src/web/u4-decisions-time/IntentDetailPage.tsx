@@ -14,6 +14,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import { useCallback, useMemo, useState } from 'react';
 import { UNASSIGNED_ORG_KEY } from '../../shared/contracts/index.ts';
 import { participationSegments } from '../../shared/time-rules/index.ts';
+import { useTitleTarget } from '../app-shell/document-title.tsx';
 import { useT } from '../app-shell/messages.ts';
 import { navigate, replaceLocation, routeParam, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout, type Crumb } from '../app-shell/ShellLayout.tsx';
@@ -201,6 +202,8 @@ export function IntentDetailPage() {
   }
 
   const notFound = intentKey === null || intent.notFound || stages.notFound;
+  // U14 (BR99.2, AC7.3.2): "<intent> · 인텐트 — AIDLC Atlas" once the name is here.
+  useTitleTarget(notFound ? null : (intent.value?.data.label ?? null));
   const main = (
     <SpaceBetween size="l">
       {detail && <IntentDetailHeader intent={detail} />}

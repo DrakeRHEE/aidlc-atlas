@@ -1,0 +1,99 @@
+{
+  "stage": "functional-design",
+  "unit": "u14-polish-fixes",
+  "upstream_ids": [
+    "AC7.1.1",
+    "AC7.1.2",
+    "AC7.2.1",
+    "AC7.4.1",
+    "AC7.3.1",
+    "AC7.3.2",
+    "AC7.3.3",
+    "AC7.3.4",
+    "AC8.1.1",
+    "AC8.1.2",
+    "AC8.2.1",
+    "AC8.2.2",
+    "AC8.3.1",
+    "AC8.4.1"
+  ],
+  "coverage": [
+    {
+      "id": "AC7.1.1",
+      "status": "OK",
+      "target": "BR103.1"
+    },
+    {
+      "id": "AC7.1.2",
+      "status": "OK",
+      "target": "BR103.2"
+    },
+    {
+      "id": "AC7.2.1",
+      "status": "OK",
+      "target": "BR105.1 (cost screen); governance share is not applicable - no model/agent list on governance screens (assumption in functional-spec.md)"
+    },
+    {
+      "id": "AC7.4.1",
+      "status": "OK",
+      "target": "BR104.1"
+    },
+    {
+      "id": "AC7.3.1",
+      "status": "OK",
+      "target": "BR99.1"
+    },
+    {
+      "id": "AC7.3.2",
+      "status": "OK",
+      "target": "BR99.2, BR99.3"
+    },
+    {
+      "id": "AC7.3.3",
+      "status": "OK",
+      "target": "BR99.4"
+    },
+    {
+      "id": "AC7.3.4",
+      "status": "OK",
+      "target": "BR99.2"
+    },
+    {
+      "id": "AC8.1.1",
+      "status": "OK",
+      "target": "BR100.1"
+    },
+    {
+      "id": "AC8.1.2",
+      "status": "OK",
+      "target": "BR100.2"
+    },
+    {
+      "id": "AC8.2.1",
+      "status": "OK",
+      "target": "BR101.1"
+    },
+    {
+      "id": "AC8.2.2",
+      "status": "OK",
+      "target": "BR101.2"
+    },
+    {
+      "id": "AC8.3.1",
+      "status": "OK",
+      "target": "BR102.1"
+    },
+    {
+      "id": "AC8.4.1",
+      "status": "OK",
+      "target": "BR99.3"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "BR106.1",
+      "status": "N/A",
+      "target": "cross-cutting constraint: keeps existing numbers, demo scene selectors and test assertion counts (NFR3, NFR7, team.md)"
+    }
+  ]
+}

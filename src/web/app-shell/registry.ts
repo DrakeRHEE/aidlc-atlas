@@ -14,6 +14,11 @@ export interface RouteRegistration {
    */
   readonly path: string;
   readonly component: ComponentType;
+  /**
+   * U14 (BR99.2): message key of the screen name in the document title; without it, the
+   * text of the menu item with the same href, else the app name alone.
+   */
+  readonly titleKey?: string;
 }
 
 export interface MenuItemRegistration {
@@ -54,6 +59,11 @@ export interface UnitRegistration {
   readonly messages: Readonly<Record<Lang, MessageBundle>>;
   /** C13 top-bar slot (U2 fills it with mode, language, theme and re-read controls). */
   readonly topBar?: ComponentType;
+  /**
+   * U14 (BR99.1): position of the top-bar slot, lower first (default 50, like the menu
+   * order); equal positions keep registration order.
+   */
+  readonly topBarOrder?: number;
   /**
    * A hook returning this unit's shell notices. Registrations are fixed for the app's life,
    * so the shell calls every unit's hook in the same order on each render.

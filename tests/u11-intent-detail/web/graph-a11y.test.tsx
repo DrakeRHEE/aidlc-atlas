@@ -48,8 +48,11 @@ async function renderGraph(overrides: Parameters<typeof detailOf>[1] = {}) {
   );
 }
 
-/** The point time as the graph writes it (this computer's time zone, as before). */
-const K2_TIME = localDateTime(at('14:00'));
+/**
+ * The point time as the graph writes it (this computer's time zone, as before). U14: in the
+ * app language (Korean here) through the shared format.
+ */
+const K2_TIME = localDateTime(at('14:00'), 'ko');
 
 const marks = () => [
   ...screen.queryAllByTestId('u4-graph-point'),

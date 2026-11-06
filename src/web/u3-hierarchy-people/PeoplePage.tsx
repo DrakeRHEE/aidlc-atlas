@@ -30,6 +30,7 @@ import { useT } from '../app-shell/messages.ts';
 import { navigate, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
+import { Avatar } from '../app-shell/visual/index.ts';
 import { fetchMapping, fetchPeople, resetDemoMapping, saveMapping } from './api.ts';
 import { AttributionText } from './Evidence.tsx';
 import {
@@ -233,8 +234,15 @@ function PeopleTable(props: {
             header: t('u3.people.column.name'),
             isRowHeader: true,
             cell: (p) => (
+              // U14 (BR104.1): the initial avatar with the name (its circle adds no text).
               <span data-testid="people-name">
-                {p.personId === props.selectedId ? <strong>{p.displayName}</strong> : p.displayName}
+                {p.personId === props.selectedId ? (
+                  <strong>
+                    <Avatar name={p.displayName} unresolved={false} />
+                  </strong>
+                ) : (
+                  <Avatar name={p.displayName} unresolved={false} />
+                )}
               </span>
             ),
           },
@@ -305,7 +313,8 @@ function UnresolvedTable(props: {
             id: 'clone',
             header: t('u3.people.column.clone'),
             isRowHeader: true,
-            cell: (c) => c.cloneId,
+            // U14 (BR104.1): an unresolved person - the dashed "?" avatar and "미확인 <clone>".
+            cell: (c) => <Avatar name={c.cloneId} unresolved />,
           },
           {
             id: 'evidence',

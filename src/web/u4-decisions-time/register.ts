@@ -28,7 +28,8 @@ import './u4.css';
 const registration: UnitRegistration = {
   unit: 'u4-decisions-time',
   routes: [
-    { path: INTENT_DETAIL_ROUTE, component: IntentDetailPage },
+    // U14 (BR99.2): the document title names the detail "<intent> · 인텐트 — AIDLC Atlas".
+    { path: INTENT_DETAIL_ROUTE, component: IntentDetailPage, titleKey: 'u4.title.intent' },
     { path: DECISIONS_PATH, component: DecisionSearchPage },
   ],
   menu: [{ textKey: 'u4.menu.decisions', href: DECISIONS_PATH, order: 35 }],

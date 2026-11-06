@@ -9,11 +9,13 @@
 //   zero-cost    value "$0.00" with all points 0: the default drawing gives a flat line
 //   error        status 'error': only this card says "불러오지 못함"
 // The props are the interaction-spec ones plus `status` (default 'ready') for the three states
-// that are not data. Text is React text only (NFR2.3).
+// that are not data. Text is React text only (NFR2.3). U14 (BR103.1): drawn on the shared
+// MetricCard frame (label / number / secondary) with the sparkline and meaning below.
 import Box from '@cloudscape-design/components/box';
 import Container from '@cloudscape-design/components/container';
 import { useId } from 'react';
 import { useT } from '../messages.ts';
+import { MetricCard } from './MetricCard.tsx';
 import { Skeleton } from './Skeleton.tsx';
 import { Sparkline } from './Sparkline.tsx';
 import './visual-kit.css';
@@ -47,35 +49,46 @@ export function heroMetricState(props: HeroMetricCardProps): HeroMetricState {
   return 'default';
 }
 
-function Body(props: HeroMetricCardProps & { state: HeroMetricState }) {
+const HERO_IDS = { body: 'hero-metric-value' } as const;
+
+/** U14 (BR103.1): the hero card is the shared MetricCard frame plus its sparkline and meaning. */
+function Body(props: HeroMetricCardProps & { state: HeroMetricState; labelId: string }) {
   const t = useT();
+  const label = <span id={props.labelId}>{props.label}</span>;
   switch (props.state) {
     case 'loading':
-      return <Skeleton shape="card" busyLabel={t('u10.visual.hero.loading')} />;
+      return (
+        <>
+          <Box variant="awsui-key-label">{label}</Box>
+          <Skeleton shape="card" busyLabel={t('u10.visual.hero.loading')} />
+        </>
+      );
     case 'error':
-      return <Box data-testid="hero-metric-error">{t('u10.visual.hero.error')}</Box>;
+      return (
+        <>
+          <Box variant="awsui-key-label">{label}</Box>
+          <Box data-testid="hero-metric-error">{t('u10.visual.hero.error')}</Box>
+        </>
+      );
     case 'no-cost':
       return (
-        <p className="atlas-hero__value" data-testid="hero-metric-value">
-          <Box variant="span" fontSize="heading-l" fontWeight="bold">
-            {t('u10.visual.hero.noCost')}
-          </Box>{' '}
-          <Box variant="span" color="text-body-secondary" fontSize="body-s">
-            {props.secondary}
-          </Box>
-        </p>
+        <MetricCard
+          label={label}
+          value={t('u10.visual.hero.noCost')}
+          secondary={props.secondary}
+          testids={HERO_IDS}
+        >
+          <Meaning text={props.meaning} />
+        </MetricCard>
       );
     default:
       return (
-        <>
-          <p className="atlas-hero__value" data-testid="hero-metric-value">
-            <Box variant="span" fontSize="display-l" fontWeight="bold">
-              <span className="atlas-number">{props.value ?? '—'}</span>
-            </Box>{' '}
-            <Box variant="span" color="text-body-secondary" fontSize="body-s">
-              {props.secondary}
-            </Box>
-          </p>
+        <MetricCard
+          label={label}
+          value={props.value ?? '—'}
+          secondary={props.secondary}
+          testids={HERO_IDS}
+        >
           {props.state !== 'empty' && (
             <Sparkline
               points={props.points}
@@ -83,9 +96,18 @@ function Body(props: HeroMetricCardProps & { state: HeroMetricState }) {
               label={props.label}
             />
           )}
-        </>
+          <Meaning text={props.meaning} />
+        </MetricCard>
       );
   }
+}
+
+function Meaning({ text }: { text: string }) {
+  return (
+    <Box color="text-body-secondary" fontSize="body-s" data-testid="hero-metric-meaning">
+      {text}
+    </Box>
+  );
 }
 
 export function HeroMetricCard(props: HeroMetricCardProps) {
@@ -99,15 +121,7 @@ export function HeroMetricCard(props: HeroMetricCardProps) {
       data-state={state}
     >
       <Container>
-        <Box variant="awsui-key-label">
-          <span id={labelId}>{props.label}</span>
-        </Box>
-        <Body {...props} state={state} />
-        {state !== 'error' && state !== 'loading' && (
-          <Box color="text-body-secondary" fontSize="body-s" data-testid="hero-metric-meaning">
-            {props.meaning}
-          </Box>
-        )}
+        <Body {...props} state={state} labelId={labelId} />
       </Container>
     </section>
   );

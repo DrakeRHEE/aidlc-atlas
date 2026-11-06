@@ -22,11 +22,15 @@ import { followHandler, routeParam, useLocationState } from '../app-shell/router
 import { ShellLayout, type Crumb } from '../app-shell/ShellLayout.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
 import { fetchProject, fetchSpace, removeAssignment } from './api.ts';
+import { useTitleTarget } from '../app-shell/document-title.tsx';
 import { useIntentColumns } from './IntentTable.tsx';
 import { OrgChangeModal } from './OrgChangeModal.tsx';
 import { orgExplorerHref, spaceHref } from './paths.ts';
+import { useIntentProgress } from './ProgressCell.tsx';
 import { NumberSlot, useFilledSlots, type SlotId } from './slots.tsx';
 import { useRequest } from './use-request.ts';
+
+const NO_INTENTS: readonly never[] = [];
 
 const SUMMARY_SLOTS: readonly SlotId[] = [
   'project.summary.elapsed',
@@ -54,10 +58,13 @@ function SpaceSummaryBox({ space }: { space: SpaceSummary }) {
   const t = useT();
   const load = useCallback(() => fetchSpace(space.spaceKey, 1), [space.spaceKey]);
   const request = useRequest(`space-summary:${space.spaceKey}`, load);
+  const intents = request.value?.data.intents.slice(0, 5) ?? NO_INTENTS;
+  // U14 (BR101.1): the completed rows' progress (C29).
+  const progress = useIntentProgress(intents);
   const columns = useIntentColumns(['space.intentList.elapsed', 'space.intentList.cost'], {
     context: false,
+    progress,
   });
-  const intents = request.value?.data.intents.slice(0, 5) ?? [];
   const href = spaceHref(space.spaceKey);
   return (
     <div data-testid="project-space-summary">
@@ -227,6 +234,8 @@ export function ProjectDetailPage() {
   const request = useRequest(projectKey === null ? null : `project:${projectKey}`, load);
   const [changing, setChanging] = useState(false);
   const project = request.value?.data ?? null;
+  // U14 (BR99.2): the project name in the document title.
+  useTitleTarget(request.notFound ? null : (project?.name ?? null));
   const crumbs: Crumb[] = [{ text: t('u3.crumb.dashboard'), href: '/' }];
   if (project) {
     const orgText = project.orgKey === UNASSIGNED_ORG_KEY ? t('u3.unassigned') : project.orgName;

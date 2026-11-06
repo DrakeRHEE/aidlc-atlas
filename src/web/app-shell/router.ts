@@ -62,19 +62,9 @@ export function useLocationState(): LocationState {
   return { pathname: url.pathname, params: url.searchParams };
 }
 
-/**
- * U3: true when a route pattern matches a pathname. Segments starting with ':' match any one
- * non-empty segment (keys are URL-encoded into one segment, so '/' inside a key is %2F).
- */
-export function matchesRoute(pattern: string, pathname: string): boolean {
-  if (pattern === pathname) return true;
-  const want = pattern.split('/');
-  const got = pathname.split('/');
-  if (want.length !== got.length) return false;
-  return want.every((segment, i) =>
-    segment.startsWith(':') ? (got[i] ?? '') !== '' : segment === got[i],
-  );
-}
+// U3 route pattern match; U14 moved it to the pure title.ts, so the routed page and the
+// document title share one rule.
+export { matchesRoute, routeFor } from './title.ts';
 
 /** U3: the decoded value of the path segment at `index` (0 = the first after '/'). */
 export function routeParam(pathname: string, index: number): string | null {

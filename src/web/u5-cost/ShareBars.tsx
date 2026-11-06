@@ -1,15 +1,16 @@
 // Share bars by model or agent (BR39.3, BR41.3, AC3.4.2, NFR7.12): a table whose rows hold the
 // name, a decorative bar (aria-hidden, width from the number only), the amount and the
 // percent as text, so nothing relies on colour; unpriced rows say so and come last. The
-// difference between the parts and the total is shown under the table (BR39.2).
+// difference between the parts and the total is shown under the table (BR39.2). U14
+// (BR105.1): each bar has its model or agent colour, the same number rule as the U13 donut.
 import Box from '@cloudscape-design/components/box';
 import Header from '@cloudscape-design/components/header';
 import Table from '@cloudscape-design/components/table';
 import type { ShareRow } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
-import { useShell } from '../app-shell/shell-context.tsx';
 import { EstimateAmount } from './EstimateAmount.tsx';
-import { BAR_COLORS, diffText, shareName } from './format.ts';
+import { diffText, shareName } from './format.ts';
+import { shareColors } from './share-colors.ts';
 
 export interface ShareBarsProps {
   readonly titleKey: string;
@@ -23,8 +24,9 @@ const clampPercent = (percent: number | null): number =>
 
 export function ShareBars(props: ShareBarsProps) {
   const t = useT();
-  const { theme } = useShell();
-  const colour = BAR_COLORS[theme].bar;
+  // U14 (BR105.1): each bar in the donut's model/agent colour (share-colors.ts).
+  const palette = shareColors(props.rows);
+  const colours = new Map(props.rows.map((r, i) => [r, palette[i]]));
   const diff = diffText(t, props.diffUsd, props.rows);
   return (
     <div data-testid={props.testId}>
@@ -51,7 +53,7 @@ export function ShareBars(props: ShareBarsProps) {
                   style={{
                     inlineSize: `${clampPercent(r.percent)}%`,
                     blockSize: '12px',
-                    backgroundColor: colour,
+                    backgroundColor: colours.get(r),
                   }}
                 />
               </div>

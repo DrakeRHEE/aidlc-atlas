@@ -1,0 +1,158 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u14-polish-fixes",
+  "upstream_ids": [
+    "NFR1.51",
+    "NFR1.55",
+    "NFR10.51",
+    "NFR6.51",
+    "NFR3.51",
+    "NFR9.52",
+    "NFR1.52",
+    "NFR1.53",
+    "NFR6.52",
+    "NFR1.54",
+    "NFR2.51",
+    "NFR4.51",
+    "NFR5.51",
+    "NFR7.51",
+    "NFR8.51",
+    "NFR11.51",
+    "NFR11.52",
+    "NFR2.52",
+    "NFR2.55",
+    "NFR2.54",
+    "NFR2.53",
+    "NFR7.52",
+    "NFR9.51",
+    "NFR10.52",
+    "NFR3.52"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.51",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 서버 메모리 조회표; cicd-pipeline.md: 규모 시험"
+    },
+    {
+      "id": "NFR1.55",
+      "status": "OK",
+      "target": "monitoring-design.md: 첫 화면 콘솔; cicd-pipeline.md: 끝-끝"
+    },
+    {
+      "id": "NFR10.51",
+      "status": "OK",
+      "target": "monitoring-design.md: 진입 묶음; cicd-pipeline.md: check:bundle + 코드 요약 점검"
+    },
+    {
+      "id": "NFR6.51",
+      "status": "OK",
+      "target": "monitoring-design.md: 진행률 실패 보임; cicd-pipeline.md"
+    },
+    {
+      "id": "NFR3.51",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR9.52",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR1.52",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR1.53",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR6.52",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR1.54",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR2.51",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR4.51",
+      "status": "OK",
+      "target": "검사 없음 — 코드 리뷰·지난 저장소 검사(cicd-pipeline.md 2절); 규모 데이터는 메모리 안"
+    },
+    {
+      "id": "NFR5.51",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 되돌리기(지난 저장 항목만); cicd-pipeline.md: ESLint"
+    },
+    {
+      "id": "NFR7.51",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR8.51",
+      "status": "OK",
+      "target": "cicd-pipeline.md: 문구 키 짝·형식 시험 행"
+    },
+    {
+      "id": "NFR11.51",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR11.52",
+      "status": "OK",
+      "target": "검사 없음 — 코드 리뷰(코드 위치는 tech-stack-decisions·logical-components)"
+    },
+    {
+      "id": "NFR2.52",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 새 서버 경로 no-store; cicd-pipeline.md"
+    },
+    {
+      "id": "NFR2.55",
+      "status": "OK",
+      "target": "cicd-pipeline.md: 경로 시험 로그 단언 행; monitoring-design.md"
+    },
+    {
+      "id": "NFR2.54",
+      "status": "OK",
+      "target": "cicd-pipeline.md: 빌드 시험(해시 링크·파일) 행; infrastructure-specification.md"
+    },
+    {
+      "id": "NFR2.53",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR7.52",
+      "status": "OK",
+      "target": "cicd-pipeline.md: 등록 기본값 단위 시험 행"
+    },
+    {
+      "id": "NFR9.51",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR10.52",
+      "status": "OK",
+      "target": "검사 없음 — 코드 요약에서 package.json·lock 변경 없음 확인(cicd-pipeline.md 2절)"
+    },
+    {
+      "id": "NFR3.52",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    }
+  ]
+}

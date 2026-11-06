@@ -45,6 +45,8 @@
 //             index.ts and U3 through directory.ts, imports no U4-U8 server file, no process,
 //             write-capable fs or network module; its chain/ reads neither the clock nor the
 //             file system. src/web/u9-traceability/ imports no other unit screen file.
+//   NFR9.52  - (U14) src/web/app-shell/title.ts and src/web/u3-hierarchy-people/list-model.ts
+//             import no React, React DOM or Cloudscape (they are tested in node).
 // Flat config replaces (does not merge) a rule set by an earlier block for the same file,
 // so each server block below repeats the full restriction list it needs.
 import tseslint from 'typescript-eslint';
@@ -442,6 +444,17 @@ const u13ReportChartsBoundary = {
   message:
     'The U13 report charts import no U5 screen file: the cost charts are U5 screens of their ' +
     'own lazy chunk (NFR11.41).',
+};
+
+// U14 (security-design.md section 4, NFR9.52): the pure title and intent list functions run in
+// the node test project; they never import React, React DOM or Cloudscape.
+const U14_DOM_MODULES = ['react', 'react-dom', 'react/jsx-runtime', 'react-dom/client'];
+const u14PureMessage =
+  'title.ts and list-model.ts are pure functions tested in node: no React, React DOM or ' +
+  'Cloudscape (NFR9.52).';
+const u14PureBoundary = {
+  group: ['@cloudscape-design/*', '@cloudscape-design/**', 'react-dom/*'],
+  message: u14PureMessage,
 };
 
 export default tseslint.config(
@@ -951,6 +964,21 @@ export default tseslint.config(
         {
           paths: WEB_RESTRICTED_PATHS,
           patterns: [...WEB_RESTRICTED_PATTERNS, u9ScreenBoundary],
+        },
+      ],
+    },
+  },
+  {
+    // U14 pure screen functions (security-design.md section 4, NFR9.52): the document title
+    // text and the intent list model run in the node test project, so they import no React,
+    // React DOM or Cloudscape. Every web rule above again (flat config replaces the list).
+    files: ['src/web/app-shell/title.ts', 'src/web/u3-hierarchy-people/list-model.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [...WEB_RESTRICTED_PATHS, ...asPaths(U14_DOM_MODULES, u14PureMessage)],
+          patterns: [...WEB_RESTRICTED_PATTERNS, u14PureBoundary],
         },
       ],
     },

@@ -42,7 +42,7 @@ import {
 import { PeriodPicker, presetDates, type PeriodChoice } from './PeriodPicker.tsx';
 import { QualityTab } from './QualityTab.tsx';
 import { RuleSpreadTab } from './RuleSpreadTab.tsx';
-import { SummaryTab } from './SummaryTab.tsx';
+import { SummarySkeleton, SummaryTab } from './SummaryTab.tsx';
 import { useReportRequest } from './use-report-request.ts';
 
 /** Replaces the address without a new history entry (the router listens to popstate). */
@@ -122,7 +122,15 @@ function SummaryPanel({ period, onMeta }: TabProps) {
   );
   const key = period ? `u8:summary:${period.from}:${period.to}` : null;
   const request = useReportRequest(key, load);
-  if (!request.value) return <Status {...request} />;
+  if (!request.value) {
+    // U14 (BR103.2): the card places stay drawn while the summary loads.
+    return (
+      <>
+        <Status {...request} />
+        {request.loading && !request.failed && !request.invalid && <SummarySkeleton />}
+      </>
+    );
+  }
   return <SummaryTab summary={request.value.data} selfIncluded={selfIncluded} />;
 }
 

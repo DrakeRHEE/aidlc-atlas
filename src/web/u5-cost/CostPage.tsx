@@ -14,6 +14,7 @@ import type { CostLevel, CostPeriod, CostRow, CostSummary } from '../../shared/c
 import { useT } from '../app-shell/messages.ts';
 import { followHandler, navigate, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
+import { MetricCard, Skeleton } from '../app-shell/visual/index.ts';
 import { useRequest } from '../u3-hierarchy-people/use-request.ts';
 import { fetchCostSummaryQuery, summaryQueryString, type CostEnvelope } from './api.ts';
 import { CostTable } from './CostTable.tsx';
@@ -35,38 +36,66 @@ import { ShareBars } from './ShareBars.tsx';
 
 const browserTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+/**
+ * "합계" as the card label, still the h2 the total's container header was (the chart and table
+ * headings below are h2 / h3; axe heading-order).
+ */
+function TotalLabel() {
+  const t = useT();
+  return (
+    <Box variant="awsui-key-label" tagOverride="h2" margin="n">
+      {t('u5.total.label')}
+    </Box>
+  );
+}
+
+/**
+ * U14 (BR103.1): the total is the shared card - "합계" / the amount / the estimate line, with
+ * the notes and empty-period texts under it; the earlier test ids stay. The total of a period
+ * with no Claude Code cost ever keeps its message in the number's place.
+ */
 function Total({ data }: { data: CostSummary }) {
   const t = useT();
   const nothing = data.includedIntentCount === 0;
-  return (
-    <Container header={<Header variant="h2">{t('u5.total.label')}</Header>}>
-      <SpaceBetween size="xs">
-        {nothing && !data.hasCostEver ? (
-          <Box variant="h3" data-testid="u5-empty-no-claude">
-            {t('u5.empty.noClaude')}
-          </Box>
-        ) : (
-          <>
-            {nothing && (
-              <Box variant="h3" data-testid="u5-empty-period">
-                {t('u5.empty.noneInPeriod')}
-              </Box>
-            )}
-            <Box variant="awsui-value-large">
-              <EstimateAmount usd={data.totalUsd} testId="u5-total" />
+  const notes = estimateNotes(t, data).map((note) => (
+    <Box key={note} variant="small" data-testid="u5-estimate-note">
+      {note}
+    </Box>
+  ));
+  if (nothing && !data.hasCostEver) {
+    return (
+      <Container>
+        <MetricCard
+          label={<TotalLabel />}
+          value={
+            <Box variant="h3" tagOverride="span" data-testid="u5-empty-no-claude">
+              {t('u5.empty.noClaude')}
             </Box>
-            {nothing && <Box>{t('u5.empty.changePeriod')}</Box>}
-          </>
-        )}
-        <Box variant="small" data-testid="u5-estimate-line">
-          {estimateLine(t, data)}
-        </Box>
-        {estimateNotes(t, data).map((note) => (
-          <Box key={note} variant="small" data-testid="u5-estimate-note">
-            {note}
+          }
+          secondary={estimateLine(t, data)}
+          testids={{ secondary: 'u5-estimate-line' }}
+        >
+          {notes}
+        </MetricCard>
+      </Container>
+    );
+  }
+  return (
+    <Container>
+      <MetricCard
+        label={<TotalLabel />}
+        value={<EstimateAmount usd={data.totalUsd} testId="u5-total" />}
+        secondary={estimateLine(t, data)}
+        testids={{ secondary: 'u5-estimate-line' }}
+      >
+        {nothing && (
+          <Box variant="h3" data-testid="u5-empty-period">
+            {t('u5.empty.noneInPeriod')}
           </Box>
-        ))}
-      </SpaceBetween>
+        )}
+        {nothing && <Box>{t('u5.empty.changePeriod')}</Box>}
+        {notes}
+      </MetricCard>
     </Container>
   );
 }
@@ -75,15 +104,26 @@ function Total({ data }: { data: CostSummary }) {
 function EmptyScope() {
   const t = useT();
   return (
-    <Container header={<Header variant="h2">{t('u5.total.label')}</Header>}>
-      <SpaceBetween size="xs">
-        <Box variant="h3" data-testid="u5-empty-scope">
-          {t('u5.empty.noIntents')}
-        </Box>
-        <Box variant="awsui-value-large">
-          <EstimateAmount usd="0.00" testId="u5-total" />
-        </Box>
-      </SpaceBetween>
+    <Container>
+      <MetricCard
+        label={<TotalLabel />}
+        value={<EstimateAmount usd="0.00" testId="u5-total" />}
+        secondary={
+          <Box variant="h3" tagOverride="span" data-testid="u5-empty-scope">
+            {t('u5.empty.noIntents')}
+          </Box>
+        }
+      />
+    </Container>
+  );
+}
+
+/** U14 (BR103.2): the total's place while /cost/summary loads. */
+function TotalSkeleton() {
+  const t = useT();
+  return (
+    <Container>
+      <Skeleton shape="card" busyLabel={t('u5.loading')} />
     </Container>
   );
 }
@@ -263,7 +303,7 @@ export function CostPage() {
               </Link>
             </Box>
           ) : request.notFound || envelope === null ? (
-            <Box>{t('u5.loading')}</Box>
+            <TotalSkeleton />
           ) : (
             <Body envelope={envelope} location={location} go={go} scope={scope} period={period} />
           )}

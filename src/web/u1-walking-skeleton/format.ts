@@ -1,17 +1,18 @@
 // Display helpers. Times arrive as UTC ISO strings and are shown in this computer's time
-// zone (NFR8.1, BR5.2).
-const dateFormat = new Intl.DateTimeFormat('ko-KR', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-});
+// zone (NFR8.1, BR5.2). U14 (BR101.2, NFR8.51): in the app language through the shared C25
+// formatDateTime - no fixed ko-KR format any more.
+import type { Translate } from '../app-shell/messages.ts';
+import { formatDateTime as formatInstant } from '../app-shell/visual/index.ts';
 
-export function formatDateTime(iso: string | null, fallback: string): string {
+/** The app language of the message catalog (no shell state needed). */
+export const catalogLang = (t: Translate): 'ko' | 'en' => (t('u1.lang') === 'en' ? 'en' : 'ko');
+
+const browserTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/** An instant in the app language and this browser's time zone; `fallback` for none. */
+export function formatDateTime(iso: string | null, fallback: string, lang: 'ko' | 'en'): string {
   if (iso === null) return fallback;
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? fallback : dateFormat.format(date);
+  return formatInstant(iso, lang, browserTimeZone()) || fallback;
 }
 
 const collator = new Intl.Collator('ko', { sensitivity: 'base', numeric: true });

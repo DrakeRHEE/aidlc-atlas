@@ -12,6 +12,8 @@ const registration: UnitRegistration = {
   menu: [{ textKey: 'u2.menu.settings', href: '/settings' }],
   messages: U2_MESSAGES,
   topBar: U2TopBar,
+  // U14 (BR99.1): after the search and the data mode text.
+  topBarOrder: 20,
   useNotices: useU2Notices,
 };
 

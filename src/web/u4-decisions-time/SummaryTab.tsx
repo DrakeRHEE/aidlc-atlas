@@ -5,16 +5,14 @@
 // server U4 rule) - then the slots intent.detail.traceSummary (U9) and intent.detail.version
 // (U6), drawn with the same { intentKey } context as before. Without audit entries the time
 // and decision numbers say "시간 정보 없음".
-import Box from '@cloudscape-design/components/box';
+import ColumnLayout from '@cloudscape-design/components/column-layout';
 import Container from '@cloudscape-design/components/container';
-import KeyValuePairs, {
-  type KeyValuePairsProps,
-} from '@cloudscape-design/components/key-value-pairs';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import { useMemo } from 'react';
 import { UNRESOLVED_PERSON_PREFIX, type DecisionEvent } from '../../shared/contracts/index.ts';
 import { intentTotal, isHumanDecision } from '../../shared/time-rules/index.ts';
 import { useT, type Translate } from '../app-shell/messages.ts';
+import { MetricCard } from '../app-shell/visual/index.ts';
 import { NumberSlot, useFilledSlots } from '../u3-hierarchy-people/slots.tsx';
 import { useDetail } from './detail-context.tsx';
 import { elapsedText } from './format.ts';
@@ -57,47 +55,46 @@ export function SummaryNumbers() {
   const numbers = useMemo(() => (detail ? peopleNumbers(detail.events) : null), [detail]);
   if (!detail || !total || !numbers) return null;
   const none = t('u4.hours.none');
-  const items: KeyValuePairsProps.Item[] = [
-    {
-      label: t('u4.summary.title'),
-      value: (
-        <SpaceBetween size="xxs">
-          <Box variant="awsui-value-large" data-testid="u4-summary-value">
-            {detail.hasAudit ? elapsedText(t, total.elapsedHours, total.waitHours) : none}
-          </Box>
-          <Box variant="small">{t('u4.summary.note')}</Box>
-        </SpaceBetween>
-      ),
-    },
+  // U14 (BR103.1): every number is the shared card (label / number / secondary); the test ids
+  // stay on the values.
+  const cards = [
+    <MetricCard
+      key="elapsed"
+      label={t('u4.summary.title')}
+      value={detail.hasAudit ? elapsedText(t, total.elapsedHours, total.waitHours) : none}
+      secondary={t('u4.summary.note')}
+      testids={{ value: 'u4-summary-value' }}
+    />,
   ];
   if (hasCost) {
-    items.push({
-      label: t('u4.summary.cost'),
-      value: <NumberSlot id="intent.detail.cost" context={{ intentKey: detail.intentKey }} />,
-    });
+    cards.push(
+      <MetricCard
+        key="cost"
+        label={t('u4.summary.cost')}
+        value={<NumberSlot id="intent.detail.cost" context={{ intentKey: detail.intentKey }} />}
+      />,
+    );
   }
-  items.push(
-    {
-      label: t('u4.summary.human'),
-      value: (
-        <Box variant="awsui-value-large" data-testid="u4-summary-human">
-          {detail.hasAudit ? t('u4.summary.humanValue', { count: numbers.humanDecisions }) : none}
-        </Box>
-      ),
-    },
-    {
-      label: t('u4.summary.participants'),
-      value: (
-        <Box variant="awsui-value-large" data-testid="u4-summary-participants">
-          {detail.hasAudit ? participantsText(t, numbers) : none}
-        </Box>
-      ),
-    },
+  cards.push(
+    <MetricCard
+      key="human"
+      label={t('u4.summary.human')}
+      value={detail.hasAudit ? t('u4.summary.humanValue', { count: numbers.humanDecisions }) : none}
+      testids={{ value: 'u4-summary-human' }}
+    />,
+    <MetricCard
+      key="participants"
+      label={t('u4.summary.participants')}
+      value={detail.hasAudit ? participantsText(t, numbers) : none}
+      testids={{ value: 'u4-summary-participants' }}
+    />,
   );
   return (
     <div data-testid="u4-summary">
       <Container>
-        <KeyValuePairs columns={items.length === 4 ? 4 : 3} items={items} />
+        <ColumnLayout columns={cards.length === 4 ? 4 : 3} variant="text-grid">
+          {cards}
+        </ColumnLayout>
       </Container>
     </div>
   );

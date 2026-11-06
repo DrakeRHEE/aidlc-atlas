@@ -9,6 +9,8 @@
 // applies only those three; the U9 globs are included and its memory tests excluded from server.
 // U13 (NFR9.41, NFR9.42): seventeen targets in a full run (U13 added three); a U13-scoped run
 // applies them with the earlier targets that already named U13 (value-metrics/ now does too).
+// U14 (NFR9.51, NFR9.52): twenty targets in a full run (U14 added three); a U14-scoped run
+// applies only those three; the three U14 globs are included.
 import { describe, expect, it } from 'vitest';
 import config, { pathTargets, PATH_TARGETS, scopedUnits } from '../../../vitest.config.ts';
 
@@ -39,6 +41,12 @@ const U13_FILES = [
   'src/web/u8-reports-analytics/heatmap/heat-model.ts',
 ];
 
+const U14_FILES = [
+  'src/server/u3-hierarchy-people/directory/progress.ts',
+  'src/web/app-shell/title.ts',
+  'src/web/u3-hierarchy-people/list-model.ts',
+];
+
 const projects = (config.test?.projects ?? []) as Array<{
   test: { name: string; include: string[]; exclude?: string[] };
 }>;
@@ -65,10 +73,11 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // U12: eight -> eleven targets, because U12 added three path targets (NFR9.22).
   // U9: eleven -> fourteen targets, because U9 added three path targets (NFR9.32).
   // U13: fourteen -> seventeen targets, because U13 added three path targets (NFR9.42).
-  it('applies all seventeen targets at 95% to a full run', () => {
+  // U14: seventeen -> twenty targets, because U14 added three path targets (NFR9.52).
+  it('applies all twenty targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(17);
+    expect(Object.keys(targets)).toHaveLength(20);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 
@@ -140,5 +149,18 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
     expect(include('server')).toContain('tests/u13-cost-report-charts/server/**/*.test.ts');
     expect(include('server')).toContain('tests/u13-cost-report-charts/web/**/*.test.ts');
     expect(include('web')).toContain('tests/u13-cost-report-charts/web/**/*.test.tsx');
+  });
+
+  it('applies only the three U14 targets to a U14-scoped run and includes the U14 globs (NFR9.51, NFR9.52)', () => {
+    const targets = pathTargets(scopedUnits(['run', 'tests/u14-polish-fixes', '--coverage']));
+    expect(Object.keys(targets)).toEqual(U14_FILES);
+    expect(U14_FILES.every((f) => targets[f]?.lines === 95)).toBe(true);
+    // No other unit's scoped run applies the new U14 targets.
+    expect(U14_FILES.some((f) => pathTargets(['u3-hierarchy-people'])[f] !== undefined)).toBe(
+      false,
+    );
+    expect(include('server')).toContain('tests/u14-polish-fixes/server/**/*.test.ts');
+    expect(include('server')).toContain('tests/u14-polish-fixes/web/**/*.test.ts');
+    expect(include('web')).toContain('tests/u14-polish-fixes/web/**/*.test.tsx');
   });
 });

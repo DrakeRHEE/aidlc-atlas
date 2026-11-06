@@ -15,11 +15,13 @@ import {
   MAX_KEY_LENGTH,
   MAX_MAPPING_BYTES,
   MAX_PAGE,
+  MAX_PROGRESS_KEYS_LENGTH,
   MAX_SEARCH_LENGTH,
   MAX_SMALL_BODY_BYTES,
   PEOPLE_PAGE_SIZE,
   type CloneAttribution,
   type Envelope,
+  type IntentProgress,
   type IntentStatusFilter,
   type Meta,
   type OrgAssignment,
@@ -39,6 +41,7 @@ import {
   search,
   spaceDetail,
 } from './directory/query.ts';
+import { intentProgressRows, splitProgressKeys } from './directory/progress.ts';
 import { validateMapping, type MappingStore } from './people/mapping-store.ts';
 import type { U3Settings } from './settings-port.ts';
 
@@ -89,6 +92,14 @@ const intentsQuery = {
     to: date,
     page,
   },
+} as const;
+
+// U14 C29 (NFR2.51): one comma-separated keys value; splitProgressKeys checks the pieces.
+const progressQuery = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['keys'],
+  properties: { keys: { type: 'string', minLength: 1, maxLength: MAX_PROGRESS_KEYS_LENGTH } },
 } as const;
 
 const searchQuery = {
@@ -244,6 +255,26 @@ function registerHierarchy(app: Parameters<FastifyPluginAsync>[0], u3: U3Runtime
     const { snapshot, dir } = await cache.directory();
     return { data: facets(dir), meta: metaOf(snapshot) };
   });
+
+  // U14 C29 (security-design.md section 1): a static path, so it never reaches the
+  // /intents/:intentKey handler. Only `keys`; unknown keys are left out; no-store; the handler
+  // writes no log line of its own (the http boundary line has the route pattern, not keys).
+  app.get<{ Querystring: { keys: string } }>(
+    '/intents/progress',
+    { schema: { querystring: progressQuery } },
+    async (req, reply): Promise<Envelope<IntentProgress[]>> => {
+      noStore(reply);
+      // Fastify drops unknown query names before the handler (removeAdditional); NFR2.51
+      // refuses them instead, naming no value.
+      const at = req.url.indexOf('?');
+      const names = new URLSearchParams(at < 0 ? '' : req.url.slice(at + 1)).keys();
+      if ([...names].some((name) => name !== 'keys')) throw invalid('query', 'unknown');
+      const split = splitProgressKeys(req.query.keys);
+      if (!split.ok) throw invalid('keys', split.reason);
+      const { snapshot } = await cache.directory();
+      return { data: intentProgressRows(snapshot, split.keys), meta: metaOf(snapshot) };
+    },
+  );
 
   app.get<{ Params: { intentKey: string } }>('/intents/:intentKey', async (req) => {
     const intentKey = checkKey(req.params.intentKey, 'intentKey');

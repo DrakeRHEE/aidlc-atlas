@@ -13,6 +13,8 @@ import { E2E_PORT } from '../../../playwright.config.ts';
 import { auditFile, buildWorkspace } from '../../u2-ingestion/fixtures/workspace-builder.ts';
 import { axeViolations } from '../helpers/axe.ts';
 import { watchCsp } from '../helpers/csp.ts';
+// U14 (BR99.1): the theme is an item of the [⚙ 설정] menu.
+import { chooseSetting } from '../helpers/settings.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
 const DETAIL_MS = 1_000 * FACTOR;
@@ -341,7 +343,7 @@ test('has no axe findings of any impact on the U4 screens in light and dark (NFR
   for (const theme of ['light', 'dark'] as const) {
     if (theme === 'dark') {
       await page.goto('/');
-      await page.getByTestId('top-bar-theme').click();
+      await chooseSetting(page, 'top-bar-theme');
       await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
     }
     for (const [url, ready] of screens) {

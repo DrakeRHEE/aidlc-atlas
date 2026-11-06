@@ -130,12 +130,11 @@ describe('intent list', () => {
     const user = userEvent.setup();
     const item = summaryOf(intent(sandboxSpace, 'unassigned', 'timed'));
     show([item]);
+    // U14 (BR101.2): the shared C25 date format in the app language (Korean here) and this
+    // computer's time zone, instead of the fixed ko-KR numeric format.
     const expected = new Intl.DateTimeFormat('ko-KR', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
+      dateStyle: 'medium',
+      timeStyle: 'short',
     }).format(new Date(item.startedAt!));
     expect(cellsOf(rows()[0]!)[4]!.textContent).toBe(expected);
     await user.click(screen.getByTestId('intent-list-name-link'));

@@ -12,7 +12,8 @@ import type { DecisionEvent } from '../../../shared/contracts/index.ts';
 import { useT } from '../../app-shell/messages.ts';
 import { followHandler } from '../../app-shell/router.ts';
 import { useDetail } from '../detail-context.tsx';
-import { decisionName, hoursText, localDateTime, personWithBasis, stageText } from '../format.ts';
+import { DecisionKind, DecisionPerson } from '../DecisionKind.tsx';
+import { hoursText, localDateTime, stageText, visualLang } from '../format.ts';
 import type { Lane, Point } from './layout.ts';
 import { pointTimes } from './point-times.ts';
 
@@ -144,13 +145,17 @@ export function PointDetail(props: {
         <KeyValuePairs
           columns={3}
           items={[
-            { label: t('u4.graph.detail.person'), value: personWithBasis(t, e) },
+            // U14 (BR102.1, BR104.1): the avatar with the name, the kind badge with its name.
+            { label: t('u4.graph.detail.person'), value: <DecisionPerson event={e} /> },
             { label: t('u4.graph.detail.stage'), value: stageText(t, e.stage, e.unit) },
             {
               label: t('u4.graph.detail.decision'),
-              value: `${pointLetter(e)} ${decisionName(t, e)}`,
+              value: <DecisionKind event={e} />,
             },
-            { label: t('u4.graph.detail.time'), value: localDateTime(e.occurredAt) },
+            {
+              label: t('u4.graph.detail.time'),
+              value: localDateTime(e.occurredAt, visualLang(t)),
+            },
             {
               label: t('u4.graph.detail.elapsed'),
               value: hoursText(t, times.workHours + times.waitHours),

@@ -131,7 +131,8 @@ describe('intent detail', () => {
     );
     expect(approval.textContent).toContain('Approve the user stories?');
     expect(approval.textContent).toContain('Looks fine now');
-    const d = await openRow((text) => text.includes('D 5'));
+    // U14 (BR102.1): the row header shows the kind badge "◆ D 지적 처리" and then the count.
+    const d = await openRow((text) => text.includes('D 지적 처리 5건'));
     const items = within(d)
       .getAllByTestId('u4-feed-disposition')
       .map((li) => li.textContent);

@@ -69,6 +69,11 @@
   color: #ffffff;
 }
 
+/* U14 (BR99.1): the last read time and the unreadable count are small text beside [⚙ 설정]. */
+.u2-top__text--small {
+  font-size: 12px;
+}
+
 .u2-top__text--warn {
   color: #ffd180;
 }

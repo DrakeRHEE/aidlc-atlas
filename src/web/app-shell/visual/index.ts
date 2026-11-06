@@ -12,7 +12,7 @@ export {
   type SemanticMeaning,
   type ThemeColorValue,
 } from './colors.ts';
-export { Avatar, type AvatarProps } from './Avatar.tsx';
+export { Avatar, initialOf, type AvatarProps } from './Avatar.tsx';
 export {
   DecisionKindBadge,
   type DecisionKindBadgeProps,
@@ -24,6 +24,14 @@ export {
   type HeroMetricCardProps,
   type HeroMetricStatus,
 } from './HeroMetricCard.tsx';
+// U14 (C25 additions, BR103.1, BR101.2): the shared number card and the relative time.
+export { MetricCard, type MetricCardProps, type MetricCardTestIds } from './MetricCard.tsx';
+export {
+  RelativeTime,
+  relativeTimeTexts,
+  TOOLTIP_CLOSE_DELAY_MS,
+  type RelativeTimeProps,
+} from './RelativeTime.tsx';
 export { Skeleton, type SkeletonProps, type SkeletonShape } from './Skeleton.tsx';
 export { Sparkline, type SparklineProps } from './Sparkline.tsx';
 export { StatusBadge, type StatusBadgeProps } from './StatusBadge.tsx';

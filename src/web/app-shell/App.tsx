@@ -1,6 +1,7 @@
 // Root component: language providers, shell state and the registered routes.
 // U2 (BR13.5): the language can change at run time; Cloudscape's own texts follow it.
 // U7: registered unit providers wrap the routed pages inside the shell state.
+// U14: the shared minute tick (NowProvider) and the document title (DocumentTitle).
 import Box from '@cloudscape-design/components/box';
 import { I18nProvider } from '@cloudscape-design/components/i18n';
 import enMessages from '@cloudscape-design/components/i18n/messages/all.en';
@@ -8,7 +9,9 @@ import koMessages from '@cloudscape-design/components/i18n/messages/all.ko';
 import { useMemo, useState, type ReactNode } from 'react';
 import { buildCatalog, CatalogContext, useT } from './messages.ts';
 import type { Lang, UnitRegistration } from './registry.ts';
-import { matchesRoute, useLocationState } from './router.ts';
+import { DocumentTitle, TitleTargetProvider } from './document-title.tsx';
+import { NowProvider } from './now.tsx';
+import { routeFor, useLocationState } from './router.ts';
 import { ShellLayout } from './ShellLayout.tsx';
 import { ShellProvider, useShell } from './shell-context.tsx';
 
@@ -26,10 +29,12 @@ function NotFoundPage() {
 function RouteOutlet() {
   const { registrations } = useShell();
   const { pathname } = useLocationState();
-  const routes = registrations.flatMap((r) => r.routes);
-  // Exact paths win over patterns with :params (U3).
-  const route =
-    routes.find((r) => r.path === pathname) ?? routes.find((r) => matchesRoute(r.path, pathname));
+  // Exact paths win over patterns with :params (U3); the same rule finds the screen name of
+  // the document title (U14 title.ts).
+  const route = routeFor(
+    pathname,
+    registrations.flatMap((r) => r.routes),
+  );
   if (!route) return <NotFoundPage />;
   const Page = route.component;
   return <Page />;
@@ -46,7 +51,12 @@ function UnitProviders(props: { registrations: readonly UnitRegistration[]; chil
   );
 }
 
-export function App(props: { registrations: readonly UnitRegistration[]; lang?: Lang }) {
+export function App(props: {
+  registrations: readonly UnitRegistration[];
+  lang?: Lang;
+  /** U14: a fixed "now" for tests (no minute timer runs). */
+  now?: number;
+}) {
   const [lang, setLang] = useState<Lang>(props.lang ?? 'ko');
   const catalog = useMemo(
     () => buildCatalog(props.registrations, lang),
@@ -56,9 +66,16 @@ export function App(props: { registrations: readonly UnitRegistration[]; lang?: 
     <I18nProvider locale={lang} messages={[koMessages, enMessages]}>
       <CatalogContext.Provider value={catalog}>
         <ShellProvider registrations={props.registrations} lang={lang} onLangChange={setLang}>
-          <UnitProviders registrations={props.registrations}>
-            <RouteOutlet />
-          </UnitProviders>
+          {/* U14: one shared minute tick and the document title, mounted once outside the
+              routed pages (ShellLayout re-mounts on every route change). */}
+          <NowProvider {...(props.now !== undefined ? { value: props.now } : {})}>
+            <TitleTargetProvider>
+              <DocumentTitle />
+              <UnitProviders registrations={props.registrations}>
+                <RouteOutlet />
+              </UnitProviders>
+            </TitleTargetProvider>
+          </NowProvider>
         </ShellProvider>
       </CatalogContext.Provider>
     </I18nProvider>

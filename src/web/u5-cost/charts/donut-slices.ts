@@ -7,9 +7,14 @@
 // slices and the total (the rounding differences and partly unpriced stages).
 import type { ShareRow } from '../../../shared/contracts/index.ts';
 import { modelAgentColor, semanticColor } from '../../app-shell/visual/index.ts';
+import { NAMED_SHARE_COLORS } from '../share-colors.ts';
 
-/** The slices of the first nine rows; the rest becomes one other slice. */
-export const NAMED_SLICE_COUNT = 9;
+/**
+ * The slices of the first nine rows; the rest becomes one other slice. U14 (BR105.1): the
+ * same count as the share bars' colour rule (share-colors.ts), so a model has one colour in
+ * the donut and in the bars.
+ */
+export const NAMED_SLICE_COUNT = NAMED_SHARE_COLORS;
 
 export interface DonutSlice {
   /** The record name (shareName() turns 'main' into screen words); '' for the other slice. */

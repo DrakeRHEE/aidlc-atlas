@@ -24,11 +24,12 @@ const registration: UnitRegistration = {
   unit: 'u3-hierarchy-people',
   routes: [
     { path: DASHBOARD_PATH, component: DashboardPage },
-    { path: PROJECT_ROUTE, component: ProjectDetailPage },
-    { path: SPACE_ROUTE, component: SpaceDetailPage },
+    // U14 (BR99.2): screen names of the routes without a menu item of their own.
+    { path: PROJECT_ROUTE, component: ProjectDetailPage, titleKey: 'u3.title.project' },
+    { path: SPACE_ROUTE, component: SpaceDetailPage, titleKey: 'u3.title.space' },
     { path: INTENTS_PATH, component: IntentListPage },
     { path: PEOPLE_PATH, component: PeoplePage },
-    { path: ORG_ASSIGNMENTS_PATH, component: OrgAssignmentsPage },
+    { path: ORG_ASSIGNMENTS_PATH, component: OrgAssignmentsPage, titleKey: 'u3.crumb.orgs' },
   ],
   menu: [
     { textKey: 'u3.menu.dashboard', href: DASHBOARD_PATH, order: 10 },
@@ -37,6 +38,8 @@ const registration: UnitRegistration = {
   ],
   messages: U3_MESSAGES,
   topBar: SearchBox,
+  // U14 (BR99.1): the search comes first in the top bar.
+  topBarOrder: 10,
 };
 
 export default registration;

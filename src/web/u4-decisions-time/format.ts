@@ -5,6 +5,7 @@ import { createElement, Fragment, type ReactNode } from 'react';
 import type { DecisionEvent } from '../../shared/contracts/index.ts';
 import { elapsedLabel, formatHours } from '../../shared/time-rules/index.ts';
 import type { Translate } from '../app-shell/messages.ts';
+import { formatDateTime } from '../app-shell/visual/index.ts';
 
 export function hoursText(t: Translate, hours: number): string {
   return formatHours(hours, { lessThanTenth: t('u4.hours.lessThanTenth') });
@@ -19,24 +20,19 @@ export function elapsedText(t: Translate, elapsedHours: number, waitHours: numbe
   );
 }
 
-const dateTime = new Intl.DateTimeFormat(undefined, {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-});
-
 /** U11 (BR85.2, NFR8.11): the app language of the catalog (VisualKit formatDateTime). */
 export const visualLang = (t: Translate): 'ko' | 'en' => (t('u4.lang') === 'en' ? 'en' : 'ko');
 
 /** U11 (BR85.2): this browser's time zone, the zone localDateTime shows times in. */
 export const browserTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-/** A UTC instant in this computer's time zone. */
-export function localDateTime(iso: string): string {
+/**
+ * A UTC instant in this computer's time zone. U14 (BR101.2, NFR8.51): in the app language
+ * through the C25 formatDateTime (it followed the browser's own locale before).
+ */
+export function localDateTime(iso: string, lang: 'ko' | 'en'): string {
   const ms = Date.parse(iso);
-  return Number.isNaN(ms) ? iso : dateTime.format(ms);
+  return Number.isNaN(ms) ? iso : formatDateTime(ms, lang, browserTimeZone());
 }
 
 /** Lane / person name as shown: '미확인' for unresolved deciders, reviewer names for AI. */

@@ -1,0 +1,158 @@
+{
+  "stage": "nfr-design",
+  "unit": "u14-polish-fixes",
+  "upstream_ids": [
+    "NFR1.51",
+    "NFR1.52",
+    "NFR1.53",
+    "NFR1.54",
+    "NFR1.55",
+    "NFR10.51",
+    "NFR2.51",
+    "NFR2.52",
+    "NFR2.53",
+    "NFR2.54",
+    "NFR2.55",
+    "NFR4.51",
+    "NFR5.51",
+    "NFR6.51",
+    "NFR6.52",
+    "NFR7.51",
+    "NFR7.52",
+    "NFR8.51",
+    "NFR11.51",
+    "NFR3.51",
+    "NFR3.52",
+    "NFR9.51",
+    "NFR9.52",
+    "NFR10.52",
+    "NFR11.52"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.51",
+      "status": "OK",
+      "target": "performance-design 1절: 순수 stageProgress, 스냅샷 색인 재사용, 캐시 없음, 규모 시험 50개 50ms"
+    },
+    {
+      "id": "NFR1.52",
+      "status": "OK",
+      "target": "performance-design 2·4·7절: 완료 key만 요청, 같은 그리기 안 제목, 끝-끝 메뉴·필터 100ms·진행률 1초"
+    },
+    {
+      "id": "NFR1.53",
+      "status": "OK",
+      "target": "performance-design 3절: NowProvider 틱 하나, 툴팁은 열릴 때만, 다시 그리기 50ms 시험"
+    },
+    {
+      "id": "NFR1.54",
+      "status": "OK",
+      "target": "performance-design 5절: 모양별 고정 높이, CSS 움직임, 움직임 줄이기"
+    },
+    {
+      "id": "NFR1.55",
+      "status": "OK",
+      "target": "performance-design 7절: 끝-끝 첫 화면 콘솔 오류 0건; security-design 2절 파비콘"
+    },
+    {
+      "id": "NFR10.51",
+      "status": "OK",
+      "target": "performance-design 6절: 처음·끝 진입 측정, 5,000B 넘으면 문구·툴팁·필터 칸 옮김, 한도 그대로"
+    },
+    {
+      "id": "NFR2.51",
+      "status": "OK",
+      "target": "security-design 1절: querystring 스키마, splitProgressKeys 규칙과 시험 벡터"
+    },
+    {
+      "id": "NFR2.52",
+      "status": "OK",
+      "target": "security-design 1절: 네 필드 응답, no-store, 모르는 key 빠짐"
+    },
+    {
+      "id": "NFR2.53",
+      "status": "OK",
+      "target": "security-design 3절: document.title 글자 대입, React 글자, 마크업 벡터 시험"
+    },
+    {
+      "id": "NFR2.54",
+      "status": "OK",
+      "target": "security-design 2절: 해시 이름 SVG, 글자 검사·빌드 index.html·끝-끝 200"
+    },
+    {
+      "id": "NFR2.55",
+      "status": "OK",
+      "target": "security-design 1절: http 경계 줄만, key 값 없음"
+    },
+    {
+      "id": "NFR4.51",
+      "status": "OK",
+      "target": "security-design 6절: 메모리 안 지어낸 값"
+    },
+    {
+      "id": "NFR5.51",
+      "status": "OK",
+      "target": "security-design 4절: U3 서버 블록, 설정 메뉴는 지난 저장·다시 읽기만"
+    },
+    {
+      "id": "NFR6.51",
+      "status": "OK",
+      "target": "performance-design 2절, security-design 5절: 늦은 응답 key 집합 비교, 실패 → 숫자 없음"
+    },
+    {
+      "id": "NFR6.52",
+      "status": "OK",
+      "target": "performance-design 4절, security-design 5절: 라우트 바뀌면 이름 지움, 404·모르는 경로"
+    },
+    {
+      "id": "NFR7.51",
+      "status": "OK",
+      "target": "security-design 5절: 시연 선택자·글자 그대로, 메뉴 항목 id = 지난 testid"
+    },
+    {
+      "id": "NFR7.52",
+      "status": "OK",
+      "target": "security-design 5절, logical-components 3절: 선택 필드 기본값"
+    },
+    {
+      "id": "NFR8.51",
+      "status": "OK",
+      "target": "logical-components 4절: ko·en 문구, 보이는 시각만 브라우저 시간대"
+    },
+    {
+      "id": "NFR11.51",
+      "status": "OK",
+      "target": "security-design 4절, logical-components 1절: U3 서버 안 셈, React 금지 ESLint 블록, visual/ C25 더함"
+    },
+    {
+      "id": "NFR3.51",
+      "status": "OK",
+      "target": "logical-components 4절, performance-design 3절: 설정 메뉴, 툴팁 WCAG 1.4.13(포털·겹침·지연·시험), 피드 머리 focusable false, 아바타·스켈레톤, axe 목록"
+    },
+    {
+      "id": "NFR3.52",
+      "status": "OK",
+      "target": "logical-components 4절: 배지 글자, 막대 글자, 미확인 점선 + 글자, 진행률 글자"
+    },
+    {
+      "id": "NFR9.51",
+      "status": "OK",
+      "target": "logical-components 2절: include 세 갈래, 끝-끝 polish.spec.ts"
+    },
+    {
+      "id": "NFR9.52",
+      "status": "OK",
+      "target": "logical-components 2절, security-design 4절: 새 세 줄 95%, 17 → 20, React 금지 ESLint"
+    },
+    {
+      "id": "NFR10.52",
+      "status": "OK",
+      "target": "logical-components 3절: 새 실행 의존 0개, ButtonDropdown·ExpandableSection"
+    },
+    {
+      "id": "NFR11.52",
+      "status": "OK",
+      "target": "logical-components 1절: 조각별 코드 위치"
+    }
+  ]
+}

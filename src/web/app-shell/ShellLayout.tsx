@@ -1,6 +1,7 @@
 // The app frame: top bar (app name, data mode, slots for later units), menu, breadcrumbs,
 // notices and content. Unit pages render their content inside this layout. U7: the registered
-// split panel while it is open.
+// split panel while it is open. U14: the app name is a link to the dashboard and appears only
+// in the top bar (no menu header), and the top-bar slots follow their topBarOrder.
 import AppLayout, { type AppLayoutProps } from '@cloudscape-design/components/app-layout';
 import Box from '@cloudscape-design/components/box';
 import BreadcrumbGroup from '@cloudscape-design/components/breadcrumb-group';
@@ -13,6 +14,9 @@ import { useT } from './messages.ts';
 import { followHandler, useLocationState } from './router.ts';
 import { useShell } from './shell-context.tsx';
 import './top-bar.css';
+
+/** U14: the position of the shell's data mode text among the top-bar slots. */
+const DATA_MODE_ORDER = 15;
 
 export interface Crumb {
   readonly text: string;
@@ -121,16 +125,38 @@ export function ShellLayout({ navigation, breadcrumbs, children }: ShellLayoutPr
     .sort((a, b) => (a.m.order ?? 50) - (b.m.order ?? 50) || a.i - b.i)
     .map(({ m }) => ({ type: 'link' as const, text: t(m.textKey), href: m.href }));
 
+  // U14 (BR99.1): the slots in topBarOrder (default 50; ties keep registration order), with the
+  // shell's own data mode text between the search (U3, 10) and the U2 controls (20).
+  const topBar = [
+    {
+      order: DATA_MODE_ORDER,
+      i: -1,
+      node: (
+        <span key="data-mode" className="atlas-top-bar__mode" data-testid="top-bar-data-mode">
+          {t(`u1.shell.dataMode.${statusMeta?.dataMode ?? 'demo'}`)}
+        </span>
+      ),
+    },
+    ...registrations.flatMap((r, i) =>
+      r.topBar ? [{ order: r.topBarOrder ?? 50, i, node: <r.topBar key={r.unit} /> }] : [],
+    ),
+  ].sort((a, b) => a.order - b.order || a.i - b.i);
+
   return (
     <>
       <header id="atlas-top-bar" className="atlas-top-bar">
-        <p className="atlas-top-bar__title">{t('u1.shell.appName')}</p>
-        <span className="atlas-top-bar__mode" data-testid="top-bar-data-mode">
-          {t(`u1.shell.dataMode.${statusMeta?.dataMode ?? 'demo'}`)}
-        </span>
-        {/* C13 top-bar slot: units add their controls here (U2: mode, language, theme, re-read). */}
+        {/* U14 (BR99.4): the app name appears once, here, and opens the dashboard. */}
+        <a
+          href="/"
+          className="atlas-top-bar__title"
+          onClick={followHandler('/')}
+          data-testid="top-bar-app-name"
+        >
+          {t('u1.shell.appName')}
+        </a>
+        {/* C13 top-bar slot: units add their controls here (U2: mode, settings, re-read). */}
         <div className="atlas-top-bar__slots" data-testid="top-bar-slots">
-          {registrations.map((r) => (r.topBar ? <r.topBar key={r.unit} /> : null))}
+          {topBar.map((item) => item.node)}
         </div>
       </header>
       <AppLayout
@@ -142,7 +168,6 @@ export function ShellLayout({ navigation, breadcrumbs, children }: ShellLayoutPr
         navigation={
           <div data-testid="shell-navigation">
             <SideNavigation
-              header={{ text: t('u1.shell.appName'), href: '/' }}
               activeHref={pathname}
               items={menu}
               onFollow={(e) => followHandler(e.detail.href)(e)}

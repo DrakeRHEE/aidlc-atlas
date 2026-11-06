@@ -16,6 +16,7 @@ import Table from '@cloudscape-design/components/table';
 import { useRef, useState } from 'react';
 import type { OrgSummaryRow, PeriodSummary } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
+import { MetricCard, Skeleton } from '../app-shell/visual/index.ts';
 import { summaryCsv } from './export/csv.ts';
 import { downloadBlob } from './export/download.ts';
 import {
@@ -35,14 +36,28 @@ export interface SummaryTabProps {
   readonly selfIncluded: boolean;
 }
 
+/** U14 (BR103.1): a report number is the shared card; the earlier test ids stay. */
 function Card(props: { label: string; value: string; testId: string; extra?: string }) {
   return (
-    <div data-testid={props.testId}>
-      <Box variant="awsui-key-label">{props.label}</Box>
-      <Box variant="awsui-value-large" data-testid={`${props.testId}-value`}>
-        {props.value}
-      </Box>
-      {props.extra && <Box variant="small">{props.extra}</Box>}
+    <MetricCard
+      label={props.label}
+      value={props.value}
+      {...(props.extra ? { secondary: props.extra } : {})}
+      testids={{ root: props.testId, value: `${props.testId}-value` }}
+    />
+  );
+}
+
+/** U14 (BR103.2): the five card places while the summary loads. */
+export function SummarySkeleton() {
+  const t = useT();
+  return (
+    <div data-testid="u8-summary-skeleton">
+      <ColumnLayout columns={5} variant="text-grid">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Skeleton key={i} shape="card" busyLabel={t('u8.loading')} />
+        ))}
+      </ColumnLayout>
     </div>
   );
 }

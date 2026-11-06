@@ -72,6 +72,17 @@ export function projectNameOf(projectKey: string, workspace: WorkspaceRecord): s
   return workspace.folderName;
 }
 
+/** C2 key of a team: the project key and the space folder name (BR2.4). */
+export const spaceKeyOf = (projectKey: string, spaceName: string): string =>
+  `${projectKey}/${spaceName}`;
+
+/**
+ * C2 IntentSummary.intentKey: the team key and the record folder name. U14 (C29) builds its
+ * progress lookup with the same function, so the two keys can never drift apart.
+ */
+export const intentKeyOf = (projectKey: string, spaceName: string, dirName: string): string =>
+  `${spaceKeyOf(projectKey, spaceName)}/${dirName}`;
+
 function addProject(dir: Directory, keyed: KeyedWorkspace, orgs: Map<string, OrgSummary>): void {
   const { projectKey, workspace } = keyed;
   const org = orgOf(projectKey);
@@ -79,10 +90,10 @@ function addProject(dir: Directory, keyed: KeyedWorkspace, orgs: Map<string, Org
   const harness = harnessesOf(workspace.harnessDirs);
   let projectIntents = 0;
   for (const space of workspace.spaces) {
-    const spaceKey = `${projectKey}/${space.name}`;
+    const spaceKey = spaceKeyOf(projectKey, space.name);
     for (const record of space.intents) {
       dir.intents.push({
-        intentKey: `${spaceKey}/${record.dirName}`,
+        intentKey: intentKeyOf(projectKey, space.name, record.dirName),
         spaceKey,
         projectKey,
         orgKey: org.orgKey,

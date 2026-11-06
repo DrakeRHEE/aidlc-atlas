@@ -17,6 +17,17 @@
   font-size: 18px;
   font-weight: 700;
   color: #ffffff;
+  text-decoration: none;
+}
+
+/* U14 (BR99.4): the app name is the link to the dashboard. */
+.atlas-top-bar__title:hover {
+  text-decoration: underline;
+}
+
+.atlas-top-bar__title:focus-visible {
+  outline: 2px solid #7fc4ff;
+  outline-offset: 2px;
 }
 
 .atlas-top-bar__mode {
@@ -29,6 +40,7 @@
 
 .atlas-top-bar__slots {
   display: flex;
+  align-items: center;
   gap: 12px;
   margin-left: auto;
 }

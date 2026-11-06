@@ -1,7 +1,10 @@
-// U10 C25 Skeleton (BR82.4): U10 declares the props and this default part - Cloudscape's
-// spinner with the busy text, in a box of the shape's height. U14 replaces the drawing with the
-// same props.
-import Spinner from '@cloudscape-design/components/spinner';
+// U10 C25 Skeleton (BR82.4): U10 declared the props; U14 (BR103.2, NFR1.54) draws the real
+// place shapes with the same props - card: the label, number and secondary bars of a number
+// card; row: one table row bar; chart: a box of the chart's height. Each shape has a fixed
+// height, so the content that replaces it takes the same place. A status region marked busy,
+// with busyLabel as screen reader text only; the bars are decoration (aria-hidden). The soft
+// brightness change is CSS only and stops with prefers-reduced-motion; the bar colour is the
+// neutral semantic colour (light and dark).
 import './visual-kit.css';
 
 export type SkeletonShape = 'card' | 'row' | 'chart';
@@ -10,6 +13,12 @@ export interface SkeletonProps {
   readonly shape: SkeletonShape;
   readonly busyLabel: string;
 }
+
+const BARS: Readonly<Record<SkeletonShape, readonly string[]>> = {
+  card: ['label', 'value', 'secondary'],
+  row: ['row'],
+  chart: ['chart'],
+};
 
 export function Skeleton(props: SkeletonProps) {
   return (
@@ -20,8 +29,15 @@ export function Skeleton(props: SkeletonProps) {
       data-testid="skeleton"
       data-shape={props.shape}
     >
-      <Spinner />
-      <span>{props.busyLabel}</span>
+      {BARS[props.shape].map((bar) => (
+        <span
+          key={bar}
+          className={`atlas-skeleton__bar atlas-skeleton__bar--${bar}`}
+          aria-hidden="true"
+          data-testid="skeleton-bar"
+        />
+      ))}
+      <span className="atlas-visually-hidden">{props.busyLabel}</span>
     </div>
   );
 }

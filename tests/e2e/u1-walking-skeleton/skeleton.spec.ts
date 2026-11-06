@@ -6,6 +6,8 @@ import { spawn } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 import { SEMANTIC_COLORS } from '../../../src/web/app-shell/visual/colors.ts';
 import { axeViolations } from '../helpers/axe.ts';
+// U14 (BR99.1): the theme is an item of the [⚙ 설정] menu.
+import { chooseSetting } from '../helpers/settings.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
 const FIRST_SCREEN_MS = 3_000 * FACTOR;
@@ -173,11 +175,11 @@ test('serves the semantic colour variables in the entry CSS and switches them wi
       graphic.map((g) => g.cssVar),
     );
   expect(await computed()).toEqual(graphic.map((g) => g.light));
-  await page.getByTestId('top-bar-theme').click();
+  await chooseSetting(page, 'top-bar-theme');
   await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
   expect(await computed()).toEqual(graphic.map((g) => g.dark));
   // Back to light (the theme is saved in the app settings the other specs share).
-  await page.getByTestId('top-bar-theme').click();
+  await chooseSetting(page, 'top-bar-theme');
   await expect(page.locator('body.awsui-dark-mode')).toHaveCount(0);
   await expect.poll(async () => (await computed())[0]).toBe(graphic[0]!.light);
   expect(await violations()).toEqual([]);

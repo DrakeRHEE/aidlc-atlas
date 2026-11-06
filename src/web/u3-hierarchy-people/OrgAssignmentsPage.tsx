@@ -24,7 +24,7 @@ import { useRequest } from './use-request.ts';
 
 export function OrgAssignmentsPage() {
   const t = useT();
-  const { reportError } = useShell();
+  const { reportError, lang } = useShell();
   const loadUnassigned = useCallback(() => fetchOrgProjects(UNASSIGNED_ORG_KEY), []);
   // 404 = no unassigned project at all (the group exists only when it has projects).
   const unassigned = useRequest('unassigned', loadUnassigned);
@@ -110,7 +110,7 @@ export function OrgAssignmentsPage() {
               {
                 id: 'at',
                 header: t('u3.orgs.column.assignedAt'),
-                cell: (a) => formatDateTime(a.assignedAt, dash),
+                cell: (a) => formatDateTime(a.assignedAt, dash, lang),
               },
               {
                 id: 'status',

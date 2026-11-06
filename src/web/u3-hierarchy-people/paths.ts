@@ -16,6 +16,8 @@ export const projectHref = (projectKey: string): string => `/projects/${enc(proj
 export const spaceHref = (spaceKey: string): string => `/spaces/${enc(spaceKey)}`;
 export const orgExplorerHref = (orgKey: string): string => scopeHref({ orgKey });
 export const personHref = (personId: string): string => `${PEOPLE_PATH}?personId=${enc(personId)}`;
+/** C27 (U11): the intent detail of a key, on its summary tab (U14 BR100.1). */
+export const intentDetailPath = (intentKey: string): string => `/intents/${enc(intentKey)}`;
 export const cloneHref = (cloneId: string): string => `${PEOPLE_PATH}?cloneId=${enc(cloneId)}`;
 
 export function intentsHref(filters: Readonly<Record<string, string>>): string {
@@ -34,7 +36,7 @@ export function hitHref(hit: SearchHit): string {
       return spaceHref(hit.key);
     case 'intent':
       // U4: an intent opens its detail screen (timeline, graph, feed, outputs).
-      return `/intents/${enc(hit.key)}`;
+      return intentDetailPath(hit.key);
     case 'person':
       return personHref(hit.key);
   }

@@ -49,36 +49,152 @@
   height: 64px;
 }
 
+/* U14 (BR104.1): a small neutral circle with the initial (CSS text, decoration) + the name. */
 .atlas-avatar {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border: 1px solid;
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: 700;
+  gap: 6px;
+  vertical-align: middle;
 }
 
-.atlas-avatar--unresolved {
+.atlas-avatar__circle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.atlas-avatar__circle::before {
+  content: attr(data-initial);
+}
+
+.atlas-avatar--unresolved .atlas-avatar__circle {
   border-style: dashed;
 }
 
+/* Screen reader text: in the accessibility tree, not drawn. */
+.atlas-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* U14 (BR103.2, NFR1.54): fixed-height place shapes with a CSS-only brightness change. */
 .atlas-skeleton {
+  position: relative;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
   gap: 8px;
 }
 
 .atlas-skeleton--card {
-  min-height: 96px;
+  height: 96px;
 }
 
 .atlas-skeleton--row {
-  min-height: 24px;
+  height: 24px;
 }
 
 .atlas-skeleton--chart {
-  min-height: 160px;
+  height: 160px;
+}
+
+.atlas-skeleton__bar {
+  display: block;
+  border-radius: 4px;
+  background-color: var(--atlas-g-neutral);
+  opacity: 0.25;
+  animation: atlas-skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+.atlas-skeleton__bar--label {
+  width: 40%;
+  height: 12px;
+}
+
+.atlas-skeleton__bar--value {
+  width: 60%;
+  height: 32px;
+}
+
+.atlas-skeleton__bar--secondary {
+  width: 50%;
+  height: 12px;
+}
+
+.atlas-skeleton__bar--row {
+  width: 100%;
+  height: 16px;
+}
+
+.atlas-skeleton__bar--chart {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes atlas-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.12;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-skeleton__bar {
+    animation: none;
+  }
+}
+
+/* U14 (BR103.1): the shared number card; an empty secondary line keeps its height, and the
+   card is at least as tall as the card skeleton, so loading -> value does not move the page. */
+.atlas-metric {
+  min-height: 96px;
+}
+
+.atlas-metric__secondary {
+  min-height: 16px;
+}
+
+/* U14 (BR101.2): the focusable relative time and its tooltip, drawn next to the cell with
+   position: fixed (no portal, so it stays inside the page's landmarks). */
+.atlas-time {
+  border-radius: 2px;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: default;
+}
+
+.atlas-time:focus-visible {
+  outline: 2px solid #006ce0;
+  outline-offset: 2px;
+}
+
+.atlas-time__tooltip {
+  position: fixed;
+  z-index: 3000;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #0f141a;
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: auto;
 }

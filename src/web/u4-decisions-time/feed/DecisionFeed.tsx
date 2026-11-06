@@ -7,6 +7,9 @@
 // U11 (BR87.1, FeedFilter): a SegmentedControl "사람 결정만" (default) / "전체 보기" filters
 // with the shared isHumanDecision, without asking the server again, together with the kind,
 // person and stage filters; a ?event= row that is not a person's decision opens "전체 보기".
+// U14 (BR102.1, BR104.1, BR101.2): the row header shows the kind badge, the person's avatar
+// and the relative time (no focusable element inside the expand button); the opened row
+// starts with the absolute time.
 import Alert from '@cloudscape-design/components/alert';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
@@ -27,15 +30,10 @@ import {
 } from '../../../shared/contracts/index.ts';
 import { isHumanDecision } from '../../../shared/time-rules/index.ts';
 import { useT } from '../../app-shell/messages.ts';
+import { RelativeTime } from '../../app-shell/visual/index.ts';
+import { DecisionKind as KindBadge, DecisionPerson } from '../DecisionKind.tsx';
 import { inSelection, useDetail } from '../detail-context.tsx';
-import {
-  decisionName,
-  localDateTime,
-  MultilineText,
-  personName,
-  personWithBasis,
-  stageText,
-} from '../format.ts';
+import { localDateTime, MultilineText, personName, stageText, visualLang } from '../format.ts';
 
 const FEED_KINDS: readonly DecisionKind[] = [
   'answer',
@@ -88,6 +86,10 @@ function EventBody({ event }: { event: DecisionEvent }) {
   }
   return (
     <SpaceBetween size="s">
+      {/* U14 (BR101.2): the absolute time as the first line of the opened row. */}
+      <Box variant="small" data-testid="u4-feed-time">
+        {localDateTime(event.occurredAt, visualLang(t))}
+      </Box>
       {event.subkind === 'autonomous' && <Box variant="small">{t('u4.feed.autonomous')}</Box>}
       {items.length > 0 && <KeyValuePairs columns={1} items={items} />}
       {event.findingDispositions.length > 0 && event.kind === 'finding-disposition' && (
@@ -147,12 +149,29 @@ function EventBody({ event }: { event: DecisionEvent }) {
   );
 }
 
-function rowHeader(t: ReturnType<typeof useT>, e: DecisionEvent): string {
-  const what =
-    e.kind === 'answer-record'
-      ? t('u4.feed.answerRecord', { text: e.answerText ?? '' })
-      : `${e.letter === 'D' ? `D ${e.findingDispositions.length}` : (e.letter ?? '')} ${decisionName(t, e)}`;
-  return `${localDateTime(e.occurredAt)} · ${personWithBasis(t, e)} · ${what} · ${stageText(t, e.stage, e.unit)}`;
+/**
+ * U14 (BR102.1, BR104.1, BR101.2): the row header inside the expand button - the kind badge
+ * with its full name (D with its count), the person's avatar and name, the relative time with
+ * the absolute time as screen reader text, and the stage. Only pictures and text: the button
+ * holds no focusable element, and its name carries the same facts as the earlier text header.
+ */
+function RowHeader({ event: e }: { event: DecisionEvent }) {
+  const t = useT();
+  return (
+    <span className="u4-feed-head" data-testid="u4-feed-head">
+      {e.kind === 'answer-record' ? (
+        <span>{t('u4.feed.answerRecord', { text: e.answerText ?? '' })}</span>
+      ) : (
+        <KindBadge event={e} />
+      )}
+      {' · '}
+      <DecisionPerson event={e} />
+      {' · '}
+      <RelativeTime instant={e.occurredAt} focusable={false} />
+      {' · '}
+      <span>{stageText(t, e.stage, e.unit)}</span>
+    </span>
+  );
 }
 
 export type FeedScope = 'human' | 'all';
@@ -282,7 +301,7 @@ export function DecisionFeed() {
                   data-event-id={e.eventId}
                 >
                   <ExpandableSection
-                    headerText={rowHeader(t, e)}
+                    headerText={<RowHeader event={e} />}
                     expanded={isOpen(e.eventId)}
                     onChange={({ detail: d }) =>
                       setToggled((current) => new Map(current).set(e.eventId, d.expanded))

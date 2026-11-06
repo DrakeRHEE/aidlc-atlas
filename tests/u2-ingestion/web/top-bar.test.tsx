@@ -1,5 +1,5 @@
 // U2 top bar (BR7.3, BR11.2, BR11.3, BR13.1, NFR6.19, NFR8.2).
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiGet, apiSend } from '../../../src/web/api/client.ts';
@@ -79,6 +79,10 @@ describe('U2 top bar', () => {
   it('says "already reading" when the re-read button gets 409 (AC1.3.3)', async () => {
     fake.reloadBusy = true;
     renderApp();
+    // U14 (BR99.1): [다시 읽기] is an item of the [⚙ 설정] menu; open it first.
+    await userEvent.click(
+      within(await screen.findByTestId('top-bar-settings')).getByRole('button'),
+    );
     await userEvent.click(await screen.findByTestId('top-bar-reload'));
     expect((await screen.findByTestId('u2-notice-busy')).textContent).toBe('이미 읽는 중입니다');
   });

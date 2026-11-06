@@ -255,7 +255,7 @@ export function DecisionGraph() {
       // The visible letter starts the name (WCAG 2.5.3 label in name).
       decision: `${pointLetter(p.event)} ${decisionName(t, p.event)}`,
       stage: stageText(t, p.event.stage, p.event.unit),
-      time: localDateTime(p.event.occurredAt),
+      time: localDateTime(p.event.occurredAt, lang),
       elapsed: elapsedText(t, times.workHours + times.waitHours, times.waitHours),
     });
   };
@@ -352,7 +352,7 @@ export function DecisionGraph() {
                     {
                       id: 'time',
                       header: t('u4.table.time'),
-                      cell: (p) => localDateTime(p.event.occurredAt),
+                      cell: (p) => localDateTime(p.event.occurredAt, lang),
                     },
                     {
                       id: 'elapsed',
@@ -413,7 +413,7 @@ export function DecisionGraph() {
                     textAnchor="middle"
                     aria-hidden="true"
                   >
-                    {localDateTime(tick.iso)}
+                    {localDateTime(tick.iso, lang)}
                   </text>
                 ))}
                 {layout.lanes.map((lane) => (

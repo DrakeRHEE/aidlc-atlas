@@ -13,7 +13,7 @@ import {
 } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
 import { followHandler, navigate } from '../app-shell/router.ts';
-import { formatDateTime } from './format.ts';
+import { catalogLang, formatDateTime } from './format.ts';
 import { scopeHref, type Scope } from './scope.ts';
 import { StatusLabel } from './StatusLabel.tsx';
 
@@ -36,6 +36,7 @@ export function intentHref(intent: IntentSummary): string {
 
 function useColumns(): TableProps.ColumnDefinition<IntentSummary>[] {
   const t = useT();
+  const lang = catalogLang(t);
   const dash = t('u1.dash');
   const orgName = (i: IntentSummary) =>
     i.orgKey === UNASSIGNED_ORG_KEY ? t('u1.tree.unassigned') : i.orgName;
@@ -64,7 +65,7 @@ function useColumns(): TableProps.ColumnDefinition<IntentSummary>[] {
     {
       id: 'started',
       header: t('u1.list.column.started'),
-      cell: (i) => formatDateTime(i.startedAt, dash),
+      cell: (i) => formatDateTime(i.startedAt, dash, lang),
     },
     {
       id: 'context',

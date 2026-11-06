@@ -13,9 +13,13 @@ import { useT } from '../app-shell/messages.ts';
 import { followHandler, navigate, routeParam, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout, type Crumb } from '../app-shell/ShellLayout.tsx';
 import { fetchSpace } from './api.ts';
+import { useTitleTarget } from '../app-shell/document-title.tsx';
 import { useIntentColumns } from './IntentTable.tsx';
 import { orgExplorerHref, projectHref } from './paths.ts';
+import { useIntentProgress } from './ProgressCell.tsx';
 import { useRequest } from './use-request.ts';
+
+const NO_INTENTS: readonly never[] = [];
 
 export function SpaceDetailPage() {
   const t = useT();
@@ -25,11 +29,14 @@ export function SpaceDetailPage() {
   const page = Number.isInteger(pageParam) && pageParam > 1 ? pageParam : 1;
   const load = useCallback(() => fetchSpace(spaceKey ?? '', page), [spaceKey, page]);
   const request = useRequest(spaceKey === null ? null : `space:${spaceKey}:${page}`, load);
+  const space = request.stale?.data ?? null;
+  // U14: the completed rows' progress (C29) and the team name in the document title.
+  const progress = useIntentProgress(space?.intents ?? NO_INTENTS);
+  useTitleTarget(request.notFound ? null : (request.value?.data.name ?? null));
   const columns = useIntentColumns(
     ['space.intentList.elapsed', 'space.intentList.cost', 'space.intentList.participants'],
-    { context: false },
+    { context: false, progress },
   );
-  const space = request.stale?.data ?? null;
   const meta = request.stale?.meta.page ?? { page, pageSize: PAGE_SIZE, total: 0 };
   const orgText = space
     ? space.orgKey === UNASSIGNED_ORG_KEY

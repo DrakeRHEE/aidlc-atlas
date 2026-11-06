@@ -2,7 +2,12 @@
 // switching / switch-failed text, language, theme, last read time, unreadable records and
 // the re-read button. Native controls styled for the dark bar, so contrast stays AA in both
 // themes and everything works with the keyboard alone. The data mode text itself is the
-// shell's (U1), which always shows the snapshot's mode.
+// shell's (U1), which always shows the snapshot's mode. U14 (BR99.1): language, theme and
+// re-read moved into the [⚙ 설정] menu; the last read time and the unreadable count stay as
+// small text beside it.
+import ButtonDropdown, {
+  type ButtonDropdownProps,
+} from '@cloudscape-design/components/button-dropdown';
 import { useCallback, useEffect } from 'react';
 import { useT } from '../app-shell/messages.ts';
 import { useShell } from '../app-shell/shell-context.tsx';
@@ -53,7 +58,7 @@ function usePreferenceLoader(): void {
 export function U2TopBar() {
   const t = useT();
   const shell = useShell();
-  const { status, statusMeta, lang, theme, setLang, setTheme, reportError, refreshStatus } = shell;
+  const { status, statusMeta, lang, setLang, setTheme, reportError, refreshStatus } = shell;
   usePreferenceLoader();
 
   const save = useCallback(
@@ -134,53 +139,108 @@ export function U2TopBar() {
           </button>
         </>
       )}
-      <span role="group" aria-label={t('u2.top.language')} className="u2-top__group">
-        {(['ko', 'en'] as const).map((code) => (
-          <button
-            key={code}
-            type="button"
-            className="u2-top__control"
-            aria-pressed={lang === code}
-            data-testid={`top-bar-lang-${code}`}
-            onClick={() => {
-              setLang(code);
-              void save({ language: code });
-            }}
-          >
-            {code.toUpperCase()}
-          </button>
-        ))}
-      </span>
-      <button
-        type="button"
-        className="u2-top__control"
-        aria-pressed={theme === 'dark'}
-        aria-label={t('u2.top.theme.label')}
-        data-testid="top-bar-theme"
-        onClick={() => {
-          const next = theme === 'dark' ? 'light' : 'dark';
+      <SettingsMenu
+        reading={status?.state === 'reading'}
+        onLanguage={(code) => {
+          setLang(code);
+          void save({ language: code });
+        }}
+        onTheme={(next) => {
           setTheme(next);
           void save({ theme: next });
         }}
-      >
-        {t('u2.top.theme.dark')}
-      </button>
-      <span className="u2-top__text" data-testid="top-bar-last-read">
+        onReload={reload}
+      />
+      <span className="u2-top__text u2-top__text--small" data-testid="top-bar-last-read">
         {lastRead ? t('u2.top.lastRead', { time: lastRead }) : t('u2.top.lastRead.none')}
       </span>
       {unreadable > 0 && (
-        <span className="u2-top__text u2-top__text--warn" data-testid="top-bar-unreadable">
+        <span
+          className="u2-top__text u2-top__text--small u2-top__text--warn"
+          data-testid="top-bar-unreadable"
+        >
           {t('u2.top.unreadable', { count: unreadable })}
         </span>
       )}
-      <button
-        type="button"
-        className="u2-top__control"
-        data-testid="top-bar-reload"
-        onClick={reload}
+    </div>
+  );
+}
+
+/**
+ * U14 (BR99.1, NFR3.51): [⚙ 설정] - one Cloudscape ButtonDropdown with three groups: the
+ * language (a checked item for the current one), the dark theme (one
+ * checked item, the same two values and saving as the earlier toggle) and [다시 읽기]
+ * (disabled with its reason while a read runs). The item ids are the earlier test ids
+ * (Cloudscape puts them on the item's li). Choosing an item does what the earlier buttons did;
+ * Cloudscape closes the menu and returns the focus to [⚙ 설정] (also on Esc). The menu opens
+ * inside the top bar (no expandToViewport): opened over the viewport it would be drawn on
+ * <body> outside every landmark (axe "region"); the top bar clips nothing, so it is not cut.
+ */
+function SettingsMenu(props: {
+  reading: boolean;
+  onLanguage: (code: 'ko' | 'en') => void;
+  onTheme: (theme: 'light' | 'dark') => void;
+  onReload: () => void;
+}) {
+  const t = useT();
+  const { lang, theme } = useShell();
+  const items: ButtonDropdownProps.Items = [
+    {
+      text: t('u2.top.language'),
+      items: [
+        {
+          itemType: 'checkbox',
+          id: 'top-bar-lang-ko',
+          text: '한국어',
+          lang: 'ko',
+          checked: lang === 'ko',
+        },
+        {
+          itemType: 'checkbox',
+          id: 'top-bar-lang-en',
+          text: 'English',
+          lang: 'en',
+          checked: lang === 'en',
+        },
+      ],
+    },
+    {
+      text: t('u2.top.theme.group'),
+      items: [
+        {
+          itemType: 'checkbox',
+          id: 'top-bar-theme',
+          text: t('u2.top.theme.label'),
+          checked: theme === 'dark',
+        },
+      ],
+    },
+    {
+      text: t('u2.top.records'),
+      items: [
+        {
+          id: 'top-bar-reload',
+          text: t('u2.top.reload'),
+          disabled: props.reading,
+          ...(props.reading ? { disabledReason: t('u2.top.reloading') } : {}),
+        },
+      ],
+    },
+  ];
+  return (
+    <div className="u2-top__settings" data-testid="top-bar-settings">
+      <ButtonDropdown
+        items={items}
+        onItemClick={({ detail }) => {
+          if (detail.id === 'top-bar-lang-ko') props.onLanguage('ko');
+          else if (detail.id === 'top-bar-lang-en') props.onLanguage('en');
+          else if (detail.id === 'top-bar-theme')
+            props.onTheme(theme === 'dark' ? 'light' : 'dark');
+          else if (detail.id === 'top-bar-reload') props.onReload();
+        }}
       >
-        {t('u2.top.reload')}
-      </button>
+        <span aria-hidden="true">⚙</span> {t('u2.top.settings')}
+      </ButtonDropdown>
     </div>
   );
 }

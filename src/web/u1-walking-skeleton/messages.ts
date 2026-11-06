@@ -5,6 +5,8 @@ export const U1_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
   ko: {
     'u1.menu.explorer': '조직 탐색',
     'u1.dash': '—',
+    // U14 (BR101.2): the catalog's language, for the date format of parts drawn on their own.
+    'u1.lang': 'ko',
     'u1.breadcrumb.all': '전체',
     'u1.breadcrumb.dashboard': '대시보드',
     'u1.summary.projectDetail': '프로젝트 상세',
@@ -48,6 +50,7 @@ export const U1_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
   en: {
     'u1.menu.explorer': 'Explore organizations',
     'u1.dash': '—',
+    'u1.lang': 'en',
     'u1.breadcrumb.all': 'All',
     'u1.breadcrumb.dashboard': 'Dashboard',
     'u1.summary.projectDetail': 'Project details',

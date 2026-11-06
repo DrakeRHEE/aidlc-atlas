@@ -2,27 +2,29 @@
 // /intents/facets, kept in the address query (back, reload and links keep them), 20 per page
 // with "1-20 of 48", an empty result with [Clear filters], and [Back to page 1] for a page
 // past the last one. A start-date range whose start is after its end is a field error and
-// no request is sent.
+// no request is sent. U14 (BR100.2, BR101.1): the filters fold into one section (closed with
+// no filter set) and the complete rows of the page show their stage progress (C29).
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
-import Container from '@cloudscape-design/components/container';
 import DateRangePicker, {
   type DateRangePickerProps,
 } from '@cloudscape-design/components/date-range-picker';
+import ExpandableSection from '@cloudscape-design/components/expandable-section';
 import FormField from '@cloudscape-design/components/form-field';
 import Header from '@cloudscape-design/components/header';
 import Pagination from '@cloudscape-design/components/pagination';
 import Select, { type SelectProps } from '@cloudscape-design/components/select';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
-import { useCallback } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import {
   INTENT_STATUS_FILTERS,
   PAGE_SIZE,
   type FacetOption,
   type IntentFacets,
   type IntentStatusFilter,
+  type IntentSummary,
 } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
 import { navigate, useLocationState } from '../app-shell/router.ts';
@@ -35,10 +37,13 @@ import {
   type IntentQuery,
 } from './api.ts';
 import { useIntentColumns } from './IntentTable.tsx';
+import { activeFilterCount } from './list-model.ts';
 import { intentsHref, INTENTS_PATH } from './paths.ts';
+import { useIntentProgress } from './ProgressCell.tsx';
 import { useRequest } from './use-request.ts';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const NO_INTENTS: readonly IntentSummary[] = [];
 
 export interface ParsedFilters {
   readonly filters: Partial<Record<FilterKey, string>>;
@@ -122,7 +127,7 @@ function Filters(props: { facets: IntentFacets | null; parsed: ParsedFilters }) 
       ? { type: 'absolute', startDate: filters.from ?? '', endDate: filters.to ?? '' }
       : null;
   return (
-    <Container>
+    <FilterSection activeCount={activeFilterCount(filters)}>
       <ColumnLayout columns={4} minColumnWidth={180}>
         <FilterSelect
           testId="filter-org"
@@ -197,7 +202,34 @@ function Filters(props: { facets: IntentFacets | null; parsed: ParsedFilters }) 
           </div>
         </FormField>
       </ColumnLayout>
-    </Container>
+    </FilterSection>
+  );
+}
+
+/**
+ * U14 (BR100.2, AC8.1.2): the filters fold into one section, closed when the address sets no
+ * filter and open when it sets any; its header says how many are set ("필터 · 2개 적용"). The
+ * person's own open or close holds while this screen stays (also when the filters change).
+ */
+function FilterSection(props: { activeCount: number; children: ReactNode }) {
+  const t = useT();
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const expanded = chosen ?? props.activeCount > 0;
+  return (
+    <div data-testid="u3-filter-section">
+      <ExpandableSection
+        variant="container"
+        headerText={
+          props.activeCount > 0
+            ? t('u3.filter.sectionApplied', { count: props.activeCount })
+            : t('u3.filter.section')
+        }
+        expanded={expanded}
+        onChange={({ detail }) => setChosen(detail.expanded)}
+      >
+        {props.children}
+      </ExpandableSection>
+    </div>
   );
 }
 
@@ -214,10 +246,12 @@ export function IntentListPage() {
     return fetchFilteredIntents({ ...filters, page });
   }, [queryKey]);
   const list = useRequest(parsed.dateError ? null : `intents:${queryKey}`, loadList);
-  const columns = useIntentColumns(['intentList.cost']);
   const response = list.stale;
   const meta = response?.meta.page ?? { page: parsed.page, pageSize: PAGE_SIZE, total: 0 };
-  const items = parsed.dateError ? [] : (response?.data ?? []);
+  const items = parsed.dateError ? NO_INTENTS : (response?.data ?? NO_INTENTS);
+  // U14 (BR101.1): the progress of the complete rows on this page, once the page is here.
+  const progress = useIntentProgress(list.loading ? NO_INTENTS : items);
+  const columns = useIntentColumns(['intentList.cost'], { progress });
   const from = meta.total === 0 ? 0 : (meta.page - 1) * meta.pageSize + 1;
   const to = Math.min(meta.total, meta.page * meta.pageSize);
   const beyond = !list.loading && meta.total > 0 && items.length === 0;

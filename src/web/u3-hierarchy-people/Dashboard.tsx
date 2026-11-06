@@ -2,7 +2,6 @@
 // projects, teams, intents, in progress, unassigned + the C13 card slots), the organization
 // list (unassigned last) and the "no records yet" guide. One request (/dashboard, NFR1.22).
 // U12 (BR89.1): the hero slot on top and the onboarding card, which also replaces that guide.
-import Box from '@cloudscape-design/components/box';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
 import Container from '@cloudscape-design/components/container';
 import Header from '@cloudscape-design/components/header';
@@ -15,6 +14,7 @@ import { useT } from '../app-shell/messages.ts';
 import { followHandler } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
+import { MetricCard, Skeleton } from '../app-shell/visual/index.ts';
 import { useU2State } from '../u2-ingestion/store.ts';
 import { scopeHref } from '../u1-walking-skeleton/scope.ts';
 import { fetchDashboard } from './api.ts';
@@ -35,6 +35,9 @@ interface Card {
   readonly value: number;
   readonly href: string;
 }
+
+/** U14: one skeleton per earlier card while the counts load. */
+const cardsOfLoading = ['orgs', 'projects', 'spaces', 'intents', 'in-flight', 'unassigned'];
 
 /** BR19.2: where each card goes. */
 function cardsOf(d: DashboardCounts): Card[] {
@@ -76,20 +79,18 @@ function Cards({ data }: { data: DashboardCounts }) {
     <ColumnLayout columns={4} minColumnWidth={160}>
       {cardsOf(data).map((card) => (
         <Container key={card.id}>
-          <div data-testid={`dashboard-card-${card.id}`}>
-            <Box variant="awsui-key-label">
-              <Link
-                href={card.href}
-                onFollow={followHandler(card.href)}
-                data-testid={`dashboard-card-${card.id}-link`}
-              >
-                {t(card.labelKey)}
-              </Link>
-            </Box>
-            <Box variant="awsui-value-large" data-testid={`dashboard-card-${card.id}-value`}>
-              {card.value}
-            </Box>
-          </div>
+          {/* U14 (BR103.1): the shared card; the earlier test ids stay on the same parts. */}
+          <MetricCard
+            label={t(card.labelKey)}
+            value={card.value}
+            href={card.href}
+            onFollow={followHandler(card.href)}
+            testids={{
+              root: `dashboard-card-${card.id}`,
+              link: `dashboard-card-${card.id}-link`,
+              value: `dashboard-card-${card.id}-value`,
+            }}
+          />
         </Container>
       ))}
       {filled.map((id) => (
@@ -174,7 +175,16 @@ export function DashboardPage() {
         <SpaceBetween size="l">
           <Header variant="h1">{t('u3.dashboard.title')}</Header>
           {data === null ? (
-            <Box data-testid="dashboard-loading">{t('u3.loading')}</Box>
+            // U14 (BR103.2): the card places while /dashboard loads.
+            <div data-testid="dashboard-loading">
+              <ColumnLayout columns={4} minColumnWidth={160}>
+                {cardsOfLoading.map((id) => (
+                  <Container key={id}>
+                    <Skeleton shape="card" busyLabel={t('u3.loading')} />
+                  </Container>
+                ))}
+              </ColumnLayout>
+            </div>
           ) : empty ? (
             <Onboarding data={data} empty />
           ) : (
