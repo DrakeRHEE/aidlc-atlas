@@ -226,62 +226,69 @@ test('works the tabs, the Gantt and the graph with the keyboard only (NFR3.12)',
   expect(Number(await handle.getAttribute('aria-valuenow'))).toBeGreaterThan(before);
 });
 
-test('has no axe findings of any impact over the tab states in light and dark, and no CSP violation (NFR3.11, NFR2.13)', async ({
-  page,
-  request,
-}) => {
+// The axe walk over the tab states, once per theme. It ran light and dark in one test (10.5 s
+// locally), which hit the 30 s default timeout once on CI Node 22; each theme is now its own
+// test with the same states and the same checks (U13 cicd-pipeline.md section 2).
+async function axeTabStates(
+  page: Page,
+  request: APIRequestContext,
+  theme: 'light' | 'dark',
+): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const violations = await watchCsp(page);
   const findings: string[] = [];
   const check = async (label: string) => findings.push(...(await axeViolations(page, label)));
-  for (const theme of ['light', 'dark'] as const) {
-    await settings(request, 'demo', theme);
-    await page.goto(detailUrl(DEMO_INTENT));
-    if (theme === 'dark') await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
-    await expect(page.getByTestId('u4-summary')).toBeVisible();
-    await check(`${theme} summary`);
-    await page.getByRole('tab', { name: '타임라인' }).click();
-    const bar = page.getByTestId('u4-gantt-bar').first();
-    await bar.focus();
-    await expect(page.getByTestId('u4-gantt-tooltip')).toBeVisible();
-    await check(`${theme} timeline + tooltip`);
-    await page.getByRole('tab', { name: '의사결정' }).click();
-    await expect(graphMarks(page).first()).toBeVisible();
-    await check(`${theme} decisions`);
-    await page.getByTestId('u4-graph-zoom-in').click();
-    await expect(page.getByTestId('u4-graph-range')).not.toContainText('(전체)');
-    await check(`${theme} decisions zoomed`);
-    await page.goto(detailUrl(DEMO_INTENT, '?tab=decisions&focus=first-A'));
-    await page.getByTestId('u4-graph-point').first().click();
-    await expect(page.getByTestId('u4-graph-detail')).toBeVisible();
-    await check(`${theme} point detail`);
-    await page.getByRole('button', { name: '전체 보기' }).click();
-    await check(`${theme} feed all`);
-    await page.getByRole('tab', { name: '산출물' }).click();
-    await expect(page.getByTestId('u4-outputs')).toBeVisible();
-    await check(`${theme} outputs`);
-  }
-  for (const theme of ['light', 'dark'] as const) {
-    if (theme === 'light') await smallWorkspace(request, theme);
-    else await settings(request, 'real', theme);
-    await page.goto(detailUrl(UNITS_INTENT, '?tab=timeline'));
-    if (theme === 'dark') await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
-    await page.getByTestId('u4-gantt-expand').first().click();
-    await expect(page.getByTestId('u4-gantt-expand').first()).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
-    await check(`${theme} unit rows`);
-    await page.goto(detailUrl(EMPTY_INTENT, '?tab=decisions'));
-    await expect(page.getByTestId('u4-graph-empty')).toBeVisible();
-    await check(`${theme} no decisions`);
-    await page.getByRole('tab', { name: '타임라인' }).click();
-    await expect(page.getByTestId('u4-gantt-empty')).toBeVisible();
-    await check(`${theme} no runs`);
-  }
+  await settings(request, 'demo', theme);
+  await page.goto(detailUrl(DEMO_INTENT));
+  if (theme === 'dark') await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
+  await expect(page.getByTestId('u4-summary')).toBeVisible();
+  await check(`${theme} summary`);
+  await page.getByRole('tab', { name: '타임라인' }).click();
+  const bar = page.getByTestId('u4-gantt-bar').first();
+  await bar.focus();
+  await expect(page.getByTestId('u4-gantt-tooltip')).toBeVisible();
+  await check(`${theme} timeline + tooltip`);
+  await page.getByRole('tab', { name: '의사결정' }).click();
+  await expect(graphMarks(page).first()).toBeVisible();
+  await check(`${theme} decisions`);
+  await page.getByTestId('u4-graph-zoom-in').click();
+  await expect(page.getByTestId('u4-graph-range')).not.toContainText('(전체)');
+  await check(`${theme} decisions zoomed`);
+  await page.goto(detailUrl(DEMO_INTENT, '?tab=decisions&focus=first-A'));
+  await page.getByTestId('u4-graph-point').first().click();
+  await expect(page.getByTestId('u4-graph-detail')).toBeVisible();
+  await check(`${theme} point detail`);
+  await page.getByRole('button', { name: '전체 보기' }).click();
+  await check(`${theme} feed all`);
+  await page.getByRole('tab', { name: '산출물' }).click();
+  await expect(page.getByTestId('u4-outputs')).toBeVisible();
+  await check(`${theme} outputs`);
+
+  await smallWorkspace(request, theme);
+  await page.goto(detailUrl(UNITS_INTENT, '?tab=timeline'));
+  if (theme === 'dark') await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
+  await page.getByTestId('u4-gantt-expand').first().click();
+  await expect(page.getByTestId('u4-gantt-expand').first()).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  await check(`${theme} unit rows`);
+  await page.goto(detailUrl(EMPTY_INTENT, '?tab=decisions'));
+  await expect(page.getByTestId('u4-graph-empty')).toBeVisible();
+  await check(`${theme} no decisions`);
+  await page.getByRole('tab', { name: '타임라인' }).click();
+  await expect(page.getByTestId('u4-gantt-empty')).toBeVisible();
+  await check(`${theme} no runs`);
   expect(findings).toEqual([]);
   expect(await violations()).toEqual([]);
-});
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`has no axe findings of any impact over the tab states in ${theme}, and no CSP violation (NFR3.11, NFR2.13)`, async ({
+    page,
+    request,
+  }) => axeTabStates(page, request, theme));
+}
 
 test('opens a decision search hit on the decisions tab at its feed row (AC2.11.3, BR84.1)', async ({
   page,
