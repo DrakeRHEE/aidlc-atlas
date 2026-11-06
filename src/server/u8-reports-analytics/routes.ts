@@ -5,7 +5,8 @@
 // 2000-2100 range, from <= to, both-or-neither and the server's time zone are checked in
 // calc/period.ts. A 400 answer carries details.fields [{ field }] only, and the log line the
 // field name only - no value a person sent comes back or reaches the log (NFR6.70). A kind
-// that is not one of the four (tool-links included, BR69.1) is 404.
+// that is not one of the four (tool-links included, BR69.1) is 404. U12 adds GET /metrics/hero
+// (C19): the first U8 route answered with cache-control no-store.
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
 import {
   ANALYTICS_KINDS,
@@ -24,11 +25,25 @@ import {
   type ReportLogger,
   type ReportsAnalytics,
 } from './index.ts';
+import { HeroRetryError, type ValueMetrics } from './value-metrics/index.ts';
 
 export interface U8RouteOptions {
   readonly reports: ReportsAnalytics;
+  /** U12: the hero numbers (GET /metrics/hero is registered only when given). */
+  readonly hero?: ValueMetrics;
   readonly logger?: ReportLogger;
 }
+
+/** U12 (BR88.7, NFR2.21): the one query name of /metrics/hero. */
+const HERO_QUERY_NAMES: ReadonlySet<string> = new Set(['timeZone']);
+
+const heroQuery = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    timeZone: { type: 'string', maxLength: MAX_TIME_ZONE_LENGTH, pattern: TIME_ZONE_PATTERN },
+  },
+} as const;
 
 /** NFR6.69: a computation slower than this logs report-slow at info. */
 export const SLOW_REPORT_MS = 500;
@@ -70,17 +85,20 @@ function metaOf(snapshot: Snapshot, timeZone: string, defaultPeriod?: DefaultPer
 }
 
 /** The name of the first query field the schema refused ('query' when none can be named). */
-function invalidField(req: FastifyRequest): string | null {
+function invalidField(
+  req: FastifyRequest,
+  names: ReadonlySet<string> = QUERY_NAMES,
+): string | null {
   const raw = req.url.includes('?') ? req.url.slice(req.url.indexOf('?') + 1) : '';
   for (const name of new URLSearchParams(raw).keys()) {
-    if (!QUERY_NAMES.has(name)) return 'query';
+    if (!names.has(name)) return 'query';
   }
   const error = req.validationError as
     { validation?: Array<{ instancePath?: string }> } | undefined;
   if (!error) return null;
   const path = error.validation?.[0]?.instancePath ?? '';
   const name = path.replace(/^\//, '');
-  return QUERY_NAMES.has(name) ? name : 'query';
+  return names.has(name) ? name : 'query';
 }
 
 export const u8Routes: FastifyPluginAsync<U8RouteOptions> = async (app, options) => {
@@ -147,4 +165,45 @@ export const u8Routes: FastifyPluginAsync<U8RouteOptions> = async (app, options)
       });
     },
   );
+
+  const hero = options.hero;
+  if (hero) registerHero(app, hero, logger);
 };
+
+/**
+ * U12 GET /metrics/hero (C19; BR88.7; security-design.md 1-2; observability-design.md): the
+ * timeZone query only and equal to the server's, no-store, meta.timeZone. Log lines carry
+ * field names, counts and times only.
+ */
+function registerHero(
+  app: Parameters<FastifyPluginAsync>[0],
+  hero: ValueMetrics,
+  logger: ReportLogger | undefined,
+): void {
+  app.get<{ Querystring: { timeZone?: string } }>(
+    '/metrics/hero',
+    { schema: { querystring: heroQuery }, attachValidation: true },
+    async (req, reply) => {
+      reply.header('cache-control', 'no-store');
+      const started = performance.now();
+      try {
+        const field =
+          invalidField(req, HERO_QUERY_NAMES) ??
+          (req.query.timeZone !== undefined && req.query.timeZone !== hero.timeZone
+            ? 'timeZone'
+            : null);
+        if (field !== null) throw new ReportInputError(field);
+        const answer = await hero.hero();
+        hero.logAnswer(answer, Math.round(performance.now() - started));
+        return { data: answer.data, meta: metaOf(answer.snapshot, hero.timeZone) };
+      } catch (err) {
+        if (err instanceof ReportInputError) {
+          logger?.warn({ event: 'hero-invalid-input', field: err.field }, 'hero-invalid-input');
+        } else if (err instanceof HeroRetryError) {
+          logger?.info({ event: 'hero-retry-exhausted' }, 'hero-retry-exhausted');
+        }
+        throw err;
+      }
+    },
+  );
+}

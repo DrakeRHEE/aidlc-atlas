@@ -1,0 +1,254 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u12-dashboard-hero",
+  "upstream_ids": [
+    "NFR1.21",
+    "NFR1.30",
+    "NFR10.21",
+    "NFR1.37",
+    "NFR1.45",
+    "NFR1.27",
+    "NFR1.26",
+    "NFR1.22",
+    "NFR1.23",
+    "NFR1.24",
+    "NFR6.45",
+    "NFR1.25",
+    "NFR2.21",
+    "NFR2.25",
+    "NFR4.21",
+    "NFR5.21",
+    "NFR11.21",
+    "NFR2.26",
+    "NFR2.22",
+    "NFR2.23",
+    "NFR2.24",
+    "NFR1.28",
+    "NFR1.29",
+    "NFR6.21",
+    "NFR6.24",
+    "NFR6.26",
+    "NFR7.21",
+    "NFR7.22",
+    "NFR8.22",
+    "NFR6.25",
+    "NFR6.22",
+    "NFR6.23",
+    "NFR9.21",
+    "NFR9.22",
+    "NFR10.22",
+    "NFR11.22",
+    "NFR3.21",
+    "NFR3.22",
+    "NFR8.21",
+    "NFR10.3",
+    "NFR1.1"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.21",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR1.30",
+      "status": "OK",
+      "target": "monitoring-design.md: 서버 로그 hero-slow 등"
+    },
+    {
+      "id": "NFR10.21",
+      "status": "OK",
+      "target": "cicd-pipeline.md: check:bundle"
+    },
+    {
+      "id": "NFR1.37",
+      "status": "N/A",
+      "target": "지난 인텐트 U4 찾기 성능(U4가 지킴), U12 첫 요청 합산의 한 몫으로만 인용"
+    },
+    {
+      "id": "NFR1.45",
+      "status": "N/A",
+      "target": "지난 인텐트 U5 비용 성능(U5가 지킴), 합산의 한 몫으로만 인용"
+    },
+    {
+      "id": "NFR1.27",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR1.26",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 서버 메모리 캐시 항목 하나"
+    },
+    {
+      "id": "NFR1.22",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR1.23",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR1.24",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR6.45",
+      "status": "N/A",
+      "target": "지난 인텐트 U5 느린 묶음 경고(U5가 지킴)"
+    },
+    {
+      "id": "NFR1.25",
+      "status": "OK",
+      "target": "monitoring-design.md: 다시 읽기 dataVersion"
+    },
+    {
+      "id": "NFR2.21",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR2.25",
+      "status": "OK",
+      "target": "monitoring-design.md: CSP 위반 0건 끝-끝"
+    },
+    {
+      "id": "NFR4.21",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR5.21",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR11.21",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR2.26",
+      "status": "OK",
+      "target": "monitoring-design.md: 서버 로그(수와 시간만)"
+    },
+    {
+      "id": "NFR2.22",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR2.23",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 바인딩·CSP 그대로, no-store 경로"
+    },
+    {
+      "id": "NFR2.24",
+      "status": "OK",
+      "target": "infrastructure-specification.md: localStorage 키 하나"
+    },
+    {
+      "id": "NFR1.28",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR1.29",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR6.21",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR6.24",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR6.26",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR7.21",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR7.22",
+      "status": "OK",
+      "target": "cicd-pipeline.md: 지난 대시보드·시연 spec"
+    },
+    {
+      "id": "NFR8.22",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR6.25",
+      "status": "OK",
+      "target": "monitoring-design.md: hero-retry-exhausted info"
+    },
+    {
+      "id": "NFR6.22",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR6.23",
+      "status": "OK",
+      "target": "monitoring-design.md: 요청 실패 표시"
+    },
+    {
+      "id": "NFR9.21",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR9.22",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR10.22",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 새 실행 의존 없음"
+    },
+    {
+      "id": "NFR11.22",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 연결 — createU8 안에서 ValueMetrics"
+    },
+    {
+      "id": "NFR3.21",
+      "status": "OK",
+      "target": "cicd-pipeline.md: 끝-끝 dashboard-hero axe 상태 목록"
+    },
+    {
+      "id": "NFR3.22",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR8.21",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 로컬 한 환경, 서버 시간대 하나(main.ts가 넘김)"
+    },
+    {
+      "id": "NFR10.3",
+      "status": "OK",
+      "target": "cicd-pipeline.md: check:bundle 행 — 첫 단계 측정·코드 요약, 넘으면 지연 불러오기"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "N/A",
+      "target": "U10 time-rules 성능(U10이 지킴)"
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 import type {
   AnalyticsData,
   AnalyticsKind,
+  HeroMetricsData,
   PeriodSummary,
   ReportMeta,
 } from '../../shared/contracts/index.ts';
@@ -26,6 +27,12 @@ const query = (period: PeriodDates | null): string =>
 export const fetchSummary = (period: PeriodDates | null, signal?: AbortSignal) =>
   apiGet<PeriodSummary>(`/reports/summary${query(period)}`, signal ? { signal } : {}) as Promise<
     ReportEnvelope<PeriodSummary>
+  >;
+
+/** U12 (C19): the dashboard hero numbers (no query: the server's time zone is used). */
+export const fetchHeroMetrics = (signal?: AbortSignal) =>
+  apiGet<HeroMetricsData>('/metrics/hero', signal ? { signal } : {}) as Promise<
+    ReportEnvelope<HeroMetricsData>
   >;
 
 export const fetchAnalytics = <K extends AnalyticsKind>(

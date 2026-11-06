@@ -2,6 +2,8 @@
 // current snapshot, U4's DecisionIndex, U5's CostLedger, U6's Governance and U3's C11 door (all
 // through their doors), the sample reference period U7 read once, and the C8 routes. Nothing
 // is built at start-up. Only src/server/main.ts imports this file.
+// U12 (C28, infrastructure-specification.md "연결"): the same U4 and U5 instances also fill the
+// hero doors, so ValueMetrics is made here beside ReportsAnalytics and passed to the routes.
 import type { RoutePlugin } from '../http/app.ts';
 import type { SnapshotStore } from '../snapshot/index.ts';
 import {
@@ -14,13 +16,14 @@ import {
 } from './index.ts';
 import type { SamplePeriod } from './calc/period.ts';
 import { u8Routes } from './routes.ts';
+import { ValueMetrics, type HeroCostDoor, type HeroDecisionsDoor } from './value-metrics/index.ts';
 
 export interface U8Options {
   readonly store: SnapshotStore;
-  /** U4's DecisionIndex (u4.runtime.index). */
-  readonly decisions: DecisionsDoor;
-  /** U5's CostLedger (u5.ledger). */
-  readonly cost: CostDoor;
+  /** U4's DecisionIndex (u4.runtime.index): the reports door and the U12 hero door. */
+  readonly decisions: DecisionsDoor & HeroDecisionsDoor;
+  /** U5's CostLedger (u5.ledger): the reports door and the U12 hero door. */
+  readonly cost: CostDoor & HeroCostDoor;
   /** U6's Governance (u6.governance). */
   readonly governance: GovernanceDoor;
   /** U3's C11 door (u3.directory). */
@@ -37,9 +40,12 @@ export interface U8Options {
 export interface U8Unit {
   readonly routes: RoutePlugin;
   readonly reports: ReportsAnalytics;
+  /** U12 hero numbers (C28). */
+  readonly hero: ValueMetrics;
 }
 
 export function createU8(options: U8Options): U8Unit {
+  const clock = options.now ? { now: options.now } : {};
   const reports = new ReportsAnalytics({
     store: options.store,
     decisions: options.decisions,
@@ -49,7 +55,19 @@ export function createU8(options: U8Options): U8Unit {
     reportPeriod: options.reportPeriod,
     timeZone: options.timeZone,
     logger: options.logger,
-    ...(options.now ? { now: options.now } : {}),
+    ...clock,
   });
-  return { routes: { plugin: u8Routes, options: { reports, logger: options.logger } }, reports };
+  const hero = new ValueMetrics({
+    store: options.store,
+    decisions: options.decisions,
+    cost: options.cost,
+    timeZone: options.timeZone,
+    logger: options.logger,
+    ...clock,
+  });
+  return {
+    routes: { plugin: u8Routes, options: { reports, hero, logger: options.logger } },
+    reports,
+    hero,
+  };
 }

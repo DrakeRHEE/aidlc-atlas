@@ -359,7 +359,7 @@ u4-decisions-time/index.ts (U12가 더함):
     - scopeAuditTimes는 U4가 이미 읽는 감사 항목의 시각만 준다(내용·행위자 없음).
     - 기존 응답·합계 값은 바뀌지 않는다(NFR7).
 u5-cost/index.ts:
-  add_by_U12: 'CostLedger.weekly(weekStarts: string[]): { weekStart, usdCents, knownCount, unknownCount }[]'
+  add_by_U12: 'CostLedger.weekly(weekStarts: string[], lastDay: string): Promise<{ snapshotId, hasCostEver: boolean, weeks: { weekStart, usdCents, knownCount, unknownCount }[] }>   # 주 i = weekStarts[i]~그 주 일요일, 마지막 주는 lastDay까지. 포함 규칙은 summary({ level: org, from, to })와 같음(U12 기능 설계 BR88.5에서 모양을 정함)'
   add_by_U13: 'CostLedger.daily(level, key, from, to): { hasCostEver: boolean, points: DailyCostPoint[] } | null   # key를 모르면 null → 404'
   rules:
     - 시간대 인수는 받지 않는다. CostLedger.timeZone(단일 출처)을 쓴다.
@@ -578,8 +578,10 @@ SLOT_OWNERS_add:            # 지금 모양 그대로: 자리 id → 채우는 �
   'intent.detail.trace': 'u9-traceability'
   'intent.detail.traceSummary': 'u9-traceability'
   'intent.detail.cost': 'u5-cost'        # U11 기능 설계에서 더함(요약 탭 비용 숫자, 기존 /cost/summary?level=intent)
+  'dashboard.onboarding.demo': 'u7-demo' # U12 기능 설계에서 더함(안내 카드의 [시연 시작] 버튼 — U3 화면은 U7을 가져올 수 없음)
 context_keys:               # NumberSlot을 그리는 쪽이 SlotProps.keys로 넘김(기존 방식)
   'dashboard.hero': {}
+  'dashboard.onboarding.demo': {}
   'intent.detail.trace': { intentKey }
   'intent.detail.traceSummary': { intentKey }
   'intent.detail.cost': { intentKey }

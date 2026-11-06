@@ -36,6 +36,9 @@ export const SLOT_OWNERS = {
   'intent.detail.traceSummary': 'u9-traceability',
   // U11 (C26, BR84.6): the cost number of the intent detail summary tab (context: intentKey).
   'intent.detail.cost': 'u5-cost',
+  // U12 (C26, BR89.2): the [시연 시작] button of the dashboard onboarding card (U3 cannot
+  // import U7).
+  'dashboard.onboarding.demo': 'u7-demo',
 } as const;
 
 export type SlotId = keyof typeof SLOT_OWNERS;

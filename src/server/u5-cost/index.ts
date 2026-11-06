@@ -10,6 +10,7 @@
 //   then build / reuse the bundle and sum synchronously (no await in between); otherwise
 //   start again, at most 5 times, then 409 READ_IN_PROGRESS (the C1 code and sentence).
 // The time zone and the clock are read here only; the ledger/ folder gets them as values.
+// U12 (C20) adds weekly(weekStarts, lastDay) for the dashboard hero cost; nothing else changes.
 import type { IntentSummary } from '../../shared/contracts/index.ts';
 import { HttpError } from '../http/errors.ts';
 import type { Snapshot, SnapshotStore } from '../snapshot/index.ts';
@@ -25,8 +26,15 @@ import {
   type ScopeCounts,
   type SummaryResult,
 } from './ledger/summary.ts';
+import { weekRanges, weeklyCents, type WeeklyCents } from './ledger/weekly.ts';
 
 export type { CostSummaryCents, IntentCostCents } from './ledger/summary.ts';
+export type { WeeklyCost } from './ledger/weekly.ts';
+
+/** U12 (C20): the answer of CostLedger.weekly. */
+export interface WeeklyAnswer extends WeeklyCents {
+  readonly snapshotId: string;
+}
 
 const MAX_ATTEMPTS = 5;
 /** NFR6.45: a bundle build slower than this logs a warn line. */
@@ -163,5 +171,18 @@ export class CostLedger {
   async intentCosts(keys: readonly string[]): Promise<IntentCostsAnswer> {
     const view = await this.view();
     return { ...intentCosts(view.bundle, view.intents, keys), view, timeZone: this.timeZone };
+  }
+
+  /**
+   * U12 (C20, BR88.5): known cents per week of the whole app. Week i = weekStarts[i] to its
+   * Sunday, none past lastDay (server time zone dates); the inclusion rule is summary()'s for
+   * level org, so one week's sum equals that week's summary total.
+   */
+  async weekly(weekStarts: readonly string[], lastDay: string): Promise<WeeklyAnswer> {
+    const view = await this.view();
+    // A period without dates only converts completions to local dates (one memo per request).
+    const dates = this.periodContext().range(null, null);
+    const result = weeklyCents(view, weekRanges(weekStarts, lastDay), dates);
+    return { snapshotId: view.snapshot.snapshotId, ...result };
   }
 }

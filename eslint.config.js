@@ -35,6 +35,7 @@
 //             clock. NFR11.10: U1-U7 and the web UI outside src/web/u8-reports-analytics/
 //             import no U8 file; html-to-image and jspdf are imported only by
 //             src/web/u8-reports-analytics/export/render.ts (NFR1.67).
+//             U12 (NFR11.21): value-metrics/{weeks,metrics}.ts never read the clock either.
 //   BR83.2  - (U10) src/web/app-shell/visual/ (VisualKit) imports from the app shell only
 //             messages.ts and shell-context.tsx: no router, registry, ShellLayout, api client,
 //             other unit screen or fetch (NFR2.2, NFR11.1); the web rules still apply.
@@ -661,6 +662,16 @@ export default tseslint.config(
   {
     // U8 calculations: the same syntax rules plus no clock (NFR6.64; index.ts passes now).
     files: ['src/server/u8-reports-analytics/calc/**/*.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...u8Syntax, ...u8ClockSelectors] },
+  },
+  {
+    // U12 hero numbers (security-design.md section 4, NFR11.21): the pure week and metric
+    // calculations never read the clock either; value-metrics/index.ts reads it once and
+    // passes now.
+    files: [
+      'src/server/u8-reports-analytics/value-metrics/weeks.ts',
+      'src/server/u8-reports-analytics/value-metrics/metrics.ts',
+    ],
     rules: { 'no-restricted-syntax': ['error', ...u8Syntax, ...u8ClockSelectors] },
   },
   {

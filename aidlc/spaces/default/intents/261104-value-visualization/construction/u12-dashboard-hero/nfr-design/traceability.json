@@ -1,0 +1,236 @@
+{
+  "stage": "nfr-design",
+  "unit": "u12-dashboard-hero",
+  "upstream_ids": [
+    "NFR10.3",
+    "NFR1.1",
+    "NFR1.21",
+    "NFR1.22",
+    "NFR1.23",
+    "NFR1.24",
+    "NFR1.25",
+    "NFR1.26",
+    "NFR1.27",
+    "NFR10.21",
+    "NFR2.21",
+    "NFR2.22",
+    "NFR2.23",
+    "NFR2.24",
+    "NFR2.25",
+    "NFR4.21",
+    "NFR5.21",
+    "NFR11.21",
+    "NFR1.28",
+    "NFR1.29",
+    "NFR6.26",
+    "NFR6.21",
+    "NFR6.22",
+    "NFR6.23",
+    "NFR6.24",
+    "NFR8.22",
+    "NFR7.21",
+    "NFR7.22",
+    "NFR1.30",
+    "NFR2.26",
+    "NFR6.25",
+    "NFR9.21",
+    "NFR9.22",
+    "NFR10.22",
+    "NFR11.22",
+    "NFR3.21",
+    "NFR3.22",
+    "NFR8.21"
+  ],
+  "coverage": [
+    {
+      "id": "NFR10.3",
+      "status": "OK",
+      "target": "performance-design 5절: U12 몫 6KB 측정·코드 요약 기록, 넘으면 표로 보기 지연 불러오기"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "N/A",
+      "target": "U10 time-rules 성능 요구(U10이 지킴); U12는 같은 함수를 실행마다 부름 — performance-design 1절"
+    },
+    {
+      "id": "NFR1.21",
+      "status": "OK",
+      "target": "performance-design 1절 선형 계산·계산 몫 500ms + 6절 hero-scale 시험(경로 1초)"
+    },
+    {
+      "id": "NFR1.22",
+      "status": "OK",
+      "target": "performance-design 3절 앞 일곱 주 캐시 + 마지막 주 실행·사건 목록만 훑기"
+    },
+    {
+      "id": "NFR1.23",
+      "status": "OK",
+      "target": "performance-design 4절 합산(U4 전체 색인 1초 + U5 묶음 500ms + U12 계산 몫 500ms ≤ 2초)"
+    },
+    {
+      "id": "NFR1.24",
+      "status": "OK",
+      "target": "performance-design 4절 첫 요청 2초 + /dashboard 300ms ≤ 3초, 화면은 /dashboard만으로 그림"
+    },
+    {
+      "id": "NFR1.25",
+      "status": "OK",
+      "target": "performance-design 5절 useRequest stale, dataVersion 바뀔 때만"
+    },
+    {
+      "id": "NFR1.26",
+      "status": "OK",
+      "target": "performance-design 2·3절 슬롯에 기억한 배열 참조, 캐시 항목 수 49개"
+    },
+    {
+      "id": "NFR1.27",
+      "status": "OK",
+      "target": "performance-design 1절 실행별 사건 묶기(R×E 피함), 6절 크기 비교 시험"
+    },
+    {
+      "id": "NFR10.21",
+      "status": "OK",
+      "target": "performance-design 5절 진입 묶음 측정·여유 공유"
+    },
+    {
+      "id": "NFR2.21",
+      "status": "OK",
+      "target": "security-design 1절 querystring 스키마 additionalProperties false, timeZone 검사"
+    },
+    {
+      "id": "NFR2.22",
+      "status": "OK",
+      "target": "security-design 2절 수·날짜만 담는 응답 타입, 이름 없음 시험"
+    },
+    {
+      "id": "NFR2.23",
+      "status": "OK",
+      "target": "security-design 2절 reply.header no-store(U3·U4·U6 방식), CSP·바인딩 그대로"
+    },
+    {
+      "id": "NFR2.24",
+      "status": "OK",
+      "target": "security-design 3절 onboarding.ts readDismissed/writeDismissed 상수 키·값"
+    },
+    {
+      "id": "NFR2.25",
+      "status": "OK",
+      "target": "security-design 3절 React 글자, enum은 문구 키 표"
+    },
+    {
+      "id": "NFR4.21",
+      "status": "OK",
+      "target": "security-design 5절 지어낸 시험 데이터(hero-world 생성기)"
+    },
+    {
+      "id": "NFR5.21",
+      "status": "OK",
+      "target": "security-design 4절 U8 서버 블록이 이미 fs·네트워크·process 금지, value-metrics 순수 파일 시계 금지 더함"
+    },
+    {
+      "id": "NFR11.21",
+      "status": "OK",
+      "target": "security-design 4절 ESLint 경계 + lint-boundaries 시험"
+    },
+    {
+      "id": "NFR1.28",
+      "status": "OK",
+      "target": "scalability-design 규모·기간 고정"
+    },
+    {
+      "id": "NFR1.29",
+      "status": "OK",
+      "target": "scalability-design 동시 요청 + reliability-design 2절"
+    },
+    {
+      "id": "NFR6.26",
+      "status": "OK",
+      "target": "reliability-design 2절 한 번에 바꾸기, 옛 스냅샷 결과 안 넣음"
+    },
+    {
+      "id": "NFR6.21",
+      "status": "OK",
+      "target": "reliability-design 3절 음수·NaN 처리"
+    },
+    {
+      "id": "NFR6.22",
+      "status": "OK",
+      "target": "reliability-design 1절 한 스냅샷 읽기 5번·409"
+    },
+    {
+      "id": "NFR6.23",
+      "status": "OK",
+      "target": "reliability-design 4절 자리 부품 실패 격리"
+    },
+    {
+      "id": "NFR6.24",
+      "status": "OK",
+      "target": "reliability-design 4절 localStorage 예외 삼킴"
+    },
+    {
+      "id": "NFR8.22",
+      "status": "OK",
+      "target": "reliability-design 3절 서머타임 주 경계 시험"
+    },
+    {
+      "id": "NFR7.21",
+      "status": "OK",
+      "target": "reliability-design 5절 더하기만, ReportsAnalytics 무변경"
+    },
+    {
+      "id": "NFR7.22",
+      "status": "OK",
+      "target": "reliability-design 5절 기대값 변경 기록, 시연 8장면"
+    },
+    {
+      "id": "NFR1.30",
+      "status": "OK",
+      "target": "observability-design: hero-slow(계산 몫 500ms), hero-built, CI 두 배"
+    },
+    {
+      "id": "NFR2.26",
+      "status": "OK",
+      "target": "observability-design: http-boundary 경로 로그 그대로, 값 없음"
+    },
+    {
+      "id": "NFR6.25",
+      "status": "OK",
+      "target": "observability-design: hero-retry-exhausted info"
+    },
+    {
+      "id": "NFR9.21",
+      "status": "OK",
+      "target": "logical-components 2절: server·web include 세 글롭, 설정 시험"
+    },
+    {
+      "id": "NFR9.22",
+      "status": "OK",
+      "target": "logical-components 2절: PATH_TARGETS 세 줄 95%, ledger/** 기준, 범위 실행 판정"
+    },
+    {
+      "id": "NFR10.22",
+      "status": "OK",
+      "target": "logical-components 3절: 새 실행 의존 0개"
+    },
+    {
+      "id": "NFR11.22",
+      "status": "OK",
+      "target": "logical-components 1·4절: 코드 위치와 ValueMetrics 전용 문"
+    },
+    {
+      "id": "NFR3.21",
+      "status": "OK",
+      "target": "logical-components 5절: 끝-끝 axe 상태 목록 라이트·다크, 키보드"
+    },
+    {
+      "id": "NFR3.22",
+      "status": "OK",
+      "target": "logical-components 5절: 속 빈 점·기록 없음 글자"
+    },
+    {
+      "id": "NFR8.21",
+      "status": "OK",
+      "target": "logical-components 5절: 서버 시간대 주 경계, ko·en 표기"
+    }
+  ]
+}

@@ -5,7 +5,9 @@ import react from '@vitejs/plugin-react';
 // screen tests to the server and web projects without a path target, NFR9.14; U8 adds its
 // tests the same way, with two path targets, NFR9.15; U10 adds tests/u10-visual-kit/ to the
 // server and web projects and makes each path target's owner a list, BR83.3; U11 adds
-// tests/u11-intent-detail/ the same way with three path targets, NFR9.11). The line-coverage
+// tests/u11-intent-detail/ the same way with three path targets, NFR9.11; U12 adds
+// tests/u12-dashboard-hero/ - its plain .ts screen-side tests run in the server project - with
+// three path targets, NFR9.21, NFR9.22). The line-coverage
 // floor (80%) is the project-wide target from team.md Testing Posture and is never lowered
 // to pass a step.
 //   server - U1-U6 server tests (Git and memory tests run in their own projects), plus the
@@ -48,6 +50,11 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   ['src/web/u4-decisions-time/graph/cluster.ts', ['u11-intent-detail']],
   ['src/web/u4-decisions-time/graph/viewport.ts', ['u11-intent-detail']],
   ['src/web/u4-decisions-time/timeline/gantt-rows.ts', ['u11-intent-detail']],
+  // U12 path targets (NFR9.22, logical-components.md section 2): the hero numbers on the
+  // server, their display texts and the onboarding card rule. Owned by U12 only.
+  ['src/server/u8-reports-analytics/value-metrics/**', ['u12-dashboard-hero']],
+  ['src/web/u8-reports-analytics/hero-format.ts', ['u12-dashboard-hero']],
+  ['src/web/u3-hierarchy-people/onboarding.ts', ['u12-dashboard-hero']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -97,6 +104,8 @@ export default defineConfig({
             'tests/u8-reports-analytics/web/**/*.test.ts',
             'tests/u10-visual-kit/server/**/*.test.ts',
             'tests/u11-intent-detail/server/**/*.test.ts',
+            'tests/u12-dashboard-hero/server/**/*.test.ts',
+            'tests/u12-dashboard-hero/web/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -153,6 +162,7 @@ export default defineConfig({
             'tests/u8-reports-analytics/web/**/*.test.tsx',
             'tests/u10-visual-kit/web/**/*.test.tsx',
             'tests/u11-intent-detail/web/**/*.test.tsx',
+            'tests/u12-dashboard-hero/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

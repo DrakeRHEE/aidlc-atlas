@@ -3,6 +3,8 @@
 // names that unit, a full run applies all eight, and the U10 test folders are included.
 // U11 (NFR9.11, NFR9.12): the full run now has eight targets (U11 added three), and a
 // U11-scoped run applies the time rules and the three U11 files; the U11 folders are included.
+// U12 (NFR9.21, NFR9.22): eleven targets in a full run (U12 added three); a U12-scoped run
+// applies them with the earlier targets that already named U12; the three U12 globs are included.
 import { describe, expect, it } from 'vitest';
 import config, { pathTargets, PATH_TARGETS, scopedUnits } from '../../../vitest.config.ts';
 
@@ -12,6 +14,13 @@ const U11_FILES = [
   'src/web/u4-decisions-time/graph/cluster.ts',
   'src/web/u4-decisions-time/graph/viewport.ts',
   'src/web/u4-decisions-time/timeline/gantt-rows.ts',
+];
+const U5_LEDGER = 'src/server/u5-cost/ledger/**';
+const U8_CALC = 'src/server/u8-reports-analytics/calc/**';
+const U12_FILES = [
+  'src/server/u8-reports-analytics/value-metrics/**',
+  'src/web/u8-reports-analytics/hero-format.ts',
+  'src/web/u3-hierarchy-people/onboarding.ts',
 ];
 
 const projects = (config.test?.projects ?? []) as Array<{
@@ -36,10 +45,11 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   });
 
   // U11: five -> eight targets, because U11 added three path targets (NFR9.11).
-  it('applies all eight targets at 95% to a full run', () => {
+  // U12: eight -> eleven targets, because U12 added three path targets (NFR9.22).
+  it('applies all eleven targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(8);
+    expect(Object.keys(targets)).toHaveLength(11);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 
@@ -65,5 +75,20 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
     expect(U11_FILES.some((f) => pathTargets(['u4-decisions-time'])[f] !== undefined)).toBe(false);
     expect(include('server')).toContain('tests/u11-intent-detail/server/**/*.test.ts');
     expect(include('web')).toContain('tests/u11-intent-detail/web/**/*.test.tsx');
+  });
+
+  it('applies the three U12 targets to a U12-scoped run and includes the three U12 globs (NFR9.21, NFR9.22)', () => {
+    const targets = pathTargets(scopedUnits(['run', 'tests/u12-dashboard-hero', '--coverage']));
+    expect(U12_FILES.every((f) => targets[f]?.lines === 95)).toBe(true);
+    // The targets whose owner list already named U12 still apply (time rules, ledger, calc).
+    expect(Object.keys(targets)).toEqual([TIME_RULES, U5_LEDGER, U8_CALC, ...U12_FILES]);
+    // No other unit's scoped run applies the new U12 targets.
+    expect(U12_FILES.some((f) => pathTargets(['u8-reports-analytics'])[f] !== undefined)).toBe(
+      false,
+    );
+    // Missing globs would leave the plain .ts screen-side tests silently not run.
+    expect(include('server')).toContain('tests/u12-dashboard-hero/server/**/*.test.ts');
+    expect(include('server')).toContain('tests/u12-dashboard-hero/web/**/*.test.ts');
+    expect(include('web')).toContain('tests/u12-dashboard-hero/web/**/*.test.tsx');
   });
 });

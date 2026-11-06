@@ -7,6 +7,7 @@ import { GuidePanel } from './GuidePanel.tsx';
 import { GuideProvider } from './guide-state.tsx';
 import { U7_MESSAGES } from './messages.ts';
 import { useSampleNotice } from './SampleNotice.tsx';
+import { DemoStartButton } from './slots/DemoStartButton.tsx';
 import { SelfRepoBadge } from './slots/SelfRepoBadge.tsx';
 import { U7TopBar } from './TopBarControls.tsx';
 
@@ -19,7 +20,11 @@ const registration: UnitRegistration = {
   splitPanel: { component: GuidePanel, header: 'u7.panel.header' },
   provider: GuideProvider,
   useNotices: useSampleNotice,
-  slots: { 'project.header.badges': SelfRepoBadge },
+  slots: {
+    'project.header.badges': SelfRepoBadge,
+    // U12 (C26): [시연 시작] of the dashboard onboarding card.
+    'dashboard.onboarding.demo': DemoStartButton,
+  },
 };
 
 export default registration;

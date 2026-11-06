@@ -83,10 +83,11 @@ describe('dashboard', () => {
     };
     use(empty);
     renderApp('/');
-    const guide = await screen.findByTestId('dashboard-empty');
+    // U12 (BR89.1, Q2 A): the onboarding card replaces the "no records" guide (test ids only).
+    const guide = await screen.findByTestId('onboarding-card');
     expect(guide.textContent).toContain('아직 연결된 기록이 없습니다');
-    expect(screen.getByTestId('dashboard-empty-settings')).toBeTruthy();
-    expect(screen.queryByTestId('dashboard-empty-demo')).toBeNull();
+    expect(screen.getByTestId('onboarding-settings')).toBeTruthy();
+    expect(screen.queryByTestId('onboarding-demo-mode')).toBeNull();
     expect(screen.queryByTestId('dashboard-card-orgs')).toBeNull();
   });
 

@@ -9,12 +9,14 @@
 // so an old key never holds new names (and the other way round). A detail request builds only
 // its intent; the first search or totals request fills the same Map with every intent and adds
 // the newest-first point list, the search texts and the per-intent sums. A new key drops the
-// old slot whole.
+// old slot whole. U12 (C20) adds scopeRuns / scopeEvents: every intent's runs and events joined
+// once per slot for the dashboard hero numbers (nothing else changes).
 import {
   HUMAN_DECISION_LETTERS,
   UNRESOLVED_PERSON_PREFIX,
   type DecisionEvent,
   type DecisionLetter,
+  type StageRun,
   type Totals,
 } from '../../shared/contracts/index.ts';
 import { intentTotal } from '../../shared/time-rules/index.ts';
@@ -138,6 +140,8 @@ export class IndexSlot {
   private readonly intents: Map<string, TimelineIntent>;
   private readonly timelines = new Map<string, Timeline>();
   private fullIndex: FullIndex | null = null;
+  private allRuns: readonly StageRun[] | null = null;
+  private allEvents: readonly DecisionEvent[] | null = null;
   private readonly options: DecisionIndexOptions;
   /** How many timelines were built (cache tests). */
   builds = 0;
@@ -213,6 +217,39 @@ export class IndexSlot {
     if (known) return known;
     const timeline = this.timeline(intentKey);
     return timeline ? aggregateOf(timeline, this.options.now?.() ?? Date.now()) : null;
+  }
+
+  /**
+   * U12 (C20, performance-design.md section 2): every stage run of the given intents (unknown
+   * keys are skipped), in snapshot intent order. Without keys: every intent of the slot, built
+   * once and kept on the slot, so each call gives the same array. With keys: a new array that
+   * is not kept. The run objects are the timelines' own (not copied).
+   */
+  scopeRuns(intentKeys?: Iterable<string>): readonly StageRun[] {
+    if (intentKeys === undefined) {
+      this.allRuns ??= this.collect(this.intents.keys(), (t) => t.runs);
+      return this.allRuns;
+    }
+    return this.collect(intentKeys, (t) => t.runs);
+  }
+
+  /** U12 (C20): every decision event of the given intents, kept the same way as scopeRuns. */
+  scopeEvents(intentKeys?: Iterable<string>): readonly DecisionEvent[] {
+    if (intentKeys === undefined) {
+      this.allEvents ??= this.collect(this.intents.keys(), (t) => t.events);
+      return this.allEvents;
+    }
+    return this.collect(intentKeys, (t) => t.events);
+  }
+
+  private collect<T>(keys: Iterable<string>, pick: (t: Timeline) => readonly T[]): readonly T[] {
+    const out: T[] = [];
+    for (const key of keys) {
+      const timeline = this.timeline(key);
+      if (!timeline) continue;
+      for (const item of pick(timeline)) out.push(item);
+    }
+    return out;
   }
 }
 

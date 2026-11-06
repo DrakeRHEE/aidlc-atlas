@@ -1,8 +1,8 @@
 // Dashboard S1, the first screen (BR19.1-BR19.3, US2.1): summary cards (organizations,
 // projects, teams, intents, in progress, unassigned + the C13 card slots), the organization
 // list (unassigned last) and the "no records yet" guide. One request (/dashboard, NFR1.22).
+// U12 (BR89.1): the hero slot on top and the onboarding card, which also replaces that guide.
 import Box from '@cloudscape-design/components/box';
-import Button from '@cloudscape-design/components/button';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
 import Container from '@cloudscape-design/components/container';
 import Header from '@cloudscape-design/components/header';
@@ -12,13 +12,13 @@ import Table from '@cloudscape-design/components/table';
 import { useCallback } from 'react';
 import type { DashboardCounts, OrgSummary } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
-import { followHandler, navigate } from '../app-shell/router.ts';
+import { followHandler } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
-import { saveSettings } from '../u2-ingestion/api.ts';
 import { useU2State } from '../u2-ingestion/store.ts';
 import { scopeHref } from '../u1-walking-skeleton/scope.ts';
 import { fetchDashboard } from './api.ts';
+import { OnboardingCard } from './OnboardingCard.tsx';
 import { intentsHref, orgExplorerHref, ORG_ASSIGNMENTS_PATH } from './paths.ts';
 import { NumberSlot, useFilledSlots, type SlotId } from './slots.tsx';
 import { useRequest } from './use-request.ts';
@@ -141,35 +141,27 @@ function OrgTable({ orgs }: { orgs: readonly OrgSummary[] }) {
   );
 }
 
-/** BR19.3: no records at all. In real mode without sources, U2's first-run guide comes first. */
-function EmptyGuide() {
-  const t = useT();
-  const { statusMeta, refreshStatus } = useShell();
+/** U12 BR89.2 inputs the shell already holds: the data mode and the registered sources. */
+function Onboarding({ data, empty }: { data: DashboardCounts; empty: boolean }) {
+  const { statusMeta } = useShell();
   const u2 = useU2State();
-  const real = statusMeta?.dataMode === 'real';
-  if (real && u2.sources !== null && u2.sources.length === 0) return null;
   return (
-    <Box textAlign="center" padding="xxl" data-testid="dashboard-empty">
-      <SpaceBetween size="m">
-        <Box variant="h2">{t('u3.dashboard.empty')}</Box>
-        <SpaceBetween direction="horizontal" size="s">
-          <Button onClick={() => navigate('/settings')} data-testid="dashboard-empty-settings">
-            {t('u3.dashboard.empty.settings')}
-          </Button>
-          {real && (
-            <Button
-              onClick={() => void saveSettings({ dataMode: 'demo' }).then(refreshStatus)}
-              data-testid="dashboard-empty-demo"
-            >
-              {t('u3.dashboard.empty.demo')}
-            </Button>
-          )}
-        </SpaceBetween>
-      </SpaceBetween>
-    </Box>
+    <OnboardingCard
+      dataMode={statusMeta?.dataMode === 'real' ? 'real' : 'demo'}
+      sourceCount={u2.sources === null ? null : u2.sources.length}
+      intentCount={data.intentCount}
+      empty={empty}
+    />
   );
 }
 
+/**
+ * U12 BR89.1 layout: title, the hero numbers (slot dashboard.hero), the onboarding card when
+ * BR89.2 holds, then the earlier cards, recent decisions and organization table unchanged.
+ * With no records at all (BR19.3) the onboarding card replaces the earlier "no records" guide
+ * and nothing else is drawn (no hero request). The page itself waits for /dashboard only; the
+ * hero slot loads on its own (NFR1.24).
+ */
 export function DashboardPage() {
   const t = useT();
   const load = useCallback(() => fetchDashboard(), []);
@@ -184,9 +176,11 @@ export function DashboardPage() {
           {data === null ? (
             <Box data-testid="dashboard-loading">{t('u3.loading')}</Box>
           ) : empty ? (
-            <EmptyGuide />
+            <Onboarding data={data} empty />
           ) : (
             <>
+              <NumberSlot id="dashboard.hero" />
+              <Onboarding data={data} empty={false} />
               <Cards data={data} />
               <NumberSlot id="dashboard.recentDecisions" />
               <OrgTable orgs={data.orgs} />
