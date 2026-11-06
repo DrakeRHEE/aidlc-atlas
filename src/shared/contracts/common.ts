@@ -66,11 +66,19 @@ export interface ReadStatus {
   readonly settingsDataMode: DataMode;
 }
 
-/** ReadIssue reasons counted as "unreadable records" (C1 unreadableLines, BR13.1). */
+/**
+ * ReadIssue reasons counted as "unreadable records" (C1 unreadableLines, BR13.1). U9 (C15,
+ * NFR7.31) adds the trace read reasons; the snapshot's re-read never gives them, so the read
+ * status numbers stay as before.
+ */
 export const UNREADABLE_REASONS: readonly string[] = [
   'broken-line',
   'unsupported-format',
   'unreadable-file',
+  'too-large',
+  'invalid-json',
+  'matrix-row-shape',
+  'too-many-files',
 ];
 
 export interface Health {

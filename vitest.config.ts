@@ -7,7 +7,9 @@ import react from '@vitejs/plugin-react';
 // server and web projects and makes each path target's owner a list, BR83.3; U11 adds
 // tests/u11-intent-detail/ the same way with three path targets, NFR9.11; U12 adds
 // tests/u12-dashboard-hero/ - its plain .ts screen-side tests run in the server project - with
-// three path targets, NFR9.21, NFR9.22). The line-coverage
+// three path targets, NFR9.21, NFR9.22; U9 adds tests/u9-traceability/ - its plain .ts
+// screen-side tests run in the server project, its memory tests in the memory project - with
+// three path targets, NFR9.31, NFR9.32). The line-coverage
 // floor (80%) is the project-wide target from team.md Testing Posture and is never lowered
 // to pass a step.
 //   server - U1-U6 server tests (Git and memory tests run in their own projects), plus the
@@ -55,6 +57,11 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   ['src/server/u8-reports-analytics/value-metrics/**', ['u12-dashboard-hero']],
   ['src/web/u8-reports-analytics/hero-format.ts', ['u12-dashboard-hero']],
   ['src/web/u3-hierarchy-people/onboarding.ts', ['u12-dashboard-hero']],
+  // U9 path targets (NFR9.32, logical-components.md section 3): the trace record reading, the
+  // pure chain calculation and the tree keyboard model. Owned by U9 only.
+  ['src/server/record-reader/trace.ts', ['u9-traceability']],
+  ['src/server/u9-traceability/chain/**', ['u9-traceability']],
+  ['src/web/u9-traceability/tree-model.ts', ['u9-traceability']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -106,6 +113,8 @@ export default defineConfig({
             'tests/u11-intent-detail/server/**/*.test.ts',
             'tests/u12-dashboard-hero/server/**/*.test.ts',
             'tests/u12-dashboard-hero/web/**/*.test.ts',
+            'tests/u9-traceability/server/**/*.test.ts',
+            'tests/u9-traceability/web/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -114,6 +123,7 @@ export default defineConfig({
             'tests/u4-decisions-time/server/memory/**',
             'tests/u5-cost/server/memory/**',
             'tests/u6-governance/server/memory/**',
+            'tests/u9-traceability/server/memory/**',
           ],
           env: SERVER_ENV,
         },
@@ -138,6 +148,7 @@ export default defineConfig({
             'tests/u4-decisions-time/server/memory/**/*.test.ts',
             'tests/u5-cost/server/memory/**/*.test.ts',
             'tests/u6-governance/server/memory/**/*.test.ts',
+            'tests/u9-traceability/server/memory/**/*.test.ts',
           ],
           pool: 'forks',
           execArgv: ['--expose-gc'],
@@ -163,6 +174,7 @@ export default defineConfig({
             'tests/u10-visual-kit/web/**/*.test.tsx',
             'tests/u11-intent-detail/web/**/*.test.tsx',
             'tests/u12-dashboard-hero/web/**/*.test.tsx',
+            'tests/u9-traceability/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

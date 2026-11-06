@@ -29,7 +29,8 @@ describe('app shell', () => {
     // and moves the U1 explorer to /explore (the dashboard is the first screen); U4 adds the
     // intent detail and the decision search; U5 adds the cost screen; U6 the plugin and
     // document screens; U7 the demo guide (top bar, split panel, provider; no route); U8 the
-    // report screen.
+    // report screen; U9 the trace tab, the summary line and the trace list (value only: one more
+    // registration file, same check).
     expect(units.map((u) => u.unit)).toEqual([
       'u1-walking-skeleton',
       'u2-ingestion',
@@ -39,6 +40,7 @@ describe('app shell', () => {
       'u6-governance',
       'u7-demo',
       'u8-reports-analytics',
+      'u9-traceability',
     ]);
     expect(units[0]?.routes.map((r) => r.path)).toEqual(['/explore']);
     expect(Object.keys(units[0]!.messages.en).sort()).toEqual(

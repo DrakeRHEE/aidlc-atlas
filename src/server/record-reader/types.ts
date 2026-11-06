@@ -57,7 +57,12 @@ export type ReadIssueReason =
   | 'invalid-marker'
   | 'unsafe-path'
   | 'duplicate-project'
-  | 'duplicate-intent';
+  | 'duplicate-intent'
+  // U9 (C18): reasons of the per-intent trace read (readIntentTrace).
+  | 'too-large'
+  | 'invalid-json'
+  | 'matrix-row-shape'
+  | 'too-many-files';
 
 export interface ReadIssue {
   readonly sourceId: string;

@@ -1,0 +1,42 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-export-api",
+  "upstream_ids": [
+    "AC1.1.1",
+    "AC1.2.1",
+    "AC1.4.1",
+    "AC2.1.1",
+    "AC2.2.1",
+    "AC3.1.1",
+    "BR1.1",
+    "BR1.2",
+    "BR1.3",
+    "BR1.4",
+    "BR2.1"
+  ],
+  "coverage": [
+    {
+      "id": "AC1.1.1",
+      "status": "OK",
+      "target": "src/server/export/csv-writer.ts, tests/export/csv-writer.test.ts"
+    },
+    {
+      "id": "AC1.2.1",
+      "status": "OK",
+      "target": "src/server/export/date-range.ts, tests/export/date-range.test.ts"
+    },
+    { "id": "AC1.4.1", "status": "OK", "target": "src/server/export/columns.ts" },
+    { "id": "AC2.1.1", "status": "OK", "target": "src/web/export/ExportButton.tsx" },
+    { "id": "AC2.2.1", "status": "Deferred", "target": "다음 Bolt" },
+    {
+      "id": "AC3.1.1",
+      "status": "OK",
+      "target": "src/web/settings/ExportSettings.tsx, docs/export-settings.md"
+    },
+    { "id": "BR1.1", "status": "OK", "target": "src/server/export/csv-writer.ts" },
+    { "id": "BR1.2", "status": "OK", "target": "src/server/export/escape.ts" },
+    { "id": "BR1.3", "status": "OK", "target": "src/server/export/date-range.ts" },
+    { "id": "BR1.4", "status": "OK", "target": "src/server/export/columns.ts" },
+    { "id": "BR2.1", "status": "OK", "target": "src/web/export/ExportButton.tsx" }
+  ]
+}

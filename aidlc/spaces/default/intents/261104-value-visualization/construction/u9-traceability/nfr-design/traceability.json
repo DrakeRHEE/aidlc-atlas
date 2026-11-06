@@ -1,0 +1,248 @@
+{
+  "stage": "nfr-design",
+  "unit": "u9-traceability",
+  "upstream_ids": [
+    "NFR1.31",
+    "NFR1.32",
+    "NFR1.33",
+    "NFR1.34",
+    "NFR1.35",
+    "NFR1.36",
+    "NFR1.37",
+    "NFR10.31",
+    "NFR10.3",
+    "NFR2.31",
+    "NFR2.32",
+    "NFR2.33",
+    "NFR2.34",
+    "NFR2.35",
+    "NFR2.36",
+    "NFR4.31",
+    "NFR5.31",
+    "NFR11.31",
+    "NFR1.38",
+    "NFR1.39",
+    "NFR1.40",
+    "NFR6.31",
+    "NFR6.32",
+    "NFR6.33",
+    "NFR6.34",
+    "NFR6.35",
+    "NFR7.31",
+    "NFR7.32",
+    "NFR2.37",
+    "NFR6.36",
+    "NFR6.37",
+    "NFR6.38",
+    "NFR3.31",
+    "NFR3.32",
+    "NFR8.31",
+    "NFR9.31",
+    "NFR9.32",
+    "NFR10.32",
+    "NFR10.33",
+    "NFR11.32"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.31",
+      "status": "OK",
+      "target": "performance-design 1·2·6절: 추적 전용 제한 도구, 색인 사슬, C15 첫 요청 시험"
+    },
+    {
+      "id": "NFR1.32",
+      "status": "OK",
+      "target": "performance-design 5·6절: 첫째 층은 받은 children, 둘째 층 C16 캐시"
+    },
+    {
+      "id": "NFR1.33",
+      "status": "OK",
+      "target": "performance-design 4절: 첫 요청 때 만들기·동시 8·양보, 어림과 바꿈 조건"
+    },
+    {
+      "id": "NFR1.34",
+      "status": "OK",
+      "target": "performance-design 4절: setImmediate 양보, 시작 때 안 읽음"
+    },
+    {
+      "id": "NFR1.35",
+      "status": "OK",
+      "target": "performance-design 3절: 목록은 요약만, LRU 50,000줄, 6절 메모리 시험"
+    },
+    {
+      "id": "NFR1.36",
+      "status": "OK",
+      "target": "performance-design 5절: 구조 제한, 응답 바이트 시험"
+    },
+    {
+      "id": "NFR1.37",
+      "status": "OK",
+      "target": "performance-design 2절: 한 번 만든 색인으로 고리 찾기"
+    },
+    {
+      "id": "NFR10.31",
+      "status": "OK",
+      "target": "performance-design 5절: register는 껍데기, 지연 묶음"
+    },
+    {
+      "id": "NFR10.3",
+      "status": "OK",
+      "target": "performance-design 5절: U9 몫 측정·증가분 목표 2KB"
+    },
+    {
+      "id": "NFR2.31",
+      "status": "OK",
+      "target": "security-design 1절: createSafeFs, 이름 거르기"
+    },
+    {
+      "id": "NFR2.32",
+      "status": "OK",
+      "target": "security-design 1절: 한도 상수 넷, ReadHandle로 한도까지만"
+    },
+    {
+      "id": "NFR2.33",
+      "status": "OK",
+      "target": "security-design 2절: 스키마 + 경로 안 재확인, byPath 조회만"
+    },
+    {
+      "id": "NFR2.34",
+      "status": "OK",
+      "target": "security-design 4절: React 글자, 문구 키 표"
+    },
+    {
+      "id": "NFR2.35",
+      "status": "OK",
+      "target": "security-design 3절: 상대 경로, no-store, 수만 로그"
+    },
+    {
+      "id": "NFR2.36",
+      "status": "OK",
+      "target": "security-design 4절: CSP 그대로"
+    },
+    {
+      "id": "NFR4.31",
+      "status": "OK",
+      "target": "security-design 6절: 저장소 검사 시험"
+    },
+    {
+      "id": "NFR5.31",
+      "status": "OK",
+      "target": "security-design 5절: 쓰기 fs 금지 블록"
+    },
+    {
+      "id": "NFR11.31",
+      "status": "OK",
+      "target": "security-design 5절: ESLint 블록·lint-boundaries (가)~(라)"
+    },
+    {
+      "id": "NFR1.38",
+      "status": "OK",
+      "target": "scalability-design: 선형 계산, 막지 않음"
+    },
+    {
+      "id": "NFR1.39",
+      "status": "OK",
+      "target": "scalability-design: 읽는 중 Map, 출처당 제한 도구"
+    },
+    {
+      "id": "NFR1.40",
+      "status": "OK",
+      "target": "scalability-design: LRU·스냅샷당 요약"
+    },
+    {
+      "id": "NFR6.31",
+      "status": "OK",
+      "target": "reliability-design 1절: 파일마다 try/catch"
+    },
+    {
+      "id": "NFR6.32",
+      "status": "OK",
+      "target": "reliability-design 2절: 인텐트 AbortController + 스냅샷 signal, 제한 도구 finally"
+    },
+    {
+      "id": "NFR6.33",
+      "status": "OK",
+      "target": "reliability-design 3절: 한 스냅샷 읽기 5번·409, 버린 결과 캐시 안 넣음"
+    },
+    {
+      "id": "NFR6.34",
+      "status": "OK",
+      "target": "reliability-design 4절: 자리별 오류"
+    },
+    {
+      "id": "NFR6.35",
+      "status": "OK",
+      "target": "reliability-design 4절: expandedPaths 다시 펼치기"
+    },
+    {
+      "id": "NFR7.31",
+      "status": "OK",
+      "target": "reliability-design 5절: 이유 값 더하기, UNREADABLE_REASONS"
+    },
+    {
+      "id": "NFR7.32",
+      "status": "OK",
+      "target": "reliability-design 5절: 상태·감사 그대로"
+    },
+    {
+      "id": "NFR2.37",
+      "status": "OK",
+      "target": "observability-design: http-boundary 그대로"
+    },
+    {
+      "id": "NFR6.36",
+      "status": "OK",
+      "target": "observability-design: trace-built·trace-slow·trace-list-*"
+    },
+    {
+      "id": "NFR6.37",
+      "status": "OK",
+      "target": "observability-design: trace-retry-exhausted info"
+    },
+    {
+      "id": "NFR6.38",
+      "status": "OK",
+      "target": "observability-design: verify 시험, CI 두 배"
+    },
+    {
+      "id": "NFR3.31",
+      "status": "OK",
+      "target": "logical-components 5절: 트리 ARIA·roving·axe 상태 목록"
+    },
+    {
+      "id": "NFR3.32",
+      "status": "OK",
+      "target": "logical-components 5절: 기호·글자"
+    },
+    {
+      "id": "NFR8.31",
+      "status": "OK",
+      "target": "logical-components 5절: ko·en"
+    },
+    {
+      "id": "NFR9.31",
+      "status": "OK",
+      "target": "logical-components 3절: include·메모리 프로젝트"
+    },
+    {
+      "id": "NFR9.32",
+      "status": "OK",
+      "target": "logical-components 3절: PATH_TARGETS 셋"
+    },
+    {
+      "id": "NFR10.32",
+      "status": "OK",
+      "target": "logical-components 4절: 새 의존 0"
+    },
+    {
+      "id": "NFR10.33",
+      "status": "OK",
+      "target": "performance-design 5절: 지연 묶음"
+    },
+    {
+      "id": "NFR11.32",
+      "status": "OK",
+      "target": "logical-components 1·2절: 코드 위치·연결"
+    }
+  ]
+}

@@ -41,6 +41,10 @@
 //             other unit screen or fetch (NFR2.2, NFR11.1); the web rules still apply.
 //   NFR11.11 - (U11) src/web/u4-decisions-time/ (the intent detail) imports no U5, U6 or U9
 //             screen file: cost, versions, documents and trace come through number slots.
+//   NFR11.31 - (U9) src/server/u9-traceability/ reads records only through the record reader's
+//             index.ts and U3 through directory.ts, imports no U4-U8 server file, no process,
+//             write-capable fs or network module; its chain/ reads neither the clock nor the
+//             file system. src/web/u9-traceability/ imports no other unit screen file.
 // Flat config replaces (does not merge) a rule set by an earlier block for the same file,
 // so each server block below repeats the full restriction list it needs.
 import tseslint from 'typescript-eslint';
@@ -389,6 +393,49 @@ const u8ClockSelectors = clockSelectorsWith(
     'now (NFR6.64).',
 );
 
+// U9 (nfr-design/security-design.md section 5, NFR5.31, NFR11.31): the trace server reads the
+// records only through src/server/record-reader/index.ts (readIntentTrace, createSafeFs), the
+// hierarchy only through U3's directory.ts, and no U4-U8 server file; no process, no file
+// writes and no network. Its chain/ is a pure calculation: no clock and no file system.
+const u9ReadOnlyMessage =
+  'U9 reads records only through the record reader: no process, no file writes and no network ' +
+  '(NFR5.31).';
+const u9OtherUnits = {
+  group: [
+    '**/u4-decisions-time',
+    '**/u4-decisions-time/**',
+    '**/u5-cost',
+    '**/u5-cost/**',
+    '**/u6-governance',
+    '**/u6-governance/**',
+    '**/u7-demo',
+    '**/u7-demo/**',
+    '**/u8-reports-analytics',
+    '**/u8-reports-analytics/**',
+  ],
+  message: 'The U9 server imports no U4-U8 server file (NFR11.31).',
+};
+const u9Globals = ['fetch', 'XMLHttpRequest', 'WebSocket'].map((name) => ({
+  name,
+  message: u9ReadOnlyMessage,
+}));
+const u9Syntax = [
+  ...dynamicLoadSelectors(PROCESS_MODULES, processMessage),
+  ...dynamicLoadSelectors([...FS_MODULES, ...NET_MODULES], u9ReadOnlyMessage),
+  ...runtimeRegExpSelectors,
+];
+const u9ChainMessage =
+  'The U9 chain is a pure calculation: no clock and no file system; ' +
+  'src/server/u9-traceability/index.ts reads and passes the records (NFR11.31).';
+// U9 screens (security-design.md section 5, NFR11.31): no other unit's screen file; the trace
+// tab and summary line reach the intent detail through number slots (C26).
+const u9ScreenBoundary = {
+  group: ['**/u[0-9]*-*', '**/u[0-9]*-*/**', '!**/u9-traceability', '!**/u9-traceability/**'],
+  message:
+    'The U9 screens import no other unit screen file: they fill number slots and use the app ' +
+    'shell, VisualKit and the api client only (NFR11.31).',
+};
+
 export default tseslint.config(
   {
     ignores: [
@@ -675,6 +722,58 @@ export default tseslint.config(
     rules: { 'no-restricted-syntax': ['error', ...u8Syntax, ...u8ClockSelectors] },
   },
   {
+    // U9 server (NFR5.31, NFR11.31): the generic restrictions again (flat config replaces the
+    // list), plus the record reader through index.ts only, U3 through directory.ts only, no
+    // U4-U8 server file, no network module, no fetch / XMLHttpRequest / WebSocket, no dynamic
+    // fs or network load and no RegExp built at run time.
+    files: ['src/server/u9-traceability/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            ...serverPaths(),
+            ...fsWriteRestrictions(),
+            ...asPaths(NET_MODULES, u9ReadOnlyMessage),
+          ],
+          patterns: [
+            recordReaderInternals,
+            movedOrgDirectory,
+            u3Internals,
+            timeRulesInternals,
+            u9OtherUnits,
+          ],
+        },
+      ],
+      'no-restricted-globals': ['error', ...u9Globals],
+      'no-restricted-syntax': ['error', ...u9Syntax],
+    },
+  },
+  {
+    // U9 chain (NFR11.31): the same list plus no file system module at all and no clock.
+    files: ['src/server/u9-traceability/chain/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            ...serverPaths(),
+            ...asPaths(FS_MODULES, u9ChainMessage),
+            ...asPaths(NET_MODULES, u9ReadOnlyMessage),
+          ],
+          patterns: [
+            recordReaderInternals,
+            movedOrgDirectory,
+            u3Internals,
+            timeRulesInternals,
+            u9OtherUnits,
+          ],
+        },
+      ],
+      'no-restricted-syntax': ['error', ...u9Syntax, ...clockSelectorsWith(u9ChainMessage)],
+    },
+  },
+  {
     // U4 time rules (C12): pure functions; the caller passes `now` (NFR6.33).
     files: ['src/shared/time-rules/**/*.ts'],
     rules: { 'no-restricted-syntax': ['error', ...clockSelectors] },
@@ -798,6 +897,19 @@ export default tseslint.config(
         {
           paths: WEB_RESTRICTED_PATHS,
           patterns: [...WEB_RESTRICTED_PATTERNS, u4ScreenBoundary],
+        },
+      ],
+    },
+  },
+  {
+    // U9 screens (NFR11.31): every web rule above again, plus no other unit screen file.
+    files: ['src/web/u9-traceability/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: WEB_RESTRICTED_PATHS,
+          patterns: [...WEB_RESTRICTED_PATTERNS, u9ScreenBoundary],
         },
       ],
     },

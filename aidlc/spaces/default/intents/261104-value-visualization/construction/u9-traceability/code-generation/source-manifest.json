@@ -1,0 +1,33 @@
+{
+  "stage": "code-generation",
+  "unit": "u9-traceability",
+  "version": 1,
+  "writes": [
+    { "path": "eslint.config.js" },
+    { "path": "vite.config.ts" },
+    { "path": "vitest.config.ts" },
+    { "path": "src/server/main.ts" },
+    { "path": "src/server/record-reader/index.ts" },
+    { "path": "src/server/record-reader/types.ts" },
+    { "path": "src/server/record-reader/trace.ts" },
+    { "path": "src/server/record-reader/trace-limit.ts" },
+    { "path": "src/server/u9-traceability/" },
+    { "path": "src/shared/contracts/common.ts" },
+    { "path": "src/shared/contracts/index.ts" },
+    { "path": "src/shared/contracts/trace.ts" },
+    { "path": "src/web/u9-traceability/" },
+    { "path": "demo/workspaces/orders/aidlc/spaces/default/intents/260902-order-history-export/inception/" },
+    { "path": "demo/workspaces/orders/aidlc/spaces/default/intents/260902-order-history-export/construction/" },
+    { "path": "demo/workspaces/insights/aidlc/spaces/default/intents/260810-usage-metrics-pipeline/inception/" },
+    { "path": "demo/workspaces/insights/aidlc/spaces/default/intents/260810-usage-metrics-pipeline/construction/" },
+    { "path": "demo/workspaces/orders/aidlc/spaces/payments/intents/261020-refund-automation/inception/" },
+    { "path": "demo/workspaces/orders/aidlc/spaces/payments/intents/261020-refund-automation/construction/" },
+    { "path": "tests/e2e/u11-intent-detail/detail-tabs.spec.ts" },
+    { "path": "tests/e2e/u9-traceability/" },
+    { "path": "tests/u1-walking-skeleton/web/app-shell.test.tsx" },
+    { "path": "tests/u10-visual-kit/server/vitest-config.test.ts" },
+    { "path": "tests/u11-intent-detail/web/detail-tabs.test.tsx" },
+    { "path": "tests/u11-intent-detail/web/summary-tab.test.tsx" },
+    { "path": "tests/u9-traceability/" }
+  ]
+}

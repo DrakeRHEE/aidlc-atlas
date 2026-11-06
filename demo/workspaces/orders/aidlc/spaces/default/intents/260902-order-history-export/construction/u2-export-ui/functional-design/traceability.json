@@ -1,0 +1,6 @@
+{
+  "stage": "functional-design",
+  "unit": "u2-export-ui",
+  "upstream_ids": ["AC2.1.2"],
+  "coverage": [{ "id": "AC2.1.2", "status": "OK", "target": "BR2.2" }]
+}

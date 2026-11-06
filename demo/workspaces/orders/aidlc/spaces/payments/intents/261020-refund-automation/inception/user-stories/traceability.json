@@ -1,0 +1,9 @@
+{
+  "stage": "user-stories",
+  "upstream_ids": ["FR1.1", "FR1.2", "FR2.1"],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "US1.1" },
+    { "id": "FR1.2", "status": "OK", "target": "US1.2" },
+    { "id": "FR2.1", "status": "OK", "target": "US2.1" }
+  ]
+}

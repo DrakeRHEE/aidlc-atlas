@@ -122,7 +122,9 @@ describe('summary tab (BR84.5)', () => {
         'intent.detail.traceSummary': ({ context }) => <span>trace:{context.intentKey}</span>,
       },
     };
-    renderPart(<SummaryTab />, detailOf(t), { registrations: [...loadRegistrations(), probe] });
+    // U9 fills this slot now; the test app leaves U9 out so the probe is the slot's filler.
+    const withoutU9 = loadRegistrations().filter((r) => r.unit !== 'u9-traceability');
+    renderPart(<SummaryTab />, detailOf(t), { registrations: [...withoutU9, probe] });
     expect(text('slot-intent.detail.traceSummary')).toBe(`trace:${t.intentKey}`);
     await waitFor(() => expect(screen.getByTestId('slot-intent.detail.version')).toBeTruthy());
   });

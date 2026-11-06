@@ -3,7 +3,7 @@
 // scenario (tabs, unit rows, Gantt bars, graph buttons, a cluster, a point detail, the minimap;
 // NFR3.12), axe with every impact counted over the state list in light and dark with no CSP
 // violation (NFR3.11, NFR2.13), the decision search opening the decisions tab at its feed row
-// (AC2.11.3, BR84.1) and the trace fallback. The unit rows and the empty intent come from a
+// (AC2.11.3, BR84.1) and the trace tab address (U9 fills it). The unit rows and the empty intent come from a
 // small temporary workspace read in real mode (made-up records; nothing committed); every test
 // ends back in sample mode with no sources.
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -297,12 +297,23 @@ test('opens a decision search hit on the decisions tab at its feed row (AC2.11.3
   ).toBeVisible();
 });
 
-test('opens the summary for ?tab=trace while no unit fills the trace slot, and for an unknown tab', async ({
+// U9 fills the trace slot now (values only: the fifth tab exists and ?tab=trace opens it; the
+// unknown tab still opens the summary).
+test('opens the trace tab for ?tab=trace now that U9 fills the trace slot, and the summary for an unknown tab', async ({
   page,
 }) => {
-  for (const query of ['?tab=trace', '?tab=nope']) {
+  for (const [query, selected] of [
+    ['?tab=trace', '추적'],
+    ['?tab=nope', '요약'],
+  ] as const) {
     await page.goto(detailUrl(DEMO_INTENT, query));
-    await expect(page.getByRole('tab')).toHaveText(['요약', '타임라인', '의사결정', '산출물']);
-    await expect(page.getByRole('tab', { name: '요약', selected: true })).toBeVisible();
+    await expect(page.getByRole('tab')).toHaveText([
+      '요약',
+      '타임라인',
+      '의사결정',
+      '산출물',
+      '추적',
+    ]);
+    await expect(page.getByRole('tab', { name: selected, selected: true })).toBeVisible();
   }
 });

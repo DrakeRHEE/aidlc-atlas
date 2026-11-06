@@ -33,6 +33,7 @@ import { createU6 } from './u6-governance/register.ts';
 import { loadReportPeriod } from './u7-demo/index.ts';
 import { createU7 } from './u7-demo/register.ts';
 import { createU8 } from './u8-reports-analytics/register.ts';
+import { createU9 } from './u9-traceability/register.ts';
 
 export interface StartOptions {
   readonly env: NodeJS.ProcessEnv;
@@ -142,6 +143,14 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
     env: options.env,
     appRoot,
   });
+  // U9 (infrastructure-specification "연결"): trace records are read on first need only; the
+  // snapshot watch starts after listen and stops before the app closes.
+  const u9 = createU9({
+    store: manager,
+    directory: u3.directory,
+    logger,
+    ...(options.readOptions?.fsFor ? { fsFor: options.readOptions.fsFor } : {}),
+  });
   const app = await createApp({
     port: config.port,
     logger,
@@ -169,12 +178,14 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
         timeZone: u5.ledger.timeZone,
         logger,
       }).routes,
+      u9.routes,
     ],
   });
   try {
     await app.listen({ host: BIND_HOST, port: config.port });
   } catch (err) {
     manager.close();
+    await u9.close();
     const code = (err as { code?: unknown }).code;
     if (code === 'EADDRINUSE') logger.error(portInUseMessage(config.port));
     else
@@ -187,6 +198,7 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
   }
   const url = `http://${BIND_HOST}:${config.port}`;
   logger.info(`AIDLC Atlas: ${url}`);
+  u9.start();
   // BR11.1: Git hosting sources are synced only after binding, so a silent host never
   // delays start-up (NFR6.10).
   const s = settings.getSettings();
@@ -207,6 +219,7 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
       close: async () => {
         manager.close();
         await manager.idle();
+        await u9.close();
         await app.close();
       },
     },

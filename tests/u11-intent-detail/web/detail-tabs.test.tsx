@@ -3,10 +3,12 @@
 // decisions tab, choosing a stage or opening an output keeps the tab, the trace tab is absent
 // while no unit fills its slot, the four C5 requests go once whatever the tabs, a slot shows
 // the same value after tab changes, and an unknown or <script> tab value opens the summary.
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StageOutputFile } from '../../../src/shared/contracts/index.ts';
 import { apiGet, apiSend } from '../../../src/web/api/client.ts';
+import { App } from '../../../src/web/app-shell/App.tsx';
+import { loadRegistrations } from '../../../src/web/app-shell/registry.ts';
 import { renderApp } from '../../u1-walking-skeleton/web/helpers/render.tsx';
 import { makeFake } from '../../u3-hierarchy-people/web/helpers.ts';
 import { row } from '../../u4-decisions-time/fixtures/timeline-builder.ts';
@@ -136,7 +138,10 @@ describe('intent detail tabs (BR84.1)', () => {
   });
 
   it('draws four tabs while no unit fills the trace slot, and ?tab=trace opens the summary', async () => {
-    await open('?tab=trace');
+    // U9 fills the trace slot now: the test app leaves U9's registration out (same condition).
+    window.history.pushState(null, '', detailUrl('?tab=trace'));
+    render(<App registrations={loadRegistrations().filter((r) => r.unit !== 'u9-traceability')} />);
+    await screen.findByTestId('u4-tabs');
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       '요약',
       '타임라인',

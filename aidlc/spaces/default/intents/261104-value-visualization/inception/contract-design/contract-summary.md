@@ -69,6 +69,7 @@ components:
       required: [intentKey, hasTrace, gauges, readIssueCount, readIssues, readIssuesTruncated, unknownValueCount, roots]
       properties:
         intentKey: { type: string }
+        brokenCount: { type: integer, minimum: 0, description: 'U9 코드 생성에서 더함(선택 필드): 서로 다른 끊긴 기록 고리 수(BR91.6) — 탭 배지·요약 줄용' }
         hasTrace: { type: boolean }
         gauges:
           type: object
@@ -289,6 +290,7 @@ IntentTraceRecords:
   matrix:
     relativePath: string | null
     rows: [{ lineNumber, targetId, source, expected, actual, evidence, owningStage, verdict }]
+  unitFolders: string[]             # U9 기능 설계에서 더함: construction/ 아래 단위 폴더 이름(단계 이름 폴더 제외, 단위 단계 폴더가 하나 이상 있는 것, 이름순) — U{n} 짧은 이름 대응용
   issues: ReadIssue[]               # 기존 모양 { sourceId, filePath(워크스페이스 기준), line, reason }
   reason_values: 'C15 TraceReadReason과 같은 목록(기존 ReadIssueReason에 too-large·invalid-json·matrix-row-shape·too-many-files를 더함)'
 ```

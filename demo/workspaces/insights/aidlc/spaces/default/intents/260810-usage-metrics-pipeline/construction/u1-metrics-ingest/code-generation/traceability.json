@@ -1,0 +1,28 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-metrics-ingest",
+  "upstream_ids": [
+    "AC1.1.1",
+    "AC1.2.1",
+    "AC1.2.2",
+    "AC2.1.1",
+    "AC2.2.1",
+    "BR1.1",
+    "BR1.2",
+    "BR1.3",
+    "BR2.1",
+    "BR2.2"
+  ],
+  "coverage": [
+    { "id": "AC1.1.1", "status": "OK", "target": "src/ingest/reader.ts, tests/ingest/reader.test.ts" },
+    { "id": "AC1.2.1", "status": "OK", "target": "src/ingest/dedupe.ts" },
+    { "id": "AC1.2.2", "status": "OK", "target": "tests/ingest/dedupe.test.ts" },
+    { "id": "AC2.1.1", "status": "OK", "target": "src/rollup/daily.ts" },
+    { "id": "AC2.2.1", "status": "OK", "target": "src/rollup/weekly.ts, tests/rollup/weekly.test.ts" },
+    { "id": "BR1.1", "status": "OK", "target": "src/ingest/reader.ts" },
+    { "id": "BR1.2", "status": "OK", "target": "src/ingest/dedupe.ts" },
+    { "id": "BR1.3", "status": "OK", "target": "src/ingest/dedupe.ts" },
+    { "id": "BR2.1", "status": "OK", "target": "src/rollup/daily.ts" },
+    { "id": "BR2.2", "status": "OK", "target": "src/rollup/weekly.ts" }
+  ]
+}

@@ -70,6 +70,32 @@ export {
   MAX_REPOS_FILE_BYTES,
   MAX_REPOS_ENTRIES,
 } from './repos-json.ts';
+// U9 (C18): one intent's trace records, read on first need (ADR-004), with their own limiter.
+export type { RootedFs } from './safe-fs.ts';
+export {
+  readIntentTrace,
+  statIntentTrace,
+  MAX_TRACE_FILE_BYTES,
+  MAX_SUMMARY_BYTES,
+  MAX_TRACE_FILES,
+  MAX_INTENT_TRACE_BYTES,
+  TRACE_TIMEOUT_MS,
+  type IntentTraceRecords,
+  type TraceCoverageLine,
+  type TraceFileStat,
+  type TraceIdEntry,
+  type TraceReadOptions,
+  type TraceRecordFile,
+  type TraceTarget,
+  type VerificationMatrixRow,
+} from './trace.ts';
+export {
+  createTraceLimiter,
+  isAbortError,
+  traceAbortError,
+  TRACE_READS_PER_SOURCE,
+  type TraceLimiter,
+} from './trace-limit.ts';
 
 export interface ReadOptions {
   /** Per-source time limit in milliseconds (default 10 000, NFR6.8). */

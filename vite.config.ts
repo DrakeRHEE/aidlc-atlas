@@ -88,6 +88,17 @@ export default defineConfig({
                 return pkg !== null && REPORT_EXPORT_PACKAGES.has(pkg);
               },
             },
+            {
+              // U9 (NFR10.31, NFR10.33): every module the first screen already loads (Rolldown's
+              // '$initial' tag) stays with the entry. Without this, the shared modules of the
+              // first lazy screens that use Cloudscape parts (button, space-between) became
+              // separate common chunks with their own CSS, and the entry load grew from 3 to
+              // 10 files (+12.5 KB gzip). Lowest priority, so markdown and report-export
+              // above still take their packages first; the U9 screens stay lazy chunks.
+              name: 'initial',
+              tags: ['$initial'],
+              priority: -1,
+            },
           ],
         },
       },
