@@ -229,8 +229,8 @@
     },
     {
       "id": "AC1.5.3",
-      "status": "Deferred",
-      "target": "intent closure after Build and Test (BR94.2: mark deferred-backlog item done)"
+      "status": "OK",
+      "target": "aidlc/spaces/default/knowledge/aidlc-shared/deferred-backlog.md"
     },
     {
       "id": "AC5.1.1",

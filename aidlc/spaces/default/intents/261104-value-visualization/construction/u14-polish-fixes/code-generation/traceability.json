@@ -76,7 +76,7 @@
     { "id": "NFR1.53", "status": "OK", "target": "src/web/app-shell/now.tsx" },
     { "id": "NFR1.54", "status": "OK", "target": "src/web/app-shell/visual/visual-kit.css" },
     { "id": "NFR1.55", "status": "OK", "target": "tests/e2e/u14-polish-fixes/polish.spec.ts" },
-    { "id": "NFR10.51", "status": "OK", "target": "code-summary.md 진입 묶음 절" },
+    { "id": "NFR10.51", "status": "OK", "target": "scripts/check-bundle.mjs" },
     { "id": "NFR10.52", "status": "OK", "target": "package.json" },
     { "id": "NFR2.51", "status": "OK", "target": "src/server/u3-hierarchy-people/routes.ts" },
     { "id": "NFR2.52", "status": "OK", "target": "src/shared/contracts/progress.ts" },

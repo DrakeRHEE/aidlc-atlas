@@ -25,29 +25,20 @@ import react from '@vitejs/plugin-react';
 const SERVER_ENV = { ATLAS_DEMO_SELF: 'off' };
 
 // Per-path line coverage targets and the units that own each one. U10 (BR83.3): the owner is
-// a list, because the later units of the value-visualization intent extend the same paths
-// (U10-U13 add time rules, U12-U13 extend the cost ledger and the report numbers).
+// a list, because a later unit can extend a path and its own tests then cover all of it (U10
+// with the time rules). An owner is a unit whose own tests cover the whole path: a unit that
+// only touches part of a shared path (U11-U13 on the time rules, the ledger and the report
+// numbers) is not an owner there - those paths stay at 95% in every full run and in their
+// owning unit's run (Build and Test, 2026-11-07).
 export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonly string[]]> = [
   // U4 path target (NFR9.10, ADR-002): the shared time rules.
-  [
-    'src/shared/time-rules/**',
-    [
-      'u4-decisions-time',
-      'u10-visual-kit',
-      'u11-intent-detail',
-      'u12-dashboard-hero',
-      'u13-cost-report-charts',
-    ],
-  ],
+  ['src/shared/time-rules/**', ['u4-decisions-time', 'u10-visual-kit']],
   // U5 path target (NFR9.12): the cost ledger (money arithmetic).
-  ['src/server/u5-cost/ledger/**', ['u5-cost', 'u12-dashboard-hero', 'u13-cost-report-charts']],
+  ['src/server/u5-cost/ledger/**', ['u5-cost']],
   // U6 path target (NFR9.13): the plugin status, version and document rules.
   ['src/server/u6-governance/rules/**', ['u6-governance']],
   // U8 path targets (NFR9.15): the report numbers and the export file formats.
-  [
-    'src/server/u8-reports-analytics/calc/**',
-    ['u8-reports-analytics', 'u12-dashboard-hero', 'u13-cost-report-charts'],
-  ],
+  ['src/server/u8-reports-analytics/calc/**', ['u8-reports-analytics']],
   ['src/web/u8-reports-analytics/export/{csv,markdown,escape,pages}.ts', ['u8-reports-analytics']],
   // U11 path targets (NFR9.11, logical-components.md section 2): the pure calculations of the
   // intent detail behind the performance targets - graph clustering, the graph viewport and the
@@ -57,11 +48,12 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   ['src/web/u4-decisions-time/timeline/gantt-rows.ts', ['u11-intent-detail']],
   // U12 path targets (NFR9.22, logical-components.md section 2): the hero numbers on the
   // server, their display texts and the onboarding card rule. Owned by U12 only.
-  // U13 (NFR9.42) extends value-metrics/ with the report trend and the activity heatmap.
-  [
-    'src/server/u8-reports-analytics/value-metrics/**',
-    ['u12-dashboard-hero', 'u13-cost-report-charts'],
-  ],
+  // U13 (NFR9.42) extends value-metrics/ with the report trend and the activity heatmap. The
+  // folder as a whole (its shared index.ts) is covered only by U12 and U13 together, so it is
+  // checked in full runs; each unit's run checks the files its own tests cover.
+  ['src/server/u8-reports-analytics/value-metrics/**', []],
+  ['src/server/u8-reports-analytics/value-metrics/{metrics,weeks}.ts', ['u12-dashboard-hero']],
+  ['src/server/u8-reports-analytics/value-metrics/{trend,activity}.ts', ['u13-cost-report-charts']],
   ['src/web/u8-reports-analytics/hero-format.ts', ['u12-dashboard-hero']],
   ['src/web/u3-hierarchy-people/onboarding.ts', ['u12-dashboard-hero']],
   // U9 path targets (NFR9.32, logical-components.md section 3): the trace record reading, the

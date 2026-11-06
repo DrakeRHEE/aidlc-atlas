@@ -11,6 +11,9 @@
 // applies them with the earlier targets that already named U13 (value-metrics/ now does too).
 // U14 (NFR9.51, NFR9.52): twenty targets in a full run (U14 added three); a U14-scoped run
 // applies only those three; the three U14 globs are included.
+// Build and Test (2026-11-07): an owner is a unit whose own tests cover the whole path, so
+// U11-U13 no longer own the shared time rules, ledger and calc paths, and value-metrics/** is
+// checked in full runs with U12 and U13 owning their own value-metrics files (22 targets).
 import { describe, expect, it } from 'vitest';
 import config, { pathTargets, PATH_TARGETS, scopedUnits } from '../../../vitest.config.ts';
 
@@ -24,7 +27,7 @@ const U11_FILES = [
 const U5_LEDGER = 'src/server/u5-cost/ledger/**';
 const U8_CALC = 'src/server/u8-reports-analytics/calc/**';
 const U12_FILES = [
-  'src/server/u8-reports-analytics/value-metrics/**',
+  'src/server/u8-reports-analytics/value-metrics/{metrics,weeks}.ts',
   'src/web/u8-reports-analytics/hero-format.ts',
   'src/web/u3-hierarchy-people/onboarding.ts',
 ];
@@ -35,6 +38,7 @@ const U9_FILES = [
   'src/web/u9-traceability/tree-model.ts',
 ];
 
+const U13_VALUE_METRICS = 'src/server/u8-reports-analytics/value-metrics/{trend,activity}.ts';
 const U13_FILES = [
   'src/web/u5-cost/charts/donut-slices.ts',
   'src/web/u8-reports-analytics/trend-format.ts',
@@ -74,10 +78,11 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // U9: eleven -> fourteen targets, because U9 added three path targets (NFR9.32).
   // U13: fourteen -> seventeen targets, because U13 added three path targets (NFR9.42).
   // U14: seventeen -> twenty targets, because U14 added three path targets (NFR9.52).
-  it('applies all twenty targets at 95% to a full run', () => {
+  // Build and Test: twenty -> twenty-two, value-metrics/ split into the U12 and U13 files.
+  it('applies all twenty-two targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(20);
+    expect(Object.keys(targets)).toHaveLength(22);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 
@@ -95,9 +100,9 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
     expect(include('web')).toContain('tests/u10-visual-kit/web/**/*.test.tsx');
   });
 
-  it('applies the time rules and the three U11 files to a U11-scoped run and includes the U11 folders (NFR9.12)', () => {
+  it('applies the three U11 files to a U11-scoped run and includes the U11 folders (NFR9.12)', () => {
     const targets = pathTargets(scopedUnits(['run', 'tests/u11-intent-detail', '--coverage']));
-    expect(Object.keys(targets)).toEqual([TIME_RULES, ...U11_FILES]);
+    expect(Object.keys(targets)).toEqual(U11_FILES);
     expect(U11_FILES.every((f) => targets[f]?.lines === 95)).toBe(true);
     // A U4-scoped run does not exercise the new U11 files, so their targets are not applied.
     expect(U11_FILES.some((f) => pathTargets(['u4-decisions-time'])[f] !== undefined)).toBe(false);
@@ -108,8 +113,10 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   it('applies the three U12 targets to a U12-scoped run and includes the three U12 globs (NFR9.21, NFR9.22)', () => {
     const targets = pathTargets(scopedUnits(['run', 'tests/u12-dashboard-hero', '--coverage']));
     expect(U12_FILES.every((f) => targets[f]?.lines === 95)).toBe(true);
-    // The targets whose owner list already named U12 still apply (time rules, ledger, calc).
-    expect(Object.keys(targets)).toEqual([TIME_RULES, U5_LEDGER, U8_CALC, ...U12_FILES]);
+    // U12 owns no shared path (time rules, ledger, calc): its tests cover only part of them.
+    expect(Object.keys(targets)).toEqual(U12_FILES);
+    expect(pathTargets(['u5-cost'])[U5_LEDGER]).toEqual({ lines: 95 });
+    expect(pathTargets(['u8-reports-analytics'])[U8_CALC]).toEqual({ lines: 95 });
     // No other unit's scoped run applies the new U12 targets.
     expect(U12_FILES.some((f) => pathTargets(['u8-reports-analytics'])[f] !== undefined)).toBe(
       false,
@@ -134,15 +141,9 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
     expect(include('memory')).toContain('tests/u9-traceability/server/memory/**/*.test.ts');
   });
 
-  it('applies the earlier U13-owned targets and the three new U13 files to a U13-scoped run and includes the U13 globs (NFR9.41, NFR9.42)', () => {
+  it('applies the U13 value-metrics files and the three U13 screen files to a U13-scoped run and includes the U13 globs (NFR9.41, NFR9.42)', () => {
     const targets = pathTargets(scopedUnits(['run', 'tests/u13-cost-report-charts', '--coverage']));
-    expect(Object.keys(targets)).toEqual([
-      TIME_RULES,
-      U5_LEDGER,
-      U8_CALC,
-      U12_FILES[0],
-      ...U13_FILES,
-    ]);
+    expect(Object.keys(targets)).toEqual([U13_VALUE_METRICS, ...U13_FILES]);
     expect(U13_FILES.every((f) => targets[f]?.lines === 95)).toBe(true);
     // No other unit's scoped run applies the new U13 targets.
     expect(U13_FILES.some((f) => pathTargets(['u12-dashboard-hero'])[f] !== undefined)).toBe(false);

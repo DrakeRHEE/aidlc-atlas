@@ -28,7 +28,7 @@
 
 | 항목 | 메모 |
 |------|------|
-| 요구사항 구현 추적 트리 — 요구사항(FR·NFR) → 스토리 → 구성 요소 → 작업 단위 → 코드가 트리로 보이고, 구현됐는지, 어디에 어떻게 구현됐는지, 무엇과 연관됐는지를 대시보드에 표시 | 근거 데이터는 이미 기록에 있다: 단계마다 커밋되는 `traceability.json`(User Stories → Domain Design → Units Generation → Code Generation의 코드 경로), Build and Test의 커버리지 판정. 이번 인텐트의 읽기 계약(contract-summary.md C14)은 더하는 변경이 자유이므로, 다음 인텐트에서 C14에 `*/traceability.json`을 더하고 RecordReader(U2)만 넓히면 된다 |
+| ~~요구사항 구현 추적 트리~~ **처리됨(2026-11-07, 인텐트 261104-value-visualization U9 — 추적 탭·게이지·추적 트리·메뉴 "추적" 목록)** — 요구사항(FR·NFR) → 스토리 → 구성 요소 → 작업 단위 → 코드가 트리로 보이고, 구현됐는지, 어디에 어떻게 구현됐는지, 무엇과 연관됐는지를 대시보드에 표시 | 근거 데이터는 이미 기록에 있다: 단계마다 커밋되는 `traceability.json`(User Stories → Domain Design → Units Generation → Code Generation의 코드 경로), Build and Test의 커버리지 판정. 이번 인텐트의 읽기 계약(contract-summary.md C14)은 더하는 변경이 자유이므로, 다음 인텐트에서 C14에 `*/traceability.json`을 더하고 RecordReader(U2)만 넓히면 된다 |
 | 리뷰 에이전트 피드백 반영 추적 — 리뷰 지적(R-NN)마다 수락한 위험 / 수정 요청 / 거절, 그리고 다음 리뷰에서 고쳐졌는지(Resolved)를 추적 | 근거 데이터: 감사 기록의 GATE_APPROVED `Review Finding Dispositions`(이번 인텐트 U4가 이미 읽음), 단계 폴더의 `reviews/review-NN.md`(지적별 상태 표). 이번 인텐트는 이벤트 피드에 지적 처리를 보여주는 데까지 |
 
 ## 이번 인텐트에서 여유가 있으면 할 항목 (Could)
