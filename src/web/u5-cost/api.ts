@@ -1,6 +1,8 @@
 // C6 requests of the U5 screens: /cost/summary (one request draws the whole cost screen,
-// NFR1.47) and /cost/intents (the list cells, through the batch loader).
+// NFR1.47) and /cost/intents (the list cells, through the batch loader). U13 adds /cost/daily
+// (C21) for the daily line of the lazy cost charts.
 import type {
+  CostDaily,
   CostLevel,
   CostMeta,
   CostPeriod,
@@ -36,6 +38,13 @@ export const fetchCostSummaryQuery = (queryString: string) =>
 
 export const fetchCostSummary = (query: SummaryQuery) =>
   fetchCostSummaryQuery(summaryQueryString(query));
+
+/** U13 (C21): the daily line of a scope and period (the summary query without page). */
+export const fetchCostDaily = (query: Omit<SummaryQuery, 'page'>, signal?: AbortSignal) =>
+  apiGet<CostDaily>(
+    `/cost/daily?${summaryQueryString(query)}`,
+    signal ? { signal } : {},
+  ) as Promise<CostEnvelope<CostDaily>>;
 
 /** The query string of one /cost/intents request (its length is what the server bounds). */
 export const intentKeysQuery = (keys: readonly string[]): string =>

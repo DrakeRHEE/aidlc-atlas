@@ -8,6 +8,7 @@
 import type { IntentSummary } from '../../../shared/contracts/index.ts';
 import { isRealDate, type Period } from './period.ts';
 import { CentsSum } from './money.ts';
+import { forEachStageCostInScope } from './scope.ts';
 import type { CostBundle } from './stage-costs.ts';
 
 const DAY_MS = 86_400_000;
@@ -84,24 +85,18 @@ export function weeklyCents(
 ): WeeklyCents {
   const sums = ranges.map(() => ({ sum: new CentsSum(), known: 0, unknown: 0 }));
   const earliest = ranges.length === 1 ? earliestIsoOf((ranges[0] as WeekRange).weekStart) : null;
-  let hasCostEver = false;
-  for (const intent of view.intents) {
-    const base = view.bundle.byIntent.get(intent.intentKey);
-    // No stage cost: a no-info intent (summarize() adds nothing for it).
-    if (!base || base.stageCosts.length === 0) continue;
-    hasCostEver = true;
-    for (const cost of base.stageCosts) {
-      if (earliest !== null && cost.completedAt < earliest) continue;
-      const i = rangeIndex(ranges, period.localDate(cost.completedAt));
-      if (i < 0) continue;
-      const week = sums[i] as (typeof sums)[number];
-      if (cost.costCents === null) week.unknown += 1;
-      else {
-        week.sum.add(cost.costCents);
-        week.known += 1;
-      }
+  // U13: the shared walk of scope.ts, without a scope (level org, every listed intent).
+  const hasCostEver = forEachStageCostInScope(view, null, (cost) => {
+    if (earliest !== null && cost.completedAt < earliest) return;
+    const i = rangeIndex(ranges, period.localDate(cost.completedAt));
+    if (i < 0) return;
+    const week = sums[i] as (typeof sums)[number];
+    if (cost.costCents === null) week.unknown += 1;
+    else {
+      week.sum.add(cost.costCents);
+      week.known += 1;
     }
-  }
+  });
   return {
     hasCostEver,
     weeks: ranges.map((r, i) => {

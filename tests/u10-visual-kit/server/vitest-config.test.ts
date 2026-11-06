@@ -7,6 +7,8 @@
 // applies them with the earlier targets that already named U12; the three U12 globs are included.
 // U9 (NFR9.31, NFR9.32): fourteen targets in a full run (U9 added three); a U9-scoped run
 // applies only those three; the U9 globs are included and its memory tests excluded from server.
+// U13 (NFR9.41, NFR9.42): seventeen targets in a full run (U13 added three); a U13-scoped run
+// applies them with the earlier targets that already named U13 (value-metrics/ now does too).
 import { describe, expect, it } from 'vitest';
 import config, { pathTargets, PATH_TARGETS, scopedUnits } from '../../../vitest.config.ts';
 
@@ -29,6 +31,12 @@ const U9_FILES = [
   'src/server/record-reader/trace.ts',
   'src/server/u9-traceability/chain/**',
   'src/web/u9-traceability/tree-model.ts',
+];
+
+const U13_FILES = [
+  'src/web/u5-cost/charts/donut-slices.ts',
+  'src/web/u8-reports-analytics/trend-format.ts',
+  'src/web/u8-reports-analytics/heatmap/heat-model.ts',
 ];
 
 const projects = (config.test?.projects ?? []) as Array<{
@@ -56,10 +64,11 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // U11: five -> eight targets, because U11 added three path targets (NFR9.11).
   // U12: eight -> eleven targets, because U12 added three path targets (NFR9.22).
   // U9: eleven -> fourteen targets, because U9 added three path targets (NFR9.32).
-  it('applies all fourteen targets at 95% to a full run', () => {
+  // U13: fourteen -> seventeen targets, because U13 added three path targets (NFR9.42).
+  it('applies all seventeen targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(14);
+    expect(Object.keys(targets)).toHaveLength(17);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 
@@ -114,5 +123,22 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
     // The memory tests run only in the memory project (forks, --expose-gc).
     expect(exclude('server')).toContain('tests/u9-traceability/server/memory/**');
     expect(include('memory')).toContain('tests/u9-traceability/server/memory/**/*.test.ts');
+  });
+
+  it('applies the earlier U13-owned targets and the three new U13 files to a U13-scoped run and includes the U13 globs (NFR9.41, NFR9.42)', () => {
+    const targets = pathTargets(scopedUnits(['run', 'tests/u13-cost-report-charts', '--coverage']));
+    expect(Object.keys(targets)).toEqual([
+      TIME_RULES,
+      U5_LEDGER,
+      U8_CALC,
+      U12_FILES[0],
+      ...U13_FILES,
+    ]);
+    expect(U13_FILES.every((f) => targets[f]?.lines === 95)).toBe(true);
+    // No other unit's scoped run applies the new U13 targets.
+    expect(U13_FILES.some((f) => pathTargets(['u12-dashboard-hero'])[f] !== undefined)).toBe(false);
+    expect(include('server')).toContain('tests/u13-cost-report-charts/server/**/*.test.ts');
+    expect(include('server')).toContain('tests/u13-cost-report-charts/web/**/*.test.ts');
+    expect(include('web')).toContain('tests/u13-cost-report-charts/web/**/*.test.tsx');
   });
 });

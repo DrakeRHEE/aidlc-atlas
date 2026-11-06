@@ -5,6 +5,8 @@
 // real dates, from <= to and the key count are checked here; 400 answers carry
 // details.fields [{ field, reason }] only and 404 answers the fixed C1 sentence, so no value
 // a person sent comes back. The shared request log keeps the route template only (NFR2.31).
+// U13 adds GET /cost/daily (C21): the /cost/summary query without page, a 400 (field to) for
+// two dates more than 366 days apart, and the first U5 answer with cache-control no-store.
 import type { FastifyPluginAsync } from 'fastify';
 import {
   COST_LEVELS,
@@ -16,13 +18,14 @@ import {
   type CostLevel,
   type CostMeta,
   type CostMetaExtra,
+  type CostDaily,
   type CostSummary,
   type IntentCostItem,
   type Page,
 } from '../../shared/contracts/index.ts';
 import { HttpError } from '../http/errors.ts';
 import type { Snapshot } from '../snapshot/index.ts';
-import type { CostLedger } from './index.ts';
+import type { CostLedger, DailyCents } from './index.ts';
 import { formatUsd } from './ledger/money.ts';
 import type { CostSummaryCents, IntentCostCents } from './ledger/summary.ts';
 
@@ -40,6 +43,22 @@ const summaryQuery = {
     from: { type: 'string', pattern: DATE_PATTERN },
     to: { type: 'string', pattern: DATE_PATTERN },
     page: { type: 'integer', minimum: 1, maximum: MAX_PAGE, default: 1 },
+  },
+} as const;
+
+/**
+ * U13 (C21, security-design.md section 1): the /cost/summary query without page. Unknown
+ * names are dropped (removeAdditional, as /cost/summary), unlike the U8 routes.
+ */
+const dailyQuery = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['level'],
+  properties: {
+    level: { type: 'string', enum: COST_LEVELS },
+    key: { type: 'string', maxLength: MAX_KEY_LENGTH },
+    from: { type: 'string', pattern: DATE_PATTERN },
+    to: { type: 'string', pattern: DATE_PATTERN },
   },
 } as const;
 
@@ -97,6 +116,27 @@ export function toCostSummary(s: CostSummaryCents): CostSummary {
   };
 }
 
+/** U13 (C21): the daily cents as the answer (two-decimal USD strings). */
+export function toCostDaily(
+  scope: { level: CostLevel; key?: string | undefined },
+  daily: DailyCents,
+): CostDaily {
+  return {
+    level: scope.level,
+    key: scope.key ?? null,
+    from: daily.from,
+    to: daily.to,
+    clipped: daily.clipped,
+    hasCostEver: daily.hasCostEver,
+    points: daily.points.map((p) => ({
+      date: p.date,
+      usd: formatUsd(p.cents),
+      knownCount: p.knownCount,
+      unknownCount: p.unknownCount,
+    })),
+  };
+}
+
 export const toIntentCostItem = ({ cents, ...item }: IntentCostCents): IntentCostItem => ({
   ...item,
   usd: usdOrNull(cents),
@@ -141,6 +181,25 @@ export const u5Routes: FastifyPluginAsync<U5RouteOptions> = async (app, options)
           },
           answer.page,
         ),
+      };
+    },
+  );
+
+  // U13 (C21, BR95.1): the daily line of a scope; no-store (security-design.md section 1).
+  app.get<{ Querystring: Omit<SummaryQuery, 'page'> }>(
+    '/cost/daily',
+    { schema: { querystring: dailyQuery } },
+    async (req, reply) => {
+      reply.header('cache-control', 'no-store');
+      const answer = await ledger.daily(req.query);
+      if (!answer) throw new HttpError(404, 'NOT_FOUND');
+      return {
+        data: toCostDaily(req.query, answer.daily),
+        meta: metaOf(answer.view.snapshot, {
+          timeZone: answer.timeZone,
+          brokenCostFields: answer.brokenCostFields,
+          nonMonotonicCostStages: answer.nonMonotonicCostStages,
+        }),
       };
     },
   );

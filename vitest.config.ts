@@ -9,7 +9,9 @@ import react from '@vitejs/plugin-react';
 // tests/u12-dashboard-hero/ - its plain .ts screen-side tests run in the server project - with
 // three path targets, NFR9.21, NFR9.22; U9 adds tests/u9-traceability/ - its plain .ts
 // screen-side tests run in the server project, its memory tests in the memory project - with
-// three path targets, NFR9.31, NFR9.32). The line-coverage
+// three path targets, NFR9.31, NFR9.32; U13 adds tests/u13-cost-report-charts/ - its plain .ts
+// screen-side tests run in the server project - with three path targets and a second owner of
+// value-metrics/, NFR9.41, NFR9.42). The line-coverage
 // floor (80%) is the project-wide target from team.md Testing Posture and is never lowered
 // to pass a step.
 //   server - U1-U6 server tests (Git and memory tests run in their own projects), plus the
@@ -54,7 +56,11 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   ['src/web/u4-decisions-time/timeline/gantt-rows.ts', ['u11-intent-detail']],
   // U12 path targets (NFR9.22, logical-components.md section 2): the hero numbers on the
   // server, their display texts and the onboarding card rule. Owned by U12 only.
-  ['src/server/u8-reports-analytics/value-metrics/**', ['u12-dashboard-hero']],
+  // U13 (NFR9.42) extends value-metrics/ with the report trend and the activity heatmap.
+  [
+    'src/server/u8-reports-analytics/value-metrics/**',
+    ['u12-dashboard-hero', 'u13-cost-report-charts'],
+  ],
   ['src/web/u8-reports-analytics/hero-format.ts', ['u12-dashboard-hero']],
   ['src/web/u3-hierarchy-people/onboarding.ts', ['u12-dashboard-hero']],
   // U9 path targets (NFR9.32, logical-components.md section 3): the trace record reading, the
@@ -62,6 +68,11 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   ['src/server/record-reader/trace.ts', ['u9-traceability']],
   ['src/server/u9-traceability/chain/**', ['u9-traceability']],
   ['src/web/u9-traceability/tree-model.ts', ['u9-traceability']],
+  // U13 path targets (NFR9.42, logical-components.md section 2): the pure screen functions of
+  // the cost donut, the report change texts and the heatmap model. Owned by U13 only.
+  ['src/web/u5-cost/charts/donut-slices.ts', ['u13-cost-report-charts']],
+  ['src/web/u8-reports-analytics/trend-format.ts', ['u13-cost-report-charts']],
+  ['src/web/u8-reports-analytics/heatmap/heat-model.ts', ['u13-cost-report-charts']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -115,6 +126,8 @@ export default defineConfig({
             'tests/u12-dashboard-hero/web/**/*.test.ts',
             'tests/u9-traceability/server/**/*.test.ts',
             'tests/u9-traceability/web/**/*.test.ts',
+            'tests/u13-cost-report-charts/server/**/*.test.ts',
+            'tests/u13-cost-report-charts/web/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -175,6 +188,7 @@ export default defineConfig({
             'tests/u11-intent-detail/web/**/*.test.tsx',
             'tests/u12-dashboard-hero/web/**/*.test.tsx',
             'tests/u9-traceability/web/**/*.test.tsx',
+            'tests/u13-cost-report-charts/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

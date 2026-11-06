@@ -94,8 +94,14 @@ export function sourceOf(root: string): SourceInput {
 }
 
 /** The real reader's snapshot of a temporary workspace (real mode). */
-export async function readWorkspace(root: string, snapshotId: string): Promise<Snapshot> {
-  return (await loadSnapshot([sourceOf(root)], { dataMode: 'real', snapshotId })).snapshot;
+export async function readWorkspace(
+  root: string,
+  snapshotId: string,
+  timeoutMs?: number,
+): Promise<Snapshot> {
+  const timeout = timeoutMs === undefined ? {} : { timeoutMs };
+  return (await loadSnapshot([sourceOf(root)], { dataMode: 'real', snapshotId, ...timeout }))
+    .snapshot;
 }
 
 export interface U9App {

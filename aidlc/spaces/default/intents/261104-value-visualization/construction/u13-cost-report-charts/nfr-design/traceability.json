@@ -1,0 +1,188 @@
+{
+  "stage": "nfr-design",
+  "unit": "u13-cost-report-charts",
+  "upstream_ids": [
+    "NFR1.41",
+    "NFR1.42",
+    "NFR1.43",
+    "NFR1.44",
+    "NFR1.45",
+    "NFR10.41",
+    "NFR10.42",
+    "NFR2.41",
+    "NFR2.42",
+    "NFR2.43",
+    "NFR2.44",
+    "NFR4.41",
+    "NFR5.41",
+    "NFR11.41",
+    "NFR1.46",
+    "NFR1.47",
+    "NFR6.41",
+    "NFR6.42",
+    "NFR6.43",
+    "NFR7.41",
+    "NFR8.41",
+    "NFR2.45",
+    "NFR6.44",
+    "NFR3.41",
+    "NFR3.42",
+    "NFR8.42",
+    "NFR9.41",
+    "NFR9.42",
+    "NFR10.43",
+    "NFR11.42"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.41",
+      "status": "OK",
+      "target": "performance-design 2절: 열 기간 summarize, 측정 근거 어림, 1.2초 전환 기준, 지난 기간만 캐시(풀린 키)"
+    },
+    {
+      "id": "NFR1.42",
+      "status": "OK",
+      "target": "performance-design 3절: 이진 탐색 자르기, wallClockCell 그대로(캐시 없음), 캐시는 지난 기간만"
+    },
+    {
+      "id": "NFR1.43",
+      "status": "OK",
+      "target": "performance-design 1절: 콜백 도우미 한 번 훑기, 열린 끝·clipped, today는 index.ts"
+    },
+    {
+      "id": "NFR1.44",
+      "status": "OK",
+      "target": "performance-design 5절: 동시 요청, 지연 묶음"
+    },
+    {
+      "id": "NFR1.45",
+      "status": "OK",
+      "target": "performance-design 5·7절: HTML 칸, 측정 구간"
+    },
+    {
+      "id": "NFR10.41",
+      "status": "OK",
+      "target": "performance-design 6절: lazy 껍데기, 진입 전·후 측정, 3KB 넘으면 문구 옮김"
+    },
+    {
+      "id": "NFR10.42",
+      "status": "OK",
+      "target": "performance-design 6절: 그룹 둘(priority -2, includeDependenciesRecursively false), check-bundle (가)~(다) JS+CSS, 넘으면 나눔"
+    },
+    {
+      "id": "NFR2.41",
+      "status": "OK",
+      "target": "security-design 1절"
+    },
+    {
+      "id": "NFR2.42",
+      "status": "OK",
+      "target": "security-design 2절"
+    },
+    {
+      "id": "NFR2.43",
+      "status": "OK",
+      "target": "security-design 3절"
+    },
+    {
+      "id": "NFR2.44",
+      "status": "OK",
+      "target": "security-design 2절"
+    },
+    {
+      "id": "NFR4.41",
+      "status": "OK",
+      "target": "security-design 5절"
+    },
+    {
+      "id": "NFR5.41",
+      "status": "OK",
+      "target": "security-design 4절"
+    },
+    {
+      "id": "NFR11.41",
+      "status": "OK",
+      "target": "security-design 4절: 경계 린트 (가)~(다)"
+    },
+    {
+      "id": "NFR1.46",
+      "status": "OK",
+      "target": "scalability-design"
+    },
+    {
+      "id": "NFR1.47",
+      "status": "OK",
+      "target": "scalability-design"
+    },
+    {
+      "id": "NFR6.41",
+      "status": "OK",
+      "target": "reliability-design 1절"
+    },
+    {
+      "id": "NFR6.42",
+      "status": "OK",
+      "target": "reliability-design 2절"
+    },
+    {
+      "id": "NFR6.43",
+      "status": "OK",
+      "target": "reliability-design 3절"
+    },
+    {
+      "id": "NFR7.41",
+      "status": "OK",
+      "target": "reliability-design 4절"
+    },
+    {
+      "id": "NFR8.41",
+      "status": "OK",
+      "target": "reliability-design 3절"
+    },
+    {
+      "id": "NFR2.45",
+      "status": "OK",
+      "target": "observability-design"
+    },
+    {
+      "id": "NFR6.44",
+      "status": "OK",
+      "target": "observability-design"
+    },
+    {
+      "id": "NFR3.41",
+      "status": "OK",
+      "target": "logical-components 4절"
+    },
+    {
+      "id": "NFR3.42",
+      "status": "OK",
+      "target": "logical-components 4절"
+    },
+    {
+      "id": "NFR8.42",
+      "status": "OK",
+      "target": "logical-components 4절"
+    },
+    {
+      "id": "NFR9.41",
+      "status": "OK",
+      "target": "logical-components 2절"
+    },
+    {
+      "id": "NFR9.42",
+      "status": "OK",
+      "target": "logical-components 2절"
+    },
+    {
+      "id": "NFR10.43",
+      "status": "OK",
+      "target": "logical-components 3절"
+    },
+    {
+      "id": "NFR11.42",
+      "status": "OK",
+      "target": "logical-components 1절"
+    }
+  ]
+}

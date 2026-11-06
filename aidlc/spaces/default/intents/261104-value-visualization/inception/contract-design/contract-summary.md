@@ -354,15 +354,15 @@ u4-decisions-time/index.ts (U12가 더함):
   add: >
     DecisionIndex.view().scopeRuns(intentKeys?): readonly StageRun[]
     DecisionIndex.view().scopeEvents(intentKeys?): readonly DecisionEvent[]
-    DecisionIndex.view().scopeAuditTimes(intentKeys?): readonly number[]   # 감사 항목 시각(ms), C23 활동용 — U13이 더함
+    # (U13 기능 설계에서 지움) DecisionIndex.view().scopeAuditTimes — 두지 않음
+    # U13 기능 설계에서 바꿈: U8 안 새 모듈 calc/inputs.ts가 지난 intentsOf·auditTimesOf를 내보내고 ReportsAnalytics·ValueMetrics가 함께 쓴다. scope().auditTimes = 인텐트별 Map<intentKey, Float64Array>(오름차순). U4 변경 없음
     isHumanDecision   # 이미 u4 index.ts에서 내보내는 함수를 그대로 씀
   rules:
     - 기존 StageRun·DecisionEvent 모양 그대로(C5). 사람 여부는 기존 isHumanDecision.
-    - scopeAuditTimes는 U4가 이미 읽는 감사 항목의 시각만 준다(내용·행위자 없음).
     - 기존 응답·합계 값은 바뀌지 않는다(NFR7).
 u5-cost/index.ts:
   add_by_U12: 'CostLedger.weekly(weekStarts: string[], lastDay: string): Promise<{ snapshotId, hasCostEver: boolean, weeks: { weekStart, usdCents, knownCount, unknownCount }[] }>   # 주 i = weekStarts[i]~그 주 일요일, 마지막 주는 lastDay까지. 포함 규칙은 summary({ level: org, from, to })와 같음(U12 기능 설계 BR88.5에서 모양을 정함)'
-  add_by_U13: 'CostLedger.daily(level, key, from, to): { hasCostEver: boolean, points: DailyCostPoint[] } | null   # key를 모르면 null → 404'
+  add_by_U13: 'CostLedger.daily({ level, key, from?, to? }): Promise<DailyAnswer | null>   # summary와 같은 객체 쿼리. DailyAnswer = { daily: { from, to, clipped, hasCostEver, points }, view, timeZone, 범위 수 }. key를 모르면 null → 404 (U13 코드 생성에서 모양 확정)'
   rules:
     - 시간대 인수는 받지 않는다. CostLedger.timeZone(단일 출처)을 쓴다.
     - 단계가 끝난 날(서버 시간대) 기준, 아는 금액만, 센트 정수(기존 U5 규칙).
@@ -389,6 +389,7 @@ paths:
             cache-control no-store. 기간·범위 규칙은 기존 /cost/summary와 같다(기본 기간도 같음).
             points는 기간의 모든 날짜를 빠짐없이 싣는다(조밀, 비용이 없는 날은 usd "0.00").
             기간은 최대 366일. 기록이 하나도 없으면 hasCostEver=false(빈 상태 문구는 화면).
+            U13 기능 설계 보충: 열린 끝은 from = 범위의 첫 단계 끝난 날, to = 오늘로 정하고, 366일을 넘으면 to에서 366일만 싣고 data.clipped=true(더하는 필드). from·to를 둘 다 주었는데 넘을 때만 400.
           content:
             application/json:
               schema:
@@ -396,8 +397,13 @@ paths:
                 properties:
                   data:
                     type: object
-                    required: [hasCostEver, points]
+                    required: [level, key, from, to, clipped, hasCostEver, points]
                     properties:
+                      level: { type: string, enum: [org, project, space, intent], description: '요청한 범위 수준(기존 /cost/summary와 같은 값)' }
+                      key: { type: [string, 'null'] }
+                      from: { type: [string, 'null'], format: date, description: '열린 끝을 채운 첫날. points가 없으면 null' }
+                      to: { type: [string, 'null'], format: date, description: '열린 끝을 채운 마지막 날. points가 없으면 null' }
+                      clipped: { type: boolean }
                       hasCostEver: { type: boolean }
                       points: { type: array, maxItems: 366, items: { type: object, required: [date, usd, knownCount, unknownCount], properties: { date: { type: string, format: date }, usd: { type: string }, knownCount: { type: integer }, unknownCount: { type: integer } } } }
                   meta: { type: object, description: 'meta.timeZone' }
@@ -423,7 +429,7 @@ paths:
           description: >
             cache-control no-store. 허용 쿼리는 from·to·timeZone뿐(모르는 이름은 400). 기간 규칙은 /reports/summary와 같다
             (둘 다 또는 둘 다 없음, 없으면 같은 기본 기간). current 값은 /reports/summary의 totals와 같은 계산이다.
-            weekly 8주 = period.to가 속한 주(그 주가 아직 안 끝났으면 partial)와 그 앞 7주(월요일 시작, 서버 시간대).
+            weekly 8주 = period.to가 속한 주와 그 앞 7주(월요일 시작, 서버 시간대). partial = 그 주가 기간 끝이나 지금에서 잘림(아직 안 끝난 주 또는 기간 끝에서 잘린 주, U13 기능 설계).
           content:
             application/json:
               schema:
@@ -434,7 +440,9 @@ paths:
                     required: [period, previousPeriod, deltas, weekly]
                     properties:
                       period: { type: object, required: [from, to], properties: { from: { type: string, format: date }, to: { type: string, format: date } } }
-                      previousPeriod: { type: object, required: [from, to], description: '직전 같은 길이 기간(같은 날 수)', properties: { from: { type: string, format: date }, to: { type: string, format: date } } }
+                      previousHasData: { type: boolean, description: 'U13 기능 설계에서 더함: 직전 기간 끝이 범위의 첫 감사 기록보다 앞이거나 REPORT_MIN_DATE 앞이면 false(화면 "직전 자료 없음")' }
+                      costHasUnpriced: { type: boolean, description: 'U13 기능 설계에서 더함: 지금·직전 비용에 금액 모름이 있음' }
+                      previousPeriod: { type: [object, 'null'], required: [from, to], description: '직전 같은 길이 기간(같은 날 수). 직전 기간이 REPORT_MIN_DATE(2000-01-01) 앞에서 시작하면 null', properties: { from: { type: string, format: date }, to: { type: string, format: date } } }
                       deltas:
                         type: array
                         items:
@@ -500,8 +508,9 @@ paths:
                 properties:
                   data:
                     type: object
-                    required: [period, humanOnly, cells, total]
+                    required: [period, humanOnly, cells, max, total]
                     properties:
+                      max: { type: integer, description: '가장 큰 칸 값(모두 0이면 0)' }
                       period: { type: object, required: [from, to], properties: { from: { type: string, format: date }, to: { type: string, format: date } } }
                       humanOnly: { type: boolean }
                       cells:
@@ -672,7 +681,7 @@ paths:
 ## 계약 소유 규칙
 
 - 각 계약의 주인은 위 표의 Owner 단위다. 공유 모양은 `src/shared/contracts/`(HTTP)와 제공 단위의 `index.ts`(모듈 문)에 둔다.
-- **더하는 변경**(새 경로, 새 선택 필드, enum 값 추가)은 주인 단위가 혼자 한다. 소비자는 모르는 필드를 무시한다(지금 화면 규칙). enum을 쓰는 화면은 모르는 값을 "알 수 없음"으로 그린다. 예외는 셋: C25의 Avatar·Skeleton 구현(U14), C20의 `CostLedger.daily`·`scopeAuditTimes`(U13), C28 모듈에 `trend`·`activity`·`auditTimes`를 더하는 일(U13) — 모두 위에 적은 대로이고, 주인이 정한 기존 모양은 바꾸지 않는다.
+- **더하는 변경**(새 경로, 새 선택 필드, enum 값 추가)은 주인 단위가 혼자 한다. 소비자는 모르는 필드를 무시한다(지금 화면 규칙). enum을 쓰는 화면은 모르는 값을 "알 수 없음"으로 그린다. 예외는 셋: C25의 Avatar·Skeleton 구현(U14), C20의 `CostLedger.daily`(U13), C28 모듈에 `trend`·`activity`·`auditTimes`를 더하는 일(U13) — 모두 위에 적은 대로이고, 주인이 정한 기존 모양은 바꾸지 않는다.
 - **깨는 변경**(필드 삭제·이름 바꾸기·필수 필드 추가·뜻 바꾸기)은 제공·사용 단위를 **같은 커밋**에서 함께 바꾼다(지난 인텐트 규칙). `/api/v1`은 하나만 유지한다(새 버전 경로 없음).
 - **기존 경로의 응답은 바꾸지 않는다**(Q1 A, NFR7). 새 숫자는 모두 새 경로다.
 - 계약 시험: 새 경로마다 `*_REQUIRED_FIELDS` 검사와 봉투·오류 모양 시험, `no-store` 머리 시험을 둔다. nodePath는 문법 시험 벡터(맞음·400·404)를 둔다.

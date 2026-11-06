@@ -93,6 +93,10 @@ const ko: MessageBundle = {
   'u5.page.label': '{n} 쪽',
   'u5.page.next': '다음 쪽',
   'u5.page.previous': '이전 쪽',
+  // U13 (BR98.1): the lazy chart place's own words; the chart words are in charts/messages.ts.
+  'u5.charts.loading': '차트를 불러오는 중…',
+  'u5.charts.failed': '불러오지 못함',
+  'u5.charts.retry': '다시 시도',
 };
 
 const en: MessageBundle = {
@@ -187,6 +191,9 @@ const en: MessageBundle = {
   'u5.page.label': 'Page {n}',
   'u5.page.next': 'Next page',
   'u5.page.previous': 'Previous page',
+  'u5.charts.loading': 'Loading the charts…',
+  'u5.charts.failed': 'Could not load',
+  'u5.charts.retry': 'Try again',
 };
 
 export const U5_MESSAGES: Readonly<Record<Lang, MessageBundle>> = { ko, en };

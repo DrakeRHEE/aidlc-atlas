@@ -42,6 +42,55 @@ function packageOf(id: string): string | null {
   return first.startsWith('@') ? `${first}/${parts[1] ?? ''}` : first;
 }
 
+/** U13: the Cloudscape folders of PieChart and LineChart (with their shared chart parts). */
+const CHART_FOLDERS = [
+  'pie-chart/',
+  'line-chart/',
+  'mixed-line-bar-chart/',
+  ...[
+    'cartesian-chart',
+    'chart-filter',
+    'chart-legend',
+    'chart-plot',
+    'chart-popover',
+    'chart-series-details',
+    'chart-series-marker',
+    'chart-status-container',
+    'chart-wrapper',
+  ].map((name) => `internal/components/${name}/`),
+];
+
+/** U13 `cost-charts`: the U5 chart folder, the Cloudscape chart modules, d3-shape and d3-path. */
+function isCostChartModule(id: string): boolean {
+  const normalized = id.split('\\').join('/');
+  if (normalized.includes('/src/web/u5-cost/charts/')) return true;
+  const pkg = packageOf(normalized);
+  if (pkg === 'd3-shape' || pkg === 'd3-path') return true;
+  if (pkg !== '@cloudscape-design/components') return false;
+  const inside = normalized.slice(
+    normalized.lastIndexOf('/@cloudscape-design/components/') +
+      '/@cloudscape-design/components/'.length,
+  );
+  return CHART_FOLDERS.some((folder) => inside.startsWith(folder));
+}
+
+/** U13 `report-charts`: the U8 report chart files (not the lazy shell ReportChartsSlot). */
+const REPORT_CHART_FILES = [
+  '/src/web/u8-reports-analytics/ReportCharts.tsx',
+  '/src/web/u8-reports-analytics/TrendLine.tsx',
+  '/src/web/u8-reports-analytics/trend-format.ts',
+  '/src/web/u8-reports-analytics/chart-request.ts',
+  '/src/web/u8-reports-analytics/chart-messages.ts',
+];
+
+function isReportChartModule(id: string): boolean {
+  const normalized = id.split('\\').join('/');
+  return (
+    normalized.includes('/src/web/u8-reports-analytics/heatmap/') ||
+    REPORT_CHART_FILES.some((file) => normalized.endsWith(file))
+  );
+}
+
 // Web UI build (performance-design.md, security-design.md):
 // - assetsInlineLimit 0: the build generates no data: URIs; the CSP's only image exception
 //   (img-src data:) is for the U8 report export, whose pictures are made in the browser;
@@ -87,6 +136,24 @@ export default defineConfig({
                 const pkg = packageOf(id);
                 return pkg !== null && REPORT_EXPORT_PACKAGES.has(pkg);
               },
+            },
+            {
+              // U13 (NFR10.41, NFR10.42, performance-design.md section 6): the cost screen's
+              // donuts and daily line with the Cloudscape chart modules and d3-shape / d3-path,
+              // reached only through LazyCostCharts' import(). Below '$initial' (priority -2), so
+              // a module the first screen loads stays there and only the chart modules come here.
+              name: 'cost-charts',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isCostChartModule(id),
+            },
+            {
+              // U13: the report change lines, sparkline wrappers and heatmap, reached only
+              // through ReportChartsSlot's import().
+              name: 'report-charts',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isReportChartModule(id),
             },
             {
               // U9 (NFR10.31, NFR10.33): every module the first screen already loads (Rolldown's

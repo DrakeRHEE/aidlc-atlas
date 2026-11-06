@@ -435,6 +435,14 @@ const u9ScreenBoundary = {
     'The U9 screens import no other unit screen file: they fill number slots and use the app ' +
     'shell, VisualKit and the api client only (NFR11.31).',
 };
+// U13 (security-design.md section 4, NFR11.41): the report charts import no U5 screen file.
+// The U5 cost charts are already kept from U8 screens by u8Whole in the web rules.
+const u13ReportChartsBoundary = {
+  group: ['**/u5-cost', '**/u5-cost/**'],
+  message:
+    'The U13 report charts import no U5 screen file: the cost charts are U5 screens of their ' +
+    'own lazy chunk (NFR11.41).',
+};
 
 export default tseslint.config(
   {
@@ -715,9 +723,12 @@ export default tseslint.config(
     // U12 hero numbers (security-design.md section 4, NFR11.21): the pure week and metric
     // calculations never read the clock either; value-metrics/index.ts reads it once and
     // passes now.
+    // U13 (security-design.md section 4): trend.ts and activity.ts are pure the same way.
     files: [
       'src/server/u8-reports-analytics/value-metrics/weeks.ts',
       'src/server/u8-reports-analytics/value-metrics/metrics.ts',
+      'src/server/u8-reports-analytics/value-metrics/trend.ts',
+      'src/server/u8-reports-analytics/value-metrics/activity.ts',
     ],
     rules: { 'no-restricted-syntax': ['error', ...u8Syntax, ...u8ClockSelectors] },
   },
@@ -868,6 +879,36 @@ export default tseslint.config(
             u6ServerWhole,
             u7Whole,
             u8ServerWhole,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // U13 report charts (security-design.md section 4, NFR11.41): the U8 screen rules above
+    // again, plus no U5 screen file (the cost charts live in U5's own lazy chunk).
+    files: [
+      'src/web/u8-reports-analytics/heatmap/**/*.{ts,tsx}',
+      'src/web/u8-reports-analytics/chart-request.ts',
+      'src/web/u8-reports-analytics/chart-messages.ts',
+      'src/web/u8-reports-analytics/ReportCharts.tsx',
+      'src/web/u8-reports-analytics/TrendLine.tsx',
+      'src/web/u8-reports-analytics/trend-format.ts',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [...asPaths(MARKDOWN_MODULES, markdownMessage), ...exportLibraryPaths],
+          patterns: [
+            webServerImports,
+            timeRulesInternals,
+            markdownFolderStatic,
+            u5ServerInternals,
+            u6ServerWhole,
+            u7Whole,
+            u8ServerWhole,
+            u13ReportChartsBoundary,
           ],
         },
       ],

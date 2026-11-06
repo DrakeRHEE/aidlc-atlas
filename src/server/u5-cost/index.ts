@@ -11,14 +11,20 @@
 //   start again, at most 5 times, then 409 READ_IN_PROGRESS (the C1 code and sentence).
 // The time zone and the clock are read here only; the ledger/ folder gets them as values.
 // U12 (C20) adds weekly(weekStarts, lastDay) for the dashboard hero cost; nothing else changes.
-import type { IntentSummary } from '../../shared/contracts/index.ts';
+// U13 (C20, C21) adds daily({ level, key, from, to }) for the cost screen's daily line; today
+// is read here and passed to ledger/daily.ts.
+import { dateInZone, type IntentSummary } from '../../shared/contracts/index.ts';
 import { HttpError } from '../http/errors.ts';
 import type { Snapshot, SnapshotStore } from '../snapshot/index.ts';
 import type { DirectoryQuery } from '../u3-hierarchy-people/directory.ts';
+import { dailyCents, type DailyCents } from './ledger/daily.ts';
 import { checkPeriod, createPeriod, type PeriodContext } from './ledger/period.ts';
 import { buildCostBundle, type CostBundle } from './ledger/stage-costs.ts';
 import {
+  inScope,
   intentCosts,
+  scopeCounts,
+  scopeExists,
   summarize,
   type CostScope,
   type CostSummaryCents,
@@ -30,6 +36,7 @@ import { weekRanges, weeklyCents, type WeeklyCents } from './ledger/weekly.ts';
 
 export type { CostSummaryCents, IntentCostCents } from './ledger/summary.ts';
 export type { WeeklyCost } from './ledger/weekly.ts';
+export type { DailyCents, DailyCentsPoint } from './ledger/daily.ts';
 
 /** U12 (C20): the answer of CostLedger.weekly. */
 export interface WeeklyAnswer extends WeeklyCents {
@@ -185,4 +192,47 @@ export class CostLedger {
     const result = weeklyCents(view, weekRanges(weekStarts, lastDay), dates);
     return { snapshotId: view.snapshot.snapshotId, ...result };
   }
+
+  /**
+   * U13 (C20, C21, BR95.1): the dense daily cents of a scope. Open ends are filled in (from =
+   * the scope's first completion date, to = today in the server time zone, read here); a
+   * filled-in range over 366 days keeps its last 366 days. null for an unknown key (404).
+   */
+  async daily(query: DailyQuery): Promise<DailyAnswer | null> {
+    const checked = checkPeriod(query.from, query.to);
+    if (!checked.ok) throw invalid(checked.field, checked.reason);
+    const view = await this.view();
+    const scope: CostScope = {
+      level: query.level,
+      ...(query.key !== undefined ? { key: query.key } : {}),
+    };
+    const keys = view.intents.filter((s) => inScope(scope, s)).map((s) => s.intentKey);
+    if (!scopeExists(scope, view.bundle, keys.length)) return null;
+    const context = this.periodContext();
+    const result = dailyCents(view, scope, {
+      from: checked.from,
+      to: checked.to,
+      today: dateInZone(context.now, this.timeZone),
+      dates: context.range(null, null),
+    });
+    if (!result.ok) throw invalid(result.field, result.reason);
+    return {
+      daily: result.value,
+      view,
+      timeZone: this.timeZone,
+      ...scopeCounts(view.bundle, keys),
+    };
+  }
+}
+
+/** U13: the query of CostLedger.daily (the /cost/summary scope and dates, no page). */
+export interface DailyQuery extends CostScope {
+  readonly from?: string | undefined;
+  readonly to?: string | undefined;
+}
+
+export interface DailyAnswer extends ScopeCounts {
+  readonly daily: DailyCents;
+  readonly view: CostView;
+  readonly timeZone: string;
 }

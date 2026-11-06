@@ -11,7 +11,11 @@
 //       dynamicImports only. jsPDF's own optional imports (html2canvas, dompurify, canvg) are
 //       separate lazy chunks nobody loads: they only must not be reached statically;
 //   (c) U10 (NFR10.1): what index.html loads first (the entry chunk, its static imports and
-//       their CSS files) is at most ENTRY_GZIP_LIMIT bytes gzipped.
+//       their CSS files) is at most ENTRY_GZIP_LIMIT bytes gzipped;
+//   (d) U13 (NFR10.41, NFR10.42): the `cost-charts` and `report-charts` chunks are one each,
+//       reached from an entry through dynamicImports only, and each path (the chunk and the
+//       chunks it imports statically that the entry does not load, JS + CSS) is within its
+//       limit (checkChartChunks, run beside checkChunks).
 // The checks are the pure function checkChunks(manifest, readFile); the part at the bottom runs
 // them on the real build (after `npm run build`; `npm run verify` runs it last).
 import { existsSync, readFileSync } from 'node:fs';
@@ -210,6 +214,78 @@ export function checkChunks(manifest, readFile) {
   return { lines, errors };
 }
 
+/** U13 (NFR10.42): the cost screen's chart chunk (PieChart, LineChart, d3-shape, d3-path). */
+export const COST_CHARTS_CHUNK = 'cost-charts';
+/** U13 (NFR10.42): the report screen's chart chunk (change lines, heatmap). */
+export const REPORT_CHARTS_CHUNK = 'report-charts';
+/** U13: the cost-charts path limit (performance-requirements.md NFR10.42). */
+export const COST_CHARTS_LIMIT_BYTES = 150 * 1024;
+/**
+ * U13: the report-charts path limit - the first measurement after the build of U13 (7,270
+ * bytes gzip: ReportCharts 1,260 + its CSS 1,459 + report-charts 4,551) times 1.5, under the
+ * 50 KB cap of NFR10.42.
+ */
+export const REPORT_CHARTS_LIMIT_BYTES = Math.round(7_270 * 1.5);
+export const CHART_CHUNKS = [
+  { name: COST_CHARTS_CHUNK, limit: COST_CHARTS_LIMIT_BYTES },
+  { name: REPORT_CHARTS_CHUNK, limit: REPORT_CHARTS_LIMIT_BYTES },
+];
+
+const gzipOf = (readFile, file) => gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;
+
+/**
+ * U13: the gzip bytes of a lazy chunk's path - the chunk and every chunk it reaches through
+ * static imports that the entry does not already load, with each one's CSS files.
+ */
+export function lazyPathGzipBytes(manifest, readFile, key, entryReach) {
+  const files = new Set();
+  for (const k of staticReach(manifest, key)) {
+    const chunk = manifest[k];
+    if (!chunk || entryReach.has(k)) continue;
+    files.add(chunk.file);
+    for (const css of chunk.css ?? []) files.add(css);
+  }
+  let bytes = 0;
+  for (const file of files) bytes += gzipOf(readFile, file);
+  return { bytes, files: [...files].sort() };
+}
+
+/**
+ * U13 (NFR10.41, NFR10.42): for each chart chunk, (a) exactly one chunk has that name, (b) no
+ * entry reaches it through static imports and a chunk the entry loads reaches it through
+ * dynamicImports (then its static imports), (c) its path (lazyPathGzipBytes) is within its limit.
+ */
+export function checkChartChunks(manifest, readFile) {
+  const lines = [];
+  const errors = [];
+  const starts = Object.entries(manifest)
+    .filter(([, chunk]) => chunk.isEntry)
+    .map(([key]) => key);
+  const entryReach = new Set(starts.flatMap((s) => [...staticReach(manifest, s)]));
+  for (const { name, limit } of CHART_CHUNKS) {
+    const found = namedChunk(manifest, name, errors);
+    if (!found) continue;
+    const [key] = found;
+    if (entryReach.has(key)) {
+      errors.push(
+        `an entry imports the ${name} chunk statically; it must load only through import()`,
+      );
+    }
+    const dynamic = [...entryReach].some((k) =>
+      (manifest[k]?.dynamicImports ?? []).some((d) => staticReach(manifest, d).has(key)),
+    );
+    if (!dynamic) errors.push(`the ${name} chunk is not loaded through an entry's import()`);
+    const { bytes, files } = lazyPathGzipBytes(manifest, readFile, key, entryReach);
+    lines.push(
+      `${name} path: ${bytes} bytes gzip over ${files.length} files (limit ${limit}): ${files.join(', ')}`,
+    );
+    if (bytes > limit) {
+      errors.push(`the ${name} path is ${bytes} bytes gzipped, over the limit ${limit}`);
+    }
+  }
+  return { lines, errors };
+}
+
 function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const web = join(root, 'dist', 'web');
@@ -219,7 +295,11 @@ function main() {
     process.exit(1);
   }
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-  const { lines, errors } = checkChunks(manifest, (file) => readFileSync(join(web, file)));
+  const read = (file) => readFileSync(join(web, file));
+  const base = checkChunks(manifest, read);
+  const charts = checkChartChunks(manifest, read);
+  const lines = [...base.lines, ...charts.lines];
+  const errors = [...base.errors, ...charts.errors];
   for (const line of lines) console.log(`check:bundle: ${line}`);
   for (const error of errors) console.error(`check:bundle: ${error}`);
   if (errors.length > 0) process.exit(1);

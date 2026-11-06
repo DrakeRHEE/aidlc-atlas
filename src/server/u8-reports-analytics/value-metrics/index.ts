@@ -9,16 +9,38 @@
 // One cache entry keyed (snapshotId, mapping version, this week's Monday) keeps the seven
 // finished weeks and references to what can still change the last week; the last week is
 // computed again on every request up to `now` (BR88.6).
+// U13 (C22, C23, C28 additions) adds trend(query) and activity(query, humanOnly) over the same
+// clock, the U8 period rules and the AuditTimeSlot shared with ReportsAnalytics; scope() gains
+// auditTimes. Their answers are kept per (snapshotId, from, to[, humanOnly]), the latest 8 of
+// each kind, only for periods that ended before today; the hero cache is untouched.
 import {
+  dateInZone,
   HERO_WEEK_COUNT,
+  type ActivityHeatmap,
   type DecisionEvent,
   type HeroMetricsData,
+  type ReportTrend,
   type StageRun,
 } from '../../../shared/contracts/index.ts';
 import { weekStartsOf, type WeekWindow } from '../../../shared/time-rules/index.ts';
 import { HttpError } from '../../http/errors.ts';
 import type { Snapshot, SnapshotStore } from '../../snapshot/index.ts';
-import type { ReportLogger } from '../index.ts';
+import { AuditTimeSlot, intentsOf, organizationsOf, type TimelineSource } from '../calc/inputs.ts';
+import {
+  checkPeriodQuery,
+  defaultPeriod,
+  periodBounds,
+  type PeriodQuery,
+  type SamplePeriod,
+} from '../calc/period.ts';
+import {
+  ReportInputError,
+  ReportRetryError,
+  type DirectoryDoor,
+  type ReportLogger,
+} from '../index.ts';
+import { auditActivity, humanActivity } from './activity.ts';
+import { buildTrend, previousRange, trendWeeks, type TrendCost, type TrendSpan } from './trend.ts';
 import {
   ALL_WEEKS,
   computeWeeks,
@@ -64,6 +86,38 @@ export interface HeroCostDoor {
   }>;
 }
 
+/**
+ * U13 (C22, C23): the U4 door of trend() and activity() - one view slot that answers both the
+ * U8 report reads (timeline per intent) and the hero reads (scopeEvents). U4's IndexSlot has
+ * this shape; U8Options.decisions is this type.
+ */
+export interface ChartDecisionsDoor {
+  view(): Promise<
+    TimelineSource & {
+      readonly mappingVersion: number;
+      scopeRuns(): readonly StageRun[];
+      scopeEvents(): readonly DecisionEvent[];
+    }
+  >;
+}
+
+/** U13: the U5 door of trend() (CostLedger.summary for level org; the cents with hasUnpriced). */
+export interface ChartCostDoor {
+  summary(query: { level: 'org'; from?: string; to?: string }): Promise<{
+    readonly summary: TrendCost;
+    readonly view: { readonly snapshot: { readonly snapshotId: string } };
+  } | null>;
+}
+
+/** U13 (performance-design.md section 4): what trend() and activity() read. */
+export interface ChartDoors {
+  readonly decisions: ChartDecisionsDoor;
+  readonly cost: ChartCostDoor;
+  readonly directory: DirectoryDoor;
+  /** U7 loadReportPeriod(): the sample reference period (the /reports/summary default). */
+  readonly reportPeriod: Promise<SamplePeriod | null>;
+}
+
 export interface ValueMetricsOptions {
   readonly store: SnapshotStore;
   readonly decisions: HeroDecisionsDoor;
@@ -75,6 +129,10 @@ export interface ValueMetricsOptions {
   readonly now?: () => number;
   /** hero-slow limit of the computation share (tests); default 500 ms. */
   readonly slowMs?: number;
+  /** U13: the doors of trend() and activity(); without them those two throw. */
+  readonly charts?: ChartDoors;
+  /** U13: the audit-time slot shared with ReportsAnalytics (createU8); default one of its own. */
+  readonly auditSlot?: AuditTimeSlot;
 }
 
 /** C28 scope(): every intent of the current data mode with its runs and events. */
@@ -82,7 +140,31 @@ export interface HeroScope {
   readonly intentKeys: readonly string[];
   readonly runs: readonly StageRun[];
   readonly events: readonly DecisionEvent[];
+  /** U13 (C28 addition): ascending audit times per intentKey (calc/inputs.ts). */
+  readonly auditTimes: ReadonlyMap<string, Float64Array>;
 }
+
+/** U13: the C22 answer of trend(). */
+export interface TrendAnswer {
+  readonly data: ReportTrend;
+  readonly snapshot: Snapshot;
+  readonly cached: boolean;
+  readonly intents: number;
+}
+
+/** U13: the C23 answer of activity(). */
+export interface ActivityAnswer {
+  readonly data: ActivityHeatmap;
+  readonly snapshot: Snapshot;
+  readonly cached: boolean;
+  readonly intents: number;
+}
+
+/** U13 (NFR1.41, NFR1.42): trend and activity answers kept each (the oldest drops first). */
+export const CHART_CACHE_SIZE = 8;
+
+/** U13: the two cached chart answers. */
+export type ChartKind = 'trend' | 'activity';
 
 export interface HeroAnswer {
   readonly data: HeroMetricsData;
@@ -119,11 +201,32 @@ const cacheKey = (snapshotId: string, mappingVersion: number, weekStart: string)
 export class ValueMetrics {
   private readonly options: ValueMetricsOptions;
   private cache: HeroCacheEntry | null = null;
+  private readonly auditSlot: AuditTimeSlot;
+  /** U13: trend and activity answers of one snapshot, by kind (cleared when it changes). */
+  private chartCache: Record<ChartKind, Map<string, ReportTrend | ActivityHeatmap>> = {
+    trend: new Map(),
+    activity: new Map(),
+  };
+  private chartSnapshotId: string | null = null;
   /** How many full (uncached) computations ran (cache tests). */
   builds = 0;
+  /** U13: how many trend / activity answers were computed (cache tests). */
+  chartBuilds = 0;
 
   constructor(options: ValueMetricsOptions) {
     this.options = options;
+    this.auditSlot = options.auditSlot ?? new AuditTimeSlot();
+  }
+
+  /** U13 (performance-design.md section 2): empties the trend and activity cache (tests). */
+  clearCache(): void {
+    this.chartCache = { trend: new Map(), activity: new Map() };
+    this.chartSnapshotId = null;
+  }
+
+  /** U13: answers of one kind held (cache tests). */
+  chartCacheSize(kind: ChartKind): number {
+    return this.chartCache[kind].size;
   }
 
   get timeZone(): string {
@@ -156,6 +259,7 @@ export class ValueMetrics {
         intentKeys: snapshot.intents.map((i) => i.intentKey),
         runs: slot.scopeRuns(),
         events: slot.scopeEvents(),
+        auditTimes: this.auditSlot.get(snapshot),
       };
     }
     throw new HeroRetryError();
@@ -235,6 +339,181 @@ export class ValueMetrics {
     // reliability-design.md 2: built whole first; an older snapshot's entry never goes in.
     if (this.options.store.get().snapshotId === entry.snapshotId) this.cache = entry;
     return data;
+  }
+
+  private chartDoors(): ChartDoors {
+    const doors = this.options.charts;
+    if (!doors) throw new Error('ValueMetrics: trend and activity need the chart doors (createU8)');
+    return doors;
+  }
+
+  /** A held trend / activity answer of this snapshot, if any. */
+  private chartHit(
+    kind: ChartKind,
+    snapshotId: string,
+    key: string,
+  ): ReportTrend | ActivityHeatmap | undefined {
+    return this.chartSnapshotId === snapshotId ? this.chartCache[kind].get(key) : undefined;
+  }
+
+  /**
+   * performance-design.md sections 2-3: an answer is kept only when the resolved period ended
+   * before today (then nothing in it depends on now), the latest 8, and only for the snapshot
+   * that is still current (an older snapshot's answer never goes in, reliability-design.md 2).
+   */
+  private rememberChart(
+    kind: ChartKind,
+    snapshotId: string,
+    key: string,
+    data: ReportTrend | ActivityHeatmap,
+  ): void {
+    if (this.options.store.get().snapshotId !== snapshotId) return;
+    if (this.chartSnapshotId !== snapshotId) {
+      this.chartCache = { trend: new Map(), activity: new Map() };
+      this.chartSnapshotId = snapshotId;
+    }
+    const cache = this.chartCache[kind];
+    cache.set(key, data);
+    while (cache.size > CHART_CACHE_SIZE) cache.delete(cache.keys().next().value as string);
+  }
+
+  /** The period of a request: the checked dates, else the /reports/summary default (BR61.1). */
+  private resolved(
+    checked: { from: string | null; to: string | null },
+    sample: SamplePeriod | null,
+    now: number,
+  ): TrendSpan {
+    const { store, timeZone } = this.options;
+    const first = defaultPeriod(store.get().dataMode, sample, now, timeZone);
+    const from = checked.from ?? first.from;
+    const to = checked.to ?? first.to;
+    const bounds = periodBounds(from, to, timeZone);
+    if (!bounds.ok) throw new ReportInputError(bounds.field);
+    return { from, to, startMs: bounds.bounds.startMs, endMs: bounds.bounds.endMs };
+  }
+
+  /**
+   * U13 C22 trend(query) (BR96.1, BR96.2, reliability-design.md section 1): the period rules of
+   * /reports/summary, then one consistent read - U4 view, the U5 org summaries of the period,
+   * the previous period and the eight weeks, U3 listProjects - compared against the snapshot
+   * id; no await after the comparison. Five mismatches: ReportRetryError (409).
+   */
+  async trend(query: PeriodQuery, now: number = this.now()): Promise<TrendAnswer> {
+    const { store, timeZone } = this.options;
+    const doors = this.chartDoors();
+    const checked = checkPeriodQuery(query, timeZone, true);
+    if (!checked.ok) throw new ReportInputError(checked.field);
+    const sample = await doors.reportPeriod;
+    const today = dateInZone(now, timeZone);
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+      const id = store.get().snapshotId;
+      const current = this.resolved(checked, sample, now);
+      const key = `trend|${id}|${current.from}|${current.to}`;
+      const cacheable = current.to < today;
+      const hit = cacheable ? this.chartHit('trend', id, key) : undefined;
+      if (hit !== undefined) {
+        const snapshot = store.get();
+        return {
+          data: hit as ReportTrend,
+          snapshot,
+          cached: true,
+          intents: snapshot.intents.length,
+        };
+      }
+      const before = previousRange(current);
+      const previousBounds = before ? periodBounds(before.from, before.to, timeZone) : null;
+      const previous: TrendSpan | null =
+        before && previousBounds?.ok ? { ...before, ...previousBounds.bounds } : null;
+      const weeks = trendWeeks(current.endMs, now, timeZone);
+      const slot = await doors.decisions.view();
+      const ask = (span: TrendSpan) =>
+        doors.cost.summary({ level: 'org', from: span.from, to: span.to });
+      const [currentCost, previousCost, ...weekCosts] = await Promise.all([
+        ask(current),
+        previous ? ask(previous) : Promise.resolve(null),
+        ...weeks.map(ask),
+      ]);
+      const projects = await doors.directory.listProjects();
+      // From here to the return there is no await.
+      const snapshot = store.get();
+      const costs = [currentCost, ...(previous ? [previousCost] : []), ...weekCosts];
+      if (
+        snapshot.snapshotId !== id ||
+        slot.snapshotId !== id ||
+        costs.some((c) => c === null || c === undefined || c.view.snapshot.snapshotId !== id)
+      ) {
+        continue;
+      }
+      const { orgs, orgOfProject } = organizationsOf(projects);
+      const intents = intentsOf(snapshot, slot, orgOfProject, this.auditSlot.get(snapshot));
+      // Every answer was checked above (none null, all of snapshot id).
+      const costOf = (c: (typeof costs)[number] | undefined): TrendCost =>
+        (c as NonNullable<typeof c>).summary;
+      const data = buildTrend({
+        intents,
+        orgs,
+        now,
+        current: { ...current, cost: costOf(currentCost) },
+        previous: previous ? { ...previous, cost: costOf(previousCost) } : null,
+        weeks: weeks.map((w, i) => ({ ...w, cost: costOf(weekCosts[i]) })),
+      });
+      this.chartBuilds += 1;
+      if (cacheable) this.rememberChart('trend', id, key, data);
+      return { data, snapshot, cached: false, intents: intents.length };
+    }
+    throw new ReportRetryError();
+  }
+
+  /**
+   * U13 C23 activity(query, humanOnly) (BR97.1): the period rules of /reports/summary; audit
+   * entries from the shared AuditTimeSlot, or (humanOnly) the human decision points of one U4
+   * view compared against the snapshot id. Five mismatches: ReportRetryError (409).
+   */
+  async activity(
+    query: PeriodQuery,
+    humanOnly: boolean,
+    now: number = this.now(),
+  ): Promise<ActivityAnswer> {
+    const { store, timeZone } = this.options;
+    const doors = this.chartDoors();
+    const checked = checkPeriodQuery(query, timeZone, true);
+    if (!checked.ok) throw new ReportInputError(checked.field);
+    const sample = await doors.reportPeriod;
+    const today = dateInZone(now, timeZone);
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+      const id = store.get().snapshotId;
+      const span = this.resolved(checked, sample, now);
+      const key = `activity|${id}|${span.from}|${span.to}|${humanOnly}`;
+      const cacheable = span.to < today;
+      const hit = cacheable ? this.chartHit('activity', id, key) : undefined;
+      if (hit !== undefined) {
+        const snapshot = store.get();
+        return {
+          data: hit as ActivityHeatmap,
+          snapshot,
+          cached: true,
+          intents: snapshot.intents.length,
+        };
+      }
+      const slot = humanOnly ? await doors.decisions.view() : null;
+      // From here to the return there is no await.
+      const snapshot = store.get();
+      if (snapshot.snapshotId !== id || (slot !== null && slot.snapshotId !== id)) continue;
+      const input = {
+        period: { from: span.from, to: span.to },
+        startMs: span.startMs,
+        endMs: span.endMs,
+        timeZone,
+      };
+      const data =
+        slot !== null
+          ? humanActivity(slot.scopeEvents(), input)
+          : auditActivity(this.auditSlot.get(snapshot).values(), input);
+      this.chartBuilds += 1;
+      if (cacheable) this.rememberChart('activity', id, key, data);
+      return { data, snapshot, cached: false, intents: snapshot.intents.length };
+    }
+    throw new ReportRetryError();
   }
 
   /**

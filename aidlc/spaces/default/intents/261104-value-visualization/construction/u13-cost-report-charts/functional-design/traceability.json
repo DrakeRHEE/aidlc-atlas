@@ -1,0 +1,62 @@
+{
+  "stage": "functional-design",
+  "unit": "u13-cost-report-charts",
+  "upstream_ids": [
+    "AC6.1.1",
+    "AC6.1.2",
+    "AC6.2.1",
+    "AC6.3.1",
+    "AC6.3.2",
+    "AC6.3.3",
+    "AC6.4.1",
+    "AC6.4.2",
+    "AC6.4.3"
+  ],
+  "coverage": [
+    {
+      "id": "AC6.1.1",
+      "status": "OK",
+      "target": "BR95.2, BR98.1"
+    },
+    {
+      "id": "AC6.1.2",
+      "status": "OK",
+      "target": "BR95.4"
+    },
+    {
+      "id": "AC6.2.1",
+      "status": "OK",
+      "target": "BR95.1, BR95.3"
+    },
+    {
+      "id": "AC6.3.1",
+      "status": "OK",
+      "target": "BR96.2, BR96.3"
+    },
+    {
+      "id": "AC6.3.2",
+      "status": "OK",
+      "target": "BR96.1, BR96.3"
+    },
+    {
+      "id": "AC6.3.3",
+      "status": "OK",
+      "target": "BR96.1, BR96.3"
+    },
+    {
+      "id": "AC6.4.1",
+      "status": "OK",
+      "target": "BR97.1, BR97.2"
+    },
+    {
+      "id": "AC6.4.2",
+      "status": "OK",
+      "target": "BR97.1"
+    },
+    {
+      "id": "AC6.4.3",
+      "status": "OK",
+      "target": "BR97.2"
+    }
+  ]
+}

@@ -346,7 +346,11 @@ export async function traceWorld(
           fsFor: () => fs,
         })
       ).snapshot
-    : await readWorkspace(root, 'world-1');
+    : // Setup read, not a measured step: on a loaded machine reading 2,000 intents from disk can
+      // pass the 10 s source timeout and leave the snapshot empty.
+      await readWorkspace(root, 'world-1', 120_000);
+  if (snapshot.intents.length !== dirs.length)
+    throw new Error(`trace world read ${snapshot.intents.length} of ${dirs.length} intents`);
   const keyOf = (dirName: string): string =>
     snapshot.intents.find((x) => x.intentKey.endsWith(`/${dirName}`))!.intentKey;
   return {

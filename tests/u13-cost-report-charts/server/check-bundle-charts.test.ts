@@ -1,0 +1,141 @@
+// U13 chart chunk check (NFR10.41, NFR10.42, performance-design.md section 6) as a pure
+// function over fake manifests and chunk files: a good build passes; (a) a missing or doubled
+// chart chunk, (b) a chart chunk the entry imports statically or never imports at all, and
+// (c) a chart path over its limit (the chunk with the lazy chunks it pulls in, JS and CSS) each
+// fail. The earlier checkChunks vectors are unchanged.
+import { describe, expect, it } from 'vitest';
+import {
+  checkChartChunks,
+  COST_CHARTS_LIMIT_BYTES,
+  REPORT_CHARTS_LIMIT_BYTES,
+  type Manifest,
+} from '../../../scripts/check-bundle.mjs';
+import { makeRandom } from '../../u3-hierarchy-people/fixtures/synth-directory.ts';
+
+/** Random-looking printable text (barely compresses), seeded. */
+function noise(length: number, seed: number): string {
+  const random = makeRandom(seed);
+  const chars: string[] = [];
+  for (let i = 0; i < length; i += 1)
+    chars.push(String.fromCharCode(33 + Math.floor(random() * 90)));
+  return chars.join('');
+}
+
+const COST = 'u5-cost/charts/CostCharts.tsx';
+const REPORT = 'u8-reports-analytics/ReportCharts.tsx';
+
+/** A build shaped like the real one: each dynamic entry and its named chunk import each other. */
+function good(): {
+  manifest: Record<string, Record<string, unknown>>;
+  files: Record<string, string>;
+} {
+  return {
+    manifest: {
+      'index.html': {
+        file: 'assets/index.js',
+        isEntry: true,
+        imports: ['_runtime.js'],
+        dynamicImports: [COST, REPORT],
+        css: ['assets/index.css'],
+      },
+      '_runtime.js': { file: 'assets/runtime.js', name: 'rolldown-runtime' },
+      [COST]: {
+        file: 'assets/CostCharts.js',
+        isDynamicEntry: true,
+        imports: ['_runtime.js', '_cost-charts.js', 'index.html'],
+        css: ['assets/CostCharts.css'],
+      },
+      '_cost-charts.js': {
+        file: 'assets/cost-charts.js',
+        name: 'cost-charts',
+        imports: ['_runtime.js', 'index.html', COST],
+        css: ['assets/cost-charts.css'],
+      },
+      [REPORT]: {
+        file: 'assets/ReportCharts.js',
+        isDynamicEntry: true,
+        imports: ['_runtime.js', '_report-charts.js', 'index.html'],
+      },
+      '_report-charts.js': {
+        file: 'assets/report-charts.js',
+        name: 'report-charts',
+        imports: ['_runtime.js', 'index.html', REPORT],
+      },
+    },
+    files: {
+      'assets/index.js': 'app code',
+      'assets/index.css': 'app css',
+      'assets/runtime.js': 'runtime',
+      'assets/CostCharts.js': 'cost charts',
+      'assets/CostCharts.css': 'cost charts css',
+      'assets/cost-charts.js': 'pie and line',
+      'assets/cost-charts.css': 'chart css',
+      'assets/ReportCharts.js': 'report charts',
+      'assets/report-charts.js': 'heatmap',
+    },
+  };
+}
+
+const run = (world: ReturnType<typeof good>) =>
+  checkChartChunks(world.manifest as unknown as Manifest, (file) => {
+    const text = world.files[file];
+    if (text === undefined) throw new Error(`no file ${file}`);
+    return text;
+  });
+
+describe('U13 check:bundle chart chunks', () => {
+  it('passes a good build and reports both paths without the entry files', () => {
+    const result = run(good());
+    expect(result.errors).toEqual([]);
+    expect(result.lines[0]).toMatch(
+      /^cost-charts path: \d+ bytes gzip over 4 files \(limit 153600\): assets\/CostCharts\.css, assets\/CostCharts\.js, assets\/cost-charts\.css, assets\/cost-charts\.js$/,
+    );
+    expect(result.lines[1]).toMatch(/^report-charts path: \d+ bytes gzip over 2 files/);
+    expect(result.lines.join('\n')).not.toContain('assets/index.js');
+  });
+
+  it('(a) fails when a chart chunk is missing or doubled', () => {
+    const missing = good();
+    delete missing.manifest['_report-charts.js'];
+    expect(run(missing).errors).toEqual(['expected one chunk named "report-charts", found 0']);
+    const doubled = good();
+    doubled.manifest['_cost-charts-2.js'] = {
+      file: 'assets/cost-charts-2.js',
+      name: 'cost-charts',
+    };
+    expect(run(doubled).errors).toEqual(['expected one chunk named "cost-charts", found 2']);
+  });
+
+  it('(b) fails when the entry imports a chart chunk statically, or never through import()', () => {
+    const statically = good();
+    (statically.manifest['index.html']!.imports as string[]).push('_cost-charts.js');
+    expect(run(statically).errors).toEqual([
+      'an entry imports the cost-charts chunk statically; it must load only through import()',
+    ]);
+    const unreached = good();
+    unreached.manifest['index.html']!.dynamicImports = [COST];
+    expect(run(unreached).errors).toEqual([
+      "the report-charts chunk is not loaded through an entry's import()",
+    ]);
+  });
+
+  it('(c) fails when a chart path (JS and CSS of the lazy chunks) is over its limit', () => {
+    const cost = good();
+    // Random-looking text gzips to about 0.82 byte per character; split over JS and CSS.
+    cost.files['assets/cost-charts.js'] = noise(COST_CHARTS_LIMIT_BYTES * 0.7, 3);
+    cost.files['assets/CostCharts.css'] = noise(COST_CHARTS_LIMIT_BYTES * 0.7, 4);
+    expect(run(cost).errors).toEqual([
+      expect.stringMatching(/^the cost-charts path is \d+ bytes gzipped, over the limit 153600$/),
+    ]);
+    const report = good();
+    report.files['assets/ReportCharts.js'] = noise(REPORT_CHARTS_LIMIT_BYTES * 2, 5);
+    expect(run(report).errors).toEqual([
+      expect.stringMatching(
+        new RegExp(
+          `^the report-charts path is \\d+ bytes gzipped, over the limit ${REPORT_CHARTS_LIMIT_BYTES}$`,
+        ),
+      ),
+    ]);
+    expect(REPORT_CHARTS_LIMIT_BYTES).toBeLessThanOrEqual(50 * 1024);
+  });
+});

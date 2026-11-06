@@ -3,7 +3,8 @@
 // with the footnotes - and the four export buttons outside it. PDF and PNG draw the report
 // area (render.ts, loaded with import() on the first press); Markdown and CSV are made from
 // the same PeriodSummary without asking the server again. A failed export starts no download
-// and shows an error notice; a finished one is announced.
+// and shows an error notice; a finished one is announced. U13 (BR98.1) adds the lazy report
+// charts place under it (ReportChartsSlot.tsx), also when the period has no activity.
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
@@ -25,6 +26,7 @@ import {
 } from './export/filename.ts';
 import { summaryMarkdown } from './export/markdown.ts';
 import { pushExportNotice } from './export-notices.tsx';
+import { ReportChartsSlot } from './ReportChartsSlot.tsx';
 import { costText, dataModeText, dateTimeText, hoursText, orgText } from './format.ts';
 
 export interface SummaryTabProps {
@@ -185,21 +187,35 @@ export function SummaryTab(props: SummaryTabProps) {
     }
   }
 
+  // U13 (BR98.1): the change lines, sparklines and heatmap in their own lazy chunk, outside
+  // the exported report area.
+  const charts = (
+    <ReportChartsSlot
+      period={{ from: summary.period.from, to: summary.period.to }}
+      timeZone={summary.period.timeZone}
+    />
+  );
+
   if (!summary.hasActivity) {
     return (
-      <Container>
-        <SpaceBetween size="s">
-          <Box variant="h3" data-testid="u8-empty">
-            {t('u8.empty.period')}
-          </Box>
-          {summary.totals.inFlightIntents > 0 && (
-            <Box data-testid="u8-empty-in-flight">
-              {t('u8.empty.inFlight', { count: summary.totals.inFlightIntents })}
+      <SpaceBetween size="m">
+        <Container>
+          <SpaceBetween size="s">
+            {/* U13: an h2 element in the h3 look - the page heading is h1 and the chart
+                headings below are h2 / h3 (axe heading-order). */}
+            <Box variant="h3" tagOverride="h2" data-testid="u8-empty">
+              {t('u8.empty.period')}
             </Box>
-          )}
-          <ExportButtons busy={null} disabled onExport={() => undefined} />
-        </SpaceBetween>
-      </Container>
+            {summary.totals.inFlightIntents > 0 && (
+              <Box data-testid="u8-empty-in-flight">
+                {t('u8.empty.inFlight', { count: summary.totals.inFlightIntents })}
+              </Box>
+            )}
+            <ExportButtons busy={null} disabled onExport={() => undefined} />
+          </SpaceBetween>
+        </Container>
+        {charts}
+      </SpaceBetween>
     );
   }
   return (
@@ -213,6 +229,7 @@ export function SummaryTab(props: SummaryTabProps) {
           <ReportArea {...props} />
         </div>
       </Container>
+      {charts}
     </SpaceBetween>
   );
 }

@@ -308,7 +308,12 @@ function stageRows(view: IntentView | undefined): CostRowCents[] {
     }));
 }
 
-const inScope = (scope: CostScope, s: IntentSummary): boolean => {
+/** The hierarchy keys inScope reads (U13: an intent of a cost view may carry only some). */
+export type ScopedIntent = Pick<IntentSummary, 'intentKey'> &
+  Partial<Pick<IntentSummary, 'orgKey' | 'projectKey' | 'spaceKey'>>;
+
+/** BR40.1: the intent belongs to the scope (no key: the whole level). Exported for U13. */
+export const inScope = (scope: CostScope, s: ScopedIntent): boolean => {
   if (scope.key === undefined) return true;
   switch (scope.level) {
     case 'org':
@@ -322,8 +327,15 @@ const inScope = (scope: CostScope, s: IntentSummary): boolean => {
   }
 };
 
-/** BR40.1: an unknown key is a 404; a known project or team without intents is not. */
-function scopeExists(scope: CostScope, bundle: CostBundle, inside: number): boolean {
+/**
+ * BR40.1: an unknown key is a 404; a known project or team without intents is not. Exported
+ * for U13 (/cost/daily uses the same check).
+ */
+export function scopeExists(
+  scope: CostScope,
+  bundle: Pick<CostBundle, 'projects' | 'spaces'>,
+  inside: number,
+): boolean {
   if (scope.key === undefined || inside > 0) return true;
   if (scope.level === 'project') return bundle.projects.has(scope.key);
   if (scope.level === 'space') return bundle.spaces.some((s) => s.spaceKey === scope.key);

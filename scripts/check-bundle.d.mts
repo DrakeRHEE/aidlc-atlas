@@ -1,5 +1,5 @@
 // Types for scripts/check-bundle.mjs (used by tests/u8-reports-analytics/server/check-bundle.test.ts
-// and tests/u10-visual-kit/server/check-bundle-entry.test.ts).
+// and tests/u10-visual-kit/server/check-bundle-entry.test.ts; U13: check-bundle-charts.test.ts).
 export interface ManifestChunk {
   readonly file: string;
   readonly name?: string;
@@ -23,6 +23,21 @@ export function entryGzipBytes(
   readFile: (file: string) => Uint8Array | string,
   entry?: string,
 ): { bytes: number; files: string[] };
+export const COST_CHARTS_CHUNK: string;
+export const REPORT_CHARTS_CHUNK: string;
+export const COST_CHARTS_LIMIT_BYTES: number;
+export const REPORT_CHARTS_LIMIT_BYTES: number;
+export const CHART_CHUNKS: readonly { readonly name: string; readonly limit: number }[];
+export function lazyPathGzipBytes(
+  manifest: Manifest,
+  readFile: (file: string) => Uint8Array | string,
+  key: string,
+  entryReach: ReadonlySet<string>,
+): { bytes: number; files: string[] };
+export function checkChartChunks(
+  manifest: Manifest,
+  readFile: (file: string) => Uint8Array | string,
+): { lines: string[]; errors: string[] };
 export function checkChunks(
   manifest: Manifest,
   readFile: (file: string) => Uint8Array | string,

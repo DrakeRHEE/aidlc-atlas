@@ -1,0 +1,13 @@
+# 기술 선택 — U13 비용·보고 차트
+
+> 입력: `construction/u13-cost-report-charts/functional-design/{functional-spec.md, frontend-components.md}`, `inception/requirements-analysis/requirements.md`(NFR3, NFR8, NFR9, NFR10, NFR11), `inception/refined-mockups/design-system-mapping.md`(1·2·5절 — PieChart donut, LineChart, 직접 SVG 히트맵, 색), `inception/contract-design/contract-summary.md`(C21~C23, C25), `vitest.config.ts`(PATH_TARGETS — `src/server/u5-cost/ledger/**`·`u8-reports-analytics/calc/**`·time-rules 소유자에 u13 이미 있음), team.md.
+
+| ID | 결정 | 이유 |
+|---|---|---|
+| NFR10.43 | 새 실행 의존 0개. 도넛·선은 이미 설치된 `@cloudscape-design/components`의 `PieChart`(variant donut)·`LineChart`, 히트맵은 직접 그린 grid(HTML 칸 + 배경색 — SVG보다 글자·포커스가 쉬움), 스파크라인은 U10 Sparkline | NFR10, 시안 |
+| NFR3.41 | 접근성: 도넛 ariaLabel·ariaDescription·i18nStrings(ko·en) + 같은 값의 지난 비중 표, 선 ariaLabel·i18nStrings + [표로 보기], 증감은 기호 + 글자, 스파크라인 aria-label에 여덟 값, 히트맵 role grid·roving tabindex·칸 이름·포커스 기억·aria-live, 불러오는 중·실패 aria-live. axe 모든 등급 0건(라이트·다크): 비용 화면(도넛·선·세 빈 상태), 보고 화면(증감·히트맵·토글·빈 상태·불러오는 중) | NFR3, team.md axe 규칙 |
+| NFR3.42 | 색만으로 뜻을 주지 않는다: 도넛 범례에 이름·금액·비중 글자, 히트맵 칸 수 글자(진하기 상한 40%로 4.5:1), ▲▼ 기호 + 글자, partial 점 + 글자 | NFR3, design-system-mapping 5절 |
+| NFR8.42 | 문구 ko·en 모두. 날짜·금액·시간 형식은 지난 U10 format(앱 언어) | NFR8 |
+| NFR9.41 | 시험: Vitest server(daily·trend·activity 계산·경로·캐시·규모, calc/inputs 옮김 회귀, 경계 린트), web(도넛 조각 함수, 증감 글자 함수, 히트맵 함수, 화면 부품), 끝-끝(비용·보고 차트, 키보드, axe, CSP). `vitest.config.ts`: server 프로젝트 include에 `tests/u13-cost-report-charts/server/**/*.test.ts`와 `tests/u13-cost-report-charts/web/**/*.test.ts`, web 프로젝트 include에 `tests/u13-cost-report-charts/web/**/*.test.tsx`(따로 나열) | team.md Testing Posture |
+| NFR9.42 | 경로별 95%: `src/server/u5-cost/ledger/daily.ts`(이미 `ledger/**` 기준, 소유자에 u13 있음), `src/server/u8-reports-analytics/value-metrics/{trend,activity}.ts`(`value-metrics/**` 소유자에 u13 더함), `src/server/u8-reports-analytics/calc/inputs.ts`(intentsOf·auditTimesOf를 `calc/` 안으로 옮겨 이미 있는 `calc/**` 기준을 받음), 새 `src/web/u5-cost/charts/donut-slices.ts`·`src/web/u8-reports-analytics/trend-format.ts`·`src/web/u8-reports-analytics/heatmap/heat-model.ts` 세 줄(소유자 [u13-cost-report-charts]). U13 단위 범위 실행은 U13이 바꾸지 않는 `calc/**`·`ledger/**`·`time-rules/**` 파일까지 채우지 못하므로, 그 기준들은 U11·U12·U9처럼 전체 `npm run verify`로 확인하고 범위 실행은 새 파일 줄 커버리지 기록에만 쓴다. 전체 80% 그대로 | NFR9 |
+| NFR11.42 | 코드 위치: U5 서버 `ledger/daily.ts` + index·routes, U8 서버 `calc/inputs.ts`(intentsOf·auditTimesOf 옮김) + `value-metrics/{trend,activity}.ts` + routes, 공유 타입 `src/shared/contracts/`(C21~C23 REQUIRED_FIELDS), 화면 `src/web/u5-cost/charts/`(지연), `src/web/u8-reports-analytics/{TrendLine, heatmap/}`(지연) | NFR11, ADR-002 |

@@ -79,7 +79,8 @@ beforeAll(async () => {
     location: w.root,
   }));
 }, 300_000);
-afterAll(() => removeDir(tmp));
+// Removing ~20,000 synthetic files can exceed the 10 s default hook timeout on a loaded machine.
+afterAll(() => removeDir(tmp), 60_000);
 
 const opts = () => ({ claudeHome: join(tmp, 'none') });
 

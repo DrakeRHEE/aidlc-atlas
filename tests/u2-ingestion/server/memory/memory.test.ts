@@ -25,7 +25,8 @@ let tmp: string;
 beforeAll(() => {
   tmp = makeTmpDir();
 });
-afterAll(() => removeDir(tmp));
+// Removing the synthetic workspaces can exceed the 10 s default hook timeout on a loaded machine.
+afterAll(() => removeDir(tmp), 60_000);
 
 describe('memory', () => {
   it('runs with global.gc available (setting check)', () => {

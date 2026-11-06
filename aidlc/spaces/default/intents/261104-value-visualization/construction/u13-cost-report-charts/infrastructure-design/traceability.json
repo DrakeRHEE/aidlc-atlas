@@ -1,0 +1,182 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u13-cost-report-charts",
+  "upstream_ids": [
+    "NFR1.41",
+    "NFR1.47",
+    "NFR10.41",
+    "NFR1.43",
+    "NFR1.42",
+    "NFR1.44",
+    "NFR1.45",
+    "NFR10.42",
+    "NFR2.41",
+    "NFR2.44",
+    "NFR4.41",
+    "NFR5.41",
+    "NFR11.41",
+    "NFR2.45",
+    "NFR2.42",
+    "NFR2.43",
+    "NFR1.46",
+    "NFR6.41",
+    "NFR6.43",
+    "NFR7.41",
+    "NFR8.41",
+    "NFR6.42",
+    "NFR3.41",
+    "NFR8.42",
+    "NFR9.41",
+    "NFR10.43",
+    "NFR11.42",
+    "NFR9.42",
+    "NFR3.42"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.41",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR1.47",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 서버 메모리 캐시"
+    },
+    {
+      "id": "NFR10.41",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR1.43",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR1.42",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR1.44",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR1.45",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR10.42",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR2.41",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR2.44",
+      "status": "OK",
+      "target": "monitoring-design.md: 서버 로그"
+    },
+    {
+      "id": "NFR4.41",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR5.41",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR11.41",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR2.45",
+      "status": "OK",
+      "target": "monitoring-design.md: 서버 로그"
+    },
+    {
+      "id": "NFR2.42",
+      "status": "OK",
+      "target": "infrastructure-specification.md: no-store 읽기 경로"
+    },
+    {
+      "id": "NFR2.43",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR1.46",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 서버 메모리"
+    },
+    {
+      "id": "NFR6.41",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR6.43",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR7.41",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR8.41",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR6.42",
+      "status": "OK",
+      "target": "monitoring-design.md: 요청·묶음 실패"
+    },
+    {
+      "id": "NFR3.41",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR8.42",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 로컬 한 환경"
+    },
+    {
+      "id": "NFR9.41",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR10.43",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 새 실행 의존 없음"
+    },
+    {
+      "id": "NFR11.42",
+      "status": "OK",
+      "target": "infrastructure-specification.md: 연결"
+    },
+    {
+      "id": "NFR9.42",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    },
+    {
+      "id": "NFR3.42",
+      "status": "OK",
+      "target": "cicd-pipeline.md: verify 안 검사 표"
+    }
+  ]
+}

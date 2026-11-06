@@ -1,14 +1,16 @@
 // Cost screen S-cost (W24; BR41.1-BR41.5, US3.3, US3.4): period and scope kept in the address,
 // one /cost/summary request for the total with its estimate line, the totals table, the intent
 // ranking and the model / agent share bars, the rounding differences and the footnotes. The
-// two empty screens are told apart by hasCostEver (BR41.5). Every name is text only.
+// two empty screens are told apart by hasCostEver (BR41.5). Every name is text only. U13
+// (BR98.1) adds the chart row under the total: a lazy place (LazyCostCharts.tsx) whose chunk
+// draws the two share donuts and the daily line; the tables and their test ids are unchanged.
 import Box from '@cloudscape-design/components/box';
 import Container from '@cloudscape-design/components/container';
 import Header from '@cloudscape-design/components/header';
 import Link from '@cloudscape-design/components/link';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import { useCallback, useState } from 'react';
-import type { CostPeriod, CostRow, CostSummary } from '../../shared/contracts/index.ts';
+import type { CostLevel, CostPeriod, CostRow, CostSummary } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
 import { followHandler, navigate, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
@@ -16,6 +18,7 @@ import { useRequest } from '../u3-hierarchy-people/use-request.ts';
 import { fetchCostSummaryQuery, summaryQueryString, type CostEnvelope } from './api.ts';
 import { CostTable } from './CostTable.tsx';
 import { EstimateAmount } from './EstimateAmount.tsx';
+import { LazyCostCharts } from './LazyCostCharts.tsx';
 import { choiceRange, estimateLine, estimateNotes, type PeriodChoice } from './format.ts';
 import {
   costPath,
@@ -108,6 +111,9 @@ function Body(props: {
   envelope: CostEnvelope<CostSummary>;
   location: CostLocation & { page: number };
   go(next: CostLocation): void;
+  /** U13: the scope and dates of the summary, for the lazy charts. */
+  scope: { level: CostLevel; key?: string };
+  period: CostPeriod;
 }) {
   const { data, meta } = props.envelope;
   const { location, go } = props;
@@ -135,6 +141,13 @@ function Body(props: {
   return (
     <SpaceBetween size="l">
       <Total data={data} />
+      {/* U13 (BR98.1): the chart row in its own lazy chunk, above the tables. */}
+      <LazyCostCharts
+        summary={data}
+        level={props.scope.level}
+        scopeKey={props.scope.key}
+        period={props.period}
+      />
       <CostTable rows={data.rows} hrefOf={hrefOf} />
       {hasCost && (
         <>
@@ -252,7 +265,7 @@ export function CostPage() {
           ) : request.notFound || envelope === null ? (
             <Box>{t('u5.loading')}</Box>
           ) : (
-            <Body envelope={envelope} location={location} go={go} />
+            <Body envelope={envelope} location={location} go={go} scope={scope} period={period} />
           )}
         </SpaceBetween>
       </div>

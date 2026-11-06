@@ -14,7 +14,6 @@
 // summary is not cached (its periods vary). U3-U7 are reached through their doors only.
 import {
   dateInZone,
-  UNASSIGNED_ORG_KEY,
   type AnalyticsData,
   type AnalyticsKind,
   type DecisionEvent,
@@ -26,7 +25,13 @@ import { HttpError } from '../http/errors.ts';
 import type { Snapshot, SnapshotStore } from '../snapshot/index.ts';
 import type { ProjectListing } from '../u3-hierarchy-people/directory.ts';
 import { analyzeBottleneck } from './calc/bottleneck.ts';
-import type { CalcIntent, CalcOrg } from './calc/inputs.ts';
+import {
+  AuditTimeSlot,
+  intentsOf,
+  organizationsOf,
+  type CalcIntent,
+  type TimelineSource,
+} from './calc/inputs.ts';
 import { compareOrganizations, type JudgementLines } from './calc/org-comparison.ts';
 import {
   checkPeriodQuery,
@@ -98,6 +103,8 @@ export interface ReportsOptions {
   readonly logger?: ReportLogger;
   /** The clock (tests); default Date.now. */
   readonly now?: () => number;
+  /** U13: the audit-time slot shared with ValueMetrics (createU8); default a slot of its own. */
+  readonly auditSlot?: AuditTimeSlot;
 }
 
 export interface SummaryAnswer {
@@ -130,52 +137,18 @@ export class ReportRetryError extends HttpError {
   }
 }
 
-/** Ascending audit times per intentKey of one snapshot (kept while the snapshot is current). */
-function auditTimesOf(snapshot: Snapshot): Map<string, Float64Array> {
-  const out = new Map<string, Float64Array>();
-  for (const ws of snapshot.workspaces) {
-    for (const space of ws.spaces) {
-      for (const record of space.intents) {
-        const times = (record.auditEntries ?? [])
-          .map((e) => Date.parse(e.timestamp))
-          .filter((t) => Number.isFinite(t));
-        out.set(
-          `${ws.projectKey}/${space.name}/${record.dirName}`,
-          Float64Array.from(times).sort(),
-        );
-      }
-    }
-  }
-  return out;
-}
-
-/** U3 organizations (one row per orgKey, its display name) and projectKey -> orgKey. */
-function organizationsOf(projects: readonly ProjectListing[]): {
-  orgs: CalcOrg[];
-  orgOfProject: Map<string, string>;
-} {
-  const orgs = new Map<string, CalcOrg>();
-  const orgOfProject = new Map<string, string>();
-  for (const p of projects) {
-    orgOfProject.set(p.projectKey, p.orgKey);
-    if (!orgs.has(p.orgKey)) orgs.set(p.orgKey, { orgKey: p.orgKey, orgName: p.orgName });
-  }
-  return { orgs: [...orgs.values()], orgOfProject };
-}
-
-const EMPTY_TIMELINE: TimelineRead = { runs: [], events: [] };
-const EMPTY_TIMES = new Float64Array(0);
-
 export class ReportsAnalytics {
   private readonly options: ReportsOptions;
   private cache = new Map<string, unknown>();
   private cacheSnapshotId: string | null = null;
-  private audit: { snapshotId: string; times: Map<string, Float64Array> } | null = null;
+  /** U13: the audit times of each snapshot, shared with ValueMetrics (createU8 injects one). */
+  private readonly audit: AuditTimeSlot;
   /** How many analytics answers were computed (cache tests). */
   builds = 0;
 
   constructor(options: ReportsOptions) {
     this.options = options;
+    this.audit = options.auditSlot ?? new AuditTimeSlot();
   }
 
   get timeZone(): string {
@@ -191,32 +164,13 @@ export class ReportsAnalytics {
     return this.options.now?.() ?? Date.now();
   }
 
-  private auditTimes(snapshot: Snapshot): Map<string, Float64Array> {
-    if (this.audit?.snapshotId !== snapshot.snapshotId) {
-      this.audit = { snapshotId: snapshot.snapshotId, times: auditTimesOf(snapshot) };
-    }
-    return this.audit.times;
-  }
-
-  /** The intents of the snapshot with their U4 timelines and U3 organization. */
+  /** The intents of the snapshot with their U4 timelines and U3 organization (calc/inputs.ts). */
   private intentsOf(
     snapshot: Snapshot,
-    slot: Awaited<ReturnType<DecisionsDoor['view']>> | null,
+    slot: TimelineSource | null,
     orgOfProject: ReadonlyMap<string, string>,
   ): CalcIntent[] {
-    const times = this.auditTimes(snapshot);
-    return snapshot.intents.map((i) => {
-      const timeline = slot?.timeline(i.intentKey) ?? EMPTY_TIMELINE;
-      return {
-        intentKey: i.intentKey,
-        projectKey: i.projectKey,
-        orgKey: orgOfProject.get(i.projectKey) ?? UNASSIGNED_ORG_KEY,
-        status: i.status,
-        runs: timeline.runs,
-        events: timeline.events,
-        auditTimes: times.get(i.intentKey) ?? EMPTY_TIMES,
-      };
-    });
+    return intentsOf(snapshot, slot, orgOfProject, this.audit.get(snapshot));
   }
 
   /** GET /reports/summary (W34, BR61-BR62, BR68.1). */

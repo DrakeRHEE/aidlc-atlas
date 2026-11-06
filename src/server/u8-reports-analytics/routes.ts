@@ -6,7 +6,8 @@
 // calc/period.ts. A 400 answer carries details.fields [{ field }] only, and the log line the
 // field name only - no value a person sent comes back or reaches the log (NFR6.70). A kind
 // that is not one of the four (tool-links included, BR69.1) is 404. U12 adds GET /metrics/hero
-// (C19): the first U8 route answered with cache-control no-store.
+// (C19): the first U8 route answered with cache-control no-store. U13 adds GET /reports/trend
+// (C22) and GET /reports/activity (C23) beside it, both no-store, through the same run().
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
 import {
   ANALYTICS_KINDS,
@@ -104,13 +105,17 @@ function invalidField(
 export const u8Routes: FastifyPluginAsync<U8RouteOptions> = async (app, options) => {
   const { reports, logger } = options;
 
-  /** NFR6.69, NFR6.70: one log line per outcome, keys and counts only. */
+  /**
+   * NFR6.69, NFR6.70: one log line per outcome, keys and counts only. U13: the kinds trend and
+   * activity, and the allowed query names of the route (`names`, default from / to / timeZone).
+   */
   async function run<T>(
-    kind: AnalyticsKind | 'summary',
+    kind: AnalyticsKind | 'summary' | 'trend' | 'activity',
     req: FastifyRequest,
     work: () => Promise<{ value: T; intents: number; cached: boolean }>,
+    names: ReadonlySet<string> = QUERY_NAMES,
   ): Promise<T> {
-    const field = invalidField(req);
+    const field = invalidField(req, names);
     try {
       if (field !== null) throw new ReportInputError(field);
       const started = performance.now();
@@ -167,8 +172,80 @@ export const u8Routes: FastifyPluginAsync<U8RouteOptions> = async (app, options)
   );
 
   const hero = options.hero;
-  if (hero) registerHero(app, hero, logger);
+  if (hero) {
+    registerHero(app, hero, logger);
+    registerCharts(app, hero, run);
+  }
 };
+
+/** U13 (C23): the query names of /reports/activity. */
+const ACTIVITY_QUERY_NAMES: ReadonlySet<string> = new Set([...QUERY_NAMES, 'humanOnly']);
+
+const activityQuery = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    ...periodQuery.properties,
+    humanOnly: { type: 'string', enum: ['true', 'false'] },
+  },
+} as const;
+
+type RunRoute = <T>(
+  kind: 'trend' | 'activity',
+  req: FastifyRequest,
+  work: () => Promise<{ value: T; intents: number; cached: boolean }>,
+  names?: ReadonlySet<string>,
+) => Promise<T>;
+
+/**
+ * U13 GET /reports/trend (C22) and GET /reports/activity (C23) (security-design.md 1-2,
+ * observability-design.md): the /reports/summary period query (activity adds humanOnly
+ * 'true' | 'false'), no-store, the same run() log lines with kind trend / activity, a 400 with
+ * the field name only and 409 report-retry-exhausted.
+ */
+function registerCharts(
+  app: Parameters<FastifyPluginAsync>[0],
+  metrics: ValueMetrics,
+  run: RunRoute,
+): void {
+  app.get<{ Querystring: PeriodQueryString }>(
+    '/reports/trend',
+    { schema: { querystring: periodQuery }, attachValidation: true },
+    async (req, reply) => {
+      reply.header('cache-control', 'no-store');
+      return run('trend', req, async () => {
+        const answer = await metrics.trend(req.query);
+        return {
+          value: { data: answer.data, meta: metaOf(answer.snapshot, metrics.timeZone) },
+          intents: answer.intents,
+          cached: answer.cached,
+        };
+      });
+    },
+  );
+
+  app.get<{ Querystring: PeriodQueryString & { humanOnly?: 'true' | 'false' } }>(
+    '/reports/activity',
+    { schema: { querystring: activityQuery }, attachValidation: true },
+    async (req, reply) => {
+      reply.header('cache-control', 'no-store');
+      return run(
+        'activity',
+        req,
+        async () => {
+          const { humanOnly, ...period } = req.query;
+          const answer = await metrics.activity(period, humanOnly === 'true');
+          return {
+            value: { data: answer.data, meta: metaOf(answer.snapshot, metrics.timeZone) },
+            intents: answer.intents,
+            cached: answer.cached,
+          };
+        },
+        ACTIVITY_QUERY_NAMES,
+      );
+    },
+  );
+}
 
 /**
  * U12 GET /metrics/hero (C19; BR88.7; security-design.md 1-2; observability-design.md): the
