@@ -12,10 +12,25 @@ export async function openSettings(page: Page): Promise<void> {
   await settingsButton(page).click();
 }
 
-/** Opens the menu and chooses the item with this test id. */
+/** The items whose choice is saved to the server settings (language, theme). */
+const SAVED_ITEMS = new Set(['top-bar-lang-ko', 'top-bar-lang-en', 'top-bar-theme']);
+
+/**
+ * Opens the menu and chooses the item with this test id. For a saved item it waits for the
+ * settings save to answer, so a following page.goto reads the new value (without the wait a
+ * fast reload could load the old theme - seen once on CI Node 24).
+ */
 export async function chooseSetting(page: Page, testId: string): Promise<void> {
   await openSettings(page);
+  if (!SAVED_ITEMS.has(testId)) {
+    await page.getByTestId(testId).click();
+    return;
+  }
+  const saved = page.waitForResponse(
+    (res) => res.request().method() !== 'GET' && new URL(res.url()).pathname === '/api/v1/settings',
+  );
   await page.getByTestId(testId).click();
+  await saved;
 }
 
 /**
