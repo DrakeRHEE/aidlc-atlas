@@ -63,7 +63,8 @@ async function openDetail(options: { audit?: string; query?: string; codeChanges
     size: 60,
   });
   install(fake);
-  renderApp(`/intents/${encodeURIComponent(t.intentKey)}${options.query ?? ''}`);
+  // U11 (BR84.2): the outputs area is in the outputs tab now.
+  renderApp(`/intents/${encodeURIComponent(t.intentKey)}${options.query ?? '?tab=outputs'}`);
   return screen.findByTestId('u4-outputs');
 }
 
@@ -96,7 +97,7 @@ describe('outputs', () => {
   });
 
   it('says so when the chosen stage has no outputs (AC3.2.3)', async () => {
-    const area = await openDetail({ query: '?stage=user-stories' });
+    const area = await openDetail({ query: '?tab=outputs&stage=user-stories' });
     expect(within(area).getByTestId('u4-outputs-empty').textContent).toBe(
       '이 단계에는 산출물이 없습니다',
     );

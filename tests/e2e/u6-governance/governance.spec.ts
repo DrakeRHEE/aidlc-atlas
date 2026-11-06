@@ -180,13 +180,15 @@ test('lists documents, groups them on the intent detail and says an empty space 
   await expect(page.getByTestId('u6-doc-intent')).toHaveText('checkout-redesign');
   await expect(page.getByTestId('u6-documents-table').getByText('스페이스 전체')).toBeVisible();
 
-  await page.goto(`/intents/${enc(CHECKOUT)}`);
+  // U11 (BR84.2): the documents slot is in the outputs tab, the version slot in the summary.
+  await page.goto(`/intents/${enc(CHECKOUT)}?tab=outputs`);
   await expect(page.getByTestId('u6-slot-linked-docs').getByTestId('u6-slot-doc-title')).toHaveText(
     ['결제 화면 가이드.md'],
   );
   await expect(page.getByTestId('u6-slot-space-docs').getByTestId('u6-slot-doc-title')).toHaveText([
     '주문 용어집.pdf',
   ]);
+  await page.getByRole('tab', { name: '요약' }).click();
   await expect(page.getByTestId('u6-slot-intent-version-value')).toHaveText(/\(추정\)$/);
 
   await page.goto(`/documents?spaceKey=${enc(`${ORDERS}/payments`)}`);

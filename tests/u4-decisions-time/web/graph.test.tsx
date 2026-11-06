@@ -30,10 +30,19 @@ describe('participant graph', () => {
         [CLONE_PARK]: fixture('dispositions.md'),
       },
     });
+    // U11 (BR86.1): points this close now form clusters, so each point is drawn on its own to
+    // read its letter and shape (same points, same three checks).
+    const shapes = new Map<string | null, string | null>();
+    let firstD: string | null = null;
+    for (const e of t.events.filter((x) => x.letter !== null)) {
+      const { unmount } = renderGraph(detailOf(t, { events: [e] }));
+      const [p] = points();
+      shapes.set(p!.getAttribute('data-letter'), p!.getAttribute('data-shape'));
+      if (e.letter === 'D' && firstD === null) firstD = p!.textContent;
+      unmount();
+    }
+    expect(firstD).toBe('D 5');
     renderGraph(detailOf(t));
-    const shapes = new Map(
-      points().map((p) => [p.getAttribute('data-letter'), p.getAttribute('data-shape')]),
-    );
     expect(Object.fromEntries(shapes)).toEqual({
       a: 'small-circle',
       R: 'square',
@@ -41,8 +50,6 @@ describe('participant graph', () => {
       A: 'circle',
       D: 'diamond',
     });
-    const d = points().find((p) => p.getAttribute('data-letter') === 'D')!;
-    expect(d.textContent).toBe('D 5');
     // The answer holding markup is a text child of the SVG, never an element.
     expect(document.querySelector('svg script')).toBeNull();
   });
@@ -127,7 +134,12 @@ describe('participant graph', () => {
       },
     });
     renderGraph(detailOf(t));
-    const count = points().length;
+    // U11 (BR86.1, BR86.6): the drawn points plus the points inside the clusters.
+    const count =
+      points().length +
+      screen
+        .queryAllByTestId('u4-graph-cluster')
+        .reduce((n, c) => n + Number(c.getAttribute('data-count')), 0);
     fireEvent.click(screen.getByText('표로 보기'));
     const table = screen.getByTestId('u4-graph-table');
     expect(within(table).getAllByRole('row')).toHaveLength(count + 1);
@@ -140,8 +152,9 @@ describe('participant graph', () => {
     expect(screen.getAllByTestId('u4-graph-lane')).toHaveLength(1);
     unmount();
     renderGraph(detailOf(t, { events: [], segments: [] }));
+    // U11 (BR86.6): the empty graph's new words.
     expect(screen.getByTestId('u4-graph-empty').textContent).toBe(
-      '아직 기록된 의사결정이 없습니다',
+      '이 인텐트에는 의사결정 기록이 없습니다',
     );
   });
 });

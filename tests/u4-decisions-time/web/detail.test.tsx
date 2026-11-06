@@ -51,9 +51,25 @@ async function openDetail(audit: Record<string, string>, query = '') {
   });
   install(makeU4Fake([t]));
   renderApp(`/intents/${encodeURIComponent(t.intentKey)}${query}`);
-  await screen.findByTestId('u4-summary');
+  // U11: the tabs appear once the answers are in (the summary is one tab of them now).
+  await screen.findByTestId('u4-tabs');
   return t;
 }
+
+// U11 (BR84.1, BR84.2): the detail is in tabs now; these tests open the tab that holds what
+// they look for (same checks as before).
+const openTab = async (name: string) => {
+  fireEvent.click(screen.getByRole('tab', { name }));
+  await waitFor(() => expect(screen.getByRole('tab', { name, selected: true })).toBeTruthy());
+};
+/** BR87.1: the feed opens on people's decisions; these checks look at every event. */
+const showAllFeed = () => fireEvent.click(screen.getByRole('button', { name: '전체 보기' }));
+/** BR86.1: the graph's points, those inside clusters included. */
+const graphPoints = () =>
+  screen.queryAllByTestId('u4-graph-point').length +
+  screen
+    .queryAllByTestId('u4-graph-cluster')
+    .reduce((n, c) => n + Number(c.getAttribute('data-count')), 0);
 
 const feedRows = () => screen.getAllByTestId('u4-feed-row');
 const openRow = async (pred: (text: string) => boolean) => {
@@ -71,7 +87,9 @@ describe('intent detail', () => {
   });
 
   it('shows an open stage as text and icon, and SKIP as skipped (AC3.1.2)', async () => {
-    await openDetail({ [CLONE_KIM]: fixture('ac-3-1-1.md') });
+    await openDetail({ [CLONE_KIM]: fixture('ac-3-1-1.md') }, '?tab=timeline');
+    // U11 (BR85.2): the stage table of before is behind [표로 보기] under the Gantt.
+    fireEvent.click(screen.getByTestId('u4-gantt-table-toggle'));
     const rows = screen.getAllByTestId('u4-timeline-row');
     const stories = rows.find((r) => r.getAttribute('data-stage') === 'user-stories')!;
     expect(stories.getAttribute('data-status')).toBe('in-progress');
@@ -82,24 +100,32 @@ describe('intent detail', () => {
   });
 
   it('filters the graph, feed and outputs by the chosen stage and clears it again (AC3.1.3)', async () => {
-    await openDetail({ [CLONE_KIM]: fixture('ac-3-1-1.md') });
-    expect(screen.getAllByTestId('u4-graph-point')).toHaveLength(3);
+    await openDetail({ [CLONE_KIM]: fixture('ac-3-1-1.md') }, '?tab=decisions');
+    expect(graphPoints()).toBe(3);
+    await openTab('타임라인');
+    fireEvent.click(screen.getByTestId('u4-gantt-table-toggle'));
     const scope = screen
       .getAllByTestId('u4-timeline-row')
       .find((r) => r.getAttribute('data-stage') === 'scope-definition')!;
     fireEvent.click(within(scope).getByTestId('u4-timeline-stage'));
     await waitFor(() => expect(window.location.search).toContain('stage=scope-definition'));
-    await waitFor(() => expect(screen.getAllByTestId('u4-graph-point')).toHaveLength(1));
+    await openTab('의사결정');
+    await waitFor(() => expect(graphPoints()).toBe(1));
     expect(feedRows()).toHaveLength(1);
-    fireEvent.click(screen.getByTestId('u4-timeline-clear'));
-    await waitFor(() => expect(screen.getAllByTestId('u4-graph-point')).toHaveLength(3));
+    // The selection note at the head of the decisions tab clears it (BR84.4).
+    fireEvent.click(screen.getByTestId('u4-selection-clear'));
+    await waitFor(() => expect(graphPoints()).toBe(3));
   });
 
   it('opens a feed row to the recorded question, answer and finding dispositions with the review copy (AC2.10.1, AC2.10.2)', async () => {
-    await openDetail({
-      [CLONE_KIM]: fixture('per-question-summary.md'),
-      [CLONE_PARK]: fixture('dispositions.md'),
-    });
+    await openDetail(
+      {
+        [CLONE_KIM]: fixture('per-question-summary.md'),
+        [CLONE_PARK]: fixture('dispositions.md'),
+      },
+      '?tab=decisions',
+    );
+    showAllFeed();
     const approval = await openRow(
       (text) => text.includes('A 승인') && text.includes('user-stories'),
     );
@@ -116,17 +142,20 @@ describe('intent detail', () => {
   });
 
   it('shows a recorded <script> answer as text only (AC2.10.3, NFR2.25)', async () => {
-    await openDetail({ [CLONE_KIM]: fixture('per-question-summary.md') });
+    await openDetail({ [CLONE_KIM]: fixture('per-question-summary.md') }, '?tab=decisions');
     const scripted = await openRow((text) => text.includes('Q3 How many'));
     expect(scripted.textContent).toContain('<script>alert(1)</script>');
     expect(scripted.querySelector('script')).toBeNull();
   });
 
   it('filters the feed by person (AC2.10.4)', async () => {
-    await openDetail({
-      [CLONE_KIM]: fixture('ac-3-1-1.md'),
-      [CLONE_PARK]: fixture('ac-2-12-1.md'),
-    });
+    await openDetail(
+      {
+        [CLONE_KIM]: fixture('ac-3-1-1.md'),
+        [CLONE_PARK]: fixture('ac-2-12-1.md'),
+      },
+      '?tab=decisions',
+    );
     const before = feedRows().length;
     const user = userEvent.setup();
     await user.click(within(screen.getByTestId('u4-feed-person')).getByRole('button'));

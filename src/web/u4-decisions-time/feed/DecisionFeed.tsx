@@ -4,6 +4,9 @@
 // question, options, answer, change request, finding dispositions with a link to the review
 // copy, review verdict and related outputs. Every recorded text is a React text child; the
 // two characters '\n' show as line breaks. ?event= opens and scrolls to one event.
+// U11 (BR87.1, FeedFilter): a SegmentedControl "사람 결정만" (default) / "전체 보기" filters
+// with the shared isHumanDecision, without asking the server again, together with the kind,
+// person and stage filters; a ?event= row that is not a person's decision opens "전체 보기".
 import Alert from '@cloudscape-design/components/alert';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
@@ -12,6 +15,7 @@ import ExpandableSection from '@cloudscape-design/components/expandable-section'
 import FormField from '@cloudscape-design/components/form-field';
 import Header from '@cloudscape-design/components/header';
 import KeyValuePairs from '@cloudscape-design/components/key-value-pairs';
+import SegmentedControl from '@cloudscape-design/components/segmented-control';
 import Select, { type SelectProps } from '@cloudscape-design/components/select';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -21,6 +25,7 @@ import {
   type DecisionEvent,
   type DecisionKind,
 } from '../../../shared/contracts/index.ts';
+import { isHumanDecision } from '../../../shared/time-rules/index.ts';
 import { useT } from '../../app-shell/messages.ts';
 import { inSelection, useDetail } from '../detail-context.tsx';
 import {
@@ -150,15 +155,25 @@ function rowHeader(t: ReturnType<typeof useT>, e: DecisionEvent): string {
   return `${localDateTime(e.occurredAt)} · ${personWithBasis(t, e)} · ${what} · ${stageText(t, e.stage, e.unit)}`;
 }
 
+export type FeedScope = 'human' | 'all';
+
 export function DecisionFeed() {
   const t = useT();
   const detail = useDetail();
   const [kind, setKind] = useState<string>(ALL);
   const [person, setPerson] = useState<string>(ALL);
   const [limit, setLimit] = useState(FEED_PAGE_SIZE);
+  /** U11 (BR87.1): the person's choice; null = the default for this opening. */
+  const [chosenScope, setChosenScope] = useState<FeedScope | null>(null);
   /** Rows the person opened or closed; the ?event= row starts open. */
   const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(new Map());
   const target = detail?.eventId ?? null;
+  // BR87.1: people's decisions only by default; a ?event= row that is not one opens "all"
+  // so the target row is always shown (BR30.3).
+  const targetEvent =
+    target === null ? undefined : detail?.events.find((e) => e.eventId === target);
+  const scope: FeedScope =
+    chosenScope ?? (targetEvent && !isHumanDecision(targetEvent) ? 'all' : 'human');
 
   const rows = useMemo(() => {
     if (!detail) return [];
@@ -166,11 +181,12 @@ export function DecisionFeed() {
       (e) =>
         e.kind !== 'question' &&
         e.kind !== 'awaiting-approval' &&
+        (scope === 'all' || isHumanDecision(e)) &&
         (target !== null || inSelection(detail.selection, e.stage, e.unit)) &&
         (kind === ALL || e.kind === kind) &&
         (person === ALL || e.personKey === person),
     );
-  }, [detail, kind, person, target]);
+  }, [detail, kind, person, target, scope]);
   const targetIndex = target === null ? -1 : rows.findIndex((e) => e.eventId === target);
   // The ?event= row is always among the rows shown (BR30.3).
   const shown =
@@ -221,6 +237,16 @@ export function DecisionFeed() {
         }
       >
         <SpaceBetween size="m">
+          <SegmentedControl
+            label={t('u4.feed.scope')}
+            selectedId={scope}
+            onChange={({ detail: d }) => setChosenScope(d.selectedId === 'all' ? 'all' : 'human')}
+            options={[
+              { id: 'human', text: t('u4.feed.scope.human') },
+              { id: 'all', text: t('u4.feed.scope.all') },
+            ]}
+            data-testid="u4-feed-scope"
+          />
           <SpaceBetween direction="horizontal" size="m">
             <FormField label={t('u4.feed.kind')}>
               <Select

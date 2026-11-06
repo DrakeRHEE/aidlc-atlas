@@ -4,7 +4,8 @@ import react from '@vitejs/plugin-react';
 // Four projects share one coverage report (cicd-pipeline.md section 7; U7 adds its server and
 // screen tests to the server and web projects without a path target, NFR9.14; U8 adds its
 // tests the same way, with two path targets, NFR9.15; U10 adds tests/u10-visual-kit/ to the
-// server and web projects and makes each path target's owner a list, BR83.3). The line-coverage
+// server and web projects and makes each path target's owner a list, BR83.3; U11 adds
+// tests/u11-intent-detail/ the same way with three path targets, NFR9.11). The line-coverage
 // floor (80%) is the project-wide target from team.md Testing Posture and is never lowered
 // to pass a step.
 //   server - U1-U6 server tests (Git and memory tests run in their own projects), plus the
@@ -41,6 +42,12 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
     ['u8-reports-analytics', 'u12-dashboard-hero', 'u13-cost-report-charts'],
   ],
   ['src/web/u8-reports-analytics/export/{csv,markdown,escape,pages}.ts', ['u8-reports-analytics']],
+  // U11 path targets (NFR9.11, logical-components.md section 2): the pure calculations of the
+  // intent detail behind the performance targets - graph clustering, the graph viewport and the
+  // Gantt rows. Owned by U11 only: a U4-scoped run does not exercise these new files.
+  ['src/web/u4-decisions-time/graph/cluster.ts', ['u11-intent-detail']],
+  ['src/web/u4-decisions-time/graph/viewport.ts', ['u11-intent-detail']],
+  ['src/web/u4-decisions-time/timeline/gantt-rows.ts', ['u11-intent-detail']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -89,6 +96,7 @@ export default defineConfig({
             'tests/u8-reports-analytics/server/**/*.test.ts',
             'tests/u8-reports-analytics/web/**/*.test.ts',
             'tests/u10-visual-kit/server/**/*.test.ts',
+            'tests/u11-intent-detail/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -144,6 +152,7 @@ export default defineConfig({
             'tests/u7-demo/web/**/*.test.tsx',
             'tests/u8-reports-analytics/web/**/*.test.tsx',
             'tests/u10-visual-kit/web/**/*.test.tsx',
+            'tests/u11-intent-detail/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

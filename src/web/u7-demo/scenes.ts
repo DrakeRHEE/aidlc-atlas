@@ -2,9 +2,10 @@
 // lists scene routes, highlight selectors and message keys. Selectors use only data-testid and
 // data-* attributes the other units' screens already have, so no other screen is changed for
 // the demo (BR56.2). End-to-end tests find every highlight with the sample data, so a renamed
-// test id fails there.
+// test id fails there. U11 (BR87.2, C27): scenes 3, 4 and 6 open the intent detail's
+// decisions (with focus=first-A), timeline and outputs tabs; selectors, count and order stay.
 import { DASHBOARD_PATH, projectHref } from '../u3-hierarchy-people/paths.ts';
-import { intentDetailHref } from '../u4-decisions-time/paths.ts';
+import { intentDetailHref, type DetailParams } from '../u4-decisions-time/paths.ts';
 import { COST_PATH } from '../u5-cost/paths.ts';
 import { DOCUMENTS_PATH, pluginsHref } from '../u6-governance/paths.ts';
 
@@ -24,6 +25,8 @@ export interface Scene {
   readonly highlightLabelKey: string;
   readonly titleKey: string;
   readonly notesKey: string;
+  /** U11 (C27, BR87.2): the intent detail tab (and focus) an intent scene opens. */
+  readonly detail?: DetailParams;
 }
 
 export interface FeaturedKeys {
@@ -37,7 +40,8 @@ const scene = (
   needs: SceneNeeds,
   route: string,
   highlight: string,
-) => ({
+  detail?: DetailParams,
+): Scene => ({
   number,
   act,
   needs,
@@ -46,6 +50,7 @@ const scene = (
   highlightLabelKey: `u7.scene.${number}.highlight`,
   titleKey: `u7.scene.${number}.title`,
   notesKey: `u7.scene.${number}.notes`,
+  ...(detail ? { detail } : {}),
 });
 
 export const SCENES: readonly Scene[] = [
@@ -61,12 +66,27 @@ export const SCENES: readonly Scene[] = [
     3,
     'trace',
     'intent',
-    '/intents/:featuredIntentKey',
+    '/intents/:featuredIntentKey?tab=decisions&focus=first-A',
     '[data-testid="u4-graph-point"][data-letter="A"]',
+    { tab: 'decisions', focus: 'first-A' },
   ),
-  scene(4, 'outcome', 'intent', '/intents/:featuredIntentKey', '[data-testid="u4-timeline"]'),
+  scene(
+    4,
+    'outcome',
+    'intent',
+    '/intents/:featuredIntentKey?tab=timeline',
+    '[data-testid="u4-timeline"]',
+    { tab: 'timeline' },
+  ),
   scene(5, 'outcome', 'none', COST_PATH, '[data-testid="u5-share-model"]'),
-  scene(6, 'outcome', 'intent', '/intents/:featuredIntentKey', '[data-testid="u4-outputs"]'),
+  scene(
+    6,
+    'outcome',
+    'intent',
+    '/intents/:featuredIntentKey?tab=outputs',
+    '[data-testid="u4-outputs"]',
+    { tab: 'outputs' },
+  ),
   scene(7, 'governance', 'none', pluginsHref({ tab: 'status' }), '[data-testid="u6-status-table"]'),
   scene(8, 'governance', 'none', DOCUMENTS_PATH, '[data-testid="u6-documents-table"]'),
 ];
@@ -95,5 +115,5 @@ export function sceneHref(s: Scene, featured: FeaturedKeys | null): string | nul
     return key === null ? null : projectHref(key);
   }
   const key = featured?.featuredIntentKey ?? null;
-  return key === null ? null : intentDetailHref(key);
+  return key === null ? null : intentDetailHref(key, s.detail);
 }

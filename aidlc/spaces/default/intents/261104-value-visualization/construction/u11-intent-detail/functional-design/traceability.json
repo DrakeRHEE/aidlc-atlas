@@ -1,0 +1,133 @@
+{
+  "stage": "functional-design",
+  "unit": "u11-intent-detail",
+  "upstream_ids": [
+    "AC3.1.1",
+    "AC3.1.2",
+    "AC3.1.3",
+    "AC3.1.4",
+    "AC3.2.1",
+    "AC3.2.2",
+    "AC4.1.1",
+    "AC4.1.2",
+    "AC4.2.1",
+    "AC4.2.2",
+    "AC4.2.3",
+    "AC4.2.4",
+    "AC4.2.5",
+    "AC5.1.1",
+    "AC5.1.2",
+    "AC5.1.3",
+    "AC5.2.1",
+    "AC5.3.1"
+  ],
+  "coverage": [
+    {
+      "id": "AC3.1.1",
+      "status": "OK",
+      "target": "BR85.1"
+    },
+    {
+      "id": "AC3.1.2",
+      "status": "OK",
+      "target": "BR85.2, BR85.4"
+    },
+    {
+      "id": "AC3.1.3",
+      "status": "OK",
+      "target": "BR85.1"
+    },
+    {
+      "id": "AC3.1.4",
+      "status": "OK",
+      "target": "BR85.3"
+    },
+    {
+      "id": "AC3.2.1",
+      "status": "OK",
+      "target": "BR87.3"
+    },
+    {
+      "id": "AC3.2.2",
+      "status": "N/A",
+      "target": "delivered by u10-visual-kit (contrast tests of the shared colour list)"
+    },
+    {
+      "id": "AC4.1.1",
+      "status": "OK",
+      "target": "BR86.2, BR86.7"
+    },
+    {
+      "id": "AC4.1.2",
+      "status": "OK",
+      "target": "BR86.2, BR86.5"
+    },
+    {
+      "id": "AC4.2.1",
+      "status": "OK",
+      "target": "BR86.3"
+    },
+    {
+      "id": "AC4.2.2",
+      "status": "OK",
+      "target": "BR86.1, BR86.2"
+    },
+    {
+      "id": "AC4.2.3",
+      "status": "OK",
+      "target": "BR86.1"
+    },
+    {
+      "id": "AC4.2.4",
+      "status": "OK",
+      "target": "BR86.6"
+    },
+    {
+      "id": "AC4.2.5",
+      "status": "OK",
+      "target": "BR86.6"
+    },
+    {
+      "id": "AC5.1.1",
+      "status": "OK",
+      "target": "BR84.1"
+    },
+    {
+      "id": "AC5.1.2",
+      "status": "OK",
+      "target": "BR84.2, BR84.5, BR84.6"
+    },
+    {
+      "id": "AC5.1.3",
+      "status": "OK",
+      "target": "BR84.3"
+    },
+    {
+      "id": "AC5.2.1",
+      "status": "OK",
+      "target": "BR87.1"
+    },
+    {
+      "id": "AC5.3.1",
+      "status": "OK",
+      "target": "BR87.2, BR86.4"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "BR84.4",
+      "status": "N/A",
+      "target": "keeps the previous U4 stage selection behaviour (BR30) across the new tabs"
+    },
+    {
+      "id": "BR29.3",
+      "status": "N/A",
+      "target": "reference to the previous intent's U4 change-request link rule, kept by BR86.6"
+    },
+    {
+      "id": "BR30.3",
+      "status": "N/A",
+      "target": "reference to the previous intent's U4 feed target-row rule, kept by BR87.1"
+    }
+  ]
+}

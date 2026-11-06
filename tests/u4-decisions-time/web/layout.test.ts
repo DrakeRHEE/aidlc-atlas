@@ -1,11 +1,7 @@
 // Graph layout pure function (BR29.1-BR29.4, NFR1.36). Runs in the server project (no DOM).
 import { describe, expect, it } from 'vitest';
 import type { DecisionEvent } from '../../../src/shared/contracts/index.ts';
-import {
-  colorIndexes,
-  layoutGraph,
-  POINT_GAP,
-} from '../../../src/web/u4-decisions-time/graph/layout.ts';
+import { colorIndexes, layoutGraph } from '../../../src/web/u4-decisions-time/graph/layout.ts';
 import { approval, at, event, rejection } from '../fixtures/time-inputs.ts';
 
 const NOW = Date.parse(at('23:00'));
@@ -114,15 +110,17 @@ describe('graph layout (BR29)', () => {
     expect(colorIndexes(all).get('p-2')).toBe(0);
   });
 
-  it('moves points of the same lane and time apart', () => {
+  // U11 (BR86.1): points of the same lane and time are no longer pushed POINT_GAP apart; they
+  // stay at their time and form one cluster mark (same three points, same three checks).
+  it('keeps points of the same lane and time at their time in one cluster', () => {
     const same = [
       event({ eventId: 'x1', occurredAt: at('10:00') }),
       event({ eventId: 'x2', occurredAt: at('10:00') }),
       event({ eventId: 'x3', occurredAt: at('10:00') }),
     ];
     const xs = layout(same).points.map((p) => p.x);
-    expect(xs[1]! - xs[0]!).toBeGreaterThanOrEqual(POINT_GAP);
-    expect(xs[2]! - xs[1]!).toBeGreaterThanOrEqual(POINT_GAP);
+    expect(new Set(xs).size).toBe(1);
+    expect(layout(same).marks.map((m) => [m.kind, m.members.length])).toEqual([['cluster', 3]]);
     expect(new Set(layout(same).points.map((p) => p.y)).size).toBe(1);
   });
 

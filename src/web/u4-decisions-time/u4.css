@@ -29,3 +29,215 @@
   border: 1px solid currentColor;
   padding: 2px 6px;
 }
+
+/* U11 Gantt (BR85): a name column and a bar track, rows 40px high in both; the track keeps
+   room on the right for "→ 진행 중"; the box scrolls sideways on its own below 688px. */
+.u4-gantt {
+  position: relative;
+}
+
+.u4-gantt-defs {
+  position: absolute;
+}
+
+.u4-gantt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.u4-gantt-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.u4-gantt-scroll {
+  overflow-x: auto;
+  padding-bottom: 56px;
+}
+
+.u4-gantt-grid {
+  display: grid;
+  grid-template-columns: 200px minmax(440px, 1fr);
+  min-width: 640px;
+}
+
+@media (max-width: 1279px) {
+  .u4-gantt-grid {
+    grid-template-columns: 140px minmax(440px, 1fr);
+  }
+}
+
+.u4-gantt-axis-gap,
+.u4-gantt-axis {
+  height: 24px;
+}
+
+.u4-gantt-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-right: 104px;
+  font-size: 12px;
+}
+
+.u4-gantt-head {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 40px;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+.u4-gantt-head-unit {
+  padding-left: 24px;
+}
+
+.u4-gantt-phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.u4-gantt-chip {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+}
+
+.u4-gantt-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.u4-gantt-toggle {
+  margin-right: 4px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.u4-gantt-list {
+  margin-right: 104px;
+}
+
+.u4-gantt-lane {
+  position: relative;
+  height: 40px;
+  border-bottom: 1px solid rgba(127, 127, 127, 0.2);
+}
+
+.u4-gantt-bar {
+  position: absolute;
+  top: 10px;
+  height: 20px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.u4-gantt-bar-head {
+  opacity: 0.6;
+}
+
+.u4-gantt-bar[data-selected='true'] {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.u4-gantt-bar:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+.u4-gantt-waits {
+  position: absolute;
+  inset: 0;
+}
+
+.u4-gantt-open,
+.u4-gantt-open-glyph {
+  color: var(--atlas-t-trace-in-progress);
+  font-weight: bold;
+}
+
+.u4-gantt-open {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  margin-left: 4px;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.u4-gantt-tooltip {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  z-index: 2;
+  padding: 4px 8px;
+  border: 1px solid #8c8c94;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #0f141a;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.u4-gantt-tooltip-end {
+  left: auto;
+  right: 0;
+}
+
+body.awsui-dark-mode .u4-gantt-tooltip {
+  background: #0f141a;
+  color: #e9ebed;
+}
+
+/* U11 graph zoom (BR86): the button row with the range text, and the minimap strip. */
+.u4-graph-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.u4-graph-range {
+  font-size: 14px;
+}
+
+.u4-minimap-strip {
+  position: relative;
+  height: 32px;
+  margin: 0 12px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.u4-minimap-handle {
+  position: absolute;
+  top: -2px;
+  width: 10px;
+  height: 36px;
+  margin-left: -5px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  background: rgba(127, 127, 127, 0.25);
+  cursor: ew-resize;
+}
+
+.u4-minimap-handle:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}

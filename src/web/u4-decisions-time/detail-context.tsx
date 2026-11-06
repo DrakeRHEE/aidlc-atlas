@@ -12,6 +12,7 @@ import type {
   StageRun,
 } from '../../shared/contracts/index.ts';
 import type { Segment } from '../../shared/time-rules/index.ts';
+import type { DetailFocus, DetailTab } from './detail-query.ts';
 
 /** An element (or Cloudscape component ref) that can take the focus. */
 export interface Focusable {
@@ -38,6 +39,9 @@ export interface DetailData {
   readonly selection: Selection;
   readonly eventId: string | null;
   readonly outputPath: string | null;
+  /** U11 (C27): the open tab and the ?focus= value (both from the address). */
+  readonly tab?: DetailTab;
+  readonly focus?: DetailFocus | null;
   select(stage: string | null, unit: string | null): void;
   openEvent(eventId: string): void;
   /** Opens the output panel; `opener` gets the focus back when the panel closes. */

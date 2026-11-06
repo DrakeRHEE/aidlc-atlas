@@ -577,10 +577,12 @@ SLOT_OWNERS_add:            # 지금 모양 그대로: 자리 id → 채우는 �
   'dashboard.hero': 'u8-reports-analytics'
   'intent.detail.trace': 'u9-traceability'
   'intent.detail.traceSummary': 'u9-traceability'
+  'intent.detail.cost': 'u5-cost'        # U11 기능 설계에서 더함(요약 탭 비용 숫자, 기존 /cost/summary?level=intent)
 context_keys:               # NumberSlot을 그리는 쪽이 SlotProps.keys로 넘김(기존 방식)
   'dashboard.hero': {}
   'intent.detail.trace': { intentKey }
   'intent.detail.traceSummary': { intentKey }
+  'intent.detail.cost': { intentKey }
 rules:
   - 채우는 단위가 없으면 그리지 않음(기존 규칙). intent.detail.trace를 아무도 채우지 않으면 추적 탭을 숨김
   - 자리 부품은 자기 불러오기·빈·오류 상태를 스스로 그림(기존 자리와 같음)

@@ -27,6 +27,12 @@ const dateTime = new Intl.DateTimeFormat(undefined, {
   minute: '2-digit',
 });
 
+/** U11 (BR85.2, NFR8.11): the app language of the catalog (VisualKit formatDateTime). */
+export const visualLang = (t: Translate): 'ko' | 'en' => (t('u4.lang') === 'en' ? 'en' : 'ko');
+
+/** U11 (BR85.2): this browser's time zone, the zone localDateTime shows times in. */
+export const browserTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 /** A UTC instant in this computer's time zone. */
 export function localDateTime(iso: string): string {
   const ms = Date.parse(iso);

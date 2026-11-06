@@ -1,12 +1,23 @@
-// BR29 graph layout as a pure function (performance-design.md NFR1.36: one O(points) pass).
+// BR29 graph layout as pure functions (performance-design.md NFR1.36; U11 section 6 split it).
+//   layoutFull(input)      - once per answer set (useMemo): the lanes, people's colours, the
+//                            whole time range, point times in time order (per lane too), the
+//                            change-request link targets and the sorted segments and run starts
+//   applyRange(full, range) - per zoom or pan: the points of the range found by binary search,
+//                            x measured in the range, each lane's marks (clusterLane, BR86.1),
+//                            the event -> mark table, the links between visible marks, the
+//                            segments cut to the range and the stage boundaries (BR86.3)
+//   layoutGraph(input)     - applyRange(layoutFull(input), whole range), the U4 call
 //   lanes  - people by decision count (then name), at most 8 then 'others N' (BR29.1); one
 //            'unresolved' lane for every unresolved clone; one grey lane per AI reviewer; a
 //            grey 'automatic' lane for Autonomous approvals
-//   colors - by the person order of the whole intent before any filter, 0-7, so filtering or
-//            collapsing never changes a person's colour; the 9th person on is grey (BR29.4)
-//   points - shape per letter (BR29.2); same-lane points closer than POINT_GAP move right
+//   colors - by the person order of the whole intent before any filter, 0-7, so filtering,
+//            collapsing or zooming never changes a person's colour; the 9th person on is grey
+//   points - shape per letter (BR29.2); points stay at their time (U11: no POINT_GAP push;
+//            close points form clusters instead; a D whose own A is drawn as a point gets
+//            its own point under that A, BR86.1 step 0)
 //   links  - from every R point to the next point of another lane in the same stage/unit
-//            (BR29.3)
+//            (BR29.3), found once for all points in one backward pass (O(N), U11); drawn
+//            between the visible marks holding both ends, never inside one mark (BR86.6)
 import {
   AI_PERSON_PREFIX,
   AGENT_PERSON_KEY,
@@ -16,15 +27,19 @@ import {
   type StageRun,
 } from '../../../shared/contracts/index.ts';
 import { toHours, toMs, type Segment } from '../../../shared/time-rules/index.ts';
+import { clusterLane, type LaneItem } from './cluster.ts';
 
 export const LABEL_WIDTH = 220;
 export const RIGHT_PAD = 24;
 export const TOP = 44;
 export const LANE_HEIGHT = 48;
-export const POINT_GAP = 16;
+/** BR86.1 step 0: how far below its A a paired D point is drawn. */
+export const ATTACHED_DY = 20;
+const D_SUFFIX = ':D';
 
 export type LaneKind = 'human' | 'unresolved' | 'ai' | 'agent' | 'others';
 export type PointShape = 'circle' | 'square' | 'small-circle' | 'diamond' | 'hexagon';
+export type Range = readonly [start: number, end: number];
 
 export interface Lane {
   readonly key: string;
@@ -43,9 +58,28 @@ export interface Lane {
 export interface Point {
   readonly event: DecisionEvent;
   readonly lane: number;
+  /** UTC ms of the decision. */
+  readonly t: number;
   readonly x: number;
   readonly y: number;
   readonly shape: PointShape;
+}
+
+/** A drawn mark of one lane: one point, or a cluster of points (BR86.1). */
+export interface Mark {
+  /** '<lane>:<eventId of the first member>'. */
+  readonly id: string;
+  readonly kind: 'point' | 'cluster';
+  readonly lane: number;
+  readonly x: number;
+  readonly y: number;
+  /** In time order. */
+  readonly members: readonly Point[];
+  /** Time of the first and the last member. */
+  readonly start: number;
+  readonly end: number;
+  /** BR86.1 step 0: a paired D drawn under its A's point (not counted against the lane cap). */
+  readonly attached: boolean;
 }
 
 export interface LayoutSegment {
@@ -55,19 +89,39 @@ export interface LayoutSegment {
   readonly type: 'work' | 'wait';
 }
 
-export interface Band {
+export interface Link {
+  /** The change request and the point it leads to (BR29.3). */
+  readonly from: Point;
+  readonly to: Point;
+  /** Ends at the marks holding them. */
+  readonly x1: number;
+  readonly y1: number;
+  readonly x2: number;
+  readonly y2: number;
+}
+
+/** BR86.3: a stage run start inside the range (one per instant). */
+export interface Boundary {
+  readonly t: number;
+  readonly x: number;
   readonly stage: string;
   readonly unit: string | null;
-  readonly x1: number;
-  readonly x2: number;
+  /** Horizontal room up to the next boundary (or the drawing's right end). */
+  readonly room: number;
 }
 
 export interface GraphLayout {
+  readonly range: Range;
   readonly lanes: readonly Lane[];
+  /** Every point in the range, in time order (the table view lists these). */
   readonly points: readonly Point[];
+  /** Lane by lane, left to right (the document order of the drawing). */
+  readonly marks: readonly Mark[];
+  /** eventId -> the mark holding it (points in the range only). */
+  readonly markOf: ReadonlyMap<string, Mark>;
   readonly segments: readonly LayoutSegment[];
-  readonly bands: readonly Band[];
-  readonly links: ReadonlyArray<{ readonly from: Point; readonly to: Point }>;
+  readonly boundaries: readonly Boundary[];
+  readonly links: readonly Link[];
   readonly ticks: ReadonlyArray<{ readonly x: number; readonly iso: string }>;
   readonly width: number;
   readonly height: number;
@@ -83,6 +137,42 @@ export interface LayoutInput {
   readonly width: number;
   readonly now: number;
   readonly expandOthers?: boolean;
+}
+
+interface FullPoint {
+  readonly event: DecisionEvent;
+  readonly lane: number;
+  readonly t: number;
+  readonly shape: PointShape;
+}
+
+interface FullSegment {
+  readonly lane: number;
+  readonly start: number;
+  readonly end: number;
+  readonly type: 'work' | 'wait';
+}
+
+export interface FullLayout {
+  /** The whole time range (runs and events, BR86.2); never changed by a zoom. */
+  readonly range: Range;
+  readonly lanes: readonly Lane[];
+  readonly width: number;
+  readonly height: number;
+  /** Points in time order. */
+  readonly points: readonly FullPoint[];
+  /** Per lane: indexes into points, in time order, and their times (binary search). */
+  readonly laneIndexes: readonly (readonly number[])[];
+  readonly laneTimes: readonly (readonly number[])[];
+  /** Per point: index of its link target (R points), or -1. */
+  readonly linkTo: readonly number[];
+  /** Segments by start, and the largest end up to each position. */
+  readonly segments: readonly FullSegment[];
+  readonly segmentStarts: readonly number[];
+  readonly segmentMaxEnd: readonly number[];
+  /** Run starts by time, one per instant, and their times. */
+  readonly starts: ReadonlyArray<{ t: number; stage: string; unit: string | null }>;
+  readonly startTimes: readonly number[];
 }
 
 const SHAPES: Readonly<Record<string, PointShape>> = {
@@ -179,7 +269,7 @@ function laneDrafts(input: LayoutInput, order: readonly string[]): LaneDraft[] {
   return drafts;
 }
 
-function timeRange(input: LayoutInput): [number, number] {
+function timeRange(input: LayoutInput): Range {
   let t0 = Number.POSITIVE_INFINITY;
   let t1 = Number.NEGATIVE_INFINITY;
   for (const r of input.runs) {
@@ -195,70 +285,82 @@ function timeRange(input: LayoutInput): [number, number] {
   return t1 > t0 ? [t0, t1] : [t0, t0 + 3_600_000];
 }
 
-export function layoutGraph(input: LayoutInput): GraphLayout {
-  const order = personOrder(input.allEvents);
-  const colors = colorIndexes(input.allEvents);
-  const drafts = laneDrafts(input, order);
-  const laneOf = new Map<string, number>();
-  drafts.forEach((d, i) => d.personKeys.forEach((k) => laneOf.set(k, i)));
-  const [t0, t1] = timeRange(input);
-  const span = Math.max(1, input.width - LABEL_WIDTH - RIGHT_PAD);
-  const xOf = (iso: string | number) => {
-    const t = typeof iso === 'number' ? iso : toMs(iso);
-    return LABEL_WIDTH + ((Math.min(Math.max(t, t0), t1) - t0) / (t1 - t0)) * span;
-  };
-  const yOf = (lane: number) => TOP + lane * LANE_HEIGHT + LANE_HEIGHT / 2;
+const yOf = (lane: number) => TOP + lane * LANE_HEIGHT + LANE_HEIGHT / 2;
 
-  const segments: LayoutSegment[] = [];
-  const work = new Map<number, number>();
-  const wait = new Map<number, number>();
-  for (const s of input.segments) {
-    const lane = laneOf.get(s.personKey);
-    if (lane === undefined) continue;
-    segments.push({ lane, x1: xOf(s.start), x2: xOf(s.end), type: s.type });
-    const hours = toHours(Math.max(0, toMs(s.end) - toMs(s.start)));
-    const sums = s.type === 'work' ? work : wait;
-    sums.set(lane, (sums.get(lane) ?? 0) + hours);
-  }
-
-  const lastX = new Map<number, number>();
-  const points: Point[] = [];
-  const sorted = [...input.events]
-    .filter((e) => e.letter !== null && laneOf.has(e.personKey))
-    .sort((a, b) => (a.occurredAt < b.occurredAt ? -1 : a.occurredAt > b.occurredAt ? 1 : 0));
-  for (const event of sorted) {
-    const lane = laneOf.get(event.personKey)!;
-    let x = xOf(event.occurredAt);
-    const previous = lastX.get(lane);
-    if (previous !== undefined && x - previous < POINT_GAP) x = previous + POINT_GAP;
-    lastX.set(lane, x);
-    points.push({
-      event,
-      lane,
-      x,
-      y: yOf(lane),
-      shape: SHAPES[event.letter ?? 'a'] ?? 'small-circle',
-    });
-  }
-
-  const links: Array<{ from: Point; to: Point }> = [];
-  points.forEach((p, i) => {
-    if (p.event.letter !== 'R') return;
-    const next = points
-      .slice(i + 1)
-      .find(
-        (q) =>
-          q.lane !== p.lane && q.event.stage === p.event.stage && q.event.unit === p.event.unit,
-      );
-    if (next) links.push({ from: p, to: next });
-  });
-
-  const counts = new Map<number, number>();
-  for (const p of points) {
-    if (p.event.letter === 'A' || p.event.letter === 'R' || p.event.letter === 'a') {
-      counts.set(p.lane, (counts.get(p.lane) ?? 0) + 1);
+/** BR29.3 in one backward pass: per stage/unit the nearest later point, and the nearest
+ *  later point of another lane than that one. */
+function linkTargets(points: readonly FullPoint[]): number[] {
+  const linkTo = new Array<number>(points.length).fill(-1);
+  const ahead = new Map<string, { first: number; other: number }>();
+  for (let i = points.length - 1; i >= 0; i -= 1) {
+    const p = points[i]!;
+    const key = `${p.event.stage}\n${p.event.unit ?? ''}`;
+    const seen = ahead.get(key);
+    if (p.event.letter === 'R' && seen) {
+      linkTo[i] = points[seen.first]!.lane !== p.lane ? seen.first : seen.other;
+    }
+    if (!seen) ahead.set(key, { first: i, other: -1 });
+    else {
+      const other = points[seen.first]!.lane !== p.lane ? seen.first : seen.other;
+      ahead.set(key, { first: i, other });
     }
   }
+  return linkTo;
+}
+
+function laneHours(
+  segments: readonly Segment[],
+  laneOf: ReadonlyMap<string, number>,
+): { list: FullSegment[]; work: Map<number, number>; wait: Map<number, number> } {
+  const list: FullSegment[] = [];
+  const work = new Map<number, number>();
+  const wait = new Map<number, number>();
+  for (const s of segments) {
+    const lane = laneOf.get(s.personKey);
+    if (lane === undefined) continue;
+    const start = toMs(s.start);
+    const end = toMs(s.end);
+    list.push({ lane, start, end, type: s.type });
+    const sums = s.type === 'work' ? work : wait;
+    sums.set(lane, (sums.get(lane) ?? 0) + toHours(Math.max(0, end - start)));
+  }
+  list.sort((a, b) => a.start - b.start);
+  return { list, work, wait };
+}
+
+function runStarts(runs: readonly StageRun[]): FullLayout['starts'] {
+  const sorted = runs
+    .map((r) => ({ t: toMs(r.startedAt), stage: r.stage, unit: r.unit }))
+    .sort((a, b) => a.t - b.t);
+  return sorted.filter((s, i) => i === 0 || sorted[i - 1]!.t !== s.t);
+}
+
+export function layoutFull(input: LayoutInput): FullLayout {
+  const colors = colorIndexes(input.allEvents);
+  const drafts = laneDrafts(input, personOrder(input.allEvents));
+  const laneOf = new Map<string, number>();
+  drafts.forEach((d, i) => d.personKeys.forEach((k) => laneOf.set(k, i)));
+  const points: FullPoint[] = input.events
+    .filter((e) => e.letter !== null && laneOf.has(e.personKey))
+    .map((event) => ({
+      event,
+      lane: laneOf.get(event.personKey)!,
+      t: toMs(event.occurredAt),
+      shape: SHAPES[event.letter ?? 'a'] ?? 'small-circle',
+    }))
+    .sort((a, b) => a.t - b.t);
+  const laneIndexes: number[][] = drafts.map(() => []);
+  const counts = new Map<number, number>();
+  points.forEach((p, i) => {
+    laneIndexes[p.lane]!.push(i);
+    if (p.event.letter === 'A' || p.event.letter === 'R' || p.event.letter === 'a')
+      counts.set(p.lane, (counts.get(p.lane) ?? 0) + 1);
+  });
+  const hours = laneHours(input.segments, laneOf);
+  const starts = runStarts(input.runs);
+  const segmentMaxEnd: number[] = [];
+  for (const s of hours.list)
+    segmentMaxEnd.push(Math.max(s.end, segmentMaxEnd[segmentMaxEnd.length - 1] ?? s.end));
   const lanes: Lane[] = drafts.map((d, i) => ({
     key: d.key,
     kind: d.kind,
@@ -266,30 +368,199 @@ export function layoutGraph(input: LayoutInput): GraphLayout {
     sample: d.sample,
     colorIndex: d.kind === 'human' ? (colors.get(d.key) ?? null) : null,
     decisionCount: counts.get(i) ?? 0,
-    workHours: work.get(i) ?? 0,
-    waitHours: wait.get(i) ?? 0,
+    workHours: hours.work.get(i) ?? 0,
+    waitHours: hours.wait.get(i) ?? 0,
     y: yOf(i),
   }));
-  const bands: Band[] = input.runs.map((r) => ({
-    stage: r.stage,
-    unit: r.unit,
-    x1: xOf(r.startedAt),
-    x2: xOf(r.completedAt ?? input.now),
-  }));
-  const maxX = points.reduce((m, p) => Math.max(m, p.x), 0);
-  const width = Math.max(input.width, maxX + RIGHT_PAD);
+  return {
+    range: timeRange(input),
+    lanes,
+    width: input.width,
+    height: TOP + Math.max(1, lanes.length) * LANE_HEIGHT + 8,
+    points,
+    laneIndexes,
+    laneTimes: laneIndexes.map((list) => list.map((i) => points[i]!.t)),
+    linkTo: linkTargets(points),
+    segments: hours.list,
+    segmentStarts: hours.list.map((s) => s.start),
+    segmentMaxEnd,
+    starts,
+    startTimes: starts.map((s) => s.t),
+  };
+}
+
+/** First index whose value is >= target (values ascending). */
+export function lowerBound(values: readonly number[], target: number): number {
+  let lo = 0;
+  let hi = values.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (values[mid]! < target) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/** First index whose value is > target (values ascending). */
+function upperBound(values: readonly number[], target: number): number {
+  let lo = 0;
+  let hi = values.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (values[mid]! <= target) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+interface Scale {
+  readonly a: number;
+  readonly b: number;
+  readonly span: number;
+  /** x of a time inside the drawing (clamped to the range). */
+  x(t: number): number;
+}
+
+function scaleOf(full: FullLayout, range: Range): Scale {
+  const [a, b] = range;
+  const span = Math.max(1, full.width - LABEL_WIDTH - RIGHT_PAD);
+  const length = Math.max(1, b - a);
+  return {
+    a,
+    b,
+    span,
+    x: (t) => LABEL_WIDTH + ((Math.min(Math.max(t, a), b) - a) / length) * span,
+  };
+}
+
+function laneMarks(
+  full: FullLayout,
+  scale: Scale,
+  lane: number,
+  pointAt: Map<number, Point>,
+): Mark[] {
+  const times = full.laneTimes[lane]!;
+  const indexes = full.laneIndexes[lane]!;
+  const lo = lowerBound(times, scale.a);
+  const hi = upperBound(times, scale.b);
+  const items: LaneItem<Point>[] = [];
+  const indexOf = new Map<string, number>();
+  for (let k = lo; k < hi; k += 1) {
+    const index = indexes[k]!;
+    const p = full.points[index]!;
+    const x = scale.x(p.t);
+    const point: Point = { event: p.event, lane, t: p.t, x, y: yOf(lane), shape: p.shape };
+    pointAt.set(index, point);
+    indexOf.set(p.event.eventId, index);
+    items.push({ x: x - LABEL_WIDTH, item: point, id: p.event.eventId, ...partnerOf(p.event) });
+  }
+  return clusterLane(items).map((m) => {
+    let members = m.members;
+    let y = yOf(lane);
+    if (m.attached) {
+      // BR86.1 step 0: the paired D is drawn under its A, at the A's x.
+      y += ATTACHED_DY;
+      const d: Point = { ...m.members[0]!, x: LABEL_WIDTH + m.x, y };
+      pointAt.set(indexOf.get(d.event.eventId)!, d);
+      members = [d];
+    }
+    return {
+      id: `${lane}:${members[0]!.event.eventId}`,
+      kind: m.kind,
+      lane,
+      x: LABEL_WIDTH + m.x,
+      y,
+      members,
+      start: members[0]!.t,
+      end: members[members.length - 1]!.t,
+      attached: m.attached,
+    };
+  });
+}
+
+/** BR86.1 step 0: a D point's own approval (its id is '<approval id>:D'). */
+function partnerOf(e: DecisionEvent): { partner?: string } {
+  return e.letter === 'D' && e.eventId.endsWith(D_SUFFIX)
+    ? { partner: e.eventId.slice(0, -D_SUFFIX.length) }
+    : {};
+}
+
+function rangeSegments(full: FullLayout, scale: Scale): LayoutSegment[] {
+  // Segments before `first` all end before the range (their largest end is < a).
+  const first = lowerBound(full.segmentMaxEnd, scale.a);
+  const last = upperBound(full.segmentStarts, scale.b);
+  const out: LayoutSegment[] = [];
+  for (let i = first; i < last; i += 1) {
+    const s = full.segments[i]!;
+    if (s.end < scale.a) continue;
+    out.push({ lane: s.lane, x1: scale.x(s.start), x2: scale.x(s.end), type: s.type });
+  }
+  return out;
+}
+
+function rangeBoundaries(full: FullLayout, scale: Scale): Boundary[] {
+  const lo = lowerBound(full.startTimes, scale.a);
+  const hi = upperBound(full.startTimes, scale.b);
+  const right = LABEL_WIDTH + scale.span;
+  const out: Boundary[] = [];
+  for (let i = lo; i < hi; i += 1) {
+    const s = full.starts[i]!;
+    out.push({ t: s.t, x: scale.x(s.t), stage: s.stage, unit: s.unit, room: 0 });
+  }
+  return out.map((b, i) => ({ ...b, room: (out[i + 1]?.x ?? right) - b.x }));
+}
+
+function rangeLinks(
+  full: FullLayout,
+  pointAt: ReadonlyMap<number, Point>,
+  markOf: ReadonlyMap<string, Mark>,
+): Link[] {
+  const links: Link[] = [];
+  const indexes = [...pointAt.keys()].sort((x, y) => x - y);
+  for (const i of indexes) {
+    const target = full.linkTo[i]!;
+    if (target < 0) continue;
+    const from = pointAt.get(i)!;
+    const to = pointAt.get(target);
+    if (!to) continue;
+    const fromMark = markOf.get(from.event.eventId)!;
+    const toMark = markOf.get(to.event.eventId)!;
+    if (fromMark === toMark) continue;
+    links.push({ from, to, x1: fromMark.x, y1: fromMark.y, x2: toMark.x, y2: toMark.y });
+  }
+  return links;
+}
+
+export function applyRange(full: FullLayout, range: Range): GraphLayout {
+  const scale = scaleOf(full, range);
+  const pointAt = new Map<number, Point>();
+  const marks: Mark[] = [];
+  for (let lane = 0; lane < full.lanes.length; lane += 1)
+    marks.push(...laneMarks(full, scale, lane, pointAt));
+  const markOf = new Map<string, Mark>();
+  for (const m of marks) for (const p of m.members) markOf.set(p.event.eventId, m);
+  const points = [...pointAt.entries()].sort((x, y) => x[0] - y[0]).map(([, p]) => p);
   const ticks = Array.from({ length: 5 }, (_, i) => {
-    const t = t0 + ((t1 - t0) * i) / 4;
-    return { x: xOf(t), iso: new Date(t).toISOString() };
+    const t = scale.a + ((scale.b - scale.a) * i) / 4;
+    return { x: scale.x(t), iso: new Date(t).toISOString() };
   });
   return {
-    lanes,
+    range,
+    lanes: full.lanes,
     points,
-    segments,
-    bands,
-    links,
+    marks,
+    markOf,
+    segments: rangeSegments(full, scale),
+    boundaries: rangeBoundaries(full, scale),
+    links: rangeLinks(full, pointAt, markOf),
     ticks,
-    width,
-    height: TOP + Math.max(1, lanes.length) * LANE_HEIGHT + 8,
+    width: full.width,
+    height: full.height,
   };
+}
+
+/** The U4 call: the whole range (BR86.2 default view). */
+export function layoutGraph(input: LayoutInput): GraphLayout {
+  const full = layoutFull(input);
+  return applyRange(full, full.range);
 }

@@ -34,6 +34,8 @@ export const SLOT_OWNERS = {
   'dashboard.hero': 'u8-reports-analytics',
   'intent.detail.trace': 'u9-traceability',
   'intent.detail.traceSummary': 'u9-traceability',
+  // U11 (C26, BR84.6): the cost number of the intent detail summary tab (context: intentKey).
+  'intent.detail.cost': 'u5-cost',
 } as const;
 
 export type SlotId = keyof typeof SLOT_OWNERS;

@@ -14,6 +14,7 @@ import { MARKDOWN_RENDER_LIMIT } from '../../../shared/contracts/index.ts';
 import { useT } from '../../app-shell/messages.ts';
 import { useRequest } from '../../u3-hierarchy-people/use-request.ts';
 import { fetchOutputContent } from '../api.ts';
+import type { DetailTab } from '../detail-query.ts';
 import { intentDetailHref } from '../paths.ts';
 
 const SafeMarkdown = lazy(() => import('../markdown/SafeMarkdown.tsx'));
@@ -22,20 +23,23 @@ export interface OutputPanelProps {
   readonly intentKey: string;
   readonly path: string;
   readonly outputPaths: readonly string[];
+  /** U11 (BR84.1): links between outputs keep the open tab. */
+  readonly tab?: DetailTab | null;
   onClose(): void;
 }
 
 export function OutputPanel(props: OutputPanelProps) {
   const t = useT();
   const { intentKey, path, onClose } = props;
+  const tab = props.tab ?? null;
   const load = useCallback(() => fetchOutputContent(intentKey, path), [intentKey, path]);
   const request = useRequest(`content:${intentKey}:${path}`, load);
   const [copied, setCopied] = useState(false);
   const closeRef = useRef<HTMLDivElement>(null);
   const name = path.split('/').pop() ?? path;
   const outputHref = useCallback(
-    (p: string) => intentDetailHref(intentKey, { output: p }),
-    [intentKey],
+    (p: string) => intentDetailHref(intentKey, { tab, output: p }),
+    [intentKey, tab],
   );
 
   useEffect(() => {

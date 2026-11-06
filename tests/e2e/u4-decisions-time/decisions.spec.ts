@@ -148,6 +148,30 @@ async function largeWorkspace(request: APIRequestContext): Promise<void> {
     .toBe(200);
 }
 
+const graphMarks = (page: Page) =>
+  page.locator('[data-testid="u4-graph-point"], [data-testid="u4-graph-cluster"]');
+
+/** BR86.1: points drawn plus the points inside clusters. */
+const pointCount = (page: Page): Promise<number> =>
+  page.evaluate(
+    () =>
+      document.querySelectorAll('[data-testid="u4-graph-point"]').length +
+      [...document.querySelectorAll('[data-testid="u4-graph-cluster"]')].reduce(
+        (n, c) => n + Number(c.getAttribute('data-count')),
+        0,
+      ),
+  );
+
+/** From a focused graph mark, moves right (roving) until a point - not a cluster - has it. */
+async function focusPoint(page: Page, max = 40): Promise<void> {
+  for (let i = 0; i < max; i += 1) {
+    const id = await page.evaluate(() => document.activeElement?.getAttribute('data-testid'));
+    if (id === 'u4-graph-point') return;
+    await page.keyboard.press('ArrowRight');
+  }
+  throw new Error('no graph point reached with the arrow keys');
+}
+
 async function tabTo(page: Page, testId: string, max = 120): Promise<void> {
   for (let i = 0; i < max; i += 1) {
     await page.keyboard.press('Tab');
@@ -160,6 +184,8 @@ async function tabTo(page: Page, testId: string, max = 120): Promise<void> {
   throw new Error(`could not reach ${testId} with Tab`);
 }
 
+// U11 (BR84.2, NFR1.13): the five areas now sit in tabs - the summary within 1 s of opening,
+// then each tab's areas within 1 s of choosing it (same five areas).
 test('opens the demo intent detail with summary, timeline, graph, feed and outputs within 1 s (NFR1.34)', async ({
   page,
 }) => {
@@ -167,43 +193,59 @@ test('opens the demo intent detail with summary, timeline, graph, feed and outpu
   await expect(page.getByTestId('dashboard-org-link')).toHaveCount(3);
   const started = Date.now();
   await page.goto(detailUrl(DEMO_INTENT));
-  for (const id of ['u4-summary', 'u4-timeline', 'u4-graph', 'u4-feed', 'u4-outputs']) {
-    await expect(page.getByTestId(id)).toBeVisible();
-  }
-  await expect(page.getByTestId('u4-graph-point').first()).toBeVisible();
+  await expect(page.getByTestId('u4-summary')).toBeVisible();
   expect(Date.now() - started).toBeLessThan(DETAIL_MS);
+  for (const [tab, ids] of [
+    ['타임라인', ['u4-timeline']],
+    ['의사결정', ['u4-graph', 'u4-feed']],
+    ['산출물', ['u4-outputs']],
+  ] as const) {
+    const opened = Date.now();
+    await page.getByRole('tab', { name: tab }).click();
+    for (const id of ids) await expect(page.getByTestId(id)).toBeVisible();
+    if (tab === '의사결정') await expect(graphMarks(page).first()).toBeVisible();
+    expect(Date.now() - opened).toBeLessThan(DETAIL_MS);
+  }
+  await page.getByRole('tab', { name: '요약' }).click();
   await expect(page.getByTestId('intent-detail-header')).toContainText('checkout-redesign');
   // The awaiting stage of the demo intent is not in the sum.
   await expect(page.getByTestId('u4-summary-value')).toContainText('경과');
 });
 
+// U11 (BR86.5, BR86.4): the point area is one Tab stop now (roving) and the arrows move inside
+// it; the whole range draws the demo's points as clusters, so the test opens the first-A range
+// (intent-capture), where points stand on their own.
 test('moves between graph points with Tab and opens one with Enter (NFR7.9, AC2.13.1)', async ({
   page,
 }) => {
-  await page.goto(detailUrl(DEMO_INTENT));
+  await page.goto(detailUrl(DEMO_INTENT, '?tab=decisions&focus=first-A'));
   await expect(page.getByTestId('u4-graph-point').first()).toBeVisible();
-  await tabTo(page, 'u4-graph-point');
+  await tabTo(page, 'u4-graph-svg');
+  await focusPoint(page);
   const label = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? '');
   expect(label).toMatch(/intent-capture/);
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('u4-graph-detail')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('u4-graph-detail')).toHaveCount(0);
-  await page.keyboard.press('Tab');
+  await page.keyboard.press('ArrowRight');
+  await focusPoint(page);
   await page.keyboard.press(' ');
   await expect(page.getByTestId('u4-graph-detail')).toBeVisible();
 });
 
 test('lists the graph points in the table view (AC2.13.4)', async ({ page }) => {
-  await page.goto(detailUrl(DEMO_INTENT));
-  const count = await page.getByTestId('u4-graph-point').count();
+  await page.goto(detailUrl(DEMO_INTENT, '?tab=decisions'));
+  await expect(graphMarks(page).first()).toBeVisible();
+  // U11 (BR86.1): the drawn points plus the points inside the clusters.
+  const count = await pointCount(page);
   expect(count).toBeGreaterThan(3);
   await page.getByText('표로 보기').click();
   await expect(page.getByTestId('u4-graph-table').locator('tbody tr')).toHaveCount(count);
 });
 
 test('opens a feed row with the keyboard (NFR7.10, AC2.10.2)', async ({ page }) => {
-  await page.goto(detailUrl(REJECTED_INTENT));
+  await page.goto(detailUrl(REJECTED_INTENT, '?tab=decisions'));
   await expect(page.getByTestId('u4-feed-row').first()).toBeVisible();
   const row = page.getByTestId('u4-feed-row').filter({ hasText: 'R 변경 요청' }).first();
   await row.getByRole('button').first().focus();
@@ -236,7 +278,7 @@ test('renders a 256 KB markdown in 500 ms and shows a 1 MB one as plain text in 
   request,
 }) => {
   await largeWorkspace(request);
-  await page.goto(detailUrl(LARGE_INTENT));
+  await page.goto(detailUrl(LARGE_INTENT, '?tab=outputs'));
   await expect(page.getByTestId('u4-output-awaiting')).toBeVisible();
   const open = (name: string) =>
     page.getByTestId('u4-output-doc').filter({ hasText: name }).getByTestId('u4-output-open');
@@ -290,8 +332,9 @@ test('has no axe findings of any impact on the U4 screens in light and dark (NFR
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const screens: Array<[string, string]> = [
-    [detailUrl(DEMO_INTENT), 'u4-graph-point'],
-    [detailUrl(REJECTED_INTENT, '?stage=requirements-analysis'), 'u4-feed-row'],
+    // The whole range shows the demo's points in clusters; the first-A range shows points too.
+    [detailUrl(DEMO_INTENT, '?tab=decisions&focus=first-A'), 'u4-graph-point'],
+    [detailUrl(REJECTED_INTENT, '?tab=decisions&stage=requirements-analysis'), 'u4-feed-row'],
     ['/decisions?kind=A', 'u4-search-hit'],
   ];
   const findings: string[] = [];

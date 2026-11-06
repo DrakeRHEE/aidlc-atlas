@@ -3,7 +3,8 @@
 // (BR33.5): dashboard.card.elapsed, dashboard.card.decisions, dashboard.recentDecisions,
 // project.summary.elapsed, space.intentList.elapsed, space.intentList.participants,
 // intent.detail.timeline, intent.detail.graph, intent.detail.feed, intent.detail.outputs and
-// search.footer.decisionSearch.
+// search.footer.decisionSearch. U11 (BR85): intent.detail.timeline is the horizontal Gantt now
+// (its [표로 보기] holds the stage table of before).
 import type { UnitRegistration } from '../app-shell/registry.ts';
 import { DecisionSearchPage } from './DecisionSearchPage.tsx';
 import { DecisionFeed } from './feed/DecisionFeed.tsx';
@@ -21,7 +22,7 @@ import {
   RecentDecisions,
   SearchFooter,
 } from './slots/NumberSlots.tsx';
-import { StageTimeline } from './timeline/StageTimeline.tsx';
+import { GanttTimeline } from './timeline/GanttTimeline.tsx';
 import './u4.css';
 
 const registration: UnitRegistration = {
@@ -39,7 +40,7 @@ const registration: UnitRegistration = {
     'project.summary.elapsed': ProjectElapsed,
     'space.intentList.elapsed': IntentElapsedCell,
     'space.intentList.participants': IntentParticipantsCell,
-    'intent.detail.timeline': StageTimeline,
+    'intent.detail.timeline': GanttTimeline,
     'intent.detail.graph': DecisionGraph,
     'intent.detail.feed': DecisionFeed,
     'intent.detail.outputs': StageOutputs,

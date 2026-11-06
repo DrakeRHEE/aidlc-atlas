@@ -32,11 +32,12 @@ describe('U7 scenes', () => {
 
   it('encodes keys with "/" into one path segment', () => {
     expect(sceneHref(SCENES[1]!, FEATURED)).toBe('/projects/github.com%2Fdemo-platform%2Forders');
+    // U11 (BR87.2, C27): scene 3 opens the decisions tab with focus=first-A.
     expect(sceneHref(SCENES[2]!, FEATURED)).toBe(
-      '/intents/github.com%2Fdemo-platform%2Forders%2Fdefault%2F261015-checkout-redesign',
+      '/intents/github.com%2Fdemo-platform%2Forders%2Fdefault%2F261015-checkout-redesign?tab=decisions&focus=first-A',
     );
     expect(sceneHref(SCENES[2]!, { ...FEATURED, featuredIntentKey: 'a/<b>?c#d' })).toBe(
-      '/intents/a%2F%3Cb%3E%3Fc%23d',
+      '/intents/a%2F%3Cb%3E%3Fc%23d?tab=decisions&focus=first-A',
     );
   });
 

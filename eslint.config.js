@@ -38,6 +38,8 @@
 //   BR83.2  - (U10) src/web/app-shell/visual/ (VisualKit) imports from the app shell only
 //             messages.ts and shell-context.tsx: no router, registry, ShellLayout, api client,
 //             other unit screen or fetch (NFR2.2, NFR11.1); the web rules still apply.
+//   NFR11.11 - (U11) src/web/u4-decisions-time/ (the intent detail) imports no U5, U6 or U9
+//             screen file: cost, versions, documents and trace come through number slots.
 // Flat config replaces (does not merge) a rule set by an earlier block for the same file,
 // so each server block below repeats the full restriction list it needs.
 import tseslint from 'typescript-eslint';
@@ -359,6 +361,22 @@ const visualKitBoundary = {
     '**/u[0-9]*-*/**',
   ],
   message: visualKitMessage,
+};
+// U11 (nfr-design/security-design.md section 7, NFR11.11): the U4 screens (the intent detail)
+// show the cost and the trace only through number slots (C26), so they import no U5, U6 or U9
+// screen file. The web block's lists are repeated as the same constants.
+const u4ScreenBoundary = {
+  group: [
+    '**/u5-cost',
+    '**/u5-cost/**',
+    '**/u6-governance',
+    '**/u6-governance/**',
+    '**/u9-traceability',
+    '**/u9-traceability/**',
+  ],
+  message:
+    'The U4 screens import no U5, U6 or U9 screen: cost, versions, documents and trace come ' +
+    'through number slots registered by those units (C26, NFR11.11).',
 };
 const visualKitGlobals = ['fetch', 'XMLHttpRequest', 'WebSocket'].map((name) => ({
   name,
@@ -754,6 +772,21 @@ export default tseslint.config(
         {
           paths: asPaths(MARKDOWN_MODULES, markdownMessage),
           patterns: [webServerImports, timeRulesInternals, markdownFolderStatic],
+        },
+      ],
+    },
+  },
+  {
+    // U11 intent detail (NFR11.11): every web rule above again, plus no U5, U6 or U9 screen
+    // file (they fill number slots instead). The markdown block below replaces this list for
+    // the markdown folder.
+    files: ['src/web/u4-decisions-time/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: WEB_RESTRICTED_PATHS,
+          patterns: [...WEB_RESTRICTED_PATTERNS, u4ScreenBoundary],
         },
       ],
     },

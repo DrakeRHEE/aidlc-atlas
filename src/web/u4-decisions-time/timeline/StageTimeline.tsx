@@ -45,7 +45,12 @@ function timeText(t: Translate, row: TimelineRow, hasAudit: boolean): string {
   return elapsedText(t, row.totals.elapsedHours, row.totals.waitHours);
 }
 
-export function StageTimeline() {
+/**
+ * U11 (BR85.2): `embedded` draws the table inside the Gantt's [표로 보기] - an h3 title, no
+ * clear button of its own (the Gantt header has it) and the root test id u4-timeline-table
+ * (u4-timeline is the Gantt's root now). The rows are unchanged.
+ */
+export function StageTimeline({ embedded = false }: { embedded?: boolean }) {
   const t = useT();
   const detail = useDetail();
   const rows = useMemo(
@@ -59,12 +64,13 @@ export function StageTimeline() {
     detail.select(same ? null : stage, same ? null : unit);
   };
   return (
-    <div data-testid="u4-timeline">
+    <div data-testid={embedded ? 'u4-timeline-table' : 'u4-timeline'}>
       <Container
         header={
           <Header
-            variant="h2"
+            variant={embedded ? 'h3' : 'h2'}
             actions={
+              !embedded &&
               selection.stage !== null && (
                 <Button onClick={() => detail.select(null, null)} data-testid="u4-timeline-clear">
                   {t('u4.timeline.clear')}
@@ -72,7 +78,7 @@ export function StageTimeline() {
               )
             }
             description={
-              selection.stage !== null
+              !embedded && selection.stage !== null
                 ? t('u4.timeline.filtered', {
                     stage: selection.unit
                       ? `${selection.stage} (${selection.unit})`
@@ -81,7 +87,7 @@ export function StageTimeline() {
                 : undefined
             }
           >
-            {t('u4.timeline.title')}
+            {embedded ? t('u4.gantt.table') : t('u4.timeline.title')}
           </Header>
         }
       >
@@ -102,7 +108,11 @@ export function StageTimeline() {
                   {/* U10 (BR83.4, axe heading-order): h3 under the h2 container title,
                       drawn at the h4 size it had. */}
                   {heading && (
-                    <Box variant="h3" fontSize="heading-s" padding={{ top: 's' }}>
+                    <Box
+                      variant={embedded ? 'h4' : 'h3'}
+                      fontSize="heading-s"
+                      padding={{ top: 's' }}
+                    >
                       {row.phase}
                     </Box>
                   )}

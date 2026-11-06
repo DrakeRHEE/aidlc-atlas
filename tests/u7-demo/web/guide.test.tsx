@@ -33,6 +33,8 @@ beforeEach(() => {
 });
 
 const title = () => screen.getByTestId('u7-guide-title').textContent;
+/** U11 (BR87.2, C27): scene 3 opens the decisions tab with focus=first-A. */
+const SCENE_3_QUERY = '?tab=decisions&focus=first-A';
 
 async function startGuide(url = '/explore') {
   const user = userEvent.setup();
@@ -63,7 +65,7 @@ describe('U7 demo guide', () => {
     expect(here()).toBe(`/projects/${encodeURIComponent(ORDERS)}`);
     expect(screen.getByTestId('u7-guide-position').textContent).toBe('1막 추적 · 2/3');
     await user.click(screen.getByTestId('u7-guide-next'));
-    expect(here()).toBe(`/intents/${encodeURIComponent(CHECKOUT)}`);
+    expect(here()).toBe(`/intents/${encodeURIComponent(CHECKOUT)}${SCENE_3_QUERY}`);
     await user.click(screen.getByTestId('u7-guide-prev'));
     expect(title()).toBe('프로젝트와 팀');
     for (let i = 0; i < 6; i += 1) await user.click(screen.getByTestId('u7-guide-next'));
@@ -107,7 +109,9 @@ describe('U7 demo guide', () => {
     expect(title()).toBe('누가 언제 무엇을 승인했나');
     expect(fake.featuredCalls).toBe(1);
     await user.click(screen.getByTestId('top-bar-mode-switch'));
-    await waitFor(() => expect(here()).toBe(`/intents/${encodeURIComponent(real)}`));
+    await waitFor(() =>
+      expect(here()).toBe(`/intents/${encodeURIComponent(real)}${SCENE_3_QUERY}`),
+    );
     expect(title()).toBe('누가 언제 무엇을 승인했나');
     expect(fake.featuredCalls).toBe(2);
     // Nothing more happens on later status answers of the same snapshot.
@@ -124,7 +128,7 @@ describe('U7 demo guide', () => {
     expect(await screen.findByTestId('u7-guide-panel')).toBeTruthy();
     expect(title()).toBe('프로젝트와 팀');
     await user.click(screen.getByTestId('u7-guide-next'));
-    expect(here()).toBe(`/intents/${encodeURIComponent(CHECKOUT)}`);
+    expect(here()).toBe(`/intents/${encodeURIComponent(CHECKOUT)}${SCENE_3_QUERY}`);
   });
 
   it('keeps the focus on a button pressed twice within 1 s (the newer press restarts the wait)', async () => {

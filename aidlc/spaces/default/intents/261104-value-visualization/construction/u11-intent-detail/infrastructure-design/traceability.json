@@ -1,0 +1,146 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u11-intent-detail",
+  "upstream_ids": [
+    "NFR1.11",
+    "NFR1.15",
+    "NFR10.11",
+    "NFR9.11",
+    "NFR1.12",
+    "NFR1.14",
+    "NFR1.13",
+    "NFR2.11",
+    "NFR2.13",
+    "NFR3.11",
+    "NFR3.14",
+    "NFR4.11",
+    "NFR5.11",
+    "NFR6.11",
+    "NFR7.11",
+    "NFR7.12",
+    "NFR8.11",
+    "NFR11.11",
+    "NFR2.12",
+    "NFR9.12",
+    "NFR10.12",
+    "NFR3.12",
+    "NFR3.13"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.11",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: check runs inside npm run verify at the listed step"
+    },
+    {
+      "id": "NFR1.15",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: check runs inside npm run verify at the listed step"
+    },
+    {
+      "id": "NFR10.11",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: check runs inside npm run verify at the listed step"
+    },
+    {
+      "id": "NFR9.11",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: check runs inside npm run verify at the listed step"
+    },
+    {
+      "id": "NFR1.12",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: check runs inside npm run verify at the listed step"
+    },
+    {
+      "id": "NFR1.14",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: check runs inside npm run verify at the listed step"
+    },
+    {
+      "id": "NFR1.13",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: check runs inside npm run verify at the listed step"
+    },
+    {
+      "id": "NFR2.11",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: check runs inside npm run verify at the listed step"
+    },
+    {
+      "id": "NFR2.13",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: check runs inside npm run verify at the listed step"
+    },
+    {
+      "id": "NFR3.11",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: check runs inside npm run verify at the listed step"
+    },
+    {
+      "id": "NFR3.14",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: screen tests for colour with text or pattern"
+    },
+    {
+      "id": "NFR4.11",
+      "status": "OK",
+      "target": "infrastructure-specification.md 환경 차이: big intent generated in a temporary folder at test time"
+    },
+    {
+      "id": "NFR5.11",
+      "status": "OK",
+      "target": "infrastructure-specification.md 배포 대상: no storage, read-only API"
+    },
+    {
+      "id": "NFR6.11",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: check runs inside npm run verify at the listed step"
+    },
+    {
+      "id": "NFR7.11",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: existing tests stay in verify; changed expectations listed in frontend-components.md 7"
+    },
+    {
+      "id": "NFR7.12",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: check runs inside npm run verify at the listed step"
+    },
+    {
+      "id": "NFR8.11",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: check runs inside npm run verify at the listed step"
+    },
+    {
+      "id": "NFR11.11",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: check runs inside npm run verify at the listed step"
+    },
+    {
+      "id": "NFR2.12",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: check runs inside npm run verify at the listed step"
+    },
+    {
+      "id": "NFR9.12",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: check runs inside npm run verify at the listed step"
+    },
+    {
+      "id": "NFR10.12",
+      "status": "OK",
+      "target": "cicd-pipeline.md 1: no new job or dependency; npm audit job unchanged"
+    },
+    {
+      "id": "NFR3.12",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: keyboard-only e2e scenario in test:e2e"
+    },
+    {
+      "id": "NFR3.13",
+      "status": "OK",
+      "target": "cicd-pipeline.md 2: ARIA name, role and value screen tests in test"
+    }
+  ]
+}

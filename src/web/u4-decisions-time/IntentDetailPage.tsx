@@ -1,46 +1,86 @@
 // Intent detail S5 (W18; BR28.4, BR30, BR31, US3.1, US3.2): U1's IntentDetailHeader (reused,
-// not copied), the summary line (elapsed and wait of the finished stage runs, BR28.4), then the
-// slots in the order of logical-components.md: intent.detail.version (U6), .timeline, .graph,
-// .feed, .outputs (U4) and .documents (U6). The four C5 answers load at once; the C12
-// computation runs once per answer set (useMemo, now = this computer's clock). The stage
-// selection, the opened event and the opened output live in the address.
+// not copied), then - U11 (BR84, C27) - five tabs kept in the address (?tab=): summary
+// (SummaryTab: key numbers, cost, trace summary and version slots), timeline (the
+// intent.detail.timeline slot, the Gantt), decisions (the .graph and .feed slots), outputs
+// (the .outputs and .documents slots) and trace (the .trace slot, only while a unit fills it).
+// The four C5 answers load at once when the page opens and never again on a tab change; the
+// tab contents read them from DetailContext. The stage selection, the opened event and the
+// opened output live in the address; every move inside the page keeps the open tab, and a tab
+// change replaces the history entry and drops ?focus=.
 import Box from '@cloudscape-design/components/box';
-import Container from '@cloudscape-design/components/container';
+import Button from '@cloudscape-design/components/button';
 import Grid from '@cloudscape-design/components/grid';
-import KeyValuePairs from '@cloudscape-design/components/key-value-pairs';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import { useCallback, useMemo, useState } from 'react';
 import { UNASSIGNED_ORG_KEY } from '../../shared/contracts/index.ts';
-import { intentTotal, participationSegments } from '../../shared/time-rules/index.ts';
+import { participationSegments } from '../../shared/time-rules/index.ts';
 import { useT } from '../app-shell/messages.ts';
-import { navigate, routeParam, useLocationState } from '../app-shell/router.ts';
+import { navigate, replaceLocation, routeParam, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout, type Crumb } from '../app-shell/ShellLayout.tsx';
 import { IntentDetailHeader } from '../u1-walking-skeleton/IntentDetailHeader.tsx';
-import { NumberSlot, type SlotId } from '../u3-hierarchy-people/slots.tsx';
+import { NumberSlot, useFilledSlots, type SlotId } from '../u3-hierarchy-people/slots.tsx';
 import { useRequest } from '../u3-hierarchy-people/use-request.ts';
 import { fetchEvents, fetchIntentDetail, fetchOutputs, fetchStages } from './api.ts';
-import { DetailContext, type DetailData, type Focusable } from './detail-context.tsx';
-import { elapsedText } from './format.ts';
+import { DetailContext, useDetail, type DetailData, type Focusable } from './detail-context.tsx';
+import { parseDetailQuery, type DetailTab } from './detail-query.ts';
+import { DetailTabs } from './DetailTabs.tsx';
 import { OutputPanel } from './outputs/OutputPanel.tsx';
-import { intentDetailHref } from './paths.ts';
+import { intentDetailHref, type DetailParams } from './paths.ts';
+import { SummaryTab } from './SummaryTab.tsx';
 import './u4.css';
 
-const SLOT_ORDER: readonly SlotId[] = [
-  'intent.detail.version',
-  'intent.detail.timeline',
-  'intent.detail.graph',
-  'intent.detail.feed',
-  'intent.detail.outputs',
-  'intent.detail.documents',
-];
-
 const EMPTY_META = { unplacedEvents: 0, brokenDispositions: 0 };
+const TRACE_SLOT: readonly SlotId[] = ['intent.detail.trace'];
+
+/** The slots each tab draws below its selection note (BR84.2). */
+const TAB_SLOTS: Readonly<Record<Exclude<DetailTab, 'summary'>, readonly SlotId[]>> = {
+  timeline: ['intent.detail.timeline'],
+  decisions: ['intent.detail.graph', 'intent.detail.feed'],
+  outputs: ['intent.detail.outputs', 'intent.detail.documents'],
+  trace: ['intent.detail.trace'],
+};
+
+/** BR84.4: "<stage> only [clear]" at the head of the decisions and outputs tabs. */
+function SelectionNote() {
+  const t = useT();
+  const detail = useDetail();
+  if (!detail || detail.selection.stage === null) return null;
+  const { stage, unit } = detail.selection;
+  return (
+    <div data-testid="u4-selection-note">
+      <SpaceBetween direction="horizontal" size="xs" alignItems="center">
+        <Box>{t('u4.selection.note', { stage: unit ? `${stage} (${unit})` : stage })}</Box>
+        <Button
+          variant="inline-link"
+          onClick={() => detail.select(null, null)}
+          data-testid="u4-selection-clear"
+        >
+          {t('u4.selection.clear')}
+        </Button>
+      </SpaceBetween>
+    </div>
+  );
+}
+
+function TabContent({ tab, intentKey }: { tab: DetailTab; intentKey: string }) {
+  if (tab === 'summary') return <SummaryTab />;
+  return (
+    <SpaceBetween size="l">
+      {/* The Gantt header shows the selection itself (as the stage table did). */}
+      {(tab === 'decisions' || tab === 'outputs') && <SelectionNote />}
+      {TAB_SLOTS[tab].map((id) => (
+        <NumberSlot key={id} id={id} context={{ intentKey }} />
+      ))}
+    </SpaceBetween>
+  );
+}
 
 export function IntentDetailPage() {
   const t = useT();
   const { pathname, params } = useLocationState();
   const intentKey = routeParam(pathname, 1);
   const key = intentKey ?? '';
+  const hasTraceSlot = useFilledSlots(TRACE_SLOT).length > 0;
   const loadIntent = useCallback(() => fetchIntentDetail(key), [key]);
   // `now` for open runs is this computer's clock when the stages answer arrived.
   const loadStages = useCallback(
@@ -56,18 +96,23 @@ export function IntentDetailPage() {
   /** The [Open] button the panel returns the focus to (NFR7.10). */
   const [opener, setOpener] = useState<Focusable | null>(null);
 
+  const { tab, focus } = parseDetailQuery(params, hasTraceSlot);
   const stage = params.get('stage');
   const unit = params.get('unit');
   const eventId = params.get('event');
   const outputPath = params.get('output');
+  // Every move inside the page keeps the open tab and the focus (BR84.1).
   const go = useCallback(
-    (next: {
-      stage?: string | null;
-      unit?: string | null;
-      event?: string | null;
-      output?: string | null;
-    }) => navigate(intentDetailHref(key, next)),
-    [key],
+    (next: Omit<DetailParams, 'tab' | 'focus'>) =>
+      navigate(intentDetailHref(key, { tab, ...next, focus })),
+    [key, tab, focus],
+  );
+  const changeTab = useCallback(
+    (next: DetailTab) =>
+      replaceLocation(
+        intentDetailHref(key, { tab: next, stage, unit, event: eventId, output: outputPath }),
+      ),
+    [key, stage, unit, eventId, outputPath],
   );
   const select = useCallback(
     (s: string | null, u: string | null) => go({ stage: s, unit: u, output: outputPath }),
@@ -89,15 +134,10 @@ export function IntentDetailPage() {
   const stagesValue = stages.stale?.answer ?? null;
   const stagesNow = stages.stale?.now ?? 0;
   const eventsValue = events.stale;
-  const computed = useMemo(() => {
-    const runs = stagesValue?.data ?? [];
-    const list = eventsValue?.data ?? [];
-    return {
-      now: stagesNow,
-      segments: participationSegments(runs, list, stagesNow),
-      total: intentTotal(runs, stagesNow),
-    };
-  }, [stagesValue, eventsValue, stagesNow]);
+  const segments = useMemo(
+    () => participationSegments(stagesValue?.data ?? [], eventsValue?.data ?? [], stagesNow),
+    [stagesValue, eventsValue, stagesNow],
+  );
 
   const data: DetailData | null = useMemo(() => {
     if (intentKey === null || stagesValue === null || eventsValue === null) return null;
@@ -113,11 +153,13 @@ export function IntentDetailPage() {
         brokenDispositions: eventsValue.meta.brokenDispositions ?? EMPTY_META.brokenDispositions,
       },
       outputs: outputs.stale?.data ?? null,
-      now: computed.now,
-      segments: computed.segments,
+      now: stagesNow,
+      segments,
       selection: { stage, unit: stage ? unit : null },
       eventId,
       outputPath,
+      tab,
+      focus,
       select,
       openEvent,
       openOutput,
@@ -129,11 +171,14 @@ export function IntentDetailPage() {
     stagesValue,
     eventsValue,
     outputs.stale,
-    computed,
+    stagesNow,
+    segments,
     stage,
     unit,
     eventId,
     outputPath,
+    tab,
+    focus,
     select,
     openEvent,
     openOutput,
@@ -159,33 +204,12 @@ export function IntentDetailPage() {
   const main = (
     <SpaceBetween size="l">
       {detail && <IntentDetailHeader intent={detail} />}
-      {data && (
-        <div data-testid="u4-summary">
-          <Container>
-            <KeyValuePairs
-              columns={1}
-              items={[
-                {
-                  label: t('u4.summary.title'),
-                  value: (
-                    <SpaceBetween size="xxs">
-                      <Box variant="awsui-value-large" data-testid="u4-summary-value">
-                        {data.hasAudit
-                          ? elapsedText(t, computed.total.elapsedHours, computed.total.waitHours)
-                          : t('u4.hours.none')}
-                      </Box>
-                      <Box variant="small">{t('u4.summary.note')}</Box>
-                    </SpaceBetween>
-                  ),
-                },
-              ]}
-            />
-          </Container>
-        </div>
-      )}
-      {SLOT_ORDER.map((id) => (
-        <NumberSlot key={id} id={id} context={{ intentKey: key }} />
-      ))}
+      <DetailTabs
+        tab={tab}
+        hasTraceSlot={hasTraceSlot}
+        onChange={changeTab}
+        content={(open) => <TabContent tab={open} intentKey={key} />}
+      />
     </SpaceBetween>
   );
   return (
@@ -212,6 +236,7 @@ export function IntentDetailPage() {
                   intentKey={key}
                   path={outputPath}
                   outputPaths={data.outputs?.paths ?? []}
+                  tab={tab}
                   onClose={data.closeOutput}
                 />
               ) : null}

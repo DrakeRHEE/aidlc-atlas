@@ -23,7 +23,7 @@ interface Load<T> {
 }
 
 /** One request per key and data version; answers of an earlier key are dropped. */
-function useCostLoad<T>(key: string | null, load: () => Promise<T>): Load<T> {
+export function useCostLoad<T>(key: string | null, load: () => Promise<T>): Load<T> {
   const { dataVersion } = useShell();
   const fullKey = key === null ? null : `${key}#${dataVersion}`;
   const [state, setState] = useState<{ key: string; value: T | null; failed: boolean } | null>(
@@ -48,7 +48,7 @@ function useCostLoad<T>(key: string | null, load: () => Promise<T>): Load<T> {
   return { value: state.value, failed: state.failed };
 }
 
-function Failed() {
+export function Failed() {
   const t = useT();
   return (
     <Box color="text-status-error" data-testid="u5-slot-failed">

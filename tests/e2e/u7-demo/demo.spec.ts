@@ -47,19 +47,20 @@ const SCENES = [
     highlight: '[data-testid="project-space-table"]',
   },
   {
+    // U11 (BR87.2): scenes 3, 4 and 6 open their intent detail tab.
     title: '누가 언제 무엇을 승인했나',
-    url: `/intents/${enc(CHECKOUT)}`,
+    url: `/intents/${enc(CHECKOUT)}?tab=decisions&focus=first-A`,
     highlight: '[data-testid="u4-graph-point"][data-letter="A"]',
   },
   {
     title: '단계별 경과와 대기',
-    url: `/intents/${enc(CHECKOUT)}`,
+    url: `/intents/${enc(CHECKOUT)}?tab=timeline`,
     highlight: '[data-testid="u4-timeline"]',
   },
   { title: '비용은 어디에 쓰였나', url: '/cost', highlight: '[data-testid="u5-share-model"]' },
   {
     title: '단계마다 만든 것',
-    url: `/intents/${enc(CHECKOUT)}`,
+    url: `/intents/${enc(CHECKOUT)}?tab=outputs`,
     highlight: '[data-testid="u4-outputs"]',
   },
   {

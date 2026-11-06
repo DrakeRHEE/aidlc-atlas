@@ -1,11 +1,23 @@
 // U10 test settings (BR83.3, NFR9.2, logical-components.md 2.4): the unit pattern takes
 // two-digit unit numbers, a unit-scoped run applies only the path targets whose owner list
-// names that unit, a full run applies all five, and the U10 test folders are included.
+// names that unit, a full run applies all eight, and the U10 test folders are included.
+// U11 (NFR9.11, NFR9.12): the full run now has eight targets (U11 added three), and a
+// U11-scoped run applies the time rules and the three U11 files; the U11 folders are included.
 import { describe, expect, it } from 'vitest';
 import config, { pathTargets, PATH_TARGETS, scopedUnits } from '../../../vitest.config.ts';
 
 const TIME_RULES = 'src/shared/time-rules/**';
 const U6_RULES = 'src/server/u6-governance/rules/**';
+const U11_FILES = [
+  'src/web/u4-decisions-time/graph/cluster.ts',
+  'src/web/u4-decisions-time/graph/viewport.ts',
+  'src/web/u4-decisions-time/timeline/gantt-rows.ts',
+];
+
+const projects = (config.test?.projects ?? []) as Array<{
+  test: { name: string; include: string[] };
+}>;
+const include = (name: string) => projects.find((p) => p.test.name === name)?.test.include;
 
 describe('vitest.config.ts path targets (BR83.3)', () => {
   it('applies the time-rules target to a U10-scoped run', () => {
@@ -23,10 +35,11 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
     expect(pathTargets(['u6-governance'])[U6_RULES]).toEqual({ lines: 95 });
   });
 
-  it('applies all five targets at 95% to a full run', () => {
+  // U11: five -> eight targets, because U11 added three path targets (NFR9.11).
+  it('applies all eight targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(5);
+    expect(Object.keys(targets)).toHaveLength(8);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 
@@ -40,11 +53,17 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
         'src/u10-visual-kit',
       ]),
     ).toEqual(['u10-visual-kit', 'u4-decisions-time']);
-    const projects = (config.test?.projects ?? []) as Array<{
-      test: { name: string; include: string[] };
-    }>;
-    const include = (name: string) => projects.find((p) => p.test.name === name)?.test.include;
     expect(include('server')).toContain('tests/u10-visual-kit/server/**/*.test.ts');
     expect(include('web')).toContain('tests/u10-visual-kit/web/**/*.test.tsx');
+  });
+
+  it('applies the time rules and the three U11 files to a U11-scoped run and includes the U11 folders (NFR9.12)', () => {
+    const targets = pathTargets(scopedUnits(['run', 'tests/u11-intent-detail', '--coverage']));
+    expect(Object.keys(targets)).toEqual([TIME_RULES, ...U11_FILES]);
+    expect(U11_FILES.every((f) => targets[f]?.lines === 95)).toBe(true);
+    // A U4-scoped run does not exercise the new U11 files, so their targets are not applied.
+    expect(U11_FILES.some((f) => pathTargets(['u4-decisions-time'])[f] !== undefined)).toBe(false);
+    expect(include('server')).toContain('tests/u11-intent-detail/server/**/*.test.ts');
+    expect(include('web')).toContain('tests/u11-intent-detail/web/**/*.test.tsx');
   });
 });

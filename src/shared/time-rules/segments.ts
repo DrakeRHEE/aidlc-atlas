@@ -82,7 +82,12 @@ function subtract(interval: Interval, holes: readonly Interval[]): Interval[] {
   return pieces.filter(([a, b]) => b > a);
 }
 
-const isHumanDecision = (e: EventInput): boolean =>
+/**
+ * A person's own decision: a human A, R or a that is not an autonomous approval (BR28.1). U11
+ * (BR87.1) exports it so the intent detail counts and filters people's decisions with the same
+ * rule as the server's U4 totals (isHumanDecision there gives the same result).
+ */
+export const isHumanDecision = (e: Pick<EventInput, 'actorKind' | 'subkind' | 'letter'>): boolean =>
   e.actorKind === 'human' &&
   e.subkind !== 'autonomous' &&
   (e.letter === 'A' || e.letter === 'R' || e.letter === 'a');

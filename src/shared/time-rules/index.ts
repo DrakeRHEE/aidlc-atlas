@@ -6,6 +6,7 @@
 // periodIntentTotal (the period summary and the bottleneck analysis); nothing else changed.
 // U10 (C24, BR81.5) added humanWaitIntervals, weekStartsOf, splitByWeeks, wallClockCell and
 // the Interval, WeekWindow and WallClockCell types; the earlier exports are unchanged.
+// U11 (BR87.1) exports isHumanDecision (the rule segments.ts already used, unchanged).
 export {
   splitByWeeks,
   wallClockCell,
@@ -27,6 +28,7 @@ export {
 } from './format.ts';
 export {
   humanWaitIntervals,
+  isHumanDecision,
   mergeIntervals,
   participationSegments,
   runSpan,
