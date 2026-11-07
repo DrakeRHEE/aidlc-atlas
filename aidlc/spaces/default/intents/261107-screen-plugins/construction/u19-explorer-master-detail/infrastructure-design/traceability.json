@@ -1,0 +1,30 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u19-explorer-master-detail",
+  "upstream_ids": [
+    "NFR1.191",
+    "NFR10.191",
+    "NFR1.192",
+    "NFR1.193",
+    "NFR9.191",
+    "NFR2.191",
+    "NFR11.191",
+    "NFR4.191",
+    "NFR2.192",
+    "NFR2.193",
+    "NFR5.191"
+  ],
+  "coverage": [
+    { "id": "NFR1.191", "status": "N/A", "target": "no infrastructure: client render and existing requests; the elapsed assertion lives in e2e (see nfr-design)" },
+    { "id": "NFR10.191", "status": "OK", "target": "infrastructure-specification web-bundle row and cicd-pipeline steps 0-1 (mid-build measurement, explorer-panel group + CHART_CHUNKS limit inside check:bundle)" },
+    { "id": "NFR1.192", "status": "N/A", "target": "no infrastructure: request reuse rules live in nfr-design" },
+    { "id": "NFR1.193", "status": "N/A", "target": "no infrastructure: state-only open call" },
+    { "id": "NFR9.191", "status": "OK", "target": "cicd-pipeline step 1 (new test folders and PATH_TARGETS run inside npm run verify and GitHub Actions Node 22/24)" },
+    { "id": "NFR2.191", "status": "OK", "target": "infrastructure-specification: server paths and binding unchanged; existing /intents params only; git diff check in cicd-pipeline step 2" },
+    { "id": "NFR11.191", "status": "N/A", "target": "no infrastructure: module boundaries enforced by ESLint (see nfr-design)" },
+    { "id": "NFR4.191", "status": "OK", "target": "infrastructure-specification: no sample-data files added; demo:audit regeneration not needed" },
+    { "id": "NFR2.192", "status": "N/A", "target": "no infrastructure: React rendering rule (see nfr-design)" },
+    { "id": "NFR2.193", "status": "OK", "target": "infrastructure-specification: role files deleted, browser storage no longer read; rollback note covers leftover values both ways" },
+    { "id": "NFR5.191", "status": "OK", "target": "infrastructure-specification: no new write place (memory-only panel state); rollback is a plain checkout" }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "stage": "nfr-design",
+  "unit": "u19-explorer-master-detail",
+  "upstream_ids": [
+    "NFR1.191",
+    "NFR1.192",
+    "NFR1.193",
+    "NFR10.191",
+    "NFR2.191",
+    "NFR2.192",
+    "NFR2.193",
+    "NFR4.191",
+    "NFR5.191",
+    "NFR11.191",
+    "NFR10.192",
+    "NFR11.192",
+    "NFR9.191",
+    "NFR9.192",
+    "NFR7.191",
+    "NFR3.191",
+    "NFR8.191"
+  ],
+  "coverage": [
+    { "id": "NFR1.191", "status": "OK", "target": "performance-design.md section 2 (PANEL_MS elapsed assertion, warm-up, first-load and warmed variants)" },
+    { "id": "NFR1.192", "status": "OK", "target": "performance-design.md section 3 (shared store reuse, keyed in-flight query, zero requests on reselect)" },
+    { "id": "NFR1.193", "status": "OK", "target": "performance-design.md section 3 (open call is state-only)" },
+    { "id": "NFR10.191", "status": "OK", "target": "performance-design.md section 1 (lazy explorer-panel chunk, mid-build bundle measurement, removals listed)" },
+    { "id": "NFR2.191", "status": "OK", "target": "security-design.md section 1 (no src/server, git diff record, CSS in existing stylesheets)" },
+    { "id": "NFR2.192", "status": "OK", "target": "security-design.md section 2 (parseScope path, text children only)" },
+    { "id": "NFR2.193", "status": "OK", "target": "security-design.md section 3 (deletion list, scoped static-check unit test, planted-value behavioural test)" },
+    { "id": "NFR4.191", "status": "OK", "target": "security-design.md (no new sample values; repository checks unchanged)" },
+    { "id": "NFR5.191", "status": "OK", "target": "security-design.md section 4 (URL-only selection, memory-only panel state, scoped setItem assertions)" },
+    { "id": "NFR11.191", "status": "OK", "target": "security-design.md section 5 and logical-components.md component map (boundaries, opaque owner ids)" },
+    { "id": "NFR10.192", "status": "OK", "target": "logical-components.md component map (existing Cloudscape parts, useSyncExternalStore, React.lazy fixed import)" },
+    { "id": "NFR11.192", "status": "OK", "target": "logical-components.md component map (file placement incl. split-panel-owner.ts pure function)" },
+    { "id": "NFR9.191", "status": "OK", "target": "logical-components.md test layout (web/server/e2e folders, failure-isolation and fetch-count assertions)" },
+    { "id": "NFR9.192", "status": "OK", "target": "logical-components.md test layout (PATH_TARGETS 25 to 26, owner pure-function candidacy measured at codegen)" },
+    { "id": "NFR7.191", "status": "OK", "target": "logical-components.md shared resources (scene selectors unchanged, migration table with assertion counts in code-summary)" },
+    { "id": "NFR3.191", "status": "OK", "target": "logical-components.md test layout (axe light/dark x three states; shell-wide live region covered by existing full-layout axe tests)" },
+    { "id": "NFR8.191", "status": "OK", "target": "logical-components.md component map (u1.panel.* and u7.panel.switchToGuide ko/en; u7.role.* removed both languages)" }
+  ]
+}

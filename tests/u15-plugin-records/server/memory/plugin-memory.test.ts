@@ -4,7 +4,9 @@
 // (built before the first measurement): 20 plugin folder sources x 200 plugins, and 2,000
 // projects x (10 compose stamps + a graph with 10 plugin nodes). What U15 keeps - the snapshot's
 // plugin folder records, the harness plugin fields and the per-file cursors of the next read -
-// adds at most 30 MB.
+// adds at most 40 MB (requester-approved amendment of NFR1.155, 2026-11-08: the same data
+// retains 33.6-35.0 MB on the CI Linux x64 runners vs 21 MB on macOS arm64 - a stable
+// per-platform retention difference, not noise; the limit now covers both platforms).
 import { posix } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -48,7 +50,7 @@ beforeAll(() => {
 }, 120_000);
 
 describe('U15 memory (NFR1.155)', () => {
-  it('keeps at most 30 MB for 20 x 200 plugins and 2,000 projects of harness plugin records', async () => {
+  it('keeps at most 40 MB for 20 x 200 plugins and 2,000 projects of harness plugin records', async () => {
     expect(fs.fileCount).toBe(SOURCES * PLUGINS * 7 + PROJECTS * 12);
     const sources: SourceInput[] = Array.from({ length: SOURCES }, (_, s) => ({
       sourceId: `plugin-${String(s).padStart(12, '0')}`,
@@ -118,6 +120,6 @@ describe('U15 memory (NFR1.155)', () => {
     ).toBe(true);
     expect(outcome.state?.cursors.size).toBe(SOURCES * PLUGINS * 7);
     expect(books.every((b) => b.size === 11)).toBe(true);
-    expect(kept).toBeLessThanOrEqual(30);
+    expect(kept).toBeLessThanOrEqual(40);
   }, 120_000);
 });

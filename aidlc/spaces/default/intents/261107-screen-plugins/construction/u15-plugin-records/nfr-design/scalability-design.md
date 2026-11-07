@@ -17,7 +17,7 @@
 - 스냅샷에는 걸러낸 값만 싣는다: 매니페스트 기록, 도장 기록, 플러그인 노드. 원문 글자나 그래프 전체는 싣지 않는다.
 - 규모 시험은 `tests/u15-plugin-records/server/memory/plugin-memory.test.ts`에 둔다. 지난 U9 메모리 시험과 같은 조건(`gc()` 뒤 `heapUsed` 차이, 같은 반복 횟수)을 쓴다. `--expose-gc`는 Vitest `memory` 프로젝트에만 있으므로 이 시험은 그 프로젝트에서만 돈다(logical-components.md 2절의 설정 세 곳). fixture는 시험용 `fsFor`로 메모리 안 fs 대역을 끼운다.
   - fixture: 출처 20개 × 플러그인 200개, 프로젝트 2,000개 × 도장 10개 + 플러그인 노드 10개.
-  - 목표: 증가분 30MB 이하.
+  - 목표: 증가분 40MB 이하(정정 2026-11-08, 요청자 승인 — CI Linux 실측 33.6~35.0MB 플랫폼 차이 반영; 처음 30MB).
 
 ## Assumptions & Open Questions
 

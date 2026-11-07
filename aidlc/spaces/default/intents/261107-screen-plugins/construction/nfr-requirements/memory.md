@@ -17,3 +17,4 @@
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
+- 2026-11-07 — [u19] 질문 0건으로 진행(수치 전부 인셉션 NFR1·team.md 기존 값). 패널 1초는 새 시간 측정 시험 대신 기존 방식의 끝-끝 대기 한도로 확인(NFR1.191). 진입 묶음 여유 977B라 ExplorerDetailPanel 지연 묶음을 요구로 확정(NFR10.191), explorer-panel-state.ts를 PATH_TARGETS 소유 경로로 추가(25→26, NFR9.192).

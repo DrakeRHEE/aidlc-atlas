@@ -1,0 +1,30 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u19-explorer-master-detail",
+  "upstream_ids": [
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4",
+    "NFR5",
+    "NFR6",
+    "NFR7",
+    "NFR8",
+    "NFR9",
+    "NFR10",
+    "NFR11"
+  ],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.191, NFR1.192, NFR1.193" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.191, NFR2.192, NFR2.193" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.191" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.191" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.191" },
+    { "id": "NFR6", "status": "N/A", "target": "screen-only unit: no file reading or parsing added; the screen-side translation (a failed in-flight query or plugin slot shows its error inside the panel only, the rest of the screen stays) is asserted in the NFR9.191 test list" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.191" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.191" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.191, NFR9.192" },
+    { "id": "NFR10", "status": "OK", "target": "NFR10.191, NFR10.192" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.191, NFR11.192" }
+  ]
+}

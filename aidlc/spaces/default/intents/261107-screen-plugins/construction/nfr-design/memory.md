@@ -15,3 +15,4 @@
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
+- 2026-11-07 — [u19] 검토(NOT-READY, Major 3·Minor 5) 반영: pageSize 가정 폐기(서버 /intents 스키마가 page만 허용 — status는 이미 허용돼 IntentQuery 클라이언트 확장만 필요), explorer-panel 이름 청크 + CHART_CHUNKS 등록(이름 없는 자동 분할엔 검사가 안 붙음), 패널 전용 요청 훅(reportError 미호출)과 ExplorerPanelBoundary(청크 실패 격리), 1초 단언을 첫 로드·데운 상태 두 시험으로 분리, 공유 저장 비움 규칙, PATH_TARGETS 26/27 규칙.

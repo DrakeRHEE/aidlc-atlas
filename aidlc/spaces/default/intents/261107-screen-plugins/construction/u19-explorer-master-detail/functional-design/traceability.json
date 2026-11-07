@@ -1,0 +1,44 @@
+{
+  "stage": "functional-design",
+  "unit": "u19-explorer-master-detail",
+  "upstream_ids": [
+    "AC1.1.1",
+    "AC1.1.2",
+    "AC1.1.3",
+    "AC1.1.5",
+    "AC1.1.6",
+    "AC1.1.4",
+    "AC1.2.1",
+    "AC1.2.3",
+    "AC1.2.2",
+    "AC1.3.1",
+    "AC1.3.2",
+    "AC1.4.1",
+    "AC1.4.2",
+    "AC14.1.1",
+    "AC14.1.2",
+    "AC14.1.3"
+  ],
+  "coverage": [
+    { "id": "AC1.1.1", "status": "OK", "target": "BR119.1" },
+    { "id": "AC1.1.2", "status": "OK", "target": "BR119.2" },
+    { "id": "AC1.1.3", "status": "OK", "target": "BR119.2" },
+    { "id": "AC1.1.5", "status": "OK", "target": "BR119.2 (section-2 table fixes every field's source; intent key-numbers intentionally dropped per the AC list)" },
+    { "id": "AC1.1.6", "status": "OK", "target": "BR119.3" },
+    { "id": "AC1.1.4", "status": "OK", "target": "BR119.4" },
+    { "id": "AC1.2.1", "status": "OK", "target": "BR119.5" },
+    { "id": "AC1.2.3", "status": "OK", "target": "BR119.3" },
+    { "id": "AC1.2.2", "status": "OK", "target": "BR119.5 (user-selection open vs history-restore rules, close not a history entry)" },
+    { "id": "AC1.3.1", "status": "OK", "target": "BR120.1" },
+    { "id": "AC1.3.2", "status": "OK", "target": "BR120.2 (key fixed to F6)" },
+    { "id": "AC1.4.1", "status": "OK", "target": "BR121.1, BR121.2" },
+    { "id": "AC1.4.2", "status": "OK", "target": "BR121.1 (guide reopens on scene moves), section-7 scene e2e row" },
+    { "id": "AC14.1.1", "status": "OK", "target": "BR122.1" },
+    { "id": "AC14.1.2", "status": "OK", "target": "BR122.2" },
+    { "id": "AC14.1.3", "status": "OK", "target": "BR122.2 (scenes unchanged), AC1.4.2 coverage" }
+  ],
+  "reverse": [
+    { "id": "BR121.3", "status": "N/A", "target": "aria-live announcement comes from NFR3 accessibility policy, scoped by FR1.4" },
+    { "id": "BR121.4", "status": "N/A", "target": "shared size/position comes from C36, scoped by FR1.4" }
+  ]
+}
