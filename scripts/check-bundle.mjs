@@ -226,9 +226,18 @@ export const COST_CHARTS_LIMIT_BYTES = 150 * 1024;
  * 50 KB cap of NFR10.42.
  */
 export const REPORT_CHARTS_LIMIT_BYTES = Math.round(7_270 * 1.5);
+/** U19 (NFR10.191): the explorer detail panel chunk (cards, lists, panel request hook). */
+export const EXPLORER_PANEL_CHUNK = 'explorer-panel';
+/**
+ * U19: the explorer-panel path limit - 30 KB gzip (performance-design.md section 1). First
+ * measurement after the U19 build: 2,739 bytes gzip over 3 files (the panel chunk plus the
+ * lazy explorer screen chunk it shares modules with), far under the limit.
+ */
+export const EXPLORER_PANEL_LIMIT_BYTES = 30_720;
 export const CHART_CHUNKS = [
   { name: COST_CHARTS_CHUNK, limit: COST_CHARTS_LIMIT_BYTES },
   { name: REPORT_CHARTS_CHUNK, limit: REPORT_CHARTS_LIMIT_BYTES },
+  { name: EXPLORER_PANEL_CHUNK, limit: EXPLORER_PANEL_LIMIT_BYTES },
 ];
 
 const gzipOf = (readFile, file) => gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;

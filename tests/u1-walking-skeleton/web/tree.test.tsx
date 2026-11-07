@@ -74,7 +74,8 @@ describe('explorer tree', () => {
     await user.click(within(tree()).getByText('payments'));
     await waitFor(() => expect(rowNames()).toEqual(['refund-automation']));
     expect(crumbs()).toMatch(/전체.*demo-platform.*orders.*payments/);
-    await user.click(screen.getByText('refund-automation'));
+    // U19: the team's panel lists the same intent, so the click targets the body list.
+    await user.click(within(screen.getByTestId('intent-list')).getByText('refund-automation'));
     await waitFor(() => expect(screen.getByTestId('intent-detail-header')).toBeTruthy());
     expect(crumbs()).toMatch(/전체.*demo-platform.*orders.*payments.*refund-automation/);
   });

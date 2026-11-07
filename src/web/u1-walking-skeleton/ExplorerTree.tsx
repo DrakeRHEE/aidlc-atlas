@@ -36,7 +36,16 @@ export function sortedOrgs(orgs: readonly OrgSummary[], label: (o: OrgSummary) =
   );
 }
 
-export function ExplorerTree({ data, scope }: { data: TreeData; scope: Scope }) {
+export function ExplorerTree({
+  data,
+  scope,
+  onSelect,
+}: {
+  data: TreeData;
+  scope: Scope;
+  /** U19 (BR119.5): called on every user selection (the page opens its detail panel). */
+  onSelect?: () => void;
+}) {
   const t = useT();
   // U3 (BR16.6): same-name organizations are told apart by their display name.
   const orgLabel = (o: OrgSummary) => (o.isUnassigned ? t('u1.tree.unassigned') : o.displayName);
@@ -123,6 +132,7 @@ export function ExplorerTree({ data, scope }: { data: TreeData; scope: Scope }) 
             // Choosing an item always opens it, even if the user closed it earlier.
             if (closed.has(node.id)) toggle(node.id, true);
             followHandler(href)(event);
+            onSelect?.();
           }}
           data-testid={testId}
           variant="secondary"

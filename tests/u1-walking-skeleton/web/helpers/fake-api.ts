@@ -249,7 +249,9 @@ export function fakeApi(data: FakeData) {
         (i) =>
           (!q.get('orgKey') || i.orgKey === q.get('orgKey')) &&
           (!q.get('projectKey') || i.projectKey === q.get('projectKey')) &&
-          (!q.get('spaceKey') || i.spaceKey === q.get('spaceKey')),
+          (!q.get('spaceKey') || i.spaceKey === q.get('spaceKey')) &&
+          // U19 (BR119.2): the existing status filter the panel's in-flight count reuses.
+          (!q.get('status') || i.status === q.get('status')),
       );
       const items = matching.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(summary);
       return ok(items, { page, pageSize: PAGE_SIZE, total: matching.length });

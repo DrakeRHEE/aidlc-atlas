@@ -80,6 +80,10 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // U18 path target (NFR9.183): the one card frame. Owned by U18 only: its own tests cover the
   // whole file (the enforcement point of the one-card spec).
   ['src/web/app-shell/visual/MetricCard.tsx', ['u18-metric-cards-dashboard']],
+  // U19 path targets (NFR9.192): the explorer's shared panel store and the split panel owner
+  // rules (BR121.1, BR121.5). Owned by U19 only: its own tests cover both whole files.
+  ['src/web/u1-walking-skeleton/explorer-panel-state.ts', ['u19-explorer-master-detail']],
+  ['src/web/app-shell/split-panel-owner.ts', ['u19-explorer-master-detail']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -139,6 +143,7 @@ export default defineConfig({
             'tests/u14-polish-fixes/web/**/*.test.ts',
             'tests/u15-plugin-records/server/**/*.test.ts',
             'tests/u18-metric-cards-dashboard/server/**/*.test.ts',
+            'tests/u19-explorer-master-detail/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -218,6 +223,7 @@ export default defineConfig({
             'tests/u14-polish-fixes/web/**/*.test.tsx',
             'tests/u15-plugin-records/web/**/*.test.tsx',
             'tests/u18-metric-cards-dashboard/web/**/*.test.tsx',
+            'tests/u19-explorer-master-detail/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

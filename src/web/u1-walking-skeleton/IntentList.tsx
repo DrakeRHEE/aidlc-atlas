@@ -23,6 +23,8 @@ export interface IntentListProps {
   readonly response: Envelope<IntentSummary[]> | null;
   /** True while the response for the current scope has not arrived yet. */
   readonly loading: boolean;
+  /** U19 (BR119.5): called when an intent is chosen (the page opens its detail panel). */
+  readonly onSelect?: () => void;
 }
 
 export function intentHref(intent: IntentSummary): string {
@@ -34,7 +36,7 @@ export function intentHref(intent: IntentSummary): string {
   });
 }
 
-function useColumns(): TableProps.ColumnDefinition<IntentSummary>[] {
+function useColumns(onSelect?: () => void): TableProps.ColumnDefinition<IntentSummary>[] {
   const t = useT();
   const lang = catalogLang(t);
   const dash = t('u1.dash');
@@ -47,7 +49,10 @@ function useColumns(): TableProps.ColumnDefinition<IntentSummary>[] {
       cell: (i) => (
         <Link
           href={intentHref(i)}
-          onFollow={followHandler(intentHref(i))}
+          onFollow={(event) => {
+            followHandler(intentHref(i))(event);
+            onSelect?.();
+          }}
           data-testid="intent-list-name-link"
         >
           {i.label}
@@ -75,9 +80,9 @@ function useColumns(): TableProps.ColumnDefinition<IntentSummary>[] {
   ];
 }
 
-export function IntentList({ scope, response, loading }: IntentListProps) {
+export function IntentList({ scope, response, loading, onSelect }: IntentListProps) {
   const t = useT();
-  const columns = useColumns();
+  const columns = useColumns(onSelect);
   const items = response?.data ?? [];
   const page = response?.meta.page ?? { page: scope.page, pageSize: PAGE_SIZE, total: 0 };
   const pagesCount = Math.max(1, Math.ceil(page.total / page.pageSize));

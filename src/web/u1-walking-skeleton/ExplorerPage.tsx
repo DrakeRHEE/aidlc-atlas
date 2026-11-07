@@ -1,18 +1,34 @@
-// Explorer screen (W4): tree on the left, breadcrumb path, and either the intent list for
-// the chosen scope or the chosen intent's detail header. First screen = all intents (Q3).
+// Explorer screen (W4; U19 master-detail, BR119-BR120): the hierarchy tree in a resizable
+// left pane of the body, the intent list for the chosen scope to its right, and the chosen
+// target's summary in the shared split panel (ExplorerPanelBoundary, registered in
+// register.ts). The sidebar holds only the menu (BR119.1). A user selection always calls
+// open('u1-explorer'); URL restores and history moves open the panel only while the demo
+// guide is not the active owner (BR119.5). F6 moves the focus between the tree and the panel
+// (BR120.2) through one page-level keydown - no global listener.
 import Box from '@cloudscape-design/components/box';
-import Link from '@cloudscape-design/components/link';
+import Button from '@cloudscape-design/components/button';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import Spinner from '@cloudscape-design/components/spinner';
+import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
 import { UNASSIGNED_ORG_KEY } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
-import { followHandler, useLocationState } from '../app-shell/router.ts';
+import { useLocationState } from '../app-shell/router.ts';
+import { useSplitPanel } from '../app-shell/shell-context.tsx';
 import { ShellLayout, type Crumb } from '../app-shell/ShellLayout.tsx';
+import {
+  EXPLORER_PANEL_OWNER,
+  setExplorerPanelState,
+  setExplorerPanelPending,
+  clearExplorerPanelState,
+  shouldOpenOnRestore,
+  verifyExplorerSelection,
+  type ExplorerPanelData,
+} from './explorer-panel-state.ts';
 import { ExplorerTree, type TreeData } from './ExplorerTree.tsx';
-import { IntentDetailHeader } from './IntentDetailHeader.tsx';
 import { IntentList } from './IntentList.tsx';
 import { parseScope, scopeHref, type Scope } from './scope.ts';
 import { useExplorerData } from './use-explorer-data.ts';
+import './u1.css';
 
 /**
  * BR5.3: All > organization > project > team > intent, one step per chosen level. U3 (BR23.2)
@@ -44,68 +60,40 @@ function useCrumbs(scope: Scope, tree: TreeData | null, intentLabel: string | nu
   return crumbs;
 }
 
-function Content({ scope, data }: { scope: Scope; data: ReturnType<typeof useExplorerData> }) {
-  const t = useT();
-  if (data.tree !== null && data.tree.orgs.length === 0) {
-    return (
-      <Box variant="h2" textAlign="center" padding="xxl" data-testid="explorer-no-demo">
-        {t('u1.noDemo')}
-      </Box>
-    );
-  }
-  if (scope.intentKey) {
-    if (data.detail) {
-      // U4: the full intent detail (timeline, graph, feed, outputs) is its own screen.
-      const detailHref = `/intents/${encodeURIComponent(data.detail.intentKey)}`;
-      return (
-        <SpaceBetween size="s">
-          <Link
-            href={detailHref}
-            onFollow={followHandler(detailHref)}
-            data-testid="explorer-intent-detail-link"
-          >
-            {t('u1.summary.intentDetail')}
-          </Link>
-          <IntentDetailHeader intent={data.detail} />
-        </SpaceBetween>
-      );
-    }
-    if (data.detailLoading) return <Spinner size="large" />;
-    return null;
-  }
-  return (
-    <SpaceBetween size="s">
-      <DetailLinks scope={scope} />
-      <IntentList scope={scope} response={data.list} loading={data.listLoading} />
-    </SpaceBetween>
-  );
+/** The scope the tree's selection mark sits on (an intent keeps its team node, BR119.5). */
+function treeSelectionHref(scope: Scope): string | null {
+  const { orgKey, projectKey, spaceKey } = scope;
+  if (spaceKey) return scopeHref({ orgKey, projectKey, spaceKey });
+  if (projectKey) return scopeHref({ orgKey, projectKey });
+  if (orgKey) return scopeHref({ orgKey });
+  return null;
 }
 
-/** U3 (BR23.2): the chosen project or team links to its detail screen. */
-function DetailLinks({ scope }: { scope: Scope }) {
+function TreePane(props: {
+  data: ReturnType<typeof useExplorerData>;
+  scope: Scope;
+  onSelect: () => void;
+}) {
   const t = useT();
-  if (!scope.projectKey) return null;
-  const projectHref = `/projects/${encodeURIComponent(scope.projectKey)}`;
-  const spaceHref = scope.spaceKey ? `/spaces/${encodeURIComponent(scope.spaceKey)}` : null;
+  const { data, scope, onSelect } = props;
   return (
-    <SpaceBetween direction="horizontal" size="m">
-      <Link
-        href={projectHref}
-        onFollow={followHandler(projectHref)}
-        data-testid="explorer-project-detail-link"
-      >
-        {t('u1.summary.projectDetail')}
-      </Link>
-      {spaceHref && (
-        <Link
-          href={spaceHref}
-          onFollow={followHandler(spaceHref)}
-          data-testid="explorer-space-detail-link"
-        >
-          {t('u1.summary.spaceDetail')}
-        </Link>
+    <div className="u1-explorer-tree-pane" data-testid="explorer-tree-pane">
+      {data.tree ? (
+        <ExplorerTree data={data.tree} scope={scope} onSelect={onSelect} />
+      ) : data.treeFailed ? (
+        // Failure isolation (mockups 11): the tree slot shows the error; the list stays.
+        <SpaceBetween size="xs">
+          <Box data-testid="explorer-tree-failed">{t('u1.tree.failed')}</Box>
+          <Button onClick={data.retryTree} data-testid="explorer-tree-retry">
+            {t('u1.tree.retry')}
+          </Button>
+        </SpaceBetween>
+      ) : (
+        <Box padding="l">
+          <Spinner /> {t('u1.tree.loading')}
+        </Box>
       )}
-    </SpaceBetween>
+    </div>
   );
 }
 
@@ -114,21 +102,139 @@ export function ExplorerPage() {
   const { params } = useLocationState();
   const scope = parseScope(params);
   const data = useExplorerData(scope);
-  const crumbs = useCrumbs(scope, data.tree, data.detail?.label ?? null);
-  return (
-    <ShellLayout
-      breadcrumbs={crumbs}
-      navigation={
-        data.tree ? (
-          <ExplorerTree data={data.tree} scope={scope} />
-        ) : (
-          <Box padding="l">
-            <Spinner /> {t('u1.tree.loading')}
-          </Box>
-        )
+  const panel = useSplitPanel();
+  const { activeOwner, setTitle } = panel;
+  const pageRef = useRef<HTMLDivElement | null>(null);
+
+  const verification = useMemo(
+    () =>
+      verifyExplorerSelection({
+        scope,
+        tree: data.tree,
+        list: data.list,
+        listLoading: data.listLoading,
+        detail: data.detail,
+        detailLoading: data.detailLoading,
+        detailNotFound: data.detailNotFound,
+        unassignedLabel: t('u1.tree.unassigned'),
+      }),
+    // parseScope builds a new object per render; its keys are the real inputs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      scope.orgKey,
+      scope.projectKey,
+      scope.spaceKey,
+      scope.intentKey,
+      data.tree,
+      data.list,
+      data.listLoading,
+      data.detail,
+      data.detailLoading,
+      data.detailNotFound,
+      t,
+    ],
+  );
+  const panelData: ExplorerPanelData | null =
+    verification.kind === 'selected' ? verification.data : null;
+
+  // The shared store: the panel and useAvailable read it; cleared when this page unmounts
+  // (performance-design.md section 3 - no stale slice ever counts as available).
+  useEffect(() => {
+    setExplorerPanelState(panelData);
+    // Review fix (Major 1, symptom A): a selection whose data is still loading keeps the
+    // explorer available, so the shell never hands the panel over mid-selection.
+    setExplorerPanelPending(verification.kind === 'loading');
+  }, [panelData, verification.kind]);
+  useEffect(() => () => clearExplorerPanelState(), []);
+
+  // The per-owner panel header: "조직 · <name>" per level (BR119.2); cleared on unmount.
+  useEffect(() => {
+    setTitle(
+      EXPLORER_PANEL_OWNER,
+      panelData
+        ? t(`u1.panel.title.${panelData.selection.level}`, { name: panelData.selection.name })
+        : null,
+    );
+  }, [panelData, setTitle, t]);
+  useEffect(() => () => setTitle(EXPLORER_PANEL_OWNER, null), [setTitle]);
+
+  // BR119.5: URL restores (keyed first load, back/forward) open the panel alongside the
+  // restored selection, but never steal it from the owner in front (review fix, Major 1:
+  // the rule reads the panel state, not another unit's id - a stale foreign activeOwner on
+  // a CLOSED panel no longer blocks restores after the tour ends). User selections call
+  // open('u1-explorer') directly in their click handlers instead.
+  const openedFor = useRef<string | null>(null);
+  const selectionKey = panelData ? `${panelData.selection.level}:${panelData.selection.key}` : null;
+  const { open, isOpen } = panel;
+  useEffect(() => {
+    if (selectionKey === null) {
+      openedFor.current = null;
+      return;
+    }
+    if (openedFor.current === selectionKey) return;
+    openedFor.current = selectionKey;
+    if (shouldOpenOnRestore(isOpen, activeOwner, EXPLORER_PANEL_OWNER)) open(EXPLORER_PANEL_OWNER);
+  }, [selectionKey, activeOwner, isOpen, open]);
+
+  const onUserSelect = () => open(EXPLORER_PANEL_OWNER);
+
+  // BR120.2 (F6): tree -> panel root, inside the panel -> the selected tree item. One
+  // page-level keydown; it unmounts with the page. Keys never go into selectors (NFR2.192):
+  // the tree link is found by comparing href attributes.
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key !== 'F6' || event.defaultPrevented) return;
+    const root = pageRef.current;
+    if (!(event.target instanceof HTMLElement) || root === null) return;
+    const panelRoot = root.querySelector<HTMLElement>('[data-testid="explorer-panel-root"]');
+    if (event.target.closest('[data-testid="explorer-panel-root"]')) {
+      const wanted = treeSelectionHref(scope);
+      if (wanted === null) return;
+      for (const anchor of root.querySelectorAll<HTMLElement>('[data-testid="explorer-tree"] a')) {
+        if (anchor.getAttribute('href') === wanted) {
+          event.preventDefault();
+          anchor.focus();
+          return;
+        }
       }
-    >
-      <Content scope={scope} data={data} />
-    </ShellLayout>
+      return;
+    }
+    if (event.target.closest('[data-testid="explorer-tree"]') && panelRoot !== null) {
+      event.preventDefault();
+      panelRoot.focus();
+    }
+  };
+
+  const crumbs = useCrumbs(scope, data.tree, data.detail?.label ?? null);
+  const noDemo = data.tree !== null && data.tree.orgs.length === 0;
+  return (
+    <div className="u1-explorer-keys" ref={pageRef} onKeyDown={onKeyDown}>
+      <ShellLayout breadcrumbs={crumbs}>
+        {noDemo ? (
+          <Box variant="h2" textAlign="center" padding="xxl" data-testid="explorer-no-demo">
+            {t('u1.noDemo')}
+          </Box>
+        ) : (
+          <div className="u1-explorer-body">
+            <TreePane data={data} scope={scope} onSelect={onUserSelect} />
+            <div className="u1-explorer-main">
+              <SpaceBetween size="s">
+                {verification.kind === 'not-found' && (
+                  <Box data-testid="explorer-not-found">{t('u1.panel.notFound')}</Box>
+                )}
+                {verification.kind === 'none' && (
+                  <Box data-testid="explorer-no-selection">{t('u1.panel.noSelection')}</Box>
+                )}
+                <IntentList
+                  scope={scope}
+                  response={data.list}
+                  loading={data.listLoading}
+                  onSelect={onUserSelect}
+                />
+              </SpaceBetween>
+            </div>
+          </div>
+        )}
+      </ShellLayout>
+    </div>
   );
 }

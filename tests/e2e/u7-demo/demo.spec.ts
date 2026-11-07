@@ -1,9 +1,10 @@
 // U7 end to end (cicd-pipeline.md item 6) on the sample records (ATLAS_DEMO_SELF=off): the eight
 // scenes in order - each screen within 1 s, its highlight found within 3 s and its speaker
 // notes (AC5.1.1, NFR1.60, NFR11.9) -, a mode switch on scene 3 keeps the scene and says this
-// mode has no data (AC5.1.2), Esc closes the panel back to [시연 시작] (AC5.1.3) but not from an
-// open select, the role first screens with the same menu (AC5.4.1, AC5.4.2), the '샘플' wording
-// (BR58.1) and axe in light and dark (NFR7.16). Every test starts and ends in sample mode.
+// mode has no data (AC5.1.2), Esc closes the panel back to [시연 시작] while the tour keeps
+// running (AC5.1.3; U19 BR121.5) but not from an open dropdown, the removed role box with an
+// inert stored role (U19 AC14.1.1-AC14.1.3), the '샘플' wording (BR58.1) and axe in light and
+// dark (NFR7.16). Every test starts and ends in sample mode.
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { E2E_PORT } from '../../../playwright.config.ts';
 import { axeViolations } from '../helpers/axe.ts';
@@ -133,7 +134,9 @@ test('stays on scene 3 after switching to real mode and says there is no data (A
   await expect(page.getByTestId('u7-guide-position')).toHaveText('1막 추적 · 3/3');
 });
 
-test('closes with Esc and puts the focus back on [시연 시작] (AC5.1.3)', async ({ page }) => {
+test('closes with Esc and puts the focus back on [시연 시작] (AC5.1.3; U19 BR121.5)', async ({
+  page,
+}) => {
   await startGuide(page);
   await expect(page.getByTestId('u7-guide-title')).toBeFocused();
   await page.getByTestId('u7-guide-next').click();
@@ -141,38 +144,40 @@ test('closes with Esc and puts the focus back on [시연 시작] (AC5.1.3)', asy
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('u7-guide-panel')).toHaveCount(0);
   await expect(page.getByTestId('u7-demo-start')).toBeFocused();
-  await expect(page.getByTestId('u7-demo-start')).toHaveText('▶ 시연 시작');
+  // U19 (BR121.5): Esc closed the PANEL only - the tour keeps running, so the button says so.
+  await expect(page.getByTestId('u7-demo-start')).toHaveText('시연 중');
 });
 
-test('keeps the panel open when Esc closes an open select', async ({ page }) => {
+test('keeps the panel open when Esc closes an open dropdown', async ({ page }) => {
+  // U19 (BR122.1): the role select is gone; the settings menu is the open dropdown instead.
   await startGuide(page);
-  await page.getByTestId('u7-role-select').getByRole('button').click();
-  await expect(page.getByRole('option', { name: '감사' })).toBeVisible();
+  await page.getByTestId('top-bar-settings').getByRole('button').click();
+  await expect(page.getByTestId('top-bar-reload')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('option', { name: '감사' })).toHaveCount(0);
+  await expect(page.getByTestId('top-bar-reload')).toHaveCount(0);
   await expect(page.getByTestId('u7-guide-panel')).toBeVisible();
 });
 
-test('opens the first screen of a role and keeps every menu item (AC5.4.1, AC5.4.2)', async ({
+test('shows no role box and ignores a stored role: "/" opens the dashboard (AC14.1.1-AC14.1.3)', async ({
   page,
 }) => {
-  // A screen without its own extra navigation (the explorer adds its tree below the menu).
+  // A screen without its own extra navigation (the explorer adds its tree in the body).
   await page.goto('/cost');
   const menu = page.getByTestId('shell-navigation').getByRole('link');
   await expect(menu.first()).toBeVisible();
   const count = await menu.count();
-  for (const [label, path] of [
-    ['감사', '/decisions'],
-    ['확산 담당', '/plugins?tab=status'],
-  ] as const) {
-    await page.getByTestId('u7-role-select').getByRole('button').click();
-    await page.getByRole('option', { name: label }).click();
-    await expect(page).toHaveURL(new RegExp(`${path.replace('?', '\\?')}$`));
-    await expect(menu).toHaveCount(count);
-  }
-  // Opening the app at '/' goes to the stored role's first screen.
+  // The role box left the top bar; the remaining controls keep working (AC14.1.1).
+  await expect(page.getByTestId('u7-role-select')).toHaveCount(0);
+  await expect(page.getByTestId('u7-demo-start')).toBeVisible();
+  // A leftover stored role changes nothing: '/' always opens the dashboard (AC14.1.2).
+  await page.evaluate(() => window.localStorage.setItem('atlas.role', 'adoption'));
   await page.goto('/');
-  await expect(page).toHaveURL(/\/plugins\?tab=status$/);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
+  // The menu is unchanged, and the stored value is neither deleted nor overwritten.
+  await page.goto('/cost');
+  await expect(menu).toHaveCount(count);
+  expect(await page.evaluate(() => window.localStorage.getItem('atlas.role'))).toBe('adoption');
 });
 
 test("calls the sample data '샘플' in the top bar", async ({ page }) => {

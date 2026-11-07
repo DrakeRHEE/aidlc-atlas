@@ -23,6 +23,8 @@ function noise(length: number, seed: number): string {
 
 const COST = 'u5-cost/charts/CostCharts.tsx';
 const REPORT = 'u8-reports-analytics/ReportCharts.tsx';
+// U19 (NFR10.191): CHART_CHUNKS gained the explorer-panel chunk, so the fixture carries it too.
+const PANEL = 'u1-walking-skeleton/ExplorerDetailPanel.tsx';
 
 /** A build shaped like the real one: each dynamic entry and its named chunk import each other. */
 function good(): {
@@ -35,7 +37,7 @@ function good(): {
         file: 'assets/index.js',
         isEntry: true,
         imports: ['_runtime.js'],
-        dynamicImports: [COST, REPORT],
+        dynamicImports: [COST, REPORT, PANEL],
         css: ['assets/index.css'],
       },
       '_runtime.js': { file: 'assets/runtime.js', name: 'rolldown-runtime' },
@@ -61,6 +63,16 @@ function good(): {
         name: 'report-charts',
         imports: ['_runtime.js', 'index.html', REPORT],
       },
+      [PANEL]: {
+        file: 'assets/ExplorerDetailPanel.js',
+        isDynamicEntry: true,
+        imports: ['_runtime.js', '_explorer-panel.js', 'index.html'],
+      },
+      '_explorer-panel.js': {
+        file: 'assets/explorer-panel.js',
+        name: 'explorer-panel',
+        imports: ['_runtime.js', 'index.html', PANEL],
+      },
     },
     files: {
       'assets/index.js': 'app code',
@@ -72,6 +84,8 @@ function good(): {
       'assets/cost-charts.css': 'chart css',
       'assets/ReportCharts.js': 'report charts',
       'assets/report-charts.js': 'heatmap',
+      'assets/ExplorerDetailPanel.js': 'explorer panel',
+      'assets/explorer-panel.js': 'panel cards',
     },
   };
 }
@@ -91,6 +105,7 @@ describe('U13 check:bundle chart chunks', () => {
       /^cost-charts path: \d+ bytes gzip over 4 files \(limit 153600\): assets\/CostCharts\.css, assets\/CostCharts\.js, assets\/cost-charts\.css, assets\/cost-charts\.js$/,
     );
     expect(result.lines[1]).toMatch(/^report-charts path: \d+ bytes gzip over 2 files/);
+    expect(result.lines[2]).toMatch(/^explorer-panel path: \d+ bytes gzip over 2 files/);
     expect(result.lines.join('\n')).not.toContain('assets/index.js');
   });
 
@@ -113,7 +128,7 @@ describe('U13 check:bundle chart chunks', () => {
       'an entry imports the cost-charts chunk statically; it must load only through import()',
     ]);
     const unreached = good();
-    unreached.manifest['index.html']!.dynamicImports = [COST];
+    unreached.manifest['index.html']!.dynamicImports = [COST, PANEL];
     expect(run(unreached).errors).toEqual([
       "the report-charts chunk is not loaded through an entry's import()",
     ]);

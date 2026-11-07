@@ -32,6 +32,8 @@ export const SHELL_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
     'u1.shell.error.code.NETWORK': '앱 서버에 연결하지 못했습니다. 앱이 실행 중인지 확인하세요.',
     'u1.shell.error.unknown': '알 수 없는 오류가 났습니다.',
     'u1.shell.switching': '데이터 모드를 바꾸는 중…',
+    // U19 (BR121.3): the split panel's polite live line.
+    'u1.shell.panel.live': '패널: {content}',
     // U10 (NFR8.2): the VisualKit meaning names and part texts (u10.visual.*).
     ...VISUAL_MESSAGES.ko,
   },
@@ -63,6 +65,7 @@ export const SHELL_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
     'u1.shell.error.code.NETWORK': 'Could not reach the app server. Check that the app is running.',
     'u1.shell.error.unknown': 'An unknown error occurred.',
     'u1.shell.switching': 'Switching the data mode…',
+    'u1.shell.panel.live': 'Panel: {content}',
     ...VISUAL_MESSAGES.en,
   },
 };

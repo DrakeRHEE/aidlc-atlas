@@ -27,6 +27,8 @@ export const COST_CHARTS_CHUNK: string;
 export const REPORT_CHARTS_CHUNK: string;
 export const COST_CHARTS_LIMIT_BYTES: number;
 export const REPORT_CHARTS_LIMIT_BYTES: number;
+export const EXPLORER_PANEL_CHUNK: string;
+export const EXPLORER_PANEL_LIMIT_BYTES: number;
 export const CHART_CHUNKS: readonly { readonly name: string; readonly limit: number }[];
 export function lazyPathGzipBytes(
   manifest: Manifest,

@@ -73,7 +73,9 @@ describe('app shell', () => {
           })
         : api.apiGet(path)) as typeof apiGet);
     renderApp();
-    expect(screen.getByTestId('top-bar-data-mode').textContent).toBe('데이터: 샘플');
+    // U19 (NFR10.191): the explorer screen is a lazy route; the shell mounts a tick later.
+    // /status is still held pending, so the text shows before any answer arrives (BR58.1).
+    expect((await screen.findByTestId('top-bar-data-mode')).textContent).toBe('데이터: 샘플');
     release();
     await waitFor(() => expect(screen.getAllByTestId('intent-list-name-link')).toHaveLength(6));
     expect(screen.getByTestId('top-bar-data-mode').textContent).toBe('데이터: 샘플');

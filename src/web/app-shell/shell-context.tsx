@@ -20,6 +20,7 @@ import {
 import type { DataMode, Meta, ReadStatus } from '../../shared/contracts/index.ts';
 import { ApiClientError, apiGet } from '../api/client.ts';
 import type { Lang, UnitRegistration } from './registry.ts';
+import { resolveOwnerId } from './split-panel-owner.ts';
 
 export const STATUS_POLL_MS = 10_000;
 export const STATUS_FAST_POLL_MS = 1_000;
@@ -36,8 +37,20 @@ export interface SplitPanelState {
 
 export interface SplitPanelControls {
   readonly isOpen: boolean;
-  open(): void;
+  /**
+   * U19 (BR121.1): the recorded owner id of the last `open(owner)` call; null means the first
+   * registration. The shell draws the active owner's registration while the panel is open.
+   */
+  readonly activeOwner: string | null;
+  /**
+   * U19 (BR121.1): opens the panel for `owner`. A missing, non-string (click-event protection
+   * for handler-passed `open`) or unknown owner selects the first registration, as before.
+   */
+  open(owner?: unknown): void;
+  /** BR121.5: closes the PANEL only; every owner's own state survives. */
   close(): void;
+  /** U19: the panel header text drawn while `owner` is active (null clears it). */
+  setTitle(owner: string, title: string | null): void;
 }
 
 export interface ErrorNotice {
@@ -60,6 +73,12 @@ export interface ShellState {
   readonly lang: Lang;
   readonly theme: ThemeName;
   reportError(err: unknown): void;
+  /**
+   * U19 (BR119.3 + BR13.2): consumes a NOT_FOUND that follows a data mode switch as
+   * `missingAfterSwitch` (returns true); any other error returns false and the caller shows
+   * its own local not-found state instead of an error notice.
+   */
+  reportMissingAfterSwitch(err: unknown): boolean;
   dismissError(id: number): void;
   clearMissingAfterSwitch(): void;
   /** Asks /status now (after a reload or a settings change). */
@@ -69,6 +88,12 @@ export interface ShellState {
   /** U7: split panel state and its setters (useSplitPanel() for units). */
   readonly splitPanel: SplitPanelState;
   setSplitPanel(change: Partial<SplitPanelState>): void;
+  /** U19 (BR121.1): the recorded panel owner id; null = the first registration. */
+  readonly splitPanelOwner: string | null;
+  setSplitPanelOwner(owner: string | null): void;
+  /** U19: per-owner panel header texts (set by the owning unit, drawn by the shell). */
+  readonly splitPanelTitles: Readonly<Record<string, string>>;
+  setSplitPanelTitle(owner: string, title: string | null): void;
 }
 
 const ShellContext = createContext<ShellState | null>(null);
@@ -81,10 +106,34 @@ export function useShell(): ShellState {
 
 /** U7 (BR59.1): opens and closes the registered split panel; the state outlives routes. */
 export function useSplitPanel(): SplitPanelControls {
-  const { splitPanel, setSplitPanel } = useShell();
-  const open = useCallback(() => setSplitPanel({ open: true }), [setSplitPanel]);
+  const {
+    registrations,
+    splitPanel,
+    setSplitPanel,
+    splitPanelOwner,
+    setSplitPanelOwner,
+    setSplitPanelTitle,
+  } = useShell();
+  const open = useCallback(
+    (owner?: unknown) => {
+      // U19 (BR121.1): the last opener wins; unknown owners resolve to the first registration.
+      const panels = registrations.flatMap((r) => (r.splitPanel ? [r.splitPanel] : []));
+      setSplitPanelOwner(resolveOwnerId(owner, panels));
+      setSplitPanel({ open: true });
+    },
+    [registrations, setSplitPanel, setSplitPanelOwner],
+  );
   const close = useCallback(() => setSplitPanel({ open: false }), [setSplitPanel]);
-  return useMemo(() => ({ isOpen: splitPanel.open, open, close }), [splitPanel.open, open, close]);
+  return useMemo(
+    () => ({
+      isOpen: splitPanel.open,
+      activeOwner: splitPanelOwner,
+      open,
+      close,
+      setTitle: setSplitPanelTitle,
+    }),
+    [splitPanel.open, splitPanelOwner, open, close, setSplitPanelTitle],
+  );
 }
 
 const INITIAL_SPLIT_PANEL: SplitPanelState = { open: false, size: null, position: 'side' };
@@ -107,6 +156,21 @@ export function ShellProvider(props: {
   const setSplitPanel = useCallback((change: Partial<SplitPanelState>) => {
     setSplitPanelState((current) => ({ ...current, ...change }));
   }, []);
+  // U19 (BR121.1): the recorded owner and the per-owner header texts live here, because this
+  // provider is mounted once while each route re-mounts its ShellLayout.
+  const [splitPanelOwner, setSplitPanelOwner] = useState<string | null>(null);
+  const [splitPanelTitles, setSplitPanelTitles] = useState<Readonly<Record<string, string>>>({});
+  const setSplitPanelTitle = useCallback((owner: string, title: string | null) => {
+    setSplitPanelTitles((current) => {
+      if (title === null) {
+        if (!Object.hasOwn(current, owner)) return current;
+        const { [owner]: _removed, ...rest } = current;
+        return rest;
+      }
+      if (current[owner] === title) return current;
+      return { ...current, [owner]: title };
+    });
+  }, []);
   const lastSnapshot = useRef<{ id: string; mode: DataMode } | null>(null);
   const switched = useRef(false);
 
@@ -121,6 +185,14 @@ export function ShellProvider(props: {
         : { id: nextErrorId++, messageKey: 'u1.shell.error.unknown', requestId: null };
     if (!(err instanceof ApiClientError)) console.error(err);
     setErrors((list) => [...list, notice]);
+  }, []);
+
+  const reportMissingAfterSwitch = useCallback((err: unknown): boolean => {
+    if (err instanceof ApiClientError && err.code === 'NOT_FOUND' && switched.current) {
+      setMissing(true);
+      return true;
+    }
+    return false;
   }, []);
 
   const dismissError = useCallback((id: number) => {
@@ -191,6 +263,7 @@ export function ShellProvider(props: {
       lang,
       theme,
       reportError,
+      reportMissingAfterSwitch,
       dismissError,
       clearMissingAfterSwitch,
       refreshStatus,
@@ -198,6 +271,10 @@ export function ShellProvider(props: {
       setTheme,
       splitPanel,
       setSplitPanel,
+      splitPanelOwner,
+      setSplitPanelOwner,
+      splitPanelTitles,
+      setSplitPanelTitle,
     }),
     [
       registrations,
@@ -209,12 +286,16 @@ export function ShellProvider(props: {
       lang,
       theme,
       reportError,
+      reportMissingAfterSwitch,
       dismissError,
       clearMissingAfterSwitch,
       refreshStatus,
       onLangChange,
       splitPanel,
       setSplitPanel,
+      splitPanelOwner,
+      splitPanelTitles,
+      setSplitPanelTitle,
     ],
   );
   return <ShellContext.Provider value={value}>{props.children}</ShellContext.Provider>;

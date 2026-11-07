@@ -44,11 +44,22 @@ export type ShellNotice = FlashbarProps.MessageDefinition;
 /**
  * U7 (BR59.1): a unit's content for the app layout's split panel. The shell draws it only
  * while the panel is open (useSplitPanel().open()); with one registering unit it is that one.
+ * U19 (C36, BR121): several units may register. All new fields are optional - a registration
+ * without them behaves exactly as before. The shell treats `id` as an opaque string.
  */
 export interface SplitPanelRegistration {
   readonly component: ComponentType;
   /** Message key of the split panel's header text. */
   readonly header: string;
+  /** U19 (BR121.1): the owner id `open(owner)` names; absent = reachable as first only. */
+  readonly id?: string;
+  /**
+   * U19 (BR121.2, BR121.5): whether this content has something to show - a hook, run inside
+   * the unit's provider on every shell render; it must never throw. Absent = always available.
+   */
+  readonly useAvailable?: () => boolean;
+  /** U19 (BR121.2): message key of the switch button shown while this side is hidden. */
+  readonly switchLabel?: string;
 }
 
 export interface UnitRegistration {

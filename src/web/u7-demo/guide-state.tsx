@@ -4,12 +4,15 @@
 // survive a route change lives here and those components only read it:
 //   - the scene index, the /demo/featured answer of the current dataVersion, the scene waiting
 //     for that answer (the double-navigation guard), the previous data mode and whether the
-//     panel was open a moment ago (focus moves only when it opens or closes);
-//   - the current highlight (cancelled when the scene changes or the panel closes) and the
-//     screen reader announcement;
-//   - the audience role (browser storage, or memory when storage is unavailable).
+//     guide was in front a moment ago (focus moves only when that changes);
+//   - the current highlight (cancelled when the scene changes or the guide leaves the front)
+//     and the screen reader announcement;
+//   - U19 (BR121.5, BR122): `running` - the tour state, SEPARATE from the panel's open state.
+//     The panel's ✕ / Esc / [닫기] close the PANEL only; the tour ends through [끝내기] or the
+//     last scene. The guide opens the panel as owner 'u7-demo' on start AND on every scene
+//     move, so it fronts while the tour runs (BR121.1). The audience role is gone (FR14).
 // Requests (NFR1.62): /demo/featured once per dataVersion while the sample mode notice needs
-// it or while the panel is open; never in real mode with the panel closed. A failed request is
+// it or while the guide is in front; never in real mode otherwise. A failed request is
 // not reported as a shell error: the notice simply stays hidden, the panel shows the sentence.
 import {
   createContext,
@@ -23,15 +26,17 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import type { FeaturedTargets, RoleId } from '../../shared/contracts/index.ts';
+import type { FeaturedTargets } from '../../shared/contracts/index.ts';
 import { ApiClientError } from '../api/client.ts';
 import { useT } from '../app-shell/messages.ts';
 import { navigate } from '../app-shell/router.ts';
 import { useShell, useSplitPanel } from '../app-shell/shell-context.tsx';
 import { fetchFeatured } from './api.ts';
 import { startHighlight, type HighlightHandle } from './highlight.ts';
-import { ROLE_HOMES, readStoredRole, replaceLocation, writeStoredRole } from './role.ts';
 import { SCENE_COUNT, SCENES, sceneHref } from './scenes.ts';
+
+/** The owner id of the guide's split panel registration (opaque to the shell). */
+export const GUIDE_PANEL_OWNER = 'u7-demo';
 
 export type HighlightStatus = 'idle' | 'searching' | 'found' | 'missing';
 
@@ -44,20 +49,26 @@ export interface FeaturedEntry {
 }
 
 export interface GuideState {
-  readonly isOpen: boolean;
+  /** U19 (BR121.5): the tour runs - true from start() until finish() or the last scene. */
+  readonly running: boolean;
+  /** U19 (BR121.1): the panel is open with the guide as its active owner. */
+  readonly guideFront: boolean;
   readonly sceneIndex: number;
   /** The answer of the current dataVersion; null while it is being asked. */
   readonly featured: FeaturedEntry | null;
   readonly highlight: HighlightStatus;
   readonly announcement: string;
-  readonly role: RoleId;
   start(): void;
   next(): void;
   prev(): void;
+  /** BR121.5: closes the PANEL only; the tour keeps running. */
   close(): void;
+  /** U19: ends the tour ([끝내기] / the last scene); the shell hands the panel over. */
+  finish(): void;
+  /** U19 (BR121.5): reopens the panel with the guide in front (the top-bar button). */
+  reopen(): void;
   /** [시연 중]: moves the focus to the panel title. */
   focusPanel(): void;
-  setRole(role: RoleId): void;
   /** Focuses the title when the panel opened before the title mounted (once). */
   focusTitleIfRequested(): void;
   /** On a re-mounted panel: focuses the control that had the focus before the move. */
@@ -73,6 +84,14 @@ export function useGuide(): GuideState {
   const value = useContext(GuideContext);
   if (!value) throw new Error('useGuide must be used inside <GuideProvider>');
   return value;
+}
+
+/**
+ * U19 (BR121.2): the guide side's availability for the split panel registration - true while
+ * the tour runs. Never throws (false without a provider).
+ */
+export function useGuideRunning(): boolean {
+  return useContext(GuideContext)?.running ?? false;
 }
 
 /** data-testid of the guide panel's root (GuidePanel.tsx). */
@@ -110,41 +129,21 @@ function useAnnouncement(): [string, (text: string) => void] {
   return [text, announce];
 }
 
-/** BR57.1: the role, kept in browser storage (or in memory when storage is unavailable). */
-function useRole(): [RoleId, (role: RoleId) => void] {
-  const [role, setRoleState] = useState<RoleId>(() => readStoredRole() ?? 'none');
-  const redirected = useRef(false);
-  useEffect(() => {
-    // Once per page load: opening the app at '/' goes to the stored role's first screen.
-    if (redirected.current) return;
-    redirected.current = true;
-    const home = ROLE_HOMES[role];
-    if (home && home !== '/' && window.location.pathname === '/' && window.location.search === '') {
-      replaceLocation(home);
-    }
-  }, [role]);
-  const setRole = useCallback((next: RoleId) => {
-    setRoleState(next);
-    writeStoredRole(next);
-    const home = ROLE_HOMES[next];
-    if (home) navigate(home);
-  }, []);
-  return [role, setRole];
-}
-
 export function GuideProvider(props: { readonly children: ReactNode }) {
   const t = useT();
   const { statusMeta, dataVersion } = useShell();
   const panel = useSplitPanel();
-  const isOpen = panel.isOpen;
+  const { open: openPanel, close: closePanel, isOpen, activeOwner } = panel;
+  // U19 (BR121.1): the guide is visible only while it owns the open panel.
+  const guideFront = isOpen && activeOwner === GUIDE_PANEL_OWNER;
   const mode = statusMeta?.dataMode ?? null;
 
+  const [running, setRunning] = useState(false);
   const [sceneIndex, setSceneIndex] = useState(0);
   const [featured, setFeatured] = useState<FeaturedEntry | null>(null);
   const [fetchTick, setFetchTick] = useState(0);
   const [highlight, setHighlight] = useState<HighlightStatus>('idle');
   const [announcement, announce] = useAnnouncement();
-  const [role, setRole] = useRole();
 
   // The answer belongs to one snapshot of one mode (a mode switch always brings a new one).
   const dataKey = `${dataVersion}|${mode ?? ''}`;
@@ -155,7 +154,7 @@ export function GuideProvider(props: { readonly children: ReactNode }) {
   const pendingScene = useRef<number | null>(null);
   const handle = useRef<HighlightHandle | null>(null);
   const previousMode = useRef<string | null>(null);
-  const wasOpen = useRef(false);
+  const wasFront = useRef(false);
   const focusRequest = useRef(false);
   /** data-testid of the panel control to focus again after the scene's screen re-mounted. */
   const restoreFocus = useRef<string | null>(null);
@@ -210,7 +209,7 @@ export function GuideProvider(props: { readonly children: ReactNode }) {
   });
 
   // The featured answer of the current snapshot, when something needs it (NFR1.62).
-  const need = isOpen || mode === 'demo';
+  const need = guideFront || mode === 'demo';
   const modeKnown = mode !== null;
   useEffect(() => {
     if (!need || !modeKnown) return undefined;
@@ -238,29 +237,30 @@ export function GuideProvider(props: { readonly children: ReactNode }) {
   useEffect(() => {
     const previous = previousMode.current;
     previousMode.current = mode;
-    if (previous === null || mode === null || previous === mode || !wasOpen.current) return;
+    if (previous === null || mode === null || previous === mode || !wasFront.current) return;
     stopHighlight();
     setHighlight('idle');
     if (currentEntry(featuredRef, dataKeyRef) !== null) goRef.current(sceneRef.current);
     else pendingScene.current = sceneRef.current;
   }, [mode, stopHighlight]);
 
-  // Focus (NFR7.16): to the panel title only when the panel opens, back to [시연 시작] when it
-  // closes (Esc, [닫기], [끝내기] or the panel's own close button).
+  // Focus (NFR7.16, U19): to the panel title only when the guide comes to the front, back to
+  // [시연 시작] when the PANEL closes (Esc, [닫기] or the panel's ✕ - the tour keeps running).
+  // Switching the owner to the detail stops the highlight but never steals the focus.
   useEffect(() => {
-    if (isOpen && !wasOpen.current) {
+    if (guideFront && !wasFront.current) {
       if (titleRef.current) titleRef.current.focus();
       else focusRequest.current = true;
     }
-    if (!isOpen && wasOpen.current) {
+    if (!guideFront && wasFront.current) {
       stopHighlight();
       setHighlight('idle');
       pendingScene.current = null;
       focusRequest.current = false;
-      startButtonRef.current?.focus();
+      if (!isOpen) startButtonRef.current?.focus();
     }
-    wasOpen.current = isOpen;
-  }, [isOpen, stopHighlight]);
+    wasFront.current = guideFront;
+  }, [guideFront, isOpen, stopHighlight]);
 
   useEffect(() => stopHighlight, [stopHighlight]);
 
@@ -272,29 +272,42 @@ export function GuideProvider(props: { readonly children: ReactNode }) {
       setFeatured(null);
       setFetchTick((n) => n + 1);
     }
+    setRunning(true);
     goRef.current(0);
-    panel.open();
-  }, [panel]);
+    openPanel(GUIDE_PANEL_OWNER);
+  }, [openPanel]);
 
-  const move = useCallback((delta: number) => {
-    const next = Math.min(Math.max(sceneRef.current + delta, 0), SCENE_COUNT - 1);
-    if (next === sceneRef.current) return;
-    // The scene's screen re-mounts the layout and the panel with it: the panel control that
-    // had the focus gets it back in the new panel (keyboard users keep their place).
-    const active = document.activeElement;
-    if (active instanceof HTMLElement && active.closest(`[data-testid="${PANEL_TEST_ID}"]`)) {
-      restoreFocus.current = active.dataset.testid ?? null;
-      // One timer per request: a newer move restarts it, so an older timer never clears it.
-      if (restoreTimer.current !== null) window.clearTimeout(restoreTimer.current);
-      restoreTimer.current = window.setTimeout(() => {
-        restoreTimer.current = null;
-        restoreFocus.current = null;
-      }, RESTORE_FOCUS_MS);
-    }
-    sceneRef.current = next;
-    setSceneIndex(next);
-    goRef.current(next);
-  }, []);
+  // U19 (BR121.5): [끝내기] / the last scene end the tour; the shell hands the panel to the
+  // explorer when it is available, or closes it (resolveUnavailableActive).
+  const finish = useCallback(() => setRunning(false), []);
+
+  // U19 (BR121.5): the top-bar button while the tour runs with the panel closed or handed over.
+  const reopen = useCallback(() => openPanel(GUIDE_PANEL_OWNER), [openPanel]);
+
+  const move = useCallback(
+    (delta: number) => {
+      const next = Math.min(Math.max(sceneRef.current + delta, 0), SCENE_COUNT - 1);
+      if (next === sceneRef.current) return;
+      // The scene's screen re-mounts the layout and the panel with it: the panel control that
+      // had the focus gets it back in the new panel (keyboard users keep their place).
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && active.closest(`[data-testid="${PANEL_TEST_ID}"]`)) {
+        restoreFocus.current = active.dataset.testid ?? null;
+        // One timer per request: a newer move restarts it, so an older timer never clears it.
+        if (restoreTimer.current !== null) window.clearTimeout(restoreTimer.current);
+        restoreTimer.current = window.setTimeout(() => {
+          restoreTimer.current = null;
+          restoreFocus.current = null;
+        }, RESTORE_FOCUS_MS);
+      }
+      sceneRef.current = next;
+      setSceneIndex(next);
+      goRef.current(next);
+      // U19 (BR121.1): every scene move fronts the guide again (state only, no request).
+      openPanel(GUIDE_PANEL_OWNER);
+    },
+    [openPanel],
+  );
 
   const restorePanelFocus = useCallback((panelRoot: HTMLElement | null) => {
     const id = restoreFocus.current;
@@ -323,35 +336,37 @@ export function GuideProvider(props: { readonly children: ReactNode }) {
 
   const value = useMemo<GuideState>(
     () => ({
-      isOpen,
+      running,
+      guideFront,
       sceneIndex,
       featured: featured?.key === dataKey ? featured : null,
       highlight,
       announcement,
-      role,
       start,
       next: () => move(1),
       prev: () => move(-1),
-      close: panel.close,
+      close: closePanel,
+      finish,
+      reopen,
       focusPanel,
-      setRole,
       focusTitleIfRequested,
       restorePanelFocus,
       setStartButton,
       setTitle,
     }),
     [
-      isOpen,
+      running,
+      guideFront,
       sceneIndex,
       featured,
       dataKey,
       highlight,
       announcement,
-      role,
       start,
       move,
-      panel.close,
-      setRole,
+      closePanel,
+      finish,
+      reopen,
       focusPanel,
       focusTitleIfRequested,
       restorePanelFocus,

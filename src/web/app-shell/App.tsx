@@ -12,7 +12,7 @@ import type { Lang, UnitRegistration } from './registry.ts';
 import { DocumentTitle, TitleTargetProvider } from './document-title.tsx';
 import { NowProvider } from './now.tsx';
 import { routeFor, useLocationState } from './router.ts';
-import { ShellLayout } from './ShellLayout.tsx';
+import { PanelLiveRegion, ShellLayout } from './ShellLayout.tsx';
 import { ShellProvider, useShell } from './shell-context.tsx';
 
 function NotFoundPage() {
@@ -71,6 +71,8 @@ export function App(props: {
           <NowProvider {...(props.now !== undefined ? { value: props.now } : {})}>
             <TitleTargetProvider>
               <DocumentTitle />
+              {/* U19 (BR121.3): mounted once, so only a real content change is announced. */}
+              <PanelLiveRegion />
               <UnitProviders registrations={props.registrations}>
                 <RouteOutlet />
               </UnitProviders>

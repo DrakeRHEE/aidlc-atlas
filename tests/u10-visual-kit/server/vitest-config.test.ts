@@ -83,10 +83,12 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // Build and Test: twenty -> twenty-two, value-metrics/ split into the U12 and U13 files.
   // U15: twenty-two -> twenty-four, because U15 added two path targets (NFR9.152).
   // U18: twenty-four -> twenty-five, because U18 added MetricCard.tsx (NFR9.183).
-  it('applies all twenty-five targets at 95% to a full run', () => {
+  // U19: twenty-five -> twenty-seven, because U19 added the explorer panel store and the split
+  // panel owner rules (NFR9.192; both measured at 95%+ in a U19-scoped run).
+  it('applies all twenty-seven targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(25);
+    expect(Object.keys(targets)).toHaveLength(27);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 
@@ -154,6 +156,22 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
     expect(include('server')).toContain('tests/u13-cost-report-charts/server/**/*.test.ts');
     expect(include('server')).toContain('tests/u13-cost-report-charts/web/**/*.test.ts');
     expect(include('web')).toContain('tests/u13-cost-report-charts/web/**/*.test.tsx');
+  });
+
+  it('applies only the two U19 targets to a U19-scoped run and includes the U19 globs (NFR9.192)', () => {
+    const U19_FILES = [
+      'src/web/u1-walking-skeleton/explorer-panel-state.ts',
+      'src/web/app-shell/split-panel-owner.ts',
+    ];
+    const targets = pathTargets(scopedUnits(['run', 'tests/u19-explorer-master-detail']));
+    expect(Object.keys(targets)).toEqual(U19_FILES);
+    expect(U19_FILES.every((f) => targets[f]?.lines === 95)).toBe(true);
+    // No other unit's scoped run applies the new U19 targets.
+    expect(U19_FILES.some((f) => pathTargets(['u1-walking-skeleton'])[f] !== undefined)).toBe(
+      false,
+    );
+    expect(include('server')).toContain('tests/u19-explorer-master-detail/server/**/*.test.ts');
+    expect(include('web')).toContain('tests/u19-explorer-master-detail/web/**/*.test.tsx');
   });
 
   it('applies only the three U14 targets to a U14-scoped run and includes the U14 globs (NFR9.51, NFR9.52)', () => {

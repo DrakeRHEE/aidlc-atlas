@@ -91,6 +91,20 @@ function isReportChartModule(id: string): boolean {
   );
 }
 
+/**
+ * U19 `explorer-panel` (NFR10.191, performance-design.md section 1): the explorer detail panel
+ * and its panel-local request hook, reached only through ExplorerPanelBoundary's import().
+ */
+const EXPLORER_PANEL_FILES = [
+  '/src/web/u1-walking-skeleton/ExplorerDetailPanel.tsx',
+  '/src/web/u1-walking-skeleton/panel-request.ts',
+];
+
+function isExplorerPanelModule(id: string): boolean {
+  const normalized = id.split('\\').join('/');
+  return EXPLORER_PANEL_FILES.some((file) => normalized.endsWith(file));
+}
+
 // Web UI build (performance-design.md, security-design.md):
 // - assetsInlineLimit 0: the build generates no data: URIs; the CSP's only image exception
 //   (img-src data:) is for the U8 report export, whose pictures are made in the browser;
@@ -154,6 +168,15 @@ export default defineConfig({
               priority: -2,
               includeDependenciesRecursively: false,
               test: (id: string) => isReportChartModule(id),
+            },
+            {
+              // U19 (NFR10.191): the explorer detail panel files, reached only through
+              // ExplorerPanelBoundary's import(). Below '$initial' (priority -2) like the chart
+              // chunks, so modules the first screen loads stay in the entry.
+              name: 'explorer-panel',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isExplorerPanelModule(id),
             },
             {
               // U9 (NFR10.31, NFR10.33): every module the first screen already loads (Rolldown's

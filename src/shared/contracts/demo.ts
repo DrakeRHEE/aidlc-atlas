@@ -45,14 +45,5 @@ export interface DemoGuideConfig {
 /** The longest key demo-guide.json may carry (NFR2.40, the C1 key limit). */
 export const MAX_DEMO_GUIDE_KEY_LENGTH = 4096;
 
-/** BR57.1 audience roles; 'none' leaves the page where it is. */
-export const ROLE_IDS = [
-  'none',
-  'executive',
-  'team-lead',
-  'adoption',
-  'auditor',
-  'developer',
-] as const;
-
-export type RoleId = (typeof ROLE_IDS)[number];
+// U19 (FR14, BR122): the audience roles (ROLE_IDS / RoleId) are gone - the role select left
+// the top bar and the stored role is never read; the server never used these.

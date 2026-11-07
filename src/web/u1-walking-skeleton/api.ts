@@ -22,6 +22,8 @@ export interface IntentQuery {
   readonly orgKey?: string | undefined;
   readonly projectKey?: string | undefined;
   readonly spaceKey?: string | undefined;
+  /** U19 (BR119.2): the existing status filter (BR21.1); the server already accepts it. */
+  readonly status?: string | undefined;
   readonly page: number;
 }
 
@@ -30,6 +32,7 @@ export function fetchIntents(query: IntentQuery) {
   if (query.orgKey) params.set('orgKey', query.orgKey);
   if (query.projectKey) params.set('projectKey', query.projectKey);
   if (query.spaceKey) params.set('spaceKey', query.spaceKey);
+  if (query.status) params.set('status', query.status);
   params.set('page', String(query.page));
   return apiGet<IntentSummary[]>(`/intents?${params.toString()}`);
 }

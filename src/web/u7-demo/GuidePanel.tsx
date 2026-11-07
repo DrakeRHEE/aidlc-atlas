@@ -29,6 +29,7 @@ export function GuidePanel() {
     prev,
     next,
     close,
+    finish,
     setTitle,
     focusTitleIfRequested,
     restorePanelFocus,
@@ -100,7 +101,8 @@ export function GuidePanel() {
             {t('u7.panel.prev')}
           </Button>
           {last ? (
-            <Button variant="primary" onClick={close} data-testid="u7-guide-finish">
+            // U19 (BR121.5): [끝내기] ends the TOUR; ✕ / Esc / [닫기] close the panel only.
+            <Button variant="primary" onClick={finish} data-testid="u7-guide-finish">
               {t('u7.panel.finish')}
             </Button>
           ) : (

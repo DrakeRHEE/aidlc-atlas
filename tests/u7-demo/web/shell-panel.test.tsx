@@ -1,7 +1,11 @@
 // U1 app shell split panel slot added by U7 (BR59.1, logical-components.md): a closed panel is
 // not passed to the Cloudscape AppLayout at all (no default open toggle is drawn), an open one
 // is, and the open state lives in ShellProvider, so it survives a route change that re-mounts
-// the layout. Drawn with a small test registration, so only the shell is under test.
+// the layout. Drawn with small test registrations, so only the shell is under test.
+// U19 (BR121.1, C36): registrations can be several now, so the panel under test is the SECOND
+// registration and is opened through `() => panel.open('u9-test')` (handler-passed `open` is
+// click-event-protected and would fall back to the first registration); the same three checks
+// hold. The owner rules themselves are tested in tests/u19-explorer-master-detail/.
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -27,29 +31,39 @@ function Page(props: { name: string }) {
   return (
     <ShellLayout>
       <p data-testid="page">{props.name}</p>
-      <button type="button" data-testid="open" onClick={panel.open}>
+      <button type="button" data-testid="open" onClick={() => panel.open('u9-test')}>
         open
       </button>
     </ShellLayout>
   );
 }
 
+const FirstPanelContent = () => <p data-testid="first-panel-content">first</p>;
 const PanelContent = () => <p data-testid="panel-content">panel</p>;
 
-const registration: UnitRegistration = {
-  unit: 'u9-shell-test',
-  routes: [
-    { path: '/a', component: () => <Page name="a" /> },
-    { path: '/b', component: () => <Page name="b" /> },
-  ],
-  menu: [],
-  messages: { ko: { 'u9.panel': '시험 패널' }, en: { 'u9.panel': 'Test panel' } },
-  splitPanel: { component: PanelContent, header: 'u9.panel' },
-};
+const registrations: UnitRegistration[] = [
+  {
+    unit: 'u8-first',
+    routes: [
+      { path: '/a', component: () => <Page name="a" /> },
+      { path: '/b', component: () => <Page name="b" /> },
+    ],
+    menu: [],
+    messages: { ko: { 'u8.panel': '첫 패널' }, en: { 'u8.panel': 'First panel' } },
+    splitPanel: { id: 'u8-first', component: FirstPanelContent, header: 'u8.panel' },
+  },
+  {
+    unit: 'u9-shell-test',
+    routes: [],
+    menu: [],
+    messages: { ko: { 'u9.panel': '시험 패널' }, en: { 'u9.panel': 'Test panel' } },
+    splitPanel: { id: 'u9-test', component: PanelContent, header: 'u9.panel' },
+  },
+];
 
 function renderAt(url: string) {
   window.history.pushState(null, '', url);
-  return render(<App registrations={[registration]} />);
+  return render(<App registrations={registrations} />);
 }
 
 // The AppLayout marks a layout that has a split panel; a closed one leaves no mark and no toggle.
@@ -64,10 +78,11 @@ describe('U1 shell split panel slot', () => {
     expect(splitPanelNodes()).toHaveLength(0);
   });
 
-  it('draws the registered panel with its header once it is opened', async () => {
+  it('draws the owner-addressed panel with its header once it is opened (U19 BR121.1)', async () => {
     renderAt('/a');
     await userEvent.click(await screen.findByTestId('open'));
     expect(await screen.findByTestId('panel-content')).toBeTruthy();
+    expect(screen.queryByTestId('first-panel-content')).toBeNull();
     expect(screen.getAllByText('시험 패널').length).toBeGreaterThan(0);
     expect(splitPanelNodes().length).toBeGreaterThan(0);
   });

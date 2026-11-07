@@ -41,7 +41,8 @@ async function startGuide(url = '/explore') {
   renderApp(url);
   // The sample mode notice asks once when the first snapshot arrives.
   await waitFor(() => expect(fake.featuredCalls).toBe(1));
-  await user.click(screen.getByTestId('u7-demo-start'));
+  // U19 (NFR10.191): the explorer screen is a lazy route now, so the layout mounts async.
+  await user.click(await screen.findByTestId('u7-demo-start'));
   await screen.findByTestId('u7-guide-panel');
   return user;
 }
@@ -172,10 +173,11 @@ describe('U7 demo guide', () => {
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByTestId('u7-guide-panel')).toBeNull());
     expect(document.activeElement).toBe(screen.getByTestId('u7-demo-start'));
-    // Starting again begins at scene 1.
+    // U19 (BR121.5): Esc closed the PANEL only - the tour keeps running, so the button
+    // reopens the guide at the scene it was on (scene 2), not at scene 1.
     await user.click(screen.getByTestId('u7-demo-start'));
     expect(await screen.findByTestId('u7-guide-title')).toBeTruthy();
-    expect(title()).toBe('조직 전체를 한눈에');
+    expect(title()).toBe('프로젝트와 팀');
   });
 
   it('ignores Esc handled already or pressed inside an open dropdown (aria-expanded="true")', async () => {

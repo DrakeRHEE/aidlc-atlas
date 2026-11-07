@@ -114,7 +114,8 @@ describe('U7 highlight on the app', () => {
   it('announces "강조됨: 조직 수 카드" for scene 1 on the dashboard', async () => {
     const user = userEvent.setup();
     renderApp('/explore');
-    await user.click(screen.getByTestId('u7-demo-start'));
+    // U19 (NFR10.191): the explorer screen is a lazy route now, so the layout mounts async.
+    await user.click(await screen.findByTestId('u7-demo-start'));
     // U18 (BR115.4): scene 1 highlights the first-screen summary line (same org counts).
     const card = await screen.findByTestId('dashboard-summary-line');
     expect(card.textContent).toContain('조직');
