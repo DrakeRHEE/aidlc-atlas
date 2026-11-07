@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>AIDLC Atlas — 화면 재구성·플러그인 화면 시안 (미리보기)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* Preview only: hex values copied from the prior intent's preview (installed Cloudscape tokens).
+     --plug is a placeholder; the real plugin-stage token is chosen at Code Generation (design-system-mapping.md section 2). */
+  :root {
+    --bg: #ffffff; --bg-soft: #f4f4f4; --text: #000716; --text-2: #5f6b7a; --line: #8c8c94;
+    --cat1: #688ae8; --cat2: #c33d69; --cat3: #2ea597; --cat4: #8456ce; --cat6: #3759ce;
+    --t-ok: #00802f; --t-err: #db0000; --t-warn: #855900; --t-info: #006ce0; --t-inactive: #656871;
+    --plug: #b24a00;
+  }
+  [data-theme="dark"] {
+    --bg: #161d26; --bg-soft: #1b232d; --text: #e9ebed; --text-2: #a4a4ad; --line: #8c8c94;
+    --cat1: #486de8; --cat2: #e07f9d; --cat3: #018977; --cat4: #b088f5; --cat6: #8ea9ff;
+    --t-ok: #2bb534; --t-err: #ff7a7a; --t-warn: #fbd332; --t-info: #42b4ff; --t-inactive: #a4a4ad;
+    --plug: #ff9e5c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 "Amazon Ember", "Helvetica Neue", Arial, sans-serif; background: var(--bg-soft); color: var(--text); }
+  .controls { display: flex; gap: 8px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--bg); flex-wrap: wrap; }
+  .controls h1 { font-size: 16px; margin: 0 auto 0 0; }
+  .frame { margin: 16px auto; background: var(--bg); border: 1px solid var(--line); width: 1600px; max-width: calc(100% - 32px); }
+  .frame.narrow { width: 900px; }
+  .topbar { display: flex; gap: 12px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .topbar .title { font-weight: 700; margin-right: auto; }
+  .topbar .search { border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; color: var(--text-2); min-width: 160px; }
+  .frame.narrow .topbar .lastread { display: none; }
+  .topbar .hamb { display: none; }
+  .frame.narrow .topbar .hamb { display: inline-block; }
+  .tablewrap { overflow-x: auto; }
+  .skel { background: var(--bg-soft); border-radius: 6px; height: 14px; margin: 6px 0; }
+  .err-alert { border: 1px solid var(--t-err); border-left-width: 4px; border-radius: 8px; padding: 8px 12px; }
+  .field-err { color: var(--t-err); font-size: 12px; }
+  .empty { text-align: center; color: var(--text-2); padding: 16px; }
+  .layout { display: grid; grid-template-columns: 180px 1fr 360px; min-height: 420px; }
+  .frame.narrow .layout { grid-template-columns: 1fr; }
+  .frame.narrow .sidenav { display: none; }
+  .sidenav { border-right: 1px solid var(--line); padding: 12px; }
+  .sidenav a { display: block; color: var(--text); text-decoration: none; padding: 2px 0; }
+  .sidenav a[aria-current] { font-weight: 700; color: var(--t-info); }
+  .content { padding: 16px; min-width: 0; }
+  .split { border-left: 1px solid var(--line); padding: 12px 16px; }
+  .frame.narrow .split { border-left: 0; border-top: 2px solid var(--line); }
+  .split header { display: flex; gap: 8px; align-items: center; }
+  .split h2 { font-size: 16px; margin: 0 auto 0 0; border: 0; }
+  main { max-width: 1640px; margin: 0 auto; padding: 0 16px 32px; }
+  section.mock { margin: 24px 0; }
+  section.mock > h2 { font-size: 18px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .frame.narrow .cards { grid-template-columns: repeat(2, 1fr); }
+  .split .cards { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; background: var(--bg); min-height: 96px; max-height: 144px; }
+  .card .label { color: var(--text-2); font-size: 12px; font-weight: 700; }
+  .card .big { font-size: 28px; font-weight: 700; white-space: nowrap; }
+  .card .big .unit { font-size: 16px; }
+  .card .sub { color: var(--text-2); font-size: 12px; }
+  .summary-line { margin: 12px 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .frame.narrow .two { grid-template-columns: 1fr; }
+  .box { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: var(--bg); }
+  .explorer { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
+  .frame.narrow .explorer { grid-template-columns: 1fr; }
+  [role="tree"], [role="tree"] ul, [role="group"] { list-style: none; padding-left: 0; margin: 0; }
+  [role="group"] { padding-left: 20px; }
+  [role="treeitem"] > span { display: inline-block; padding: 2px 4px; border-radius: 4px; }
+  [role="treeitem"][aria-selected="true"] > span { font-weight: 700; background: var(--bg-soft); outline: 1px solid var(--t-info); }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+  .tabs button { background: none; border: 0; padding: 8px 12px; color: var(--text); cursor: pointer; font: inherit; }
+  .tabs button[aria-selected="true"] { border-bottom: 3px solid var(--t-info); font-weight: 700; }
+  button { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 2px 12px; cursor: pointer; }
+  button:focus-visible, [tabindex]:focus-visible, a:focus-visible { outline: 2px solid var(--t-info); outline-offset: 2px; }
+  a { color: var(--t-info); }
+  .badge { display: inline-block; border: 1px solid currentColor; border-radius: 10px; padding: 0 8px; font-size: 12px; margin: 2px; }
+  .ok { color: var(--t-ok); } .err { color: var(--t-err); } .warn { color: var(--t-warn); } .na { color: var(--t-inactive); } .info { color: var(--t-info); }
+  .plugcards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .frame.narrow .plugcards { grid-template-columns: 1fr; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+  .alert { border: 1px solid var(--t-info); border-left-width: 4px; border-radius: 8px; padding: 8px 12px; margin-top: 12px; }
+  .gantt { display: grid; grid-template-columns: 300px 1fr; row-gap: 0; }
+  .gantt .phase { grid-column: 1 / -1; padding: 4px 0; }
+  .gantt .phase button { border: 0; padding: 0; font-weight: 700; }
+  .gantt .row-label, .gantt .row-bar { height: 24px; line-height: 24px; white-space: nowrap; overflow: hidden; }
+  .gantt .row-label { padding-left: 20px; }
+  .bar { display: inline-block; height: 14px; vertical-align: middle; border-radius: 3px; }
+  .bar.wait { background-image: repeating-linear-gradient(45deg, transparent 0 3px, var(--bg) 3px 5px); }
+  .bar.plug { outline: 2px solid var(--plug); outline-offset: 1px; }
+  .bar.planned { background: none !important; border: 2px dashed var(--plug); }
+  .hex { color: var(--plug); }
+  .plugbadge { color: var(--plug); }
+  .gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .gauges figure { margin: 0; text-align: center; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+  svg text { fill: var(--text); font-size: 12px; }
+  .note { color: var(--text-2); font-size: 12px; }
+  .modal { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; max-width: 520px; background: var(--bg); box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  .modal input { width: 100%; font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+  details summary { cursor: pointer; font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="controls">
+  <h1>AIDLC Atlas — 화면 재구성·플러그인 시안 미리보기</h1>
+  <button type="button" id="theme" aria-pressed="false">테마: 라이트</button>
+  <button type="button" id="width" aria-pressed="false">폭: 넓게 1600</button>
+</header>
+<main>
+<p class="note">숫자·이름은 샘플을 흉내 낸 예시다(데모 데이터만). 기준 문서: 글자 배치와 상태는 <code>mockups.md</code>, 부품 동작은 <code>interaction-spec.md</code>, 색은 <code>design-system-mapping.md</code>, 점검은 <code>accessibility-checklist.md</code>. 플러그인 단계 색(<code>--plug</code>)은 자리 표시 값이다.</p>
+
+<!-- 0 + 1. Explorer master-detail -->
+<section class="mock" aria-labelledby="m1">
+  <h2 id="m1">0·1. 공통 틀과 조직 탐색 마스터-디테일 (US1, FR1, FR14)</h2>
+  <div class="frame">
+    <div class="topbar">
+      <button type="button" class="hamb" aria-label="메뉴 열기">≡</button>
+      <span class="title">AIDLC Atlas</span>
+      <span class="search">검색……</span>
+      <span>데이터: 샘플 <span class="ok" aria-hidden="true">●</span></span>
+      <button type="button" title="좁은 화면에서는 이 메뉴 맨 위에 '마지막 읽음 3분 전'이 있다">⚙ 설정 ▾</button>
+      <span class="lastread note">마지막 읽음 3분 전</span>
+      <button type="button">시연 중 2/8 ■ 끝내기</button>
+    </div>
+    <div class="layout">
+      <nav class="sidenav" aria-label="메뉴">
+        <a href="#">대시보드</a><a href="#" aria-current="page">조직 탐색</a><a href="#">인텐트</a><a href="#">의사결정</a><a href="#">비용</a><a href="#">보고</a><a href="#">추적</a><a href="#">플러그인</a><a href="#">사내 문서</a><a href="#">사람</a><a href="#">설정</a>
+      </nav>
+      <div class="content">
+        <h3 style="margin-top:0">조직 탐색</h3>
+        <div class="explorer">
+          <div class="box" role="region" aria-label="계층 트리">
+            <ul role="tree" aria-label="조직 계층">
+              <li role="treeitem" aria-expanded="true" aria-selected="false"><span tabindex="-1">▾ 데모 플랫폼 (조직)</span>
+                <ul role="group">
+                  <li role="treeitem" aria-expanded="true" aria-selected="true"><span tabindex="0">▾ orders (프로젝트)</span>
+                    <ul role="group">
+                      <li role="treeitem" aria-expanded="false" aria-selected="false"><span tabindex="-1">▸ default (팀)</span></li>
+                      <li role="treeitem" aria-expanded="false" aria-selected="false"><span tabindex="-1">▸ payments (팀)</span></li>
+                    </ul>
+                  </li>
+                  <li role="treeitem" aria-expanded="false" aria-selected="false"><span tabindex="-1">▸ insights (프로젝트)</span></li>
+                </ul>
+              </li>
+              <li role="treeitem" aria-expanded="false" aria-selected="false"><span tabindex="-1">▸ 조직 없음</span></li>
+            </ul>
+          </div>
+          <div class="box tablewrap">
+            <table>
+              <caption class="note" style="text-align:left">인텐트 목록 — orders로 걸러짐</caption>
+              <thead><tr><th>이름</th><th>상태</th><th>현재 단계</th></tr></thead>
+              <tbody>
+                <tr><td><a href="#">주문 내역 내보내기</a></td><td>진행 중</td><td>코드 생성</td></tr>
+                <tr><td><a href="#">결제 재시도</a></td><td class="ok">✓ 완료</td><td>끝난 단계 15 / 15</td></tr>
+                <tr><td><a href="#">반품 접수</a></td><td class="ok">✓ 완료</td><td>끝난 단계 12 / 12</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="split" role="region" aria-labelledby="sp-title">
+        <header>
+          <h2 id="sp-title">프로젝트 · orders</h2>
+          <button type="button" id="panel-switch">시연 가이드로</button>
+          <button type="button" aria-label="패널 닫기">✕</button>
+        </header>
+        <div id="panel-detail">
+          <div class="cards" style="margin-top:8px">
+            <div class="card"><div class="label">팀</div><div class="big num">2</div></div>
+            <div class="card"><div class="label">인텐트</div><div class="big num">4</div></div>
+            <div class="card"><div class="label">진행 중</div><div class="big num">1</div></div>
+          </div>
+          <p>플러그인: 적용 2개 · prd-doc 0.1.0 <span class="warn">⚠ 버전 다름(저작 0.2.0)</span>, design-handoff 0.1.0</p>
+          <p><strong>팀</strong><br>default — 인텐트 3 · 진행 중 1<br>payments — 인텐트 1</p>
+          <p><a href="#">전체 상세 보기 →</a></p>
+        </div>
+        <div id="panel-guide" hidden>
+          <p><strong>시연 가이드 · 장면 2 / 8</strong></p>
+          <p>트리에서 프로젝트를 고르면 오른쪽 패널에 숫자가 나옵니다.</p>
+          <button type="button">이전</button> <button type="button">다음</button>
+        </div>
+        <p class="note" aria-live="polite" id="panel-live"></p>
+      </div>
+    </div>
+  </div>
+  <p class="note">이 예시는 시연 진행 중이다(위 표시줄 "시연 중 2/8"). 시연이 아니면 전환 버튼은 없고 패널에는 상세만 있다. 시연 가이드가 앞일 때 트리에서 고르면 상세가 앞으로 온다. "시연 가이드로" 버튼을 누르면 같은 패널의 내용이 바뀐다(Q1 A). 폭을 900으로 바꾸면 사이드바가 접히고(`≡`로 열기) "마지막 읽음"은 설정 메뉴 안으로 가며, 패널 위치는 Cloudscape 기본 동작을 따른다(이 미리보기는 아래로 그림). 선택이 없으면 패널이 닫히고 "트리에서 조직·프로젝트·팀·인텐트를 고르면 상세가 보입니다"가 보인다.</p>
+</section>
+
+<!-- 2. Dashboard -->
+<section class="mock" aria-labelledby="m2">
+  <h2 id="m2">2. 대시보드 (US2, FR2·FR3, Q2 A)</h2>
+  <div class="frame">
+    <div class="content">
+      <div class="cards">
+        <div class="card"><div class="label">사람 차례</div><div class="big num">25<span class="unit"> %</span></div><div class="sub num">대기 68.6 h · 경과 271.0 h</div>
+          <svg width="140" height="20" role="img" aria-label="최근 8주 추이"><polyline fill="none" stroke="var(--cat6)" stroke-width="2" points="5,14 22,10 39,6 56,12 73,16 90,15 107,9 124,8"/></svg></div>
+        <div class="card"><div class="label">비용(추정)</div><div class="big num">$1,277.90</div><div class="sub num">이번 주 $84</div>
+          <svg width="140" height="20" role="img" aria-label="최근 8주 추이"><polyline fill="none" stroke="var(--cat6)" stroke-width="2" points="5,12 22,14 39,8 56,10 73,6 90,12 107,14 124,10"/></svg></div>
+        <div class="card"><div class="label">사람 결정 추적률</div><div class="big num">100<span class="unit"> %</span></div><div class="sub num">결정 431건 중</div>
+          <svg width="140" height="20" role="img" aria-label="최근 8주 추이"><polyline fill="none" stroke="var(--cat6)" stroke-width="2" points="5,4 22,4 39,4 56,4 73,4 90,4 107,4 124,4"/></svg></div>
+        <div class="card"><div class="label">자동화율</div><div class="big num">20.5<span class="unit"> %</span></div><div class="sub num">자동 승인 89</div>
+          <svg width="140" height="20" role="img" aria-label="최근 8주 추이"><polyline fill="none" stroke="var(--cat6)" stroke-width="2" points="5,16 22,14 39,12 56,12 73,10 90,9 107,8 124,7"/></svg></div>
+      </div>
+      <p class="summary-line num">조직 2 · 프로젝트 2 · 팀 2 · 인텐트 4 · 진행 중 1 · 미분류 0 &nbsp; <a href="#">조직 탐색 →</a></p>
+      <div class="two">
+        <div class="box"><strong>조직</strong>
+          <table><thead><tr><th>이름</th><th>프로젝트</th><th>팀</th><th>인텐트</th></tr></thead>
+          <tbody><tr><td>데모 플랫폼</td><td class="num">2</td><td class="num">2</td><td class="num">4</td></tr></tbody></table></div>
+        <div class="box"><strong>최근 사람 결정</strong>
+          <p>■ A 승인 · 이수진 · 3시간 전<br>◆ D 지적 처리 3건 · 박민호 · 어제</p></div>
+      </div>
+      <details style="margin-top:12px">
+        <summary>자세한 숫자 (9)</summary>
+        <p class="num">조직 2 <a href="#">→ 조직 탐색</a> · 프로젝트 2 · 팀 2 · 인텐트 4 · 진행 중 1 <a href="#">→ 인텐트</a> · 미분류 0<br>
+        비용 합계 $1,277.90* <a href="#">→ 비용</a> · 의사결정 431 · AI 리뷰 171 <a href="#">→ 의사결정</a></p>
+        <p class="note">* 추정 단가 기준</p>
+      </details>
+    </div>
+  </div>
+  <p class="note">비용과 의사결정 수는 첫 화면에 한 번씩만 나온다. 900에서는 카드가 2×2가 된다.</p>
+</section>
+
+<!-- 3. Intent summary -->
+<section class="mock" aria-labelledby="m3">
+  <h2 id="m3">3. 인텐트 상세 요약 탭 (US3.1, 숫자 카드 한 규격)</h2>
+  <div class="frame">
+    <div class="content">
+      <p><strong>주문 내역 내보내기</strong> · 진행 중 · 현재 단계 코드 생성</p>
+      <div class="cards">
+        <div class="card"><div class="label">경과 시간</div><div class="big num">56.0<span class="unit"> h</span></div><div class="sub num">대기 8.7 h</div></div>
+        <div class="card"><div class="label">사람 차례</div><div class="big num">18<span class="unit"> %</span></div><div class="sub num">10.1 h</div></div>
+        <div class="card"><div class="label">비용(추정)</div><div class="big num">$41.20</div><div class="sub num">단계 12개</div></div>
+        <div class="card"><div class="label">의사결정</div><div class="big num">37</div><div class="sub num">사람 21</div></div>
+      </div>
+      <p class="num">추적: 상위 FR 3/4 · NFR Met 12/14 &nbsp; <a href="#">추적 탭에서 보기</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Plugins -->
+<section class="mock" aria-labelledby="m4">
+  <h2 id="m4">4. 플러그인 화면 /plugins (US4·US5·US13, Q3 A)</h2>
+  <div class="frame">
+    <div class="content">
+      <div class="tabs" role="tablist" aria-label="플러그인 화면">
+        <button type="button" role="tab" aria-selected="true" aria-controls="tp-catalog" id="t-catalog">AI-DLC 플러그인</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tp-status" id="t-status" tabindex="-1">적용 현황</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tp-tools" id="t-tools" tabindex="-1">사내 도구</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tp-versions" id="t-versions" tabindex="-1">버전</button>
+      </div>
+      <div role="tabpanel" id="tp-catalog" aria-labelledby="t-catalog">
+        <p>출처: 플러그인 폴더 2 (demo-plugins, aidlc-plugin) &nbsp; <a href="#">출처 설정 →</a></p>
+        <div class="plugcards">
+          <div class="box"><strong>prd-doc</strong> <span class="num">0.2.0</span>
+            <p>PRD 문서를 만드는 단계를 더한다<br><span class="note">작성자 Demo Author · 의존 core</span></p>
+            <p>기여: <span class="badge info">단계</span></p>
+            <p>더하는 단계: PRD Document Generation (오퍼레이션)<br><span class="note">폴더 demo-plugins/prd-doc</span></p></div>
+          <div class="box"><strong>design-handoff</strong> <span class="num">0.1.0</span>
+            <p>디자인 산출물을 핸드오프 형식으로 덧붙인다</p>
+            <p>기여: <span class="badge info">오버레이</span></p>
+            <p>덧붙이는 핵심 단계: 거친 시안, 화면 시안, 코드 생성</p></div>
+          <div class="box"><strong>review-kit</strong> <span class="num">0.3.1</span> <span class="note">(폴더 review_kit)</span>
+            <p>리뷰 에이전트와 센서를 더한다</p>
+            <p>기여: <span class="badge info">에이전트</span><span class="badge info">센서</span><span class="badge info">지식</span></p></div>
+        </div>
+        <div class="alert">⚠ 읽기 문제 1 — <a href="#">자세히</a> (broken-plugin: 매니페스트 JSON 오류)</div>
+      </div>
+      <div role="tabpanel" id="tp-status" aria-labelledby="t-status" hidden>
+        <table>
+          <thead><tr><th>프로젝트</th><th>prd-doc</th><th>design-handoff</th><th>review-kit</th></tr></thead>
+          <tbody>
+            <tr><td>orders <span class="note">(Claude)</span></td>
+              <td><span class="ok">● 켜짐 0.1.0</span><br><span class="warn">⚠ 버전 다름(저작 0.2.0)</span><br><span class="note">더한 단계: prd-doc-generate (오퍼레이션)</span></td>
+              <td><span class="ok">● 켜짐 0.1.0</span><br><span class="na">ⓘ 오버레이 효과는 기록에서 확인할 수 없음</span></td>
+              <td><span class="na">○ 미합성</span></td></tr>
+            <tr><td>billing <span class="note">(Claude)</span></td><td><span class="na">◐ 합성됨·꺼짐 0.2.0</span></td><td>—</td><td><span class="ok">● 켜짐 0.3.1</span><br><span class="na">ⓘ 저작 버전 모름</span></td></tr>
+            <tr><td>insights <span class="note">(Claude)</span></td><td><span class="ok">● 켜짐(선택 없음=전부) 0.2.0</span></td><td>—</td><td><span class="na">○ 미합성</span></td></tr>
+            <tr><td>sandbox <span class="note">(Codex)</span></td><td colspan="3"><span class="warn">? 확인 불가 — Claude Code가 아닌 하니스</span></td></tr>
+          </tbody>
+        </table>
+        <p class="note">단계와 오버레이를 둘 다 가진 플러그인은 "더한 단계"와 "오버레이 효과…" 두 줄이 함께 붙는다. <code>—</code>는 칸 없음(합성 도장도 폴더도 없음)이고, 지난 값 "해당 없음"(<code>not-offered</code>)은 사내 도구 탭에만 나온다. 설치·합성·켜기 버튼은 없다. 합성 기록이 하나도 없으면 "합성된 플러그인 없음 — 샘플 모드에서 예시를 볼 수 있습니다".</p>
+      </div>
+      <div role="tabpanel" id="tp-tools" aria-labelledby="t-tools" hidden>
+        <p>지난 "카탈로그" 탭(손으로 등록하는 폼, 추가·고치기·지우기)을 이름만 바꿔 그대로 둔다.</p>
+        <button type="button">+ 사내 도구 추가</button>
+      </div>
+      <div role="tabpanel" id="tp-versions" aria-labelledby="t-versions" hidden>
+        <p>지난 하니스 버전 화면 그대로.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Source settings -->
+<section class="mock" aria-labelledby="m5">
+  <h2 id="m5">5. 출처 설정 — 플러그인 폴더 추가 (US4.1)</h2>
+  <div class="frame"><div class="content">
+    <p><button type="button">+ 출처 추가 ▾</button> <span class="note">→ 워크스페이스(로컬 폴더) / Git 호스팅 / 플러그인 폴더</span></p>
+    <div class="modal" role="dialog" aria-labelledby="mdl-t" aria-modal="false">
+      <h3 id="mdl-t" style="margin-top:0">플러그인 폴더 추가</h3>
+      <label for="pf-path">경로</label>
+      <input id="pf-path" value="/etc/aidlc-plugin" aria-invalid="true" aria-describedby="pf-err">
+      <p class="field-err" id="pf-err">⚠ 출처 루트 밖이라 추가할 수 없습니다</p>
+      <p class="note">바로 아래 폴더 중 <code>.aidlc-plugin/plugin.json</code>이 있는 것을 플러그인으로 읽습니다. <code>dist/</code>는 읽지 않습니다.</p>
+      <button type="button">취소</button> <button type="button">추가</button>
+    </div>
+    <p class="note">다른 입력 오류: "경로를 입력하세요", "폴더를 찾을 수 없습니다". 심볼릭 링크인 하위 폴더는 읽을 때 건너뛰고 읽기 문제로 하나 센다.</p>
+    <p>출처 목록: … | demo-plugins (플러그인 폴더 · 샘플)</p>
+  </div></div>
+</section>
+
+<!-- 7. Gantt -->
+<section class="mock" aria-labelledby="m6">
+  <h2 id="m6">6. 프로젝트 상세의 플러그인 칸 (US9.1)</h2>
+  <div class="frame"><div class="content">
+    <p><strong>프로젝트 · orders</strong></p>
+    <p>플러그인 &nbsp; 적용 2개 · prd-doc 0.1.0 <span class="warn">⚠ 버전 다름(저작 0.2.0)</span>, design-handoff 0.1.0 · 꺼짐 1개</p>
+    <p><strong>프로젝트 · sandbox</strong></p>
+    <p>플러그인 &nbsp; <span class="warn">? 확인 불가</span></p>
+  </div></div>
+</section>
+
+<section class="mock" aria-labelledby="m7">
+  <h2 id="m7">7. 인텐트 상세 타임라인 — 간트 페이즈 묶음과 플러그인 단계 (US6·US8, Q4 A)</h2>
+  <div class="frame"><div class="content">
+    <p><button type="button" id="collapse-all">모두 접기</button></p>
+    <div class="gantt" id="gantt">
+      <div class="phase"><button type="button" aria-expanded="true" data-phase="p1">▾ 이니셜라이제이션 (3)</button></div>
+      <div class="row-label" data-of="p1">workspace-scaffold</div><div class="row-bar" data-of="p1"><span class="bar" style="width:20px;margin-left:0;background:var(--cat1)"></span></div>
+      <div class="phase"><button type="button" aria-expanded="true" data-phase="p2">▾ 인셉션 (9)</button></div>
+      <div class="row-label" data-of="p2">reverse-engineering</div><div class="row-bar" data-of="p2"><span class="bar" style="width:60px;margin-left:20px;background:var(--cat2)"></span><span class="bar wait" style="width:40px;background:var(--cat2)"></span></div>
+      <div class="row-label" data-of="p2">practices-discovery</div><div class="row-bar" data-of="p2"><span class="bar" style="width:120px;margin-left:120px;background:var(--cat2)"></span><span class="bar wait" style="width:80px;background:var(--cat2)"></span></div>
+      <div class="phase"><button type="button" aria-expanded="true" data-phase="p3">▾ 컨스트럭션 (5)</button></div>
+      <div class="row-label" data-of="p3">code-generation · U1</div><div class="row-bar" data-of="p3"><span class="bar" style="width:80px;margin-left:320px;background:var(--cat3)"></span></div>
+      <div class="phase"><button type="button" aria-expanded="true" data-phase="p4">▾ 오퍼레이션 (3)</button></div>
+      <div class="row-label" data-of="p4"><span class="hex" aria-hidden="true">⬢</span> prd-doc-generate <span class="badge plugbadge">prd-doc 플러그인이 추가한 단계</span></div>
+      <div class="row-bar" data-of="p4"><span class="bar plug" style="width:60px;margin-left:400px;background:var(--cat4)"></span></div>
+      <div class="row-label" data-of="p4"><span class="hex" aria-hidden="true">⬢</span> prd-doc-review <span class="badge plugbadge">prd-doc 플러그인이 추가한 단계</span> 계획됨</div>
+      <div class="row-bar" data-of="p4"><span class="bar planned" style="width:40px;margin-left:460px"></span></div>
+      <div class="row-label" data-of="p4"><span class="hex" aria-hidden="true">⬢</span> ux-audit <span class="badge plugbadge">review-kit 플러그인이 추가한 단계 (지금 꺼짐)</span></div>
+      <div class="row-bar" data-of="p4"><span class="bar plug" style="width:30px;margin-left:380px;background:var(--cat4)"></span></div>
+    </div>
+    <p class="note">접으면 머리가 "▸ 인셉션 (9) · 경과 31.5 h"처럼 경과를 함께 보인다. 행은 한 줄(24px). 플러그인 단계는 막대 안쪽이 페이즈 색, 테두리와 ⬢ 아이콘·배지 글자로 구분한다. 지금 꺼진 플러그인의 옛 실행은 배지에 "(지금 꺼짐)"을 덧붙인다.</p>
+  </div></div>
+</section>
+
+<!-- 8. Trace -->
+<section class="mock" aria-labelledby="m8">
+  <h2 id="m8">8. 추적 화면 /trace — 사슬 트리 (US7)</h2>
+  <div class="frame"><div class="content">
+    <p>인텐트 <button type="button">주문 내역 내보내기 ▾</button></p>
+    <div class="gauges">
+      <figure><svg width="120" height="64" role="img" aria-label="상위 FR 4개 중 3개 이어짐"><path d="M10,60 A50,50 0 0 1 110,60" fill="none" stroke="var(--line)" stroke-width="10"/><path d="M10,60 A50,50 0 0 1 95.4,24.6" fill="none" stroke="var(--t-ok)" stroke-width="10"/></svg><figcaption class="num">상위 FR 3/4</figcaption></figure>
+      <figure><svg width="120" height="64" role="img" aria-label="하위 FR 12개 중 11개 이어짐"><path d="M10,60 A50,50 0 0 1 110,60" fill="none" stroke="var(--line)" stroke-width="10"/><path d="M10,60 A50,50 0 0 1 108.3,47" fill="none" stroke="var(--t-ok)" stroke-width="10"/></svg><figcaption class="num">하위 FR 11/12</figcaption></figure>
+      <figure><svg width="120" height="64" role="img" aria-label="NFR 14개 중 12개 Met"><path d="M10,60 A50,50 0 0 1 110,60" fill="none" stroke="var(--line)" stroke-width="10"/><path d="M10,60 A50,50 0 0 1 105,44" fill="none" stroke="var(--t-ok)" stroke-width="10"/></svg><figcaption class="num">NFR 판정 12/14</figcaption></figure>
+    </div>
+    <ul role="tree" aria-label="추적 사슬" style="margin-top:12px">
+      <li role="treeitem" aria-expanded="true" aria-selected="false"><span tabindex="0">▾ FR1 주문 내역 내보내기 <span class="ok">● 이어짐</span></span>
+        <ul role="group"><li role="treeitem" aria-expanded="true" aria-selected="false"><span tabindex="-1">▾ US1.1 …</span>
+          <ul role="group"><li role="treeitem" aria-expanded="true" aria-selected="false"><span tabindex="-1">▾ U1 export-api</span>
+            <ul role="group"><li role="treeitem" aria-selected="false"><span tabindex="-1">src/server/u1/export.ts (코드) · tests/u1/export.test.ts (시험) · NFR1.2 Met</span></li></ul>
+          </li></ul>
+        </li></ul>
+      </li>
+      <li role="treeitem" aria-expanded="false" aria-selected="false"><span tabindex="-1">▸ FR2 … <span class="err">● 끊김 1</span></span></li>
+    </ul>
+    <div class="alert">아직 추적 전 — 코드 생성이 시작되면 사슬이 채워집니다 <span class="note">(코드 생성 전 인텐트를 고르면 게이지 자리에 이 문구만 보인다)</span></div>
+  </div></div>
+</section>
+
+<!-- 9. Reports -->
+<section class="mock" aria-labelledby="m9">
+  <h2 id="m9">9. 보고 — 플러그인 확산 (US10.1)</h2>
+  <div class="frame"><div class="content">
+    <div class="tabs" role="tablist" aria-label="확산 보기">
+      <button type="button" role="tab" aria-selected="false" tabindex="-1" id="t-rules" aria-controls="tp-rules">규칙 확산</button>
+      <button type="button" role="tab" aria-selected="true" id="t-plugspread" aria-controls="tp-plugspread">플러그인 확산</button>
+    </div>
+    <div role="tabpanel" id="tp-rules" aria-labelledby="t-rules" hidden><p>지난 규칙 확산 표 그대로.</p></div>
+    <div role="tabpanel" id="tp-plugspread" aria-labelledby="t-plugspread">
+    <table>
+      <thead><tr><th>조직</th><th>플러그인</th><th>채택</th><th>확인 불가</th></tr></thead>
+      <tbody>
+        <tr><td>데모 플랫폼</td><td>prd-doc</td><td class="num">3/4 (75%)</td><td class="num">1</td></tr>
+        <tr><td>데모 플랫폼</td><td>design-handoff</td><td class="num">1/4 (25%)</td><td class="num">1</td></tr>
+        <tr><td>조직 없음</td><td>prd-doc</td><td>— (분모 0)</td><td class="num">2</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div></div>
+</section>
+
+<section class="mock" aria-labelledby="m12">
+  <h2 id="m12">12. 대표 상태 — 불러오는 중, 오류, 빈 상태 (mockups.md 11절)</h2>
+  <div class="frame"><div class="content">
+    <div class="two">
+      <div class="box"><strong>불러오는 중 — 숫자 카드·표</strong>
+        <div class="cards" style="grid-template-columns:repeat(2,1fr);margin-top:8px" role="status" aria-busy="true" aria-label="불러오는 중">
+          <div class="card"><div class="skel" style="width:40%"></div><div class="skel" style="height:28px;width:70%"></div><div class="skel" style="width:50%"></div></div>
+          <div class="card"><div class="skel" style="width:40%"></div><div class="skel" style="height:28px;width:70%"></div><div class="skel" style="width:50%"></div></div>
+        </div>
+        <div class="skel"></div><div class="skel"></div><div class="skel" style="width:80%"></div>
+      </div>
+      <div class="box"><strong>오류 — 탭 안 오류 알림</strong>
+        <div class="err-alert" role="alert" style="margin-top:8px">적용 현황을 불러오지 못했습니다. <button type="button">다시 시도</button></div>
+      </div>
+      <div class="box"><strong>빈 카탈로그 — 플러그인 폴더 출처 없음</strong>
+        <p class="empty">등록된 플러그인 폴더가 없습니다 <a href="#">출처 설정 →</a></p>
+        <p class="empty">demo-plugins에서 플러그인을 찾지 못했습니다</p>
+      </div>
+      <div class="box"><strong>적용 현황 — 합성 기록 없음</strong>
+        <p class="empty">합성된 플러그인 없음 — 샘플 모드에서 예시를 볼 수 있습니다</p>
+      </div>
+      <div class="box"><strong>탐색 — 없는 키 / 선택 없음</strong>
+        <p>찾을 수 없는 대상입니다 <span class="note">(projectKey=unknown)</span></p>
+        <p class="note">트리에서 조직·프로젝트·팀·인텐트를 고르면 상세가 보입니다</p>
+      </div>
+      <div class="box"><strong>추적 — 추적 정보 없음</strong>
+        <p class="empty">추적 정보 없음</p>
+      </div>
+    </div>
+  </div></div>
+</section>
+</main>
+<script>
+  // Preview-only toggles: theme, frame width, split panel owner, plugin tabs, gantt groups.
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('theme');
+  themeBtn.addEventListener('click', () => {
+    const dark = root.dataset.theme !== 'dark';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    themeBtn.textContent = dark ? '테마: 다크' : '테마: 라이트';
+    themeBtn.setAttribute('aria-pressed', String(dark));
+  });
+  const widthBtn = document.getElementById('width');
+  widthBtn.addEventListener('click', () => {
+    const narrow = widthBtn.getAttribute('aria-pressed') !== 'true';
+    document.querySelectorAll('.frame').forEach((f) => f.classList.toggle('narrow', narrow));
+    widthBtn.textContent = narrow ? '폭: 좁게 900' : '폭: 넓게 1600';
+    widthBtn.setAttribute('aria-pressed', String(narrow));
+  });
+  const sw = document.getElementById('panel-switch');
+  sw.addEventListener('click', () => {
+    const toGuide = sw.textContent === '시연 가이드로';
+    document.getElementById('panel-detail').hidden = toGuide;
+    document.getElementById('panel-guide').hidden = !toGuide;
+    document.getElementById('sp-title').textContent = toGuide ? '시연 가이드' : '프로젝트 · orders';
+    sw.textContent = toGuide ? '선택한 대상 상세로' : '시연 가이드로';
+    document.getElementById('panel-live').textContent = toGuide ? '패널: 시연 가이드' : '패널: orders 상세';
+  });
+  function wireTabs(tabs) {
+  function selectTab(tab) {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    tab.focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => selectTab(t));
+    t.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') selectTab(tabs[(i + 1) % tabs.length]);
+      if (e.key === 'ArrowLeft') selectTab(tabs[(i + tabs.length - 1) % tabs.length]);
+    });
+  });
+  }
+  wireTabs(Array.from(document.querySelectorAll('section[aria-labelledby="m4"] [role="tab"]')));
+  wireTabs(Array.from(document.querySelectorAll('section[aria-labelledby="m9"] [role="tab"]')));
+  const phaseBtns = Array.from(document.querySelectorAll('#gantt [data-phase]'));
+  function setPhase(btn, open) {
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = (open ? '▾' : '▸') + btn.textContent.slice(1);
+    document.querySelectorAll('#gantt [data-of="' + btn.dataset.phase + '"]').forEach((el) => { el.hidden = !open; });
+  }
+  phaseBtns.forEach((b) => b.addEventListener('click', () => setPhase(b, b.getAttribute('aria-expanded') !== 'true')));
+  const allBtn = document.getElementById('collapse-all');
+  allBtn.addEventListener('click', () => {
+    const collapse = allBtn.textContent === '모두 접기';
+    phaseBtns.forEach((b) => setPhase(b, !collapse));
+    allBtn.textContent = collapse ? '모두 펼치기' : '모두 접기';
+  });
+</script>
+</body>
+</html>

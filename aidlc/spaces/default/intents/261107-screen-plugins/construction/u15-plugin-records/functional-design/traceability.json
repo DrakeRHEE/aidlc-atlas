@@ -1,0 +1,44 @@
+{
+  "stage": "functional-design",
+  "unit": "u15-plugin-records",
+  "upstream_ids": [
+    "AC4.1.1",
+    "AC4.1.2",
+    "AC4.1.3",
+    "AC4.1.4",
+    "AC4.1.5",
+    "AC4.1.6",
+    "AC4.2.1",
+    "AC4.2.2",
+    "AC4.2.3",
+    "AC4.3.1",
+    "AC4.3.2",
+    "AC13.1.1",
+    "AC13.1.2",
+    "AC13.1.3",
+    "AC13.1.4"
+  ],
+  "coverage": [
+    { "id": "AC4.1.1", "status": "OK", "target": "BR107.1, BR107.2, BR107.3, BR107.5" },
+    { "id": "AC4.1.2", "status": "OK", "target": "BR107.2, BR108.2" },
+    { "id": "AC4.1.3", "status": "OK", "target": "BR108.1, BR108.4" },
+    { "id": "AC4.1.4", "status": "OK", "target": "BR107.4, BR112.1" },
+    { "id": "AC4.1.5", "status": "OK", "target": "BR108.1, BR112.1" },
+    { "id": "AC4.1.6", "status": "OK", "target": "BR108.3, BR111.1" },
+    { "id": "AC4.2.1", "status": "OK", "target": "BR109.2, BR109.3, BR109.4, BR109.5" },
+    { "id": "AC4.2.2", "status": "OK", "target": "BR109.6" },
+    { "id": "AC4.2.3", "status": "OK", "target": "BR109.2" },
+    { "id": "AC4.3.1", "status": "OK", "target": "BR109.1, BR110.6, BR111.1, BR111.2" },
+    { "id": "AC4.3.2", "status": "N/A", "target": "delivered by u16-plugin-adoption (internal tool catalog tab); U15 does not touch the catalog section" },
+    { "id": "AC13.1.1", "status": "OK", "target": "BR110.2, BR110.3, BR110.4, BR114.1, BR114.2" },
+    { "id": "AC13.1.2", "status": "OK", "target": "BR113.1, BR113.2" },
+    { "id": "AC13.1.3", "status": "OK", "target": "BR114.3" },
+    { "id": "AC13.1.4", "status": "OK", "target": "BR114.4" }
+  ],
+  "reverse": [
+    { "id": "BR110.1", "status": "N/A", "target": "scope rule: plugin files are read for the Claude Code harness only (FR5.3 judges Claude Code only)" },
+    { "id": "BR110.5", "status": "N/A", "target": "performance rule: per-file cache reuse (NFR1)" },
+    { "id": "BR112.1", "status": "N/A", "target": "compatibility rule: snapshot fields are added only (NFR7); also cited by AC4.1.4 and AC4.1.5" },
+    { "id": "BR114.5", "status": "N/A", "target": "team rule: changed earlier expectations are fixed in this unit's commit (FR13.5, team.md)" }
+  ]
+}

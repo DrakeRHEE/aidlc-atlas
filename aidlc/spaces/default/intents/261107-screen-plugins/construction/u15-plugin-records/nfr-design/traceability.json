@@ -1,0 +1,194 @@
+{
+  "stage": "nfr-design",
+  "unit": "u15-plugin-records",
+  "upstream_ids": [
+    "NFR1.151",
+    "NFR1.152",
+    "NFR1.153",
+    "NFR1.154",
+    "NFR2.151",
+    "NFR2.152",
+    "NFR2.153",
+    "NFR2.154",
+    "NFR2.155",
+    "NFR2.156",
+    "NFR4.151",
+    "NFR5.151",
+    "NFR11.151",
+    "NFR1.155",
+    "NFR1.156",
+    "NFR1.157",
+    "NFR6.151",
+    "NFR6.152",
+    "NFR6.153",
+    "NFR6.154",
+    "NFR7.151",
+    "NFR2.157",
+    "NFR6.155",
+    "NFR6.156",
+    "NFR3.151",
+    "NFR8.151",
+    "NFR9.151",
+    "NFR9.152",
+    "NFR9.153",
+    "NFR10.151",
+    "NFR11.152"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.151",
+      "status": "OK",
+      "target": "performance-design 4 and logical-components 2: existing start and first-paint perf tests keep passing with the larger sample; plugin-read.perf.test.ts covers the new read"
+    },
+    {
+      "id": "NFR1.152",
+      "status": "OK",
+      "target": "performance-design 3: plugin-read.perf.test.ts measures readPluginFolder directly, first read and cached read, warm-up + median of 5, CI factor 2"
+    },
+    {
+      "id": "NFR1.153",
+      "status": "OK",
+      "target": "performance-design 1 and logical-components 2: cachedFile per file in sequence; plugins.test.ts counts parse calls on the second read (0)"
+    },
+    {
+      "id": "NFR1.154",
+      "status": "OK",
+      "target": "performance-design 2: plugin folders run inside readOneSource (10 s, 2 concurrent file operations)"
+    },
+    {
+      "id": "NFR2.151",
+      "status": "OK",
+      "target": "security-design 1: rootedFs over the source's run.fs (limiter, stop signal, fsFor), lstat + realpath per child and per subfolder, regular files only, Set of real paths against loops"
+    },
+    {
+      "id": "NFR2.152",
+      "status": "OK",
+      "target": "security-design 2: limit constants exported from plugins.ts; frontmatter head 16 KB rule"
+    },
+    {
+      "id": "NFR2.153",
+      "status": "OK",
+      "target": "security-design 3: registerBody enum, plugin-folder branch of validateRegistration, sourceIdFor prefix table"
+    },
+    {
+      "id": "NFR2.154",
+      "status": "OK",
+      "target": "security-design 4: fixed demo/plugins location, relative issue paths, error messages never logged"
+    },
+    {
+      "id": "NFR2.155",
+      "status": "OK",
+      "target": "security-design 2: values copied field by field with control characters removed; slug and target lines only"
+    },
+    {
+      "id": "NFR2.156",
+      "status": "OK",
+      "target": "security-design 2: readLimitedJson via openInside reading at most limit + 1 bytes"
+    },
+    {
+      "id": "NFR4.151",
+      "status": "OK",
+      "target": "security-design 6: made-up sample values; repository scan covers demo/plugins"
+    },
+    {
+      "id": "NFR5.151",
+      "status": "OK",
+      "target": "security-design 5: new files live in record-reader under the existing no-write ESLint block"
+    },
+    {
+      "id": "NFR11.151",
+      "status": "OK",
+      "target": "security-design 5 and logical-components 1: parsing only in record-reader/plugins.ts and harness-plugins.ts"
+    },
+    {
+      "id": "NFR1.155",
+      "status": "OK",
+      "target": "scalability-design 3: filtered values only in the snapshot; plugin-memory.test.ts with the U9 memory test conditions"
+    },
+    {
+      "id": "NFR1.156",
+      "status": "OK",
+      "target": "scalability-design 1: count only folders with a manifest, first 200 by name, one too-many-files"
+    },
+    {
+      "id": "NFR1.157",
+      "status": "OK",
+      "target": "scalability-design 2: harness files read only for .claude"
+    },
+    {
+      "id": "NFR6.151",
+      "status": "OK",
+      "target": "reliability-design 1: per-file try with one reason code; graph failure empties only that harness's nodes"
+    },
+    {
+      "id": "NFR6.152",
+      "status": "OK",
+      "target": "reliability-design 2 and logical-components 2: existing failed branch with failureReason; plugins.test.ts removes and restores the folder"
+    },
+    {
+      "id": "NFR6.153",
+      "status": "OK",
+      "target": "reliability-design 3: unreadableLines formula in snapshot/index.ts with isPluginIssue; table-driven test"
+    },
+    {
+      "id": "NFR6.154",
+      "status": "OK",
+      "target": "reliability-design 1: unexpected errors fall to readOneSource's failure path"
+    },
+    {
+      "id": "NFR7.151",
+      "status": "OK",
+      "target": "reliability-design 4: optional fields only, common.ts comment fixed, changed expectations listed"
+    },
+    {
+      "id": "NFR2.157",
+      "status": "OK",
+      "target": "observability-design 1: log line carries counts only; no names, paths or error messages"
+    },
+    {
+      "id": "NFR6.155",
+      "status": "OK",
+      "target": "observability-design 1: pluginFolders=<n> plugins=<n> appended to the read-end log line in main.ts"
+    },
+    {
+      "id": "NFR6.156",
+      "status": "OK",
+      "target": "observability-design 2 and reliability-design 3: /status count by the formula; per-screen lists from pluginFolders[].issues and pluginRecordIssues"
+    },
+    {
+      "id": "NFR3.151",
+      "status": "OK",
+      "target": "logical-components 1 (settings screen row) and 2 (settings-kind.test.tsx, e2e settings.spec.ts axe light and dark)"
+    },
+    {
+      "id": "NFR8.151",
+      "status": "OK",
+      "target": "logical-components 1 (settings screen row): u2.settings.kind.plugin-folder and sample label in ko and en"
+    },
+    {
+      "id": "NFR9.151",
+      "status": "OK",
+      "target": "logical-components 2: test files per area and the four vitest.config.ts edits"
+    },
+    {
+      "id": "NFR9.152",
+      "status": "OK",
+      "target": "logical-components 2: PATH_TARGETS adds plugins.ts and harness-plugins.ts owned by u15-plugin-records"
+    },
+    {
+      "id": "NFR9.153",
+      "status": "OK",
+      "target": "logical-components 1 (sample data row): studio intent appended last to DEMO_INTENTS in make-demo-audit.mjs"
+    },
+    {
+      "id": "NFR10.151",
+      "status": "OK",
+      "target": "security-design 2: frontmatter lines read directly, no YAML library; Node built-ins only"
+    },
+    {
+      "id": "NFR11.152",
+      "status": "OK",
+      "target": "logical-components 1: file placement table"
+    }
+  ]
+}

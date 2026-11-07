@@ -1,0 +1,164 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u15-plugin-records",
+  "upstream_ids": [
+    "NFR1.151",
+    "NFR1.154",
+    "NFR1.153",
+    "NFR1.152",
+    "NFR2.151",
+    "NFR2.156",
+    "NFR4.151",
+    "NFR5.151",
+    "NFR11.151",
+    "NFR2.157",
+    "NFR2.152",
+    "NFR2.153",
+    "NFR2.154",
+    "NFR1.155",
+    "NFR1.157",
+    "NFR1.156",
+    "NFR6.151",
+    "NFR6.154",
+    "NFR7.151",
+    "NFR6.152",
+    "NFR6.153",
+    "NFR11.152",
+    "NFR9.151",
+    "NFR9.153",
+    "NFR3.151",
+    "NFR8.151"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.151",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    },
+    {
+      "id": "NFR1.154",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    },
+    {
+      "id": "NFR1.153",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    },
+    {
+      "id": "NFR1.152",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    },
+    {
+      "id": "NFR2.151",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    },
+    {
+      "id": "NFR2.156",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    },
+    {
+      "id": "NFR4.151",
+      "status": "OK",
+      "target": "infrastructure-specification: files added to the repository are made-up demo data (demo/plugins, demo/workspaces/studio)"
+    },
+    {
+      "id": "NFR5.151",
+      "status": "OK",
+      "target": "infrastructure-specification: read places are read-only rooted fs; the only write is the existing sources section"
+    },
+    {
+      "id": "NFR11.151",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    },
+    {
+      "id": "NFR2.157",
+      "status": "OK",
+      "target": "monitoring-design: log line has no names or paths"
+    },
+    {
+      "id": "NFR2.152",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    },
+    {
+      "id": "NFR2.153",
+      "status": "OK",
+      "target": "infrastructure-specification: POST /sources accepts plugin-folder; no token variable for this kind"
+    },
+    {
+      "id": "NFR2.154",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    },
+    {
+      "id": "NFR1.155",
+      "status": "OK",
+      "target": "infrastructure-specification (server memory row), measured by tests/u15-plugin-records/server/memory/plugin-memory.test.ts in the Vitest memory project (scalability-design 3)"
+    },
+    {
+      "id": "NFR1.157",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    },
+    {
+      "id": "NFR1.156",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    },
+    {
+      "id": "NFR6.151",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    },
+    {
+      "id": "NFR6.154",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    },
+    {
+      "id": "NFR7.151",
+      "status": "OK",
+      "target": "infrastructure-specification: rollback section (plugin-folder registration left in the sources section)"
+    },
+    {
+      "id": "NFR6.152",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    },
+    {
+      "id": "NFR6.153",
+      "status": "OK",
+      "target": "monitoring-design: /status unreadable count"
+    },
+    {
+      "id": "NFR11.152",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    },
+    {
+      "id": "NFR9.151",
+      "status": "OK",
+      "target": "cicd-pipeline: new test folders run inside npm run verify locally and in GitHub Actions"
+    },
+    {
+      "id": "NFR9.153",
+      "status": "OK",
+      "target": "cicd-pipeline step 1: npm run demo:audit, checked by demo:audit:check"
+    },
+    {
+      "id": "NFR3.151",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    },
+    {
+      "id": "NFR8.151",
+      "status": "N/A",
+      "target": "no infrastructure: in-process code in the existing Node process (see nfr-design)"
+    }
+  ]
+}

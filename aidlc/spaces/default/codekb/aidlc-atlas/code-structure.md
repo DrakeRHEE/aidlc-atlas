@@ -1,91 +1,84 @@
 # 코드 구조 — AIDLC Atlas
 
-> 기준: 커밋 `b4cb37940b37b5c6bff4e3844ded7fcf42c8e57e`. 추적되는 파일은 514개(AI-DLC 설치·기록 제외), 소스 약 34,700줄, 시험 약 29,000줄.
+> 기준: 커밋 `b4c9bec7905b79d70bd2d6aab6a88e6a4e7414b8`. `src/` 아래 TypeScript 파일 321개, 약 47,400줄. 시험 파일 257개(`tests/`), e2e 명세 14개.
 
 ## 최상위 배치
 
-```text
-aidlc-atlas/
-├─ src/
-│  ├─ server/        Fastify 서버 (Node, NodeNext ESM, tsc → dist/server)
-│  ├─ web/           React + Cloudscape 화면 (Vite root, → dist/web)
-│  └─ shared/        서버와 화면이 함께 쓰는 계약(contracts)과 시간 규칙(time-rules)
-├─ tests/            Vitest 단위·통합 시험 (단위별 폴더) + tests/e2e Playwright
-├─ demo/             고정 샘플 기록 (지어낸 이름, example.com, github.com/demo-*)
-├─ scripts/          build, dev, check-bundle, make-demo-audit
-├─ .github/workflows/ci.yml
-├─ package.json, tsconfig*.json, vite.config.ts, vitest.config.ts, playwright.config.ts
-├─ eslint.config.js, .prettierrc, .prettierignore, .gitignore
-└─ README.md         (한국어 사용 안내)
-```
-
-## src/server
-
-| 폴더 / 파일 | 분류 | 내용 |
+| 경로 | 내용 | 분류 |
 |---|---|---|
-| `main.ts` | Configuration / 조립 | 시작 순서(W6), 단위 U3~U8 조립, 시간대 결정, 종료 신호 |
-| `config.ts` | Configuration | `BIND_HOST` 상수, `ATLAS_PORT`·`ATLAS_DEMO_SELF`·`ATLAS_DEV`·`ATLAS_GIT_MAX_BYTES` |
-| `log.ts` | Utility | pino 로거(대화형이면 pino-pretty) |
-| `http/app.ts`, `http/errors.ts` | Middleware | Host/Origin 검사, 보안 머리(CSP), C1 오류 모양, SPA 대체, 정적 파일, 요청 로그(라우트 틀만) |
-| `record-reader/` (15) | Repository/DAO | C14 기록 해석의 유일한 곳. `index.ts`(진입, 출처별 한도), `types.ts`, `context.ts`, `safe-fs.ts`(읽기 전용 fs, 루트 밖 거부), `limit.ts`(동시 2개, 10초), `cursor.ts`(바뀐 파일만), `workspace.ts`, `intents.ts`, `state.ts`, `audit.ts`, `intent-extras.ts`, `extras.ts`, `git-history.ts`, `remote.ts`, `repos-json.ts` |
-| `snapshot/` | Model + Service | `index.ts`(불변 스냅샷, 4단계 색인), `load.ts`(읽기 결과 → 스냅샷) |
-| `reread/manager.ts` | Service | 다시 읽기 상태 기계, 유일한 스냅샷 교체 지점 |
-| `app-settings/` | Repository | 앱 데이터 폴더(`data-dir.ts`), 구역 파일 원자 쓰기(`sections.ts`), 토큰 값 차단(`secret-guard.ts`) |
-| `source-registry/` | Service | 프로젝트 키 정규화(`normalize.ts`), 출처 등록·역할(`register.ts`), Git 호스팅 동기화(`git/sync.ts`, `git/http.ts`) |
-| `u1-walking-skeleton/` | Controller | `/health`, 샘플 출처 목록 |
-| `u2-ingestion/routes.ts` | Controller | `/status`, `/reload`, `/sources`, `/settings` |
-| `u3-hierarchy-people/` (12) | Service + Controller | 계층(`directory/base.ts`, `build.ts`, `query.ts`, `assignments.ts`, `text.ts`), 사람(`people/resolve.ts`, `mapping-store.ts`), 캐시(`cache.ts`), C11 문(`directory.ts`), 라우트 |
-| `u4-decisions-time/` (12) | Service + Controller | 타임라인(`timeline/build.ts`, `runs.ts`, `events.ts`, `placement.ts`, `merge.ts`, `options.ts`, `dispositions.ts`, `types.ts`), 색인(`index.ts`), 산출물 내용(`content.ts`), 라우트 |
-| `u5-cost/` (8) | Service + Controller | 장부(`ledger/fields.ts`, `money.ts`, `period.ts`, `stage-costs.ts`, `summary.ts`), 문(`index.ts`), 라우트 |
-| `u6-governance/` (12) | Service + Controller | 카탈로그(`catalog/store.ts`, `validate.ts`, `demo.ts`), 판정 규칙(`rules/status.ts`, `match.ts`, `representative.ts`, `versions.ts`, `documents.ts`, `text.ts`), 문(`index.ts`), 라우트 |
-| `u7-demo/` (4) | Service + Controller | 대표 대상(`featured.ts`), 문(`index.ts`), 라우트 |
-| `u8-reports-analytics/` (10) | Service + Controller | 계산(`calc/summary.ts`, `period.ts`, `bottleneck.ts`, `quality.ts`, `org-comparison.ts`, `rule-spread.ts`, `inputs.ts`), 문(`index.ts`), 라우트 |
+| `src/server/` | Fastify 서버(시작, HTTP 경계, 기록 읽기, 스냅샷, 다시 읽기, 앱 설정, 출처, 단위 U1~U9) | 서버 |
+| `src/web/` | React + Cloudscape 화면(앱 틀, api 클라이언트, 단위 U1~U9 화면) | 화면 |
+| `src/shared/contracts/` | 서버와 화면이 함께 쓰는 API 모양과 상수(16파일) | 모델 |
+| `src/shared/time-rules/` | C12 경과·대기·참여 구간·주 나누기(6파일, 순수 함수) | 서비스(순수) |
+| `demo/` | 샘플 워크스페이스 4개, 샘플 매핑표·카탈로그·시연 가이드 | 정적 데이터 |
+| `scripts/` | 빌드, 개발 서버, 묶음 크기 검사, 샘플 감사 기록 생성 | 설정/도구 |
+| `tests/` | 단위별 Vitest(`server/`, `web/`, `fixtures/`), `tests/e2e/<unit>/` Playwright | 시험 |
+| `.github/workflows/ci.yml` | GitHub Actions | 설정 |
+| 루트 설정 | `package.json`, `tsconfig*.json`, `vite.config.ts`, `vitest.config.ts`, `playwright.config.ts`, `eslint.config.js`, `.prettierrc`, `.prettierignore` | 설정 |
 
-각 단위 서버 폴더의 공통 모양: `register.ts`(createU<n>: 의존을 받아 `{ routes: RoutePlugin, … }` 반환, `main.ts`만 가져옴) + `routes.ts`(JSON 스키마로 질의 값 제한, 오류는 `details.fields`만) + `index.ts`(다른 단위가 쓰는 유일한 문, snapshotId 키 캐시 슬롯) + 순수 계산 폴더(`ledger/`, `rules/`, `calc/`, `timeline/`: 시계·파일 없음, ESLint로 강제).
+## 서버 (`src/server/`)
 
-## src/web
-
-| 폴더 / 파일 | 분류 | 내용 |
+| 폴더·파일 | 역할 | 분류 |
 |---|---|---|
-| `index.html`, `main.tsx` | Static / 진입 | `<html lang="ko">`, 제목 "AIDLC Atlas" 고정, 파비콘 없음; 전역 Cloudscape 스타일, 등록 불러오기 |
-| `app-shell/` | 틀 | `App.tsx`(I18nProvider, 문구 카탈로그, 단위 provider, 라우트 출구), `router.ts`(history 기반, `navigate`, `matchesRoute`, `routeParam`, `followHandler`), `registry.ts`(C13 `UnitRegistration`, `import.meta.glob('../u*/register.ts')`, 메시지 키 접두 검사), `messages.ts`(`u1.shell.*`, `useT`, `{name}` 치환), `shell-context.tsx`(상태 폴링, dataVersion, 오류 알림, 언어·테마, 분할 패널), `ShellLayout.tsx`(상단 표시줄 + AppLayout + SideNavigation + Breadcrumb + Flashbar), `top-bar.css` |
-| `api/client.ts` | Utility | `apiGet`, `apiFetch`, `apiSend`, `ApiClientError`(messageKey, requestId), 10초 한도, 재시도 없음 |
-| `u1-walking-skeleton/` (11) | 화면 | 탐색 화면(`ExplorerPage`, `ExplorerTree`, `IntentList`, `IntentDetailHeader`), `format.ts`(ko-KR 고정 날짜), `scope.ts`(`/explore?orgKey…`), `StatusLabel` |
-| `u2-ingestion/` (8) | 화면 | 설정 화면, 상단 표시줄 컨트롤(모드·언어·테마·마지막 읽기·다시 읽기, 네이티브 버튼), 알림, 외부 store |
-| `u3-hierarchy-people/` (18) | 화면 | 대시보드, 프로젝트·팀 상세, 인텐트 목록(필터), 사람, 조직 지정, 상단 검색(Autosuggest), `slots.tsx`(C13 숫자 자리 20개), `use-request.ts`, `IntentTable.tsx`(열 + 자리 열) |
-| `u4-decisions-time/` (21) | 화면 | 인텐트 상세(`IntentDetailPage`, `detail-context`), 단계 타임라인(`timeline/`), 의사결정 그래프(`graph/` 직접 SVG), 피드(`feed/`), 산출물(`outputs/`), 마크다운 보기(`markdown/`, 지연 묶음), 의사결정 찾기, 숫자 자리(`slots/`) |
-| `u5-cost/` (14) | 화면 | 비용 화면(기간·범위·합계 표·순위·비중 막대), 숫자 자리 4개, 일괄 로더 |
-| `u6-governance/` (15) | 화면 | 플러그인(카탈로그·적용 현황·버전 탭), 사내 문서, 숫자 자리 4개 |
-| `u7-demo/` (13) | 화면 | 시연 가이드(분할 패널, provider, 장면 8개, 강조), 역할 선택, 샘플 안내 |
-| `u8-reports-analytics/` (21) | 화면 | 보고(5개 탭), 기간 선택, 내보내기(`export/` csv·markdown·escape·pages·filename·download·render) |
+| `main.ts` | 시작 순서, 단위 U3~U9 조립, 라우트 목록, 종료 | 설정/조립 |
+| `config.ts` | 환경 변수(포트 1024~65535, `ATLAS_DEMO_SELF`, `ATLAS_DEV`, `ATLAS_GIT_MAX_BYTES`), `BIND_HOST` 상수 | 설정 |
+| `log.ts` | pino 로거(같은 스레드, 머리·사람 필드 가림) | 유틸 |
+| `http/app.ts`, `http/errors.ts` | Host/Origin 검사, 보안 머리(CSP), C1 오류 모양, SPA 대체, 정적 파일 캐시 | 미들웨어 |
+| `record-reader/` (17파일) | 기록 해석 유일한 곳. `index.ts`(진입·`readSources`), `types.ts`, `workspace.ts`(워크스페이스·하니스·스페이스 찾기), `intents.ts`, `state.ts`, `audit.ts`, `intent-extras.ts`, `extras.ts`(단계 파일 목록, 규칙, 문서 색인, 하니스 필드, 설치 목록), `cursor.ts`, `safe-fs.ts`, `limit.ts`, `git-history.ts`, `remote.ts`, `repos-json.ts`, `trace.ts`·`trace-limit.ts`(U9) | 저장소(DAO, 읽기 전용) |
+| `snapshot/index.ts`, `snapshot/load.ts` | 불변 스냅샷, 4단계 인텐트 색인, 읽기 결과 → 스냅샷 | 모델/서비스 |
+| `reread/manager.ts` | 다시 읽기 상태 기계, 스냅샷 교체 | 서비스 |
+| `app-settings/` | 앱 데이터 폴더(권한, 위치 검사), 구역 파일 원자 쓰기, 비밀 값 차단, 구역 소유자 표(`SECTION_OWNERS`) | 저장소(쓰기) |
+| `source-registry/` | `normalize.ts`(원격 → 프로젝트 키), `register.ts`(출처 검사·id·역할·활성 출처), `git/sync.ts`·`git/http.ts`(Git 호스팅 복제) | 서비스 |
+| `u1-walking-skeleton/` | `/health`, 샘플 출처 목록(`demo-sources.ts`, `APP_ROOT`) | 컨트롤러 |
+| `u2-ingestion/routes.ts` | `/status`, `/reload`, `/sources`, `/settings` | 컨트롤러 |
+| `u3-hierarchy-people/` | `register.ts`, `routes.ts`, `cache.ts`, `directory.ts`(C11 문), `directory/`(base, build, query, assignments, progress, text), `people/`(mapping-store, resolve), `settings-port.ts` | 컨트롤러 + 서비스 |
+| `u4-decisions-time/` | `register.ts`, `routes.ts`, `index.ts`(DecisionIndex 문), `content.ts`(산출물 내용 읽기), `timeline/`(build, runs, events, placement, merge, dispositions, options, types) | 컨트롤러 + 서비스 |
+| `u5-cost/` | `register.ts`, `routes.ts`, `index.ts`(문), `ledger/`(fields, money, stage-costs, period, scope, summary, daily, weekly) | 컨트롤러 + 서비스 |
+| `u6-governance/` | `register.ts`, `routes.ts`, `index.ts`(Governance 문, 판정 슬롯), `catalog/`(store, validate, demo), `rules/`(status, match, representative, versions, documents, text) | 컨트롤러 + 서비스 + 저장소 |
+| `u7-demo/` | `register.ts`, `routes.ts`, `index.ts`(문), `featured.ts`(시연 대표 대상, `demo-guide.json` 읽기) | 컨트롤러 + 서비스 |
+| `u8-reports-analytics/` | `register.ts`, `routes.ts`, `index.ts`(ReportsAnalytics), `calc/`(inputs, period, summary, bottleneck, quality, org-comparison, rule-spread), `value-metrics/`(index, metrics, weeks, trend, activity) | 컨트롤러 + 서비스 |
+| `u9-traceability/` | `register.ts`, `routes.ts`, `index.ts`(TraceIndex, LRU, 목록 요약), `chain/`(index, links, merge, gauges, nfr, node-path, stage-state) | 컨트롤러 + 서비스 |
 
-각 웹 단위 폴더의 공통 모양: `register.ts`(기본 내보내기 `UnitRegistration`), `messages.ts`(`ko`·`en` 같은 키, `u<n>.` 접두), `api.ts`(그 단위의 요청), `paths.ts`(주소 만들기), 화면 컴포넌트, 선택적으로 `slots/`, `<unit>.css`.
+## 화면 (`src/web/`)
 
-## src/shared
-
-| 폴더 | 내용 |
-|---|---|
-| `contracts/` (12) | `common.ts`(C1 봉투·오류·상태, `API_PREFIX`, `PAGE_SIZE`), `records.ts`(C9 기록 모양: AuditEntry, StageOutputFile, StageChecklistItem, CodeChangeCount, RuleLine, CatalogDocument, HarnessRecord), `hierarchy.ts`(C2), `decisions.ts`(C5), `cost.ts`(C6), `governance.ts`(C7), `reports.ts`·`demo.ts`(C8), `people.ts`(C4), `sources.ts`(C3), `status-group.ts`. 각 응답 모양마다 `*_REQUIRED_FIELDS`가 있어 통합 시험이 확인한다 |
-| `time-rules/` (5) | C12. `index.ts`만 진입. `format.ts`(시간 글자), `segments.ts`(참여·대기 구간, 대기 병합), `totals.ts`(실행·단계·인텐트·기간 합), `lanes.ts`(레인 요약). 시계 없음 |
+| 폴더·파일 | 역할 | 분류 |
+|---|---|---|
+| `index.html`, `main.tsx`, `favicon.svg` | 진입, 전역 스타일·의미 색 CSS, 등록 수집 | 설정 |
+| `api/client.ts` | `apiGet`/`apiSend`, 봉투 풀기, 10초, `ApiClientError` | 유틸 |
+| `app-shell/` | `App.tsx`(provider 묶음, 라우트 출구), `registry.ts`(C13 형식·수집), `router.ts`(history, `navigate`, `replaceLocation`, `routeParam`), `title.ts`·`document-title.tsx`(문서 제목), `messages.ts`(문구 카탈로그), `shell-context.tsx`(상태 폴링, 언어·테마, 오류, 분할 패널 상태), `ShellLayout.tsx`(상단 표시줄 + AppLayout), `now.tsx`(분 단위 공유 시계), `top-bar.css` | 컨트롤러/레이아웃 |
+| `app-shell/visual/` | VisualKit(C25): `colors.ts`+`semantic-colors.css`(의미 색 27개), `MetricCard`, `HeroMetricCard`, `Sparkline`, `TraceGauge`, `StatusBadge`, `DecisionKindBadge`, `Avatar`, `Skeleton`, `RelativeTime`, `format.ts`, `messages.ts`, `visual-kit.css`, `index.ts`(문) | 정적/부품 |
+| `u1-walking-skeleton/` | 탐색 화면(`ExplorerPage`, `ExplorerTree`, `IntentList`, `IntentDetailHeader`, `StatusLabel`), `scope.ts`(주소 질의 ↔ 범위), `use-explorer-data.ts`, `api.ts`, `format.ts`, `messages.ts`, `register.ts` | 화면 |
+| `u2-ingestion/` | `SettingsPage`, `TopBar`(설정 메뉴), `notices.tsx`, `store.ts`(외부 저장소 훅), `api.ts`, `u2.css` | 화면 |
+| `u3-hierarchy-people/` | `Dashboard`, `OnboardingCard`+`onboarding.ts`, `ProjectDetailPage`, `SpaceDetailPage`, `IntentListPage`+`IntentTable`+`list-model.ts`, `PeoplePage`, `OrgAssignmentsPage`, `OrgChangeModal`, `SearchBox`, `ProgressCell`, `Evidence`, `slots.tsx`(숫자 자리), `use-request.ts`, `paths.ts`, `mapping-edit.ts` | 화면 |
+| `u4-decisions-time/` | `IntentDetailPage`, `DetailTabs`+`detail-query.ts`, `SummaryTab`, `detail-context.tsx`, `timeline/`(GanttTimeline, gantt-rows, StageTimeline, rows), `graph/`(DecisionGraph, layout, cluster, viewport, GraphMinimap, GraphParts, GraphToolbar, point-times), `feed/DecisionFeed`, `outputs/`(StageOutputs, OutputPanel), `markdown/`(SafeMarkdown, safe-url; 지연), `DecisionSearchPage`, `slots/`(NumberSlots, use-load), `DecisionKind`, `format.ts`, `paths.ts`, `u4.css` | 화면 |
+| `u5-cost/` | `CostPage`, `CostTable`, `Ranking`, `ShareBars`, `share-colors.ts`, `PeriodPicker`, `ScopePicker`, `EstimateAmount`, `IntentCostSlot`, `slots/`(CostSlots, intent-cost-loader), `LazyCostCharts` + `charts/`(CostCharts, CostShareDonut, DailyCostLine, donut-slices; 지연) | 화면 |
+| `u6-governance/` | `PluginsPage`(탭), `CatalogTab`, `CatalogForm`, `DeleteConfirm`, `StatusTab`, `StatusCell`, `VersionsTab`, `DocumentsPage`, `slots/`(GovernanceSlots, use-load), `api.ts`, `paths.ts`, `format.ts` | 화면 |
+| `u7-demo/` | `guide-state.tsx`(provider), `GuidePanel`(분할 패널 내용), `scenes.ts`(장면 8개), `highlight.ts`, `role.ts`, `RoleSelect`, `TopBarControls`, `SampleNotice`, `slots/`(DemoStartButton, SelfRepoBadge), `u7.css` | 화면 |
+| `u8-reports-analytics/` | `ReportsPage`, `SummaryTab`, `BottleneckTab`, `QualityTab`, `OrgComparisonTab`, `RuleSpreadTab`, `PeriodPicker`, `HeroSlot`+`hero-format.ts`, `ReportChartsSlot`+`ReportCharts`+`TrendLine`+`trend-format.ts`, `heatmap/`(ActivityHeatmap, heat-model), `export/`(csv, markdown, escape, filename, pages, download, render) | 화면 |
+| `u9-traceability/` | `register.ts`(지연 감싸기), `TraceTab`, `TraceTree`+`tree-model.ts`, `TraceSummaryLine`, `TraceListPage`, `status-meaning.ts`, `api.ts` | 화면 |
 
 ## 코드 패턴
 
-- **BR/NFR 추적 주석**: 거의 모든 파일 머리에 업무 규칙(BR), 비기능 요구(NFR), 수용 기준(AC), 계약(C<n>) 번호와 이유가 영어로 적혀 있다.
-- **순수 계산 + 문 분리**: 계산 폴더는 `now`·시간대를 인자로 받고, 문(`index.ts`)만 시계를 읽는다.
-- **실패를 값으로**: record-reader는 출처 하나가 실패해도 던지지 않고 `ok`/`failed` 결과와 `ReadIssue`로 센다.
-- **기록 글자는 글자로만**: 화면은 기록 원문을 React 글자 자식이나 SVG `<text>`로만 그린다. `\n` 두 글자는 `<br/>`로 바꾼다(`MultilineText`).
-- **주소가 상태**: 화면 선택(필터, 탭, 단계, 이벤트, 산출물)은 URL 질의에 남는다.
-- **시험 id**: 화면 요소에 `data-testid`가 촘촘히 있고 U7 시연 장면이 그것을 강조 선택자로 쓴다(`u7-demo/scenes.ts`).
+- **단위 등록 패턴(화면)**: 단위 폴더마다 `register.ts` 기본 내보내기 하나(`UnitRegistration`). 문구 키는 단위 짧은 id 접두(`u3.` 등)로 시작해야 하고 겹치면 시작 때 예외(`collectRegistrations`).
+- **숫자 자리 패턴**: U3 화면이 `NumberSlot id=…`/`useSlotColumns`로 자리를 두고 다른 단위가 `slots`로 채운다. 채우지 않은 자리는 그리지 않는다. 자리 id와 소유 단위 표는 `slots.tsx` `SLOT_OWNERS`(25개).
+- **문(door) 패턴(서버)**: 다른 단위가 쓸 것은 `index.ts`(U4~U7) 또는 `directory.ts`(U3)에만 두고, 라우트는 `register.ts`의 `createU<n>()`이 `RoutePlugin`으로 돌려준다. `main.ts`만 `register.ts`를 가져온다.
+- **캐시 슬롯 + 재시도**: `snapshotId`(+ 매핑·카탈로그 버전) 키 슬롯 하나, 같은 키의 동시 첫 요청은 Promise 하나를 나눔, 5번 실패하면 409.
+- **순수 계산 폴더**: `ledger/`, `rules/`, `calc/`, `value-metrics/{weeks,metrics,trend,activity}.ts`, `chain/`, `shared/time-rules/`는 시계·파일을 쓰지 않는다(ESLint). 시계는 각 단위 `index.ts`가 한 번 읽어 넘긴다.
+- **주소가 상태의 원천**: 탐색 범위, 목록 필터, 상세 탭(`?tab=`), 선택 단계(`?stage=&unit=`), 열린 사건·산출물, 플러그인 탭·필터, 보고 탭·기간이 모두 주소 질의에 있다. 탭 이동은 `replaceLocation`.
+- **화면 텍스트 안전**: 기록 값은 React 텍스트 자식이나 속성 값으로만 그린다. 색은 `var(--atlas-*)`만.
+- **지연 묶음**: `React.lazy` + `import()`(U9 화면, U5 차트, U8 차트, U8 내보내기, U4 마크다운).
 
-## 이번 인텐트가 닿는 파일 지도
+## 파일 분류 요약
 
-| 우선순위 | 지금 있는 곳 |
+| 분류 | 대표 위치 |
 |---|---|
-| 1 추적 뷰 | `record-reader/extras.ts`(`listStageFiles`), `intent-extras.ts`(`readCodeChanges` 패턴), `types.ts`(`IntentRecord`), `shared/contracts/records.ts`, 새 서버·웹 단위 또는 U4 확장 |
-| 2 대시보드 히어로 | `web/u3-hierarchy-people/Dashboard.tsx`, `slots.tsx`, `web/u4-decisions-time/slots/NumberSlots.tsx`, `server/u4-decisions-time/index.ts`(`aggregateOf`, `sumAggregates`), `shared/contracts/decisions.ts`(`Totals`) |
-| 3 수평 간트 | `web/u4-decisions-time/timeline/StageTimeline.tsx`, `rows.ts`, `shared/time-rules`(`runWaits`, `stageTotals`) |
-| 4 그래프 판독성 | `web/u4-decisions-time/graph/DecisionGraph.tsx`, `layout.ts` |
-| 5 상세 탭·피드 기본값 | `web/u4-decisions-time/IntentDetailPage.tsx`, `feed/DecisionFeed.tsx` |
-| 6 비용·보고 차트 | `web/u5-cost/CostPage.tsx`, `ShareBars.tsx`, `web/u8-reports-analytics/SummaryTab.tsx`, `server/u5-cost/ledger/summary.ts`, `server/u8-reports-analytics/calc/` |
-| 7 UI 다듬기 | `web/app-shell/ShellLayout.tsx`, `top-bar.css`, `web/u2-ingestion/TopBar.tsx`, `web/u7-demo/TopBarControls.tsx`, `web/index.html`, 단위별 `format.ts` |
-| 8 동작 수정 | `web/u1-walking-skeleton/IntentList.tsx`(`intentHref`), `web/u3-hierarchy-people/IntentTable.tsx`, `IntentListPage.tsx`, `web/u4-decisions-time/DecisionSearchPage.tsx`, `server/record-reader/state.ts`(`currentStage`) |
+| Model/Entity | `src/shared/contracts/*.ts`, `record-reader/types.ts`, `snapshot/index.ts`, `u4-decisions-time/timeline/types.ts` |
+| Controller/Handler | `src/server/u*/routes.ts`, `src/web/u*/*Page.tsx` |
+| Service/UseCase | `u3/directory/`, `u4/timeline/`, `u5/ledger/`, `u6/rules/`, `u8/calc/`, `u8/value-metrics/`, `u9/chain/`, `reread/manager.ts`, `source-registry/` |
+| Repository/DAO | `record-reader/`(읽기), `app-settings/sections.ts`(쓰기), `u6/catalog/store.ts`, `u3/people/mapping-store.ts`, `u3/directory/assignments.ts` |
+| Utility/Helper | `log.ts`, `api/client.ts`, `*/format.ts`, `app-shell/router.ts`, `u6/rules/text.ts`, `u3/directory/text.ts` |
+| Configuration | 루트 설정 파일, `config.ts`, `main.ts`, `*/register.ts` |
+| Middleware | `http/app.ts`(onRequest·onSend·onResponse 훅, 오류·404 처리) |
+| Test | `tests/**` |
+| Migration | 없음(데이터베이스 없음) |
+| Static/Asset | `src/web/index.html`, `favicon.svg`, `*.css`, `demo/**` |

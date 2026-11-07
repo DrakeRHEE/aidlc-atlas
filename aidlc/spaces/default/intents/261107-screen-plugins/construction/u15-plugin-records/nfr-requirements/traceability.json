@@ -1,0 +1,18 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u15-plugin-records",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.151, NFR1.152, NFR1.153, NFR1.154, NFR1.155, NFR1.156, NFR1.157" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.151, NFR2.152, NFR2.153, NFR2.154, NFR2.155, NFR2.156, NFR2.157" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.151" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.151" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.151" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.151, NFR6.152, NFR6.153, NFR6.154, NFR6.155, NFR6.156" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.151" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.151" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.151, NFR9.152, NFR9.153" },
+    { "id": "NFR10", "status": "OK", "target": "NFR10.151" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.151, NFR11.152" }
+  ]
+}

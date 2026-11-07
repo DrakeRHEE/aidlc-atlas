@@ -1,0 +1,277 @@
+{
+  "stage": "code-generation",
+  "unit": "u15-plugin-records",
+  "version": 1,
+  "writes": [
+    {
+      "path": "vitest.config.ts"
+    },
+    {
+      "path": "scripts/make-demo-audit.mjs"
+    },
+    {
+      "path": "src/server/record-reader/plugins.ts"
+    },
+    {
+      "path": "src/server/record-reader/harness-plugins.ts"
+    },
+    {
+      "path": "src/server/record-reader/cursor.ts"
+    },
+    {
+      "path": "src/server/record-reader/extras.ts"
+    },
+    {
+      "path": "src/server/record-reader/index.ts"
+    },
+    {
+      "path": "src/server/record-reader/types.ts"
+    },
+    {
+      "path": "src/server/app-settings/index.ts"
+    },
+    {
+      "path": "src/server/main.ts"
+    },
+    {
+      "path": "src/server/reread/manager.ts"
+    },
+    {
+      "path": "src/server/snapshot/index.ts"
+    },
+    {
+      "path": "src/server/snapshot/load.ts"
+    },
+    {
+      "path": "src/server/source-registry/register.ts"
+    },
+    {
+      "path": "src/server/u1-walking-skeleton/demo-sources.ts"
+    },
+    {
+      "path": "src/server/u2-ingestion/routes.ts"
+    },
+    {
+      "path": "src/server/u3-hierarchy-people/directory.ts"
+    },
+    {
+      "path": "src/shared/contracts/common.ts"
+    },
+    {
+      "path": "src/shared/contracts/records.ts"
+    },
+    {
+      "path": "src/shared/contracts/sources.ts"
+    },
+    {
+      "path": "src/web/u2-ingestion/SettingsPage.tsx"
+    },
+    {
+      "path": "src/web/u2-ingestion/messages.ts"
+    },
+    {
+      "path": "demo/plugins/broken-plugin/.aidlc-plugin/plugin.json"
+    },
+    {
+      "path": "demo/plugins/design-handoff/.aidlc-plugin/plugin.json"
+    },
+    {
+      "path": "demo/plugins/design-handoff/contributions/construction/code-generation.md"
+    },
+    {
+      "path": "demo/plugins/design-handoff/contributions/inception/refined-mockups.md"
+    },
+    {
+      "path": "demo/plugins/design-handoff/contributions/inception/rough-mockups.md"
+    },
+    {
+      "path": "demo/plugins/prd-doc/.aidlc-plugin/plugin.json"
+    },
+    {
+      "path": "demo/plugins/prd-doc/stages/operation/prd-doc-generate.md"
+    },
+    {
+      "path": "demo/plugins/prd-doc/stages/operation/prd-doc-review.md"
+    },
+    {
+      "path": "demo/plugins/review-kit/.aidlc-plugin/plugin.json"
+    },
+    {
+      "path": "demo/workspaces/orders/.claude/tools/data/harness.json"
+    },
+    {
+      "path": "demo/workspaces/orders/.claude/tools/data/plugin-compose-prd-doc.json"
+    },
+    {
+      "path": "demo/workspaces/orders/.claude/tools/data/plugin-compose-design-handoff.json"
+    },
+    {
+      "path": "demo/workspaces/orders/.claude/tools/data/stage-graph.json"
+    },
+    {
+      "path": "demo/workspaces/insights/.claude/tools/data/harness.json"
+    },
+    {
+      "path": "demo/workspaces/insights/.claude/tools/data/plugin-compose-prd-doc.json"
+    },
+    {
+      "path": "demo/workspaces/insights/.claude/tools/data/stage-graph.json"
+    },
+    {
+      "path": "demo/workspaces/studio/.claude/tools/data/harness.json"
+    },
+    {
+      "path": "demo/workspaces/studio/.claude/tools/data/plugin-compose-prd-doc.json"
+    },
+    {
+      "path": "demo/workspaces/studio/.claude/tools/data/stage-graph.json"
+    },
+    {
+      "path": "demo/workspaces/studio/atlas-workspace.json"
+    },
+    {
+      "path": "demo/workspaces/studio/aidlc/spaces/default/intents/intents.json"
+    },
+    {
+      "path": "demo/workspaces/studio/aidlc/spaces/default/intents/261103-prd-pilot/aidlc-state.md"
+    },
+    {
+      "path": "demo/workspaces/studio/aidlc/spaces/default/intents/261103-prd-pilot/audit/d23773d160a6-9874d27ec642.md"
+    },
+    {
+      "path": "tests/u15-plugin-records/fixtures/mem-fs.ts"
+    },
+    {
+      "path": "tests/u15-plugin-records/fixtures/plugins.ts"
+    },
+    {
+      "path": "tests/u15-plugin-records/server/contracts.test.ts"
+    },
+    {
+      "path": "tests/u15-plugin-records/server/plugins.test.ts"
+    },
+    {
+      "path": "tests/u15-plugin-records/server/harness-plugins.test.ts"
+    },
+    {
+      "path": "tests/u15-plugin-records/server/register.test.ts"
+    },
+    {
+      "path": "tests/u15-plugin-records/server/snapshot.test.ts"
+    },
+    {
+      "path": "tests/u15-plugin-records/server/sources-route.test.ts"
+    },
+    {
+      "path": "tests/u15-plugin-records/server/demo-data.test.ts"
+    },
+    {
+      "path": "tests/u15-plugin-records/server/perf/plugin-read.perf.test.ts"
+    },
+    {
+      "path": "tests/u15-plugin-records/server/memory/plugin-memory.test.ts"
+    },
+    {
+      "path": "tests/u15-plugin-records/web/settings-kind.test.tsx"
+    },
+    {
+      "path": "tests/e2e/u15-plugin-records/settings.spec.ts"
+    },
+    {
+      "path": "tests/e2e/u1-walking-skeleton/skeleton.spec.ts"
+    },
+    {
+      "path": "tests/e2e/u12-dashboard-hero/dashboard-hero.spec.ts"
+    },
+    {
+      "path": "tests/e2e/u13-cost-report-charts/charts.spec.ts"
+    },
+    {
+      "path": "tests/e2e/u2-ingestion/ingestion.spec.ts"
+    },
+    {
+      "path": "tests/e2e/u3-hierarchy-people/hierarchy.spec.ts"
+    },
+    {
+      "path": "tests/e2e/u5-cost/cost.spec.ts"
+    },
+    {
+      "path": "tests/u1-walking-skeleton/server/demo-data.test.ts"
+    },
+    {
+      "path": "tests/u1-walking-skeleton/server/limit.test.ts"
+    },
+    {
+      "path": "tests/u1-walking-skeleton/server/main.test.ts"
+    },
+    {
+      "path": "tests/u1-walking-skeleton/server/org-directory.test.ts"
+    },
+    {
+      "path": "tests/u1-walking-skeleton/server/record-reader.test.ts"
+    },
+    {
+      "path": "tests/u1-walking-skeleton/server/remote.test.ts"
+    },
+    {
+      "path": "tests/u1-walking-skeleton/server/routes.test.ts"
+    },
+    {
+      "path": "tests/u10-visual-kit/server/vitest-config.test.ts"
+    },
+    {
+      "path": "tests/u2-ingestion/server/audit.test.ts"
+    },
+    {
+      "path": "tests/u2-ingestion/server/cursor.test.ts"
+    },
+    {
+      "path": "tests/u2-ingestion/server/demo-audit.test.ts"
+    },
+    {
+      "path": "tests/u2-ingestion/server/extras.test.ts"
+    },
+    {
+      "path": "tests/u2-ingestion/server/perf.test.ts"
+    },
+    {
+      "path": "tests/u3-hierarchy-people/server/build.test.ts"
+    },
+    {
+      "path": "tests/u3-hierarchy-people/server/demo-mapping.test.ts"
+    },
+    {
+      "path": "tests/u3-hierarchy-people/server/repos-json.test.ts"
+    },
+    {
+      "path": "tests/u3-hierarchy-people/server/routes-hierarchy.test.ts"
+    },
+    {
+      "path": "tests/u3-hierarchy-people/server/routes-people.test.ts"
+    },
+    {
+      "path": "tests/u4-decisions-time/server/record-reader-ext.test.ts"
+    },
+    {
+      "path": "tests/u6-governance/fixtures/governance-builder.ts"
+    },
+    {
+      "path": "tests/u6-governance/fixtures/workspaces.ts"
+    },
+    {
+      "path": "tests/u6-governance/server/routes.test.ts"
+    },
+    {
+      "path": "tests/u7-demo/server/scale.test.ts"
+    },
+    {
+      "path": "tests/u9-traceability/server/read-status.test.ts"
+    },
+    {
+      "path": "tests/e2e/u6-governance/governance.spec.ts"
+    },
+    {
+      "path": "tests/e2e/u9-traceability/trace.spec.ts"
+    }
+  ]
+}
