@@ -15,6 +15,11 @@ const src = (sourceId: string, location: string): SourceInput => ({
   location,
 });
 
+/** Git read operations that answer "not found" at once (no real file I/O). */
+const notFound = (): Promise<never> =>
+  Promise.reject(Object.assign(new Error('ENOENT (test)'), { code: 'ENOENT' }));
+const NO_GIT_OPS = { readFile: notFound, stat: notFound, lstat: notFound } as never;
+
 /** A SafeFs whose calls never settle until release() is called; counts every call. */
 function stalledFs() {
   const real = syncFs();
@@ -77,7 +82,13 @@ describe('per-source time limit (fake clock)', () => {
         src('demo:stalled', join(DEMO_ROOT, 'orders')),
         src('demo:insights', join(DEMO_ROOT, 'insights')),
       ],
-      { fsFor: (s) => (s.sourceId === 'demo:stalled' ? stalled.fs : syncFs()) },
+      {
+        fsFor: (s) => (s.sourceId === 'demo:stalled' ? stalled.fs : syncFs()),
+        // The Git history lookup would read this repository's real .git with real I/O, which a
+        // loaded CI runner may not finish before the fake clock reaches 10 s. A Git fs that finds
+        // nothing keeps the healthy source's read on microtasks only (no history is asserted).
+        gitFs: () => ({ ops: NO_GIT_OPS }),
+      },
     );
     await vi.advanceTimersByTimeAsync(10_000);
     const outcome = await promise;

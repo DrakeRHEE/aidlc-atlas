@@ -42,14 +42,21 @@ function Rows() {
 }
 
 describe('U14 shared minute tick (NFR1.53)', () => {
+  // The time is the median of five ticks after one warm-up tick (the project's measuring rule),
+  // so one slow tick on a loaded CI runner does not decide the result; the limit is unchanged.
   it('redraws 250 relative times after one tick within 50 ms', () => {
     const { rerenderAt } = renderInShell(<Rows />);
     expect(screen.getAllByTestId('rt')[0]!.firstChild?.textContent).toBe('2분 전');
-    const started = performance.now();
     act(() => rerenderAt(NOW + 60_000));
-    const ms = performance.now() - started;
     expect(screen.getAllByTestId('rt')[0]!.firstChild?.textContent).toBe('3분 전');
-    process.stdout.write(`U14 tick redraw of 250 times: ${ms.toFixed(1)} ms\n`);
+    const times: number[] = [];
+    for (let tick = 2; tick <= 6; tick += 1) {
+      const started = performance.now();
+      act(() => rerenderAt(NOW + tick * 60_000));
+      times.push(performance.now() - started);
+    }
+    const ms = [...times].sort((a, b) => a - b)[2]!;
+    process.stdout.write(`U14 tick redraw of 250 times (median of 5): ${ms.toFixed(1)} ms\n`);
     expect(ms).toBeLessThanOrEqual(50 * ALLOW);
   });
 
