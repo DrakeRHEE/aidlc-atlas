@@ -1,0 +1,30 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u18-metric-cards-dashboard",
+  "upstream_ids": [
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4",
+    "NFR5",
+    "NFR6",
+    "NFR7",
+    "NFR8",
+    "NFR9",
+    "NFR10",
+    "NFR11"
+  ],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.181, NFR1.182, NFR1.183, NFR1.184" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.181, NFR2.182" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.181" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.181" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.181" },
+    { "id": "NFR6", "status": "N/A", "target": "screen-only unit: no file reading or parsing added, broken-file robustness unchanged (server untouched); the screen-side translation (a failed slot card leaves the other cards and the heading count intact) is asserted in the NFR9.182 test list" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.181" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.181" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.181, NFR9.182, NFR9.183" },
+    { "id": "NFR10", "status": "OK", "target": "NFR10.181, NFR10.182" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.181, NFR11.182" }
+  ]
+}

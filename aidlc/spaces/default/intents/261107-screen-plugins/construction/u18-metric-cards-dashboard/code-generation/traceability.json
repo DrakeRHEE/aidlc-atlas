@@ -1,0 +1,212 @@
+{
+  "stage": "code-generation",
+  "unit": "u18-metric-cards-dashboard",
+  "upstream_ids": [
+    "AC2.1.1",
+    "AC2.1.2",
+    "AC2.2.1",
+    "AC2.2.2",
+    "AC2.2.3",
+    "AC2.3.1",
+    "AC2.3.2",
+    "AC3.1.1",
+    "AC3.1.2",
+    "AC3.1.3",
+    "NFR1.181",
+    "NFR1.182",
+    "NFR1.183",
+    "NFR1.184",
+    "NFR10.181",
+    "NFR2.181",
+    "NFR2.182",
+    "NFR4.181",
+    "NFR5.181",
+    "NFR11.181",
+    "NFR9.181",
+    "BR115.1",
+    "BR115.2",
+    "BR115.3",
+    "BR115.4",
+    "BR115.5",
+    "BR116.1",
+    "BR116.2",
+    "BR116.3",
+    "BR117.1",
+    "BR118.1",
+    "BR118.2",
+    "BR118.3",
+    "BR118.4"
+  ],
+  "coverage": [
+    {
+      "id": "AC2.1.1",
+      "status": "OK",
+      "target": "src/web/u3-hierarchy-people/Dashboard.tsx"
+    },
+    {
+      "id": "AC2.1.2",
+      "status": "OK",
+      "target": "tests/u18-metric-cards-dashboard/web/dashboard.test.tsx"
+    },
+    {
+      "id": "AC2.2.1",
+      "status": "OK",
+      "target": "src/web/u3-hierarchy-people/SummaryLine.tsx"
+    },
+    {
+      "id": "AC2.2.2",
+      "status": "OK",
+      "target": "tests/u12-dashboard-hero/web/dashboard-layout.test.tsx"
+    },
+    {
+      "id": "AC2.2.3",
+      "status": "OK",
+      "target": "tests/e2e/u18-metric-cards-dashboard/dashboard.spec.ts"
+    },
+    {
+      "id": "AC2.3.1",
+      "status": "OK",
+      "target": "src/web/u3-hierarchy-people/DetailedNumbers.tsx"
+    },
+    {
+      "id": "AC2.3.2",
+      "status": "OK",
+      "target": "tests/u18-metric-cards-dashboard/web/dashboard.test.tsx"
+    },
+    {
+      "id": "AC3.1.1",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/MetricCard.tsx"
+    },
+    {
+      "id": "AC3.1.2",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/visual-kit.css"
+    },
+    {
+      "id": "AC3.1.3",
+      "status": "OK",
+      "target": "tests/e2e/u18-metric-cards-dashboard/dashboard.spec.ts"
+    },
+    {
+      "id": "NFR1.181",
+      "status": "OK",
+      "target": "tests/u18-metric-cards-dashboard/web/dashboard.test.tsx"
+    },
+    {
+      "id": "NFR1.182",
+      "status": "OK",
+      "target": "src/web/u3-hierarchy-people/DetailedNumbers.tsx"
+    },
+    {
+      "id": "NFR1.183",
+      "status": "OK",
+      "target": "tests/u18-metric-cards-dashboard/server/static-check.test.ts"
+    },
+    {
+      "id": "NFR1.184",
+      "status": "OK",
+      "target": "tests/e2e/u18-metric-cards-dashboard/dashboard.spec.ts"
+    },
+    {
+      "id": "NFR10.181",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261107-screen-plugins/construction/u18-metric-cards-dashboard/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR2.181",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261107-screen-plugins/construction/u18-metric-cards-dashboard/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR2.182",
+      "status": "OK",
+      "target": "tests/u18-metric-cards-dashboard/web/metric-card.test.tsx"
+    },
+    {
+      "id": "NFR4.181",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261107-screen-plugins/construction/u18-metric-cards-dashboard/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR5.181",
+      "status": "OK",
+      "target": "tests/u18-metric-cards-dashboard/web/dashboard.test.tsx"
+    },
+    {
+      "id": "NFR11.181",
+      "status": "OK",
+      "target": "tests/u18-metric-cards-dashboard/web/metric-card.test.tsx"
+    },
+    {
+      "id": "NFR9.181",
+      "status": "OK",
+      "target": "tests/u18-metric-cards-dashboard/server/lint-rule.test.ts"
+    },
+    {
+      "id": "BR115.1",
+      "status": "OK",
+      "target": "src/web/u3-hierarchy-people/Dashboard.tsx"
+    },
+    {
+      "id": "BR115.2",
+      "status": "OK",
+      "target": "src/web/u3-hierarchy-people/Dashboard.tsx"
+    },
+    {
+      "id": "BR115.3",
+      "status": "OK",
+      "target": "tests/e2e/u18-metric-cards-dashboard/dashboard.spec.ts"
+    },
+    {
+      "id": "BR115.4",
+      "status": "OK",
+      "target": "src/web/u7-demo/scenes.ts"
+    },
+    {
+      "id": "BR115.5",
+      "status": "OK",
+      "target": "tests/e2e/u18-metric-cards-dashboard/dashboard.spec.ts"
+    },
+    {
+      "id": "BR116.1",
+      "status": "OK",
+      "target": "src/web/u3-hierarchy-people/DetailedNumbers.tsx"
+    },
+    {
+      "id": "BR116.2",
+      "status": "OK",
+      "target": "tests/u18-metric-cards-dashboard/web/dashboard.test.tsx"
+    },
+    {
+      "id": "BR116.3",
+      "status": "OK",
+      "target": "src/web/u3-hierarchy-people/DetailedNumbers.tsx"
+    },
+    {
+      "id": "BR117.1",
+      "status": "OK",
+      "target": "src/web/u3-hierarchy-people/SummaryLine.tsx"
+    },
+    {
+      "id": "BR118.1",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/MetricCard.tsx"
+    },
+    {
+      "id": "BR118.2",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/HeroMetricCard.tsx"
+    },
+    {
+      "id": "BR118.3",
+      "status": "OK",
+      "target": "tests/u18-metric-cards-dashboard/web/card-replacements.test.tsx"
+    },
+    {
+      "id": "BR118.4",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261107-screen-plugins/construction/u18-metric-cards-dashboard/code-generation/code-summary.md"
+    }
+  ]
+}

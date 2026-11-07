@@ -1,0 +1,47 @@
+{
+  "stage": "nfr-design",
+  "unit": "u18-metric-cards-dashboard",
+  "upstream_ids": [
+    "NFR1.181",
+    "NFR1.182",
+    "NFR1.183",
+    "NFR1.184",
+    "NFR10.181",
+    "NFR2.181",
+    "NFR2.182",
+    "NFR4.181",
+    "NFR5.181",
+    "NFR11.181",
+    "NFR9.181",
+    "NFR10.182",
+    "NFR11.182",
+    "NFR9.182",
+    "NFR9.183",
+    "NFR3.181",
+    "NFR8.181",
+    "NFR7.181"
+  ],
+  "coverage": [
+    { "id": "NFR1.181", "status": "OK", "target": "performance-design.md section 3 (no added fetch, readiness signal move with unchanged limit and CI factor)" },
+    { "id": "NFR1.182", "status": "OK", "target": "performance-design.md section 3 (expand is a React state toggle, content pre-rendered from the fetched response)" },
+    { "id": "NFR1.183", "status": "OK", "target": "performance-design.md section 1 (container-query-only sizing, no measuring hook; dual verification: static source check + jsdom spy)" },
+    { "id": "NFR1.184", "status": "OK", "target": "performance-design.md sections 1-2 (wrapper container, 220px/170px provisional thresholds with the 13-char/20px validation rule, addStyleTag three-step e2e)" },
+    { "id": "NFR10.181", "status": "OK", "target": "performance-design.md section 4 (net-zero aim, check:bundle measurement, delta recorded in code-summary)" },
+    { "id": "NFR2.181", "status": "OK", "target": "security-design.md section 1 (no src/server in git diff --name-only, CSS in visual-kit.css only, no style injection)" },
+    { "id": "NFR2.182", "status": "OK", "target": "security-design.md section 2 (React text children, react/no-danger)" },
+    { "id": "NFR4.181", "status": "OK", "target": "security-design.md section 6 (no new sample values, repository-check tests unchanged)" },
+    { "id": "NFR5.181", "status": "OK", "target": "security-design.md section 3 (controlled ExpandableSection with local useState, scoped storage/cookie/URL assertions)" },
+    { "id": "NFR11.181", "status": "OK", "target": "security-design.md section 5 (VisualKit boundary, HeroMetricCard composes MetricCard, structural assertion)" },
+    { "id": "NFR9.181", "status": "OK", "target": "security-design.md section 4 (no-restricted-syntax selectors in the existing src/web block, visual exemption, ESLint-API self-test)" },
+    { "id": "NFR10.182", "status": "OK", "target": "performance-design.md section 1 (wrapper container type, min-inline-size guard, 28px graceful degradation)" },
+    { "id": "NFR11.182", "status": "OK", "target": "logical-components.md component map (file placement: visual kit, SummaryLine.tsx, DetailedNumbers.tsx, four replacement files)" },
+    { "id": "NFR9.182", "status": "OK", "target": "logical-components.md test layout section (web and e2e test folders, assertions list incl. slot-failure isolation)" },
+    { "id": "NFR9.183", "status": "OK", "target": "logical-components.md test layout section (PATH_TARGETS + MetricCard.tsx owned by u18, 24 to 25)" },
+    { "id": "NFR3.181", "status": "OK", "target": "logical-components.md test layout (axe light/dark x collapsed/expanded, existing axe tests on other screens) and performance-design.md section 2 (height and overflow assertions)" },
+    { "id": "NFR8.181", "status": "OK", "target": "logical-components.md shared resources (u3.dashboard.summary.* and u3.dashboard.detailed.* keys, ko and en)" },
+    { "id": "NFR7.181", "status": "OK", "target": "logical-components.md shared resources (test-migration blast radius, per-file assertion counts recorded in code-summary)" }
+  ],
+  "notes": [
+    "NFR6 is N/A at nfr-requirements (screen-only unit); its screen-side translation (a failed slot card leaves the other cards and the heading count intact) is designed in logical-components.md (DetailedNumbers row) and asserted via NFR9.182's test list."
+  ]
+}

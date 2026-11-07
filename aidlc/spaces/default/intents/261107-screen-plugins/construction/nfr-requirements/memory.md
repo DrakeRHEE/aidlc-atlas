@@ -3,12 +3,17 @@
 
 ## Interpretations
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
+- 2026-11-07 — [u18] 화면 전용 단위라 요청자 질문 0건으로 진행: 모든 수치가 team.md·인셉션 NFR·지난 인텐트 값으로 이미 정해져 있고, 인셉션이 이 단계로 넘긴 진입 묶음 한도 조정은 "올리지 않음"으로 결정(ExpandableSection이 이미 묶음에 있어 영향이 작음을 실측으로 확인).
+- 2026-11-07 — [u18] produces_kinds에 따라 ui 단위는 performance·security·tech-stack 세 문서만 만든다(scalability·reliability·observability는 service 전용 — 엔진 directive의 produces 목록이 이미 걸러 줌).
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
+- 2026-11-07 — [u18] 검토(NOT-READY, Major 3·Minor 8) 반영: AC3.1.3 측정 정의(NFR1.184 — 라벨·보조 동일, 값 {28,24,20}, 잘림 없음, 스타일 주입으로 세 단계 실행), "공용 카드 하나만" 범위를 value-large 재발 방지로 좁히고 린트 자체 시험 추가(NFR9.181), 저장 없음 확인을 동작 구간 spy로 교정(NFR5.181 — onboarding.ts의 정당한 localStorage 사용 때문에 전면 금지 불가), NFR7 전용 행 신설. 리뷰 파일 판정 줄 형식(`**Verdict:** NOT-READY` 한 줄)을 리뷰어가 두 차례 고쳐 기록함.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
+- 2026-11-07 — [u18] 펼침 동작에 시간 목표를 두지 않음: 받아 둔 값의 클라이언트 렌더뿐이라 측정 시험은 CI에서 흔들릴 위험만 더한다(team.md 시간 제한 시험 규칙). 대신 "펼침 시 네트워크 요청 0건"을 확인 가능한 요구로 적음(NFR1.182).
+- 2026-11-07 — [u18] PATH_TARGETS에 MetricCard.tsx만 더하고 HeroMetricCard는 제외: 일곱 상태 시험을 U8·U12가 나눠 가져 소유 단위 조건(자기 시험만으로 경로 전체)을 못 채운다(team.md 소유 단위 규칙).
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

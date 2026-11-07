@@ -1,0 +1,36 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u18-metric-cards-dashboard",
+  "upstream_ids": [
+    "NFR1.181",
+    "NFR1.184",
+    "NFR10.181",
+    "NFR1.183",
+    "NFR10.182",
+    "NFR1.182",
+    "NFR2.181",
+    "NFR11.181",
+    "NFR2.182",
+    "NFR5.181",
+    "NFR9.181",
+    "NFR4.181",
+    "NFR9.182",
+    "NFR7.181"
+  ],
+  "coverage": [
+    { "id": "NFR1.181", "status": "N/A", "target": "no infrastructure: screen-only change in the existing web bundle (see nfr-design)" },
+    { "id": "NFR1.184", "status": "N/A", "target": "no infrastructure: CSS and e2e measurement design live in nfr-design" },
+    { "id": "NFR10.181", "status": "OK", "target": "infrastructure-specification web-bundle row and cicd-pipeline step 1 (check:bundle enforces the absolute limit inside npm run verify; the net delta is measured before/after and recorded in the code summary by hand)" },
+    { "id": "NFR1.183", "status": "N/A", "target": "no infrastructure: in-bundle CSS, no build-tool change (infrastructure-specification assumption: Vite passes container queries through)" },
+    { "id": "NFR10.182", "status": "OK", "target": "infrastructure-specification: no new runtime dependency, so npm audit in GitHub Actions is unchanged" },
+    { "id": "NFR1.182", "status": "N/A", "target": "no infrastructure: client-side state toggle only" },
+    { "id": "NFR2.181", "status": "OK", "target": "infrastructure-specification: server paths, read/write places, CSP and binding unchanged; the git diff --name-only check is a manual pre-commit step (cicd-pipeline step 2) recorded in the code summary" },
+    { "id": "NFR11.181", "status": "N/A", "target": "no infrastructure: module boundary enforced by ESLint (see nfr-design)" },
+    { "id": "NFR2.182", "status": "N/A", "target": "no infrastructure: React rendering rule (see nfr-design)" },
+    { "id": "NFR5.181", "status": "OK", "target": "infrastructure-specification: no browser storage, no new write place; rollback is a plain checkout (no data migration)" },
+    { "id": "NFR9.181", "status": "OK", "target": "cicd-pipeline step 1: the lint rule runs inside npm run verify locally and in GitHub Actions" },
+    { "id": "NFR4.181", "status": "OK", "target": "infrastructure-specification: no sample-data files added; demo:audit regeneration not needed" },
+    { "id": "NFR9.182", "status": "OK", "target": "cicd-pipeline step 1: new test folders and PATH_TARGETS 24 to 25 run inside npm run verify and GitHub Actions Node 22/24" },
+    { "id": "NFR7.181", "status": "OK", "target": "cicd-pipeline: single unit commit then push; CI failures fixed forward with separately named commits (team.md)" }
+  ]
+}

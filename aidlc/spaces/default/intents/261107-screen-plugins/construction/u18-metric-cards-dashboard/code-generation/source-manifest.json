@@ -1,0 +1,109 @@
+{
+  "stage": "code-generation",
+  "unit": "u18-metric-cards-dashboard",
+  "version": 1,
+  "writes": [
+    {
+      "path": "vitest.config.ts"
+    },
+    {
+      "path": "eslint.config.js"
+    },
+    {
+      "path": "src/web/app-shell/visual/MetricCard.tsx"
+    },
+    {
+      "path": "src/web/app-shell/visual/HeroMetricCard.tsx"
+    },
+    {
+      "path": "src/web/app-shell/visual/visual-kit.css"
+    },
+    {
+      "path": "src/web/u3-hierarchy-people/Dashboard.tsx"
+    },
+    {
+      "path": "src/web/u3-hierarchy-people/SummaryLine.tsx"
+    },
+    {
+      "path": "src/web/u3-hierarchy-people/DetailedNumbers.tsx"
+    },
+    {
+      "path": "src/web/u3-hierarchy-people/messages.ts"
+    },
+    {
+      "path": "src/web/u3-hierarchy-people/u3.css"
+    },
+    {
+      "path": "src/web/u5-cost/IntentCostSlot.tsx"
+    },
+    {
+      "path": "src/web/u6-governance/slots/GovernanceSlots.tsx"
+    },
+    {
+      "path": "src/web/u9-traceability/TraceSummaryLine.tsx"
+    },
+    {
+      "path": "src/web/u8-reports-analytics/TrendLine.tsx"
+    },
+    {
+      "path": "src/web/u7-demo/scenes.ts"
+    },
+    {
+      "path": "tests/u18-metric-cards-dashboard/web/metric-card.test.tsx"
+    },
+    {
+      "path": "tests/u18-metric-cards-dashboard/web/dashboard.test.tsx"
+    },
+    {
+      "path": "tests/u18-metric-cards-dashboard/web/card-replacements.test.tsx"
+    },
+    {
+      "path": "tests/u18-metric-cards-dashboard/server/static-check.test.ts"
+    },
+    {
+      "path": "tests/u18-metric-cards-dashboard/server/lint-rule.test.ts"
+    },
+    {
+      "path": "tests/e2e/u18-metric-cards-dashboard/dashboard.spec.ts"
+    },
+    {
+      "path": "tests/u10-visual-kit/server/vitest-config.test.ts"
+    },
+    {
+      "path": "tests/e2e/u14-polish-fixes/polish.spec.ts"
+    },
+    {
+      "path": "tests/e2e/u13-cost-report-charts/charts.spec.ts"
+    },
+    {
+      "path": "tests/e2e/u5-cost/cost.spec.ts"
+    },
+    {
+      "path": "tests/e2e/u8-reports-analytics/reports.spec.ts"
+    },
+    {
+      "path": "tests/e2e/u6-governance/governance.spec.ts"
+    },
+    {
+      "path": "tests/e2e/u7-demo/demo.spec.ts"
+    },
+    {
+      "path": "tests/u7-demo/web/highlight.test.tsx"
+    },
+    {
+      "path": "tests/e2e/u12-dashboard-hero/dashboard-hero.spec.ts"
+    },
+    {
+      "path": "tests/e2e/u3-hierarchy-people/hierarchy.spec.ts"
+    },
+    {
+      "path": "tests/u12-dashboard-hero/web/dashboard-layout.test.tsx"
+    },
+    {
+      "path": "tests/u5-cost/web/slots.test.tsx"
+    },
+    {
+      "path": "tests/u3-hierarchy-people/web/dashboard.test.tsx"
+    }
+  ]
+}
