@@ -59,13 +59,15 @@ describe('demo mapping table', () => {
 
   it('links only clone ids that are demo audit file names', () => {
     const known = new Set(demoCloneIds());
-    expect(known.size).toBe(11);
+    expect(known.size).toBe(12); // U15: + the studio clone
     const linked = mapping().cloneLinks.map((l) => l.cloneId);
     expect(linked.filter((id) => !known.has(id))).toEqual([]);
     expect(new Set(linked).size).toBe(linked.length);
   });
 
-  it('leaves three demo clones unlinked: one of refund-automation, one of billing (U7) and the sandbox one', () => {
+  // U15 (BR114.1): the studio clone is not in the sample mapping table either (the table is
+  // not one of the U15 sample files), so it is the fourth unlinked clone.
+  it('leaves four demo clones unlinked: one of refund-automation, one of billing (U7), the sandbox one and the studio one (U15)', () => {
     const linked = new Set(mapping().cloneLinks.map((l) => l.cloneId));
     const unlinked = listFiles(DEMO_ROOT)
       .filter((f) => /\/audit\/[^/]+\.md$/.test(f) && !linked.has(basename(f, '.md')))
@@ -74,6 +76,7 @@ describe('demo mapping table', () => {
       'billing:261021-tax-rule-update',
       'orders:261020-refund-automation',
       'sandbox:261028-prompt-playground',
+      'studio:261103-prd-pilot',
     ]);
   });
 

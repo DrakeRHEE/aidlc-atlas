@@ -1,0 +1,8 @@
+{
+  "name": "prd-doc",
+  "version": "0.2.0",
+  "description": "(데모) 운영 단계에 PRD 문서를 만들고 검토하는 단계 둘을 더합니다.",
+  "author": { "name": "Demo Plugin Team" },
+  "dependencies": ["core"],
+  "aidlc": { "contributes": { "stages": "stages/" } }
+}

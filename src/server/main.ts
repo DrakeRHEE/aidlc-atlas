@@ -64,8 +64,13 @@ export type StartResult =
   | { readonly ok: true; readonly server: RunningServer }
   | { readonly ok: false; readonly exitCode: 1 };
 
-/** NFR6.3: one line per source, a totals line, then the address. */
-function logReadSummary(logger: Logger, snapshot: Snapshot, totalMs: number): void {
+/**
+ * NFR6.3: one line per source, a totals line, then the address. U15 (NFR6.155, NFR2.157): the
+ * totals line also counts plugin folders and their plugins; no names, paths or messages.
+ */
+export function logReadSummary(logger: Logger, snapshot: Snapshot, totalMs: number): void {
+  const pluginFolders = snapshot.pluginFolders ?? [];
+  const plugins = pluginFolders.reduce((n, f) => n + f.plugins.length, 0);
   for (const s of snapshot.sources) {
     const tail =
       s.status === 'ok'
@@ -83,9 +88,12 @@ function logReadSummary(logger: Logger, snapshot: Snapshot, totalMs: number): vo
       intents: snapshot.intents.length,
       issues: snapshot.issues.length,
       ms: totalMs,
+      pluginFolders: pluginFolders.length,
+      plugins,
     },
     `workspaces=${snapshot.workspaceCount} spaces=${snapshot.spaces.length} ` +
-      `intents=${snapshot.intents.length} issues=${snapshot.issues.length} ms=${totalMs}`,
+      `intents=${snapshot.intents.length} issues=${snapshot.issues.length} ms=${totalMs} ` +
+      `pluginFolders=${pluginFolders.length} plugins=${plugins}`,
   );
 }
 

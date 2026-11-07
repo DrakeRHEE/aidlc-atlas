@@ -22,7 +22,8 @@ afterEach(() => {
 async function readWorkspace(root: string) {
   const outcome = await readSources([{ sourceId: 'demo:t', kind: 'demo-fixture', location: root }]);
   const result = outcome.results[0];
-  if (result?.status !== 'ok') throw new Error(`expected ok: ${JSON.stringify(result)}`);
+  if (result?.status !== 'ok' || result.resultKind === 'plugin-folder')
+    throw new Error(`expected ok: ${JSON.stringify(result)}`);
   return { workspace: result.workspace as WorkspaceRecord, issues: result.issues };
 }
 

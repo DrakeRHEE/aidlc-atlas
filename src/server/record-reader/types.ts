@@ -7,6 +7,7 @@ import type {
   CatalogDocument,
   CodeChangeCount,
   HarnessRecord,
+  PluginFolderRecord,
   ReviewCopy,
   RuleLine,
   StageChecklistItem,
@@ -19,14 +20,24 @@ export type {
   CatalogDocument,
   CodeChangeCount,
   HarnessRecord,
+  PluginFolderRecord,
   ReviewCopy,
   RuleLine,
   StageChecklistItem,
   StageOutputFile,
 };
 
-/** demo-* sources are the fixed demo data (U1); local and git-hosting are registered (U2). */
-export type SourceKind = 'demo-fixture' | 'demo-self' | 'local' | 'git-hosting';
+/**
+ * demo-* sources are the fixed demo data (U1); local and git-hosting are registered (U2).
+ * U15 (BR107, BR113.1): plugin-folder is a registered plugin folder, demo-plugin-folder the
+ * sample one (demo:plugins). Neither is a workspace.
+ */
+export type SourceKind =
+  'demo-fixture' | 'demo-self' | 'local' | 'git-hosting' | 'plugin-folder' | 'demo-plugin-folder';
+
+/** U15 (BR107.5): true for the two plugin folder kinds, which are never read as workspaces. */
+export const isPluginFolderKind = (kind: SourceKind): boolean =>
+  kind === 'plugin-folder' || kind === 'demo-plugin-folder';
 
 /** One place to read AI-DLC records from (DataSource without the derived fields). */
 export interface SourceInput {
@@ -138,11 +149,26 @@ export interface WorkspaceRecord {
   readonly repositories?: readonly string[];
 }
 
+/**
+ * U15 (reliability-design.md section 2): a plugin folder source has its own success branch
+ * with `resultKind: 'plugin-folder'` and no workspace. The workspace branch may carry
+ * `resultKind: 'workspace'`; without it a result is a workspace (earlier fixtures stay valid).
+ * Failures keep the one failed branch.
+ */
 export type SourceReadResult =
   | {
       readonly source: SourceInput;
       readonly status: 'ok';
+      readonly resultKind?: 'workspace';
       readonly workspace: WorkspaceRecord;
+      readonly issues: readonly ReadIssue[];
+      readonly durationMs: number;
+    }
+  | {
+      readonly source: SourceInput;
+      readonly status: 'ok';
+      readonly resultKind: 'plugin-folder';
+      readonly folder: PluginFolderRecord;
       readonly issues: readonly ReadIssue[];
       readonly durationMs: number;
     }
@@ -153,6 +179,15 @@ export type SourceReadResult =
       readonly issues: readonly ReadIssue[];
       readonly durationMs: number;
     };
+
+/** A successful workspace read (the earlier `status: 'ok'` shape). */
+export type WorkspaceReadResult = Extract<SourceReadResult, { workspace: WorkspaceRecord }>;
+/** U15: a successful plugin folder read. */
+export type PluginFolderReadResult = Extract<SourceReadResult, { resultKind: 'plugin-folder' }>;
+
+/** U15: narrows to a successful workspace read (status ok and not a plugin folder). */
+export const isWorkspaceResult = (r: SourceReadResult): r is WorkspaceReadResult =>
+  r.status === 'ok' && r.resultKind !== 'plugin-folder';
 
 export interface ReadOutcome {
   /** UTC ISO 8601. */

@@ -31,7 +31,8 @@ async function readOk(
   const source: SourceInput = { sourceId: 'local-0000000000e1', kind, location: root };
   const outcome = await readSources([source], { claudeHome });
   const result = outcome.results[0];
-  if (result?.status !== 'ok') throw new Error(`expected ok: ${JSON.stringify(result)}`);
+  if (result?.status !== 'ok' || result.resultKind === 'plugin-folder')
+    throw new Error(`expected ok: ${JSON.stringify(result)}`);
   return result;
 }
 

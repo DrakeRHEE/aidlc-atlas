@@ -122,7 +122,7 @@ export async function commitStampHistory(
 export async function readWorkspace(
   root: string,
   options: { sourceId?: string; kind?: SourceKind; claudeHome: string },
-): Promise<Extract<SourceReadResult, { status: 'ok' }>> {
+): Promise<Extract<SourceReadResult, { workspace: unknown }>> {
   const source: SourceInput = {
     sourceId: options.sourceId ?? 'local-00000000u6aa',
     kind: options.kind ?? 'local',
@@ -130,7 +130,8 @@ export async function readWorkspace(
   };
   const outcome = await readSources([source], { claudeHome: options.claudeHome });
   const result = outcome.results[0];
-  if (result?.status !== 'ok') throw new Error('expected an ok read');
+  if (result?.status !== 'ok' || result.resultKind === 'plugin-folder')
+    throw new Error('expected an ok read');
   return result;
 }
 

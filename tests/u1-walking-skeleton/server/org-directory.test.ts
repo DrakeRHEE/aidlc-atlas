@@ -19,11 +19,12 @@ async function demoSnapshot() {
 }
 
 describe('org directory', () => {
-  it('maps the demo data to 2 organizations plus unassigned, 4 projects and 6 teams', async () => {
+  // U15 (BR114.1): the studio workspace (demo-platform) adds 1 project, 1 team and 1 intent.
+  it('maps the demo data to 2 organizations plus unassigned, 5 projects and 7 teams', async () => {
     const snapshot = await demoSnapshot();
     expect(snapshot.orgs.map((o) => [o.orgKey, o.name, o.projectCount, o.intentCount])).toEqual([
       ['github.com/demo-data', 'demo-data', 1, 3],
-      ['github.com/demo-platform', 'demo-platform', 2, 5],
+      ['github.com/demo-platform', 'demo-platform', 3, 6],
       ['unassigned', 'unassigned', 1, 1],
     ]);
     expect(snapshot.projects.map((p) => p.projectKey)).toEqual([
@@ -31,8 +32,9 @@ describe('org directory', () => {
       'github.com/demo-data/insights',
       'github.com/demo-platform/orders',
       `path:${realpathSync(join(DEMO_ROOT, 'sandbox'))}`,
+      'github.com/demo-platform/studio',
     ]);
-    expect(snapshot.spaces).toHaveLength(6);
+    expect(snapshot.spaces).toHaveLength(7);
   });
 
   it('makes the per-organization sums, unassigned included, equal the totals', async () => {
@@ -40,7 +42,7 @@ describe('org directory', () => {
     const sum = (key: 'projectCount' | 'intentCount') =>
       snapshot.orgs.reduce((n, o) => n + o[key], 0);
     expect(sum('intentCount')).toBe(snapshot.intents.length);
-    expect(sum('intentCount')).toBe(9);
+    expect(sum('intentCount')).toBe(10); // U15: + the studio intent
     expect(sum('projectCount')).toBe(snapshot.projects.length);
   });
 

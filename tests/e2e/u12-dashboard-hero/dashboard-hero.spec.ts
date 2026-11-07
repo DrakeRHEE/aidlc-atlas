@@ -147,9 +147,10 @@ test('shows the four hero cards with eight weekly values and their meaning on th
     expect(label.split(': ')[1]!.split(', ')).toHaveLength(8);
     expect(label).toMatch(/(이번 주 진행 중|마지막 주) /);
   }
-  // Nine sample intents: no onboarding card (AC2.2.3); the earlier cards stay below (AC2.3.1).
+  // Ten sample intents (U15 studio added one): no onboarding card (AC2.2.3); the earlier cards
+  // stay below (AC2.3.1).
   await expect(page.getByTestId('onboarding-card')).toHaveCount(0);
-  await expect(page.getByTestId('dashboard-card-intents-value')).toHaveText('9');
+  await expect(page.getByTestId('dashboard-card-intents-value')).toHaveText('10');
 });
 
 test('opens [표로 보기] with the keyboard and moves the focus to the table title', async ({
@@ -198,7 +199,7 @@ test('shows the hero error with [다시 시도] and leaves the rest of the dashb
   await page.goto('/');
   await expect(hero(page)).toHaveAttribute('data-phase', 'error', { timeout: 15_000 });
   await expect(page.getByTestId('hero-retry')).toBeVisible();
-  await expect(page.getByTestId('dashboard-card-intents-value')).toHaveText('9');
+  await expect(page.getByTestId('dashboard-card-intents-value')).toHaveText('10'); // U15: + studio
   await expect(page.getByTestId('dashboard-org-table')).toBeVisible();
   await page.unroute('**/api/v1/metrics/hero');
   await page.getByTestId('hero-retry').click();

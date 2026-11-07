@@ -94,7 +94,11 @@ describe('per-source time limit (fake clock)', () => {
     const outcome = await promise;
     expect(outcome.results.map((r) => r.status)).toEqual(['failed', 'ok']);
     const insights = outcome.results[1];
-    expect(insights?.status === 'ok' && insights.workspace.spaces[0]?.intents.length).toBe(3);
+    expect(
+      insights?.status === 'ok' &&
+        insights.resultKind !== 'plugin-folder' &&
+        insights.workspace.spaces[0]?.intents.length,
+    ).toBe(3);
   });
 
   it('discards a late result and starts no new reads after the limit', async () => {
@@ -177,7 +181,9 @@ describe('read concurrency and scale (real clock)', () => {
     const outcome = await readSources(sources);
     const elapsed = performance.now() - started;
     const intents = outcome.results.flatMap((r) =>
-      r.status === 'ok' ? r.workspace.spaces.flatMap((s) => s.intents) : [],
+      r.status === 'ok' && r.resultKind !== 'plugin-folder'
+        ? r.workspace.spaces.flatMap((s) => s.intents)
+        : [],
     );
     expect(intents).toHaveLength(100);
     expect(elapsed).toBeLessThan(2_000);

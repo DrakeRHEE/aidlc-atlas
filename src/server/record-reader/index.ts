@@ -33,12 +33,15 @@ import {
   SourceStoppedError,
   withTimeout,
 } from './limit.ts';
+import { readPluginSource } from './plugins.ts';
 import { readRemote } from './remote.ts';
 import { readRepoBundle } from './repos-json.ts';
 import { nodeSafeFs, rootedFs, type SafeFs } from './safe-fs.ts';
+import { isPluginFolderKind } from './types.ts';
 import type {
   FileStats,
   IntentRecord,
+  PluginFolderReadResult,
   ReaderLogger,
   ReaderState,
   ReadIssue,
@@ -46,11 +49,14 @@ import type {
   SourceInput,
   SourceReadResult,
   SpaceRecord,
+  WorkspaceReadResult,
   WorkspaceRecord,
 } from './types.ts';
 import { listHarnessDirs, listSpaceNames, probeWorkspace } from './workspace.ts';
 
 export type * from './types.ts';
+// U15: runtime helpers of the plugin folder result branch (types.ts is otherwise type-only).
+export { isPluginFolderKind, isWorkspaceResult } from './types.ts';
 export type { SafeFs, DirEntry, FileInfo, ReadHandle } from './safe-fs.ts';
 export { SOURCE_TIMEOUT_MS, MAX_READS_PER_SOURCE } from './limit.ts';
 export {
@@ -70,6 +76,26 @@ export {
   MAX_REPOS_FILE_BYTES,
   MAX_REPOS_ENTRIES,
 } from './repos-json.ts';
+// U15 (C30): plugin folder and harness plugin file reading, limits and the issue rule.
+export {
+  readPluginSource,
+  MAX_PLUGIN_MANIFEST_BYTES,
+  FRONTMATTER_HEAD_BYTES,
+  MAX_COMPOSE_STAMP_BYTES,
+  MAX_STAGE_GRAPH_BYTES,
+  MAX_PLUGINS_PER_FOLDER,
+  MAX_FILES_PER_PLUGIN_KIND,
+  MAX_COMPOSE_STAMPS,
+  MAX_PLUGIN_CANDIDATES,
+  type PluginSourceRead,
+} from './plugins.ts';
+export {
+  isHarnessPluginFile,
+  readHarnessPlugins,
+  CLAUDE_HARNESS_DIR,
+  type HarnessPluginFields,
+} from './harness-plugins.ts';
+export { newCursorBook, type CursorBook } from './cursor.ts';
 // U9 (C18): one intent's trace records, read on first need (ADR-004), with their own limiter.
 export type { RootedFs } from './safe-fs.ts';
 export {
@@ -118,7 +144,8 @@ export interface ReadOptions {
   readonly gitFs?: (source: SourceInput) => GitFsOptions | undefined;
 }
 
-type OkWithoutTime = Omit<Extract<SourceReadResult, { status: 'ok' }>, 'durationMs'>;
+// U15 (reliability-design.md section 2): the workspace success branch only.
+type OkWithoutTime = Omit<WorkspaceReadResult, 'durationMs'>;
 
 interface SourceRun {
   readonly source: SourceInput;
@@ -229,13 +256,33 @@ async function readWorkspace(
   return { source, status: 'ok', issues, workspace };
 }
 
+/**
+ * U15 (BR107.5, security-design.md section 1): a plugin folder source branches off before any
+ * workspace probe; it is read through the source's own limited fs and cursor book.
+ */
+async function readPluginFolderSource(
+  run: SourceRun,
+): Promise<Omit<PluginFolderReadResult, 'durationMs'> | 'folder-missing' | 'read-error'> {
+  const read = await readPluginSource(run.source, run.fs, run.ctxCursors);
+  if (typeof read === 'string') return read;
+  return {
+    source: run.source,
+    status: 'ok',
+    resultKind: 'plugin-folder',
+    folder: read.folder,
+    issues: read.issues,
+  };
+}
+
 /** Reads one source; converts every failure into a result value. */
 async function readOneSource(run: SourceRun, options: ReadOptions): Promise<SourceReadResult> {
   const { source } = run;
   const started = performance.now();
   const elapsed = (): number => Math.round(performance.now() - started);
   try {
-    const result = await readWorkspace(run, options);
+    const result = isPluginFolderKind(source.kind)
+      ? await readPluginFolderSource(run)
+      : await readWorkspace(run, options);
     if (typeof result === 'string') {
       return { source, status: 'failed', failureReason: result, issues: [], durationMs: elapsed() };
     }

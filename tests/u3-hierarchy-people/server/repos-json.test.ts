@@ -37,7 +37,8 @@ async function readBundle(
   writeFiles(root, files);
   const outcome = await readSources([{ sourceId: 'local-bundle', kind: 'local', location: root }]);
   const result = outcome.results[0];
-  if (result?.status !== 'ok') throw new Error('the bundle workspace was not read');
+  if (result?.status !== 'ok' || result.resultKind === 'plugin-folder')
+    throw new Error('the bundle workspace was not read');
   return { workspace: result.workspace, issues: result.issues, root };
 }
 
@@ -153,7 +154,7 @@ describe('repos.json bundles', () => {
     const outcome = await readSources([{ sourceId: 'local-b', kind: 'local', location: root }]);
     const result = outcome.results[0];
     expect(result?.status).toBe('ok');
-    if (result?.status === 'ok') {
+    if (result?.status === 'ok' && result.resultKind !== 'plugin-folder') {
       expect(result.workspace.repositories).toEqual(['https://github.com/demo-team/svc']);
     }
     expect(existsSync(marker)).toBe(false);

@@ -114,4 +114,145 @@ export interface HarnessRecord {
   readonly selectedPlugins: readonly string[];
   /** Plugins installed on this computer; only for local sources (BR15.5). */
   readonly installedHere: readonly string[] | null;
+  // U15 additions (C30, BR110). Optional so records built by earlier code and tests stay
+  // valid; the reader always fills them (empty lists and absent-file outside .claude).
+  /** tools/data/plugin-compose-*.json of this harness, by name. */
+  readonly composeStamps?: readonly PluginComposeStamp[];
+  /** tools/data/harness.json `plugins` selection. */
+  readonly pluginSelection?: HarnessPluginSelection;
+  /** tools/data/stage-graph.json nodes that carry a `plugin` field. */
+  readonly pluginStageNodes?: readonly PluginStageNode[];
+  /** Files of this harness that could not be read (also in the snapshot issue list). */
+  readonly pluginRecordIssues?: readonly PluginReadIssue[];
 }
+
+/**
+ * U15 (C30): reason codes of plugin read issues (BR111.2). records-disagree is set by U16 when
+ * it compares harness.json with the graph; the reader never gives it.
+ */
+export type PluginReadIssueReason =
+  | 'manifest-invalid-json'
+  | 'manifest-missing-field'
+  | 'manifest-too-large'
+  | 'contribution-invalid'
+  | 'symlink-outside-root'
+  | 'folder-unreadable'
+  | 'compose-invalid'
+  | 'graph-invalid'
+  | 'harness-invalid'
+  | 'records-disagree';
+
+export const PLUGIN_READ_ISSUE_REASONS: readonly PluginReadIssueReason[] = [
+  'manifest-invalid-json',
+  'manifest-missing-field',
+  'manifest-too-large',
+  'contribution-invalid',
+  'symlink-outside-root',
+  'folder-unreadable',
+  'compose-invalid',
+  'graph-invalid',
+  'harness-invalid',
+  'records-disagree',
+];
+
+/** U15 (C30): one plugin read issue. `file` is relative to its source root, never absolute. */
+export interface PluginReadIssue {
+  readonly file: string;
+  readonly reason: PluginReadIssueReason;
+}
+
+/** U15 (C30): one tools/data/plugin-compose-<name>.json (the compose stamp). */
+export interface PluginComposeStamp {
+  /** Harness-relative path, e.g. tools/data/plugin-compose-prd-doc.json. */
+  readonly stampFile: string;
+  readonly name: string;
+  readonly version: string;
+  readonly sourceHash: string;
+}
+
+/** U15 (C30, BR110.3): no-key = every composed plugin is on (FR5.3). */
+export type HarnessPluginSelectionState = 'absent-file' | 'no-key' | 'list' | 'unreadable';
+
+export interface HarnessPluginSelection {
+  readonly state: HarnessPluginSelectionState;
+  /** Only when state is list; may be empty. */
+  readonly plugins?: readonly string[];
+}
+
+/** U15 (C30, BR110.4): one stage-graph.json node that carries a `plugin` field. */
+export interface PluginStageNode {
+  /** workspace sourceId + '|' + harnessDir + '|' + slug. */
+  readonly nodeKey: string;
+  readonly slug: string;
+  readonly plugin: string;
+  readonly name: string;
+  readonly phase: string;
+  readonly leadAgent: string | null;
+  readonly produces: readonly string[];
+  readonly scopes: readonly string[];
+  /** False only when the node says false. */
+  readonly enabled: boolean;
+}
+
+/** U15 (C30, BR109.4): contribution keys under aidlc.contributes, in this fixed order. */
+export type PluginContributionKey =
+  'stages' | 'overlays' | 'agents' | 'scopes' | 'sensors' | 'knowledge' | 'tools' | 'memory';
+
+export const PLUGIN_CONTRIBUTION_KEYS: readonly PluginContributionKey[] = [
+  'stages',
+  'overlays',
+  'agents',
+  'scopes',
+  'sensors',
+  'knowledge',
+  'tools',
+  'memory',
+];
+
+/** U15 (C30): one child folder's .aidlc-plugin/plugin.json and the names read beside it. */
+export interface PluginManifestRecord {
+  /** Source-relative POSIX path of the child folder. */
+  readonly pluginDir: string;
+  readonly folderName: string;
+  /** Manifest name as written (control characters removed). */
+  readonly name: string;
+  readonly version: string;
+  readonly description: string | null;
+  readonly authorName: string | null;
+  /** U15 functional design: a list of names (an object manifest gives its key names). */
+  readonly dependencies: readonly string[];
+  readonly contributionKeys: readonly PluginContributionKey[];
+  /** stages/<phase>/*.md: frontmatter slug (else the file name) and the phase folder. */
+  readonly addedStages: readonly { readonly slug: string; readonly phase: string }[];
+  /** contributions/<phase>/*.md: frontmatter target. */
+  readonly overlayTargets: readonly { readonly phase: string; readonly target: string }[];
+}
+
+/** U15 (C30): one plugin folder source as read by one re-read. */
+export interface PluginFolderRecord {
+  readonly sourceId: string;
+  /** The folder's base name. */
+  readonly label: string;
+  readonly sample: boolean;
+  /** failed = the folder itself could not be listed (issues then holds folder-unreadable). */
+  readonly status: 'ok' | 'failed';
+  readonly plugins: readonly PluginManifestRecord[];
+  readonly issues: readonly PluginReadIssue[];
+}
+
+/** U15 (C30): required field names of each plugin record shape (contract tests). */
+export const PLUGIN_RECORD_REQUIRED_FIELDS = {
+  PluginFolderRecord: ['sourceId', 'label', 'sample', 'status', 'plugins', 'issues'],
+  PluginManifestRecord: [
+    'pluginDir',
+    'folderName',
+    'name',
+    'version',
+    'contributionKeys',
+    'overlayTargets',
+  ],
+  PluginComposeStamp: ['stampFile', 'name', 'version', 'sourceHash'],
+  HarnessPluginSelection: ['state'],
+  PluginStageNode: ['slug', 'plugin', 'name', 'phase', 'enabled'],
+  PluginReadIssue: ['file', 'reason'],
+} as const;

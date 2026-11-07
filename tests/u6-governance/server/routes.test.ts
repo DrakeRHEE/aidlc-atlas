@@ -65,17 +65,23 @@ describe('U6 routes', () => {
       ['claude:n'],
     ]);
     expect(orders.summary).toEqual({ enabled: 1, offered: 4, unknownReason: null });
+    // U15 (BR114.1, BR114.5): insights now has a .claude harness folder (plugin records only,
+    // no settings.json), so its cells are judged "not applied" instead of "no harness folder";
+    // only sandbox's four cells remain without a harness folder.
     const insights = page.rows.find((r) => r.projectKey === INSIGHTS)!;
-    expect(insights.cells[0]).toEqual([{ h: 'unknown', s: 'u', r: 'nf' }]);
-    expect(insights.summary.unknownReason).toBe('no-harness-folder');
-    expect(status.body.meta!.unknownByReason).toMatchObject({ 'no-harness-folder': 8 });
+    expect(insights.cells[0]).toEqual([{ h: 'claude', s: 'n' }]);
+    expect(insights.summary.unknownReason).toBe(null);
+    expect(status.body.meta!.unknownByReason).toMatchObject({ 'no-harness-folder': 4 });
 
     const groups = (await call(app, 'GET', '/api/v1/versions/summary')).body.data as VersionGroup[];
     for (const g of groups) expect(missing(g, GOVERNANCE_REQUIRED_FIELDS.VersionGroup)).toEqual([]);
+    // U15: insights and studio have a .claude folder without an aidlc-stamp.json (version row
+    // "claude, unknown version"); only sandbox stays without a harness.
     expect(groups.map((g) => [g.frameworkVersion, g.harness, g.projectCount])).toEqual([
       ['2.11.2', 'claude', 1],
+      [null, 'claude', 2],
       ['2.10.4', 'kiro', 1],
-      [null, 'unknown', 2],
+      [null, 'unknown', 1],
     ]);
     const versions = (await call(app, 'GET', `/api/v1/projects/${enc(ORDERS)}/versions`)).body
       .data as HarnessVersion[];

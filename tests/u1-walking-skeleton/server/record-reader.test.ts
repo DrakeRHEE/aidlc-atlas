@@ -25,7 +25,8 @@ const source = (sourceId: string, location: string): SourceInput => ({
 });
 
 function okResult(result: SourceReadResult | undefined) {
-  if (result?.status !== 'ok') throw new Error(`expected ok, got ${JSON.stringify(result)}`);
+  if (result?.status !== 'ok' || result.resultKind === 'plugin-folder')
+    throw new Error(`expected ok, got ${JSON.stringify(result)}`);
   return result;
 }
 

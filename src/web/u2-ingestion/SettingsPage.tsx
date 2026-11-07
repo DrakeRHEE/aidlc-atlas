@@ -1,7 +1,10 @@
 // Settings screen S8 (BR13.3, BR8.1-BR8.4, BR7.1, NFR1.17, NFR7.3): the source table (kind,
 // location, role, status, failure reason, last read, remove with confirmation), the add form
 // (field-level errors; values stay on failure, AC1.1.5) and the automatic read interval.
+// U15 (NFR3.151): the plugin-folder kind text, and the read-only sample plugin folder row of
+// demo mode (a "sample" badge, no remove button). The add form's kind list is U16's.
 import Alert from '@cloudscape-design/components/alert';
+import Badge from '@cloudscape-design/components/badge';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import Container from '@cloudscape-design/components/container';
@@ -60,7 +63,18 @@ function SourceTable(props: { sources: readonly Source[]; onRemove: (s: Source) 
           {
             id: 'kind',
             header: t('u2.settings.col.kind'),
-            cell: (s) => t(`u2.settings.kind.${s.kind}`),
+            // U15 (NFR3.151, NFR8.151): the sample plugin folder row carries a "sample" badge.
+            cell: (s) =>
+              s.sample ? (
+                <SpaceBetween size="xs" direction="horizontal">
+                  <span>{t(`u2.settings.kind.${s.kind}`)}</span>
+                  <span data-testid="settings-source-sample">
+                    <Badge>{t('u2.settings.sample')}</Badge>
+                  </span>
+                </SpaceBetween>
+              ) : (
+                t(`u2.settings.kind.${s.kind}`)
+              ),
           },
           { id: 'location', header: t('u2.settings.col.location'), cell: (s) => s.location },
           {
@@ -85,16 +99,25 @@ function SourceTable(props: { sources: readonly Source[]; onRemove: (s: Source) 
           {
             id: 'actions',
             header: t('u2.settings.col.actions'),
-            cell: (s) => (
-              <Button
-                variant="inline-link"
-                ariaLabel={`${t('u2.settings.remove')} ${s.location}`}
-                data-testid="settings-source-remove"
-                onClick={() => props.onRemove(s)}
-              >
-                {t('u2.settings.remove')}
-              </Button>
-            ),
+            // U15 (BR113.2): the sample row is never saved, so it has no remove button.
+            cell: (s) =>
+              s.sample ? (
+                <span
+                  title={t('u2.settings.sample.readOnly')}
+                  data-testid="settings-source-readonly"
+                >
+                  {dash}
+                </span>
+              ) : (
+                <Button
+                  variant="inline-link"
+                  ariaLabel={`${t('u2.settings.remove')} ${s.location}`}
+                  data-testid="settings-source-remove"
+                  onClick={() => props.onRemove(s)}
+                >
+                  {t('u2.settings.remove')}
+                </Button>
+              ),
           },
         ]}
       />

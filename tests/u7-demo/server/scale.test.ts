@@ -56,7 +56,8 @@ async function app(snapshot: Snapshot): Promise<U3App> {
 }
 
 describe('U7 demo scale', () => {
-  it('shows 3 organizations plus unassigned, 5 projects and the Claude Code and Kiro harnesses (AC1.4.1)', async () => {
+  // U15 (BR114.1): the studio sample workspace adds a sixth project (demo-platform).
+  it('shows 3 organizations plus unassigned, 6 projects and the Claude Code and Kiro harnesses (AC1.4.1)', async () => {
     const root = selfRoot();
     const snapshot = await snapshotOf(await sampleSources(root.root));
     expect(named(snapshot).map((o) => o.orgKey)).toEqual([
@@ -65,7 +66,7 @@ describe('U7 demo scale', () => {
       SELF_ORG_KEY,
     ]);
     expect(unassignedProjects(snapshot)).toBe(1);
-    expect(snapshot.projects).toHaveLength(5);
+    expect(snapshot.projects).toHaveLength(6);
     expect(snapshot.projects.map((p) => p.projectKey)).toEqual(
       expect.arrayContaining([BILLING, ORDERS, SELF_PROJECT_KEY]),
     );
@@ -108,12 +109,12 @@ describe('U7 demo scale', () => {
       'github.com/demo-platform',
     ]);
     expect(unassignedProjects(snapshot)).toBe(2);
-    expect(snapshot.projects).toHaveLength(5);
+    expect(snapshot.projects).toHaveLength(6); // U15: + studio
   });
 
-  it('shows 4 projects and 2 organizations when the repository itself is left out (BR54.2 (b))', async () => {
+  it('shows 5 projects and 2 organizations when the repository itself is left out (BR54.2 (b), U15 studio)', async () => {
     const snapshot = await snapshotOf(await sampleSources(null));
-    expect(snapshot.projects).toHaveLength(4);
+    expect(snapshot.projects).toHaveLength(5);
     expect(named(snapshot)).toHaveLength(2);
     expect(unassignedProjects(snapshot)).toBe(1);
     expect(snapshot.sources.some((s) => s.sourceId === 'demo:self')).toBe(false);

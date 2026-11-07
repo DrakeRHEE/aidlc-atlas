@@ -12,7 +12,8 @@ import react from '@vitejs/plugin-react';
 // three path targets, NFR9.31, NFR9.32; U13 adds tests/u13-cost-report-charts/ - its plain .ts
 // screen-side tests run in the server project - with three path targets and a second owner of
 // value-metrics/, NFR9.41, NFR9.42; U14 adds tests/u14-polish-fixes/ the same way with three
-// path targets, NFR9.51, NFR9.52). The line-coverage
+// path targets, NFR9.51, NFR9.52; U15 adds tests/u15-plugin-records/ - its memory test in the
+// memory project - with two path targets, NFR9.151, NFR9.152). The line-coverage
 // floor (80%) is the project-wide target from team.md Testing Posture and is never lowered
 // to pass a step.
 //   server - U1-U6 server tests (Git and memory tests run in their own projects), plus the
@@ -21,6 +22,7 @@ import react from '@vitejs/plugin-react';
 //   git    - Git hosting tests against the fake HTTPS server; forks, so the test CA from the
 //            global setup is trusted through NODE_EXTRA_CA_CERTS when each worker starts
 //   memory - rss measurements; forks with --expose-gc so global.gc() exists
+//   perf   - U15 timing tests over real files, run after all other projects (groupOrder 1)
 //   web    - U1 and U2 screen tests (jsdom + React Testing Library)
 const SERVER_ENV = { ATLAS_DEMO_SELF: 'off' };
 
@@ -71,6 +73,10 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   ['src/server/u3-hierarchy-people/directory/progress.ts', ['u14-polish-fixes']],
   ['src/web/app-shell/title.ts', ['u14-polish-fixes']],
   ['src/web/u3-hierarchy-people/list-model.ts', ['u14-polish-fixes']],
+  // U15 path targets (NFR9.152, logical-components.md section 2): the plugin folder reading and
+  // the harness plugin file reading. Owned by U15 only: its own tests cover both files.
+  ['src/server/record-reader/plugins.ts', ['u15-plugin-records']],
+  ['src/server/record-reader/harness-plugins.ts', ['u15-plugin-records']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -128,6 +134,7 @@ export default defineConfig({
             'tests/u13-cost-report-charts/web/**/*.test.ts',
             'tests/u14-polish-fixes/server/**/*.test.ts',
             'tests/u14-polish-fixes/web/**/*.test.ts',
+            'tests/u15-plugin-records/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -137,7 +144,21 @@ export default defineConfig({
             'tests/u5-cost/server/memory/**',
             'tests/u6-governance/server/memory/**',
             'tests/u9-traceability/server/memory/**',
+            'tests/u15-plugin-records/server/memory/**',
+            'tests/u15-plugin-records/server/perf/**',
           ],
+          env: SERVER_ENV,
+        },
+      },
+      {
+        // U15 (NFR1.152, team.md "split the test"): the plugin read timings measure real file
+        // reads, so they run in their own group after every other project has finished instead
+        // of beside a dozen busy workers. The limits are unchanged.
+        test: {
+          name: 'perf',
+          environment: 'node',
+          include: ['tests/u15-plugin-records/server/perf/**/*.test.ts'],
+          sequence: { groupOrder: 1 },
           env: SERVER_ENV,
         },
       },
@@ -162,6 +183,7 @@ export default defineConfig({
             'tests/u5-cost/server/memory/**/*.test.ts',
             'tests/u6-governance/server/memory/**/*.test.ts',
             'tests/u9-traceability/server/memory/**/*.test.ts',
+            'tests/u15-plugin-records/server/memory/**/*.test.ts',
           ],
           pool: 'forks',
           execArgv: ['--expose-gc'],
@@ -190,6 +212,7 @@ export default defineConfig({
             'tests/u9-traceability/web/**/*.test.tsx',
             'tests/u13-cost-report-charts/web/**/*.test.tsx',
             'tests/u14-polish-fixes/web/**/*.test.tsx',
+            'tests/u15-plugin-records/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

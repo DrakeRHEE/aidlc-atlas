@@ -225,6 +225,29 @@ export const DEMO_INTENTS = [
       },
     ],
   },
+  // U15 (BR114.3): the studio intent of the plugin samples. Appended at the very end (after
+  // insights/261006-dashboard-filters) so every file above keeps its bytes. It runs the plugin
+  // stage prd-doc-generate, has NOTHING for prd-doc-review (planned in the state checklist
+  // only) and runs qa-pack-smoke-check, a stage of a removed plugin that no graph node has.
+  {
+    workspace: 'studio',
+    space: 'default',
+    dirName: '261103-prd-pilot',
+    scope: 'feature',
+    start: '2026-11-03T01:00:00Z',
+    costs: true,
+    clones: [
+      {
+        stages: [
+          { name: 'intent-capture', questions: 1 },
+          { name: 'requirements-analysis', questions: 1, review: true },
+          { name: 'qa-pack-smoke-check', questions: 0 },
+          { name: 'code-generation', questions: 1 },
+          { name: 'prd-doc-generate', questions: 1 },
+        ],
+      },
+    ],
+  },
 ];
 
 const TITLES = {

@@ -45,12 +45,14 @@ async function timed(action: () => Promise<void>, done: () => Promise<void>): Pr
   return Date.now() - started;
 }
 
-test('shows the 9 sample intents on the first screen within 3 seconds (NFR1.2)', async ({
+// U15 (BR114.1, BR114.5): the studio sample workspace (demo-platform) adds one intent, so the
+// list shows 10 sample intents and demo-platform 6; only these counts changed.
+test('shows the 10 sample intents on the first screen within 3 seconds (NFR1.2)', async ({
   page,
 }) => {
   const started = Date.now();
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(9);
+  await expect(rows(page)).toHaveCount(10);
   expect(Date.now() - started).toBeLessThan(FIRST_SCREEN_MS);
   await expect(page.getByTestId('top-bar-data-mode')).toHaveText('데이터: 샘플');
   await expect(tree(page).getByTestId('explorer-tree-org-link')).toHaveText([
@@ -64,13 +66,13 @@ test('narrows org -> project -> team -> intent with a growing breadcrumb, each w
   page,
 }) => {
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(9);
+  await expect(rows(page)).toHaveCount(10);
   const steps: number[] = [];
   steps.push(
     await timed(
       () => tree(page).getByText('demo-platform', { exact: true }).click(),
       async () => {
-        await expect(rows(page)).toHaveCount(5);
+        await expect(rows(page)).toHaveCount(6);
         await expect(crumbs(page)).toContainText('demo-platform');
       },
     ),
@@ -108,7 +110,7 @@ test('narrows org -> project -> team -> intent with a growing breadcrumb, each w
 
 test('can be used with the keyboard only: tree, list and breadcrumb (NFR7.2)', async ({ page }) => {
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(9);
+  await expect(rows(page)).toHaveCount(10);
   const active = () =>
     page.evaluate(() => {
       const el = document.activeElement;
@@ -133,17 +135,17 @@ test('can be used with the keyboard only: tree, list and breadcrumb (NFR7.2)', a
   await expect(page.getByTestId('intent-detail-header')).toContainText('weekly-digest');
   await focusOn('전체', 'Shift+Tab');
   await page.keyboard.press('Enter');
-  await expect(rows(page)).toHaveCount(9);
+  await expect(rows(page)).toHaveCount(10);
 });
 
 // U10 (BR83.4, NFR3.2): every axe impact counts now, through the shared helper; the three checks
 // stay three assertions.
 test('has no axe violations of any impact (NFR7.1)', async ({ page }) => {
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(9);
+  await expect(rows(page)).toHaveCount(10);
   expect(await axeViolations(page, '/explore')).toEqual([]);
   await tree(page).getByText('demo-platform', { exact: true }).click();
-  await expect(rows(page)).toHaveCount(5);
+  await expect(rows(page)).toHaveCount(6);
   expect(await axeViolations(page, '/explore demo-platform')).toEqual([]);
   await rows(page).first().click();
   await expect(page.getByTestId('intent-detail-header')).toBeVisible();
@@ -158,7 +160,7 @@ test('serves the semantic colour variables in the entry CSS and switches them wi
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const violations = await watchCsp(page);
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(9);
+  await expect(rows(page)).toHaveCount(10);
   const stylesheets = await page
     .locator('link[rel="stylesheet"]')
     .evaluateAll((links) => links.map((l) => (l as HTMLLinkElement).href));
@@ -189,7 +191,7 @@ test('produces no Content-Security-Policy violations (NFR2.5)', async ({ page })
   const violations = await watchCsp(page);
   const response = await page.goto('/explore');
   expect(response?.headers()['content-security-policy']).toContain("script-src 'self'");
-  await expect(rows(page)).toHaveCount(9);
+  await expect(rows(page)).toHaveCount(10);
   await tree(page).getByText('미분류', { exact: true }).click();
   await expect(rows(page)).toHaveCount(1);
   await rows(page).first().click();

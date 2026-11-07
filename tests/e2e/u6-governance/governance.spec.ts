@@ -134,10 +134,19 @@ test('shows the demo status table with reasons and no install button (AC4.2.1-AC
     '● 켜짐 (Claude Code)',
     '○ 미적용 (Claude Code)',
   ]);
+  // U15 (BR114.1, BR114.5): insights and studio now have a .claude harness folder (plugin
+  // records only), so their cells are judged "not applied" and only sandbox's four cells stay
+  // without a harness folder; the unknown-cell checks move from insights to sandbox.
+  await expect(statusRow(page, 'insights').getByTestId('u6-cell')).toHaveText([
+    '○ 미적용 (Claude Code)',
+    '○ 미적용 (Claude Code)',
+    '○ 미적용 (Claude Code)',
+    '○ 미적용 (Claude Code)',
+  ]);
   await expect(page.getByTestId('u6-status-unknown-summary')).toHaveText(
-    '확인 불가 9칸: 하니스 폴더 없음 8 · 아직 읽지 않는 하니스 1',
+    '확인 불가 5칸: 하니스 폴더 없음 4 · 아직 읽지 않는 하니스 1',
   );
-  const unknown = statusRow(page, 'insights').getByTestId('u6-cell-unknown').first();
+  const unknown = statusRow(page, 'sandbox').getByTestId('u6-cell-unknown').first();
   const toggle = unknown.getByRole('button');
   await expect(toggle).toHaveText('? 확인 불가 (하니스 모름)');
   await toggle.focus();
@@ -152,23 +161,31 @@ test('shows the version distribution and the project-detail slots (C19-1, C19-3,
 }) => {
   await page.goto('/plugins?tab=versions');
   const groups = page.getByTestId('u6-version-group');
-  await expect(groups).toHaveCount(3);
+  // U15 (BR114.1, BR114.5): insights and studio have a .claude folder without an
+  // aidlc-stamp.json, so a "no version · Claude Code" group appears and only sandbox stays in
+  // the unknown-harness group (3 -> 4 groups; the insights link moves to the new group).
+  await expect(groups).toHaveCount(4);
   await expect(groups.nth(0).getByRole('button').first()).toHaveText('2.11.2 · Claude Code · 1');
-  // U7: the Kiro sample workspace billing (the only Kiro project, so never "older").
-  await expect(groups.nth(1).getByRole('button').first()).toHaveText('2.10.4 · Kiro · 1');
-  await expect(groups.nth(2).getByRole('button').first()).toHaveText(
-    '버전 정보 없음 · 하니스 모름 · 2',
+  await expect(groups.nth(1).getByRole('button').first()).toHaveText(
+    '버전 정보 없음 · Claude Code · 2',
   );
-  await groups.nth(2).getByRole('button').first().click();
-  await expect(groups.nth(2).getByRole('link', { name: 'insights' })).toBeVisible();
+  // U7: the Kiro sample workspace billing (the only Kiro project, so never "older").
+  await expect(groups.nth(2).getByRole('button').first()).toHaveText('2.10.4 · Kiro · 1');
+  await expect(groups.nth(3).getByRole('button').first()).toHaveText(
+    '버전 정보 없음 · 하니스 모름 · 1',
+  );
+  await groups.nth(1).getByRole('button').first().click();
+  await expect(groups.nth(1).getByRole('link', { name: 'insights' })).toBeVisible();
 
   await page.goto(`/projects/${enc(ORDERS)}`);
   await expect(page.getByTestId('u6-slot-plugins-value')).toHaveText('플러그인 켜짐 1/4');
   await expect(page.getByTestId('u6-slot-version-badge')).toHaveText(['2.11.2 (Claude Code)']);
+  // U15: insights is judged now (0 of 4 catalog plugins enabled, version row without a stamp).
   await page.goto(`/projects/${enc(INSIGHTS)}`);
-  await expect(page.getByTestId('u6-slot-plugins-value')).toHaveText(
-    '플러그인 확인 불가 (하니스 폴더가 없습니다)',
-  );
+  await expect(page.getByTestId('u6-slot-plugins-value')).toHaveText('플러그인 켜짐 0/4');
+  await expect(page.getByTestId('u6-slot-version-badge')).toHaveText([
+    '버전 정보 없음 (Claude Code)',
+  ]);
 });
 
 test('lists documents, groups them on the intent detail and says an empty space (AC4.3.1-AC4.3.3)', async ({

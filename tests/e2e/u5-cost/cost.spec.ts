@@ -17,7 +17,10 @@ const SCREEN_MS = 1_000 * FACTOR;
 const ORIGIN = `http://127.0.0.1:${E2E_PORT}`;
 const headers = { origin: ORIGIN };
 // U8 (BR68.3) added the sample intent dashboard-filters ($23.63): $118.11 -> $141.74.
-const DEMO_TOTAL = '$141.74*';
+// U15 (BR114.3, BR114.5) added the studio intent prd-pilot ($19.62, 2026-11-03 ~ 2026-11-04):
+// $141.74 -> $161.36, and the custom period covering every demo cost record now ends
+// 2026-11-30 instead of 2026-10-31.
+const DEMO_TOTAL = '$161.36*';
 
 async function reset(request: APIRequestContext): Promise<void> {
   await request.put('/api/v1/settings', {
@@ -63,31 +66,35 @@ test('opens the cost screen with total, table, ranking and bars within 1 s (NFR1
   expect(Date.now() - again).toBeLessThan(SCREEN_MS);
 });
 
-test('shows $141.74* on the dashboard with two unknown-harness and two other-harness (U7 billing) exclusions and two in progress', async ({
+// U15 (BR114.1, BR114.5): insights now has a .claude harness folder, so its weekly-digest
+// intent (no cost fields) moves from "harness unknown" to "no cost record"; still 4 excluded.
+test('shows $161.36* on the dashboard with one unknown-harness, two other-harness (U7 billing) and one no-cost-record exclusion and the intents in progress', async ({
   page,
 }) => {
   await page.goto('/');
   await expect(page.getByTestId('u5-slot-dashboard-value')).toContainText(DEMO_TOTAL);
   await expect(page.getByTestId('u5-slot-dashboard-line')).toHaveText(
-    '* 추정치 · Claude Code 작업만 · 4건 제외 (하니스 모름 2, 다른 하니스 2)',
+    '* 추정치 · Claude Code 작업만 · 4건 제외 (하니스 모름 1, 다른 하니스 2, 비용 기록 없음 1)',
   );
-  await expect(page.getByTestId('u5-slot-dashboard-note')).toHaveText(['진행 중 인텐트 2건 포함']);
+  // U15 (BR114.3): the studio intent prd-pilot is in flight with cost lines, so 2 -> 3.
+  await expect(page.getByTestId('u5-slot-dashboard-note')).toHaveText(['진행 중 인텐트 3건 포함']);
 });
 
-test('gives the same total for all time and for 2026-08-01 ~ 2026-10-31', async ({ page }) => {
+test('gives the same total for all time and for 2026-08-01 ~ 2026-11-30', async ({ page }) => {
   await page.goto('/cost');
   await expect(page.getByTestId('u5-total')).toContainText(DEMO_TOTAL);
   await expect(page.getByTestId('u5-period-text')).toContainText('전체 기간');
   await page.getByTestId('u5-period').getByText('직접 고르기').click();
   await expect(page.getByTestId('u5-range-picker')).toBeVisible();
-  await page.goto('/cost?period=custom&from=2026-08-01&to=2026-10-31');
-  await expect(page.getByTestId('u5-period-text')).toContainText('2026-08-01 ~ 2026-10-31');
+  await page.goto('/cost?period=custom&from=2026-08-01&to=2026-11-30');
+  await expect(page.getByTestId('u5-period-text')).toContainText('2026-08-01 ~ 2026-11-30');
   await expect(page.getByTestId('u5-total')).toContainText(DEMO_TOTAL);
   await expect(page.getByTestId('u5-ranking-link')).toHaveText([
     'order-history-export',
     'usage-metrics-pipeline',
     'refund-automation',
     'dashboard-filters',
+    'prd-pilot',
     'checkout-redesign',
   ]);
 });
@@ -166,7 +173,7 @@ test('opens the intent detail from the ranking, and the demo has no broken or sh
     data: { totalUsd: string };
     meta: { brokenCostFields: number; nonMonotonicCostStages: number; timeZone: string };
   };
-  expect(answer.data.totalUsd).toBe('141.74');
+  expect(answer.data.totalUsd).toBe('161.36');
   expect(answer.meta.brokenCostFields).toBe(0);
   expect(answer.meta.nonMonotonicCostStages).toBe(0);
   expect(answer.meta.timeZone.length).toBeGreaterThan(0);

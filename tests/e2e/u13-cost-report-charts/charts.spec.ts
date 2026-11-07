@@ -64,7 +64,8 @@ test('draws the cost charts within 1 s of opening the screen and of a period cha
   await expect(page.getByTestId('u5-chart-agent')).toBeVisible();
   await expect(page.getByTestId('u5-chart-daily').locator('svg').first()).toBeVisible();
   expect(Date.now() - started).toBeLessThan(SCREEN_MS);
-  await expect(page.getByTestId('u5-chart-model')).toContainText('$141.74');
+  // U15 (BR114.5): the studio intent's audit lines add $19.62 to the whole sample.
+  await expect(page.getByTestId('u5-chart-model')).toContainText('$161.36');
   // The earlier share table stays below (demo scene 5).
   await expect(page.getByTestId('u5-share-model')).toBeVisible();
   const changed = Date.now();

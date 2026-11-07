@@ -39,20 +39,22 @@ describe('U3 people and assignment routes', () => {
       'Park Seoyeon',
       'park seoyeon',
     ]);
+    // U15 (BR114.1): the studio clone is not in the sample mapping table, so it is unresolved.
     expect(data.unresolvedClones.map((c) => c.projectName).sort()).toEqual([
       'billing',
       'orders',
       SANDBOX_NAME,
+      'studio',
     ]);
     expect(data.mergeSuggestions).toEqual([
       { normalizedName: 'parkseoyeon', personIds: ['p-2a9e4f7b3d58', 'p-3c5d8e1f6a73'] },
     ]);
     expect(res.body.meta).toMatchObject({
-      unresolvedClones: 3,
+      unresolvedClones: 4,
       unresolvedBots: 0,
       demoMappingBroken: false,
       peoplePage: { page: 1, pageSize: 50, total: 4 },
-      unresolvedPage: { page: 1, pageSize: 50, total: 3 },
+      unresolvedPage: { page: 1, pageSize: 50, total: 4 },
     });
     const missing = [
       ...data.people.flatMap((p) => PEOPLE_REQUIRED_FIELDS.PersonSummary.filter((f) => !(f in p))),

@@ -25,6 +25,7 @@ import type {
 import { SOURCE_WARNING_THRESHOLD } from '../../shared/contracts/index.ts';
 import type { SourceRegistration } from '../app-settings/index.ts';
 import {
+  isWorkspaceResult,
   readSources,
   type ReaderState,
   type ReadOptions,
@@ -239,6 +240,7 @@ export class RereadManager implements SnapshotStore {
   ): Promise<Map<string, SyncResult>> {
     const out = new Map<string, SyncResult>();
     if (trigger === 'startup') return out; // NFR6.10: no network at start-up
+    // Only Git hosting sources are synced; local and U15 plugin folder sources are read in place.
     const gitRegs = regs.filter((r) => r.kind === 'git-hosting');
     const results = await Promise.all(
       gitRegs.map((r) =>
@@ -389,8 +391,10 @@ export class RereadManager implements SnapshotStore {
       sourceId: r.source.sourceId,
       status: r.status,
       ...(r.status === 'failed' ? { reason: r.failureReason } : {}),
+      // U15 (BR107.5): a plugin folder source never has a role.
       role:
-        roles?.get(r.source.sourceId) ?? (r.status === 'ok' && mode === 'demo' ? 'primary' : null),
+        roles?.get(r.source.sourceId) ??
+        (isWorkspaceResult(r) && mode === 'demo' ? 'primary' : null),
     }));
     this.deps.logger.info(
       {

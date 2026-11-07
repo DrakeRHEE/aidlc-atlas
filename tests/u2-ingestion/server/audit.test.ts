@@ -145,7 +145,8 @@ describe('audit log parsing', () => {
       { sourceId: 'local-0000000000aa', kind: 'demo-fixture', location: root },
     ]);
     const result = outcome.results[0];
-    if (result?.status !== 'ok') throw new Error('expected ok');
+    if (result?.status !== 'ok' || result.resultKind === 'plugin-folder')
+      throw new Error('expected ok');
     const intent = result.workspace.spaces[0]?.intents[0];
     expect(intent?.auditEntries?.map((e) => [e.event, e.stage])).toEqual([
       ['STAGE_STARTED', 'scope-definition'],

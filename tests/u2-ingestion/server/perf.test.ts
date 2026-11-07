@@ -47,7 +47,7 @@ const countEntries = (o: ReadOutcome) =>
   o.results.reduce(
     (n, r) =>
       n +
-      (r.status === 'ok'
+      (r.status === 'ok' && r.resultKind !== 'plugin-folder'
         ? r.workspace.spaces
             .flatMap((s) => s.intents)
             .reduce((m, i) => m + (i.auditEntries?.length ?? 0), 0)

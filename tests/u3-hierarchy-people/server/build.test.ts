@@ -45,16 +45,17 @@ describe('U3 hierarchy', () => {
     expect(dir.orgs[0]).toMatchObject({ name: 'Acme', kind: 'auto', displayName: 'Acme' });
     const sources = await listDemoSources(APP_ROOT, { includeSelf: false });
     const demo = buildDirectory((await loadSnapshot(sources)).snapshot, []);
+    // U15 (BR114.1): the studio workspace (demo-platform) adds 1 project, 1 team, 1 intent.
     expect(demo.orgs.map((o) => [o.orgKey, o.name, o.projectCount, o.intentCount])).toEqual([
       ['github.com/demo-data', 'demo-data', 1, 3],
-      ['github.com/demo-platform', 'demo-platform', 2, 5],
+      ['github.com/demo-platform', 'demo-platform', 3, 6],
       ['unassigned', 'unassigned', 1, 1],
     ]);
     expect(demo.counts).toMatchObject({
       orgCount: 2,
-      projectCount: 4,
-      spaceCount: 6,
-      intentCount: 9,
+      projectCount: 5,
+      spaceCount: 7,
+      intentCount: 10,
     });
   });
 

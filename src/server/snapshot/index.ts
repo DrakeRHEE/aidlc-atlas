@@ -2,7 +2,11 @@
 // read it concurrently without locks (scalability-design.md NFR1.8). Intents are pre-sorted
 // (BR4.6) and indexed at four levels (all, org, project, space) for O(1) list selection
 // (performance-design.md NFR1.4).
+// U15 (BR107.5, BR111.1, BR112.1): plugin folder results are never workspaces; they give
+// Snapshot.pluginFolders, no role, no project key and no workspace count, and the unsafe-path
+// issues of the plugin reads count as unreadable records.
 import { randomUUID } from 'node:crypto';
+import { basename } from 'node:path';
 import {
   UNASSIGNED_ORG_KEY,
   UNREADABLE_REASONS,
@@ -10,16 +14,21 @@ import {
   type SourceRole,
   type IntentDetail,
   type OrgSummary,
+  type PluginFolderRecord,
   type ProjectSummary,
   type SourceFailure,
   type SpaceSummary,
 } from '../../shared/contracts/index.ts';
 import type { Directory } from '../u3-hierarchy-people/directory/base.ts';
-import type {
-  ReadIssue,
-  ReadOutcome,
-  SourceKind,
-  WorkspaceRecord,
+import {
+  isHarnessPluginFile,
+  isPluginFolderKind,
+  isWorkspaceResult,
+  type ReadIssue,
+  type ReadOutcome,
+  type SourceKind,
+  type SourceReadResult,
+  type WorkspaceRecord,
 } from '../record-reader/index.ts';
 
 export interface SourceSummary {
@@ -66,10 +75,18 @@ export interface Snapshot {
   /** All intents in BR4.6 order. */
   readonly intents: readonly IntentDetail[];
   readonly issues: readonly ReadIssue[];
-  /** U2 (C1): issues counted as unreadable records (broken-line, unsupported-format, unreadable-file). */
+  /**
+   * U2 (C1): issues counted as unreadable records (UNREADABLE_REASONS); U15 (BR111.1) adds the
+   * unsafe-path issues of plugin folder sources and of the three .claude plugin files.
+   */
   readonly unreadableLines: number;
   /** U2 (C9): workspace records of the primary sources, with audit logs and BR15 data. */
   readonly workspaces: readonly (WorkspaceRecord & { readonly projectKey: string })[];
+  /**
+   * U15 (C30, BR112.1): one record per active plugin folder source, in sourceId order. Optional
+   * in the type (C30 added_optional); buildSnapshot always fills it.
+   */
+  readonly pluginFolders?: readonly PluginFolderRecord[];
   readonly index: SnapshotIndex;
 }
 
@@ -124,23 +141,72 @@ export interface BuildOptions {
   readonly roles?: ReadonlyMap<string, SourceRole | null>;
 }
 
+function roleOf(r: SourceReadResult, options: BuildOptions): SourceRole | null {
+  // U15 (reliability-design.md section 2): a plugin folder never gets a role, demo mode too.
+  if (isPluginFolderKind(r.source.kind)) return null;
+  if (options.roles?.has(r.source.sourceId)) return options.roles.get(r.source.sourceId) ?? null;
+  return r.status === 'ok' ? 'primary' : null;
+}
+
 function summarizeSources(outcome: ReadOutcome, options: BuildOptions): SourceSummary[] {
-  return outcome.results.map((r) => ({
-    sourceId: r.source.sourceId,
-    kind: r.source.kind,
-    status: r.status,
-    failureReason: r.status === 'failed' ? r.failureReason : null,
-    role: options.roles?.has(r.source.sourceId)
-      ? (options.roles.get(r.source.sourceId) ?? null)
-      : r.status === 'ok'
-        ? 'primary'
-        : null,
-    projectKey: options.projectKeys?.get(r.source.sourceId) ?? null,
-    durationMs: r.durationMs,
-    spaceCount: r.status === 'ok' ? r.workspace.spaces.length : 0,
-    intentCount:
-      r.status === 'ok' ? r.workspace.spaces.reduce((n, s) => n + s.intents.length, 0) : 0,
-  }));
+  return outcome.results.map((r) => {
+    const workspace = isWorkspaceResult(r) ? r.workspace : null;
+    return {
+      sourceId: r.source.sourceId,
+      kind: r.source.kind,
+      status: r.status,
+      failureReason: r.status === 'failed' ? r.failureReason : null,
+      role: roleOf(r, options),
+      projectKey: isPluginFolderKind(r.source.kind)
+        ? null
+        : (options.projectKeys?.get(r.source.sourceId) ?? null),
+      durationMs: r.durationMs,
+      spaceCount: workspace ? workspace.spaces.length : 0,
+      intentCount: workspace ? workspace.spaces.reduce((n, s) => n + s.intents.length, 0) : 0,
+    };
+  });
+}
+
+/**
+ * U15 (BR112.1, reliability-design.md section 2): the plugin folder records. A failed plugin
+ * folder source shows status failed with one folder-unreadable issue (a view built from its
+ * failure reason; that issue is never in Snapshot.issues).
+ */
+function pluginFoldersOf(outcome: ReadOutcome): PluginFolderRecord[] {
+  const folders: PluginFolderRecord[] = [];
+  for (const r of outcome.results) {
+    if (!isPluginFolderKind(r.source.kind)) continue;
+    if (r.status === 'ok' && r.resultKind === 'plugin-folder') {
+      folders.push(r.folder);
+      continue;
+    }
+    folders.push({
+      sourceId: r.source.sourceId,
+      label: basename(r.source.location),
+      sample: r.source.kind === 'demo-plugin-folder',
+      status: 'failed',
+      plugins: [],
+      issues: [{ file: '.', reason: 'folder-unreadable' }],
+    });
+  }
+  return folders.sort((a, b) => (a.sourceId < b.sourceId ? -1 : a.sourceId > b.sourceId ? 1 : 0));
+}
+
+/**
+ * BR111.1: UNREADABLE_REASONS issues, plus the unsafe-path issues of plugin folder sources and
+ * of the exact .claude plugin files. unsafe-path is not in UNREADABLE_REASONS, so no issue is
+ * counted twice; other unsafe-path issues keep today's rule (not counted).
+ */
+function countUnreadable(issues: readonly ReadIssue[], outcome: ReadOutcome): number {
+  const pluginSources = new Set(
+    outcome.results.filter((r) => isPluginFolderKind(r.source.kind)).map((r) => r.source.sourceId),
+  );
+  const isPluginIssue = (i: ReadIssue): boolean =>
+    pluginSources.has(i.sourceId) || isHarnessPluginFile(i.filePath);
+  return issues.filter(
+    (i) =>
+      UNREADABLE_REASONS.includes(i.reason) || (i.reason === 'unsafe-path' && isPluginIssue(i)),
+  ).length;
 }
 
 /** Builds and freezes the snapshot from a read outcome and its directory. */
@@ -160,7 +226,7 @@ export function buildSnapshot(
   const workspaces = outcome.results.flatMap((r) => {
     const key = options.projectKeys?.get(r.source.sourceId);
     const role = sources.find((s) => s.sourceId === r.source.sourceId)?.role;
-    if (r.status !== 'ok' || key === undefined || role !== 'primary' || seenKeys.has(key))
+    if (!isWorkspaceResult(r) || key === undefined || role !== 'primary' || seenKeys.has(key))
       return [];
     seenKeys.add(key);
     return [{ ...r.workspace, projectKey: key }];
@@ -174,14 +240,15 @@ export function buildSnapshot(
     failedSources: sources
       .filter((s) => s.status === 'failed' && s.failureReason !== null)
       .map((s) => ({ sourceId: s.sourceId, reason: s.failureReason as SourceFailure['reason'] })),
-    workspaceCount: sources.filter((s) => s.status === 'ok').length,
+    workspaceCount: sources.filter((s) => s.status === 'ok' && !isPluginFolderKind(s.kind)).length,
     orgs,
     projects,
     spaces,
     intents,
     issues,
-    unreadableLines: issues.filter((i) => UNREADABLE_REASONS.includes(i.reason)).length,
+    unreadableLines: countUnreadable(issues, outcome),
     workspaces,
+    pluginFolders: pluginFoldersOf(outcome),
     index: {
       orgByKey: lookup(orgs, (o) => o.orgKey),
       projectByKey: lookup(projects, (p) => p.projectKey),

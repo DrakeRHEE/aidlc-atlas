@@ -78,11 +78,24 @@ export function parseSettings(raw: Record<string, unknown>): Settings | null {
   return out;
 }
 
+const REGISTERED_KINDS: ReadonlySet<unknown> = new Set<RegisteredSourceKind>([
+  'local',
+  'git-hosting',
+  'plugin-folder',
+]);
+
+const isRegisteredKind = (kind: unknown): kind is RegisteredSourceKind =>
+  REGISTERED_KINDS.has(kind);
+
+/**
+ * One saved registration. U15 (security-design.md section 3): plugin-folder is accepted too;
+ * without it one saved plugin folder would make the whole sources section count as broken.
+ */
 function parseRegistration(value: unknown): SourceRegistration | null {
   if (typeof value !== 'object' || value === null) return null;
   const r = value as Record<string, unknown>;
   if (typeof r.sourceId !== 'string' || !SOURCE_ID_PATTERN.test(r.sourceId)) return null;
-  if (r.kind !== 'local' && r.kind !== 'git-hosting') return null;
+  if (!isRegisteredKind(r.kind)) return null;
   if (typeof r.location !== 'string' || r.location === '') return null;
   const token = r.tokenEnvVar ?? null;
   if (token !== null && (typeof token !== 'string' || !TOKEN_ENV_VAR_PATTERN.test(token))) {

@@ -55,7 +55,8 @@ describe('fixed demo dataset', () => {
     }
   });
 
-  it('has 2 organizations plus unassigned, 4 projects, 6 teams and 9 intents (BR3.4, U7 BR54.1, U8 BR68.3)', () => {
+  // U15 (BR114.1, BR114.5): the studio workspace adds 1 project, 1 team and 1 in-flight intent.
+  it('has 2 organizations plus unassigned, 5 projects, 7 teams and 10 intents (BR3.4, U7 BR54.1, U8 BR68.3, U15 BR114.1)', () => {
     const workspaces = listDirs(DEMO_ROOT);
     const owners = new Set<string>();
     let unassigned = 0;
@@ -80,19 +81,20 @@ describe('fixed demo dataset', () => {
         for (const entry of readJson(list) as IntentEntry[]) statuses.push(String(entry.status));
       }
     }
-    expect(workspaces).toEqual(['billing', 'insights', 'orders', 'sandbox']);
+    expect(workspaces).toEqual(['billing', 'insights', 'orders', 'sandbox', 'studio']);
     expect([...owners].sort()).toEqual(['demo-data', 'demo-platform']);
     expect(unassigned).toBe(1);
-    expect(teams).toBe(6);
+    expect(teams).toBe(7);
     expect(teamsWithoutIntents).toBe(1);
-    expect(statuses).toHaveLength(9);
-    expect(statuses.filter((s) => s === 'in-flight')).toHaveLength(5);
+    expect(statuses).toHaveLength(10);
+    expect(statuses.filter((s) => s === 'in-flight')).toHaveLength(6);
     expect(statuses.filter((s) => s === 'complete')).toHaveLength(4);
   });
 
   it('stores every intents.json as a JSON array of entries with slug, status and a record folder', () => {
     const files = intentsFiles();
-    expect(files.length).toBe(5);
+    // U15: studio adds one intents.json.
+    expect(files.length).toBe(6);
     for (const file of files) {
       const parsed = readJson(join(DEMO_ROOT, file));
       expect(Array.isArray(parsed), file).toBe(true);
@@ -110,7 +112,8 @@ describe('fixed demo dataset', () => {
 
   it('uses State Version 8 in every state file', () => {
     const stateFiles = listFiles(DEMO_ROOT).filter((f) => f.endsWith('/aidlc-state.md'));
-    expect(stateFiles).toHaveLength(9);
+    // U15: the studio intent adds one state file.
+    expect(stateFiles).toHaveLength(10);
     for (const file of stateFiles) {
       const text = readFileSync(join(DEMO_ROOT, file), 'utf8');
       expect(text, file).toMatch(/^- \*\*State Version\*\*: 8$/m);

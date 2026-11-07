@@ -11,6 +11,7 @@ import {
   type Envelope,
   type Meta,
   type ReadStatus,
+  type RegisteredSourceKind,
   type Settings,
   type Source,
 } from '../../shared/contracts/index.ts';
@@ -19,6 +20,10 @@ import { HttpError } from '../http/errors.ts';
 import type { RereadManager } from '../reread/manager.ts';
 import type { Snapshot } from '../snapshot/index.ts';
 import { validateRegistration } from '../source-registry/register.ts';
+import {
+  DEMO_PLUGINS_LOCATION,
+  DEMO_PLUGINS_SOURCE_ID,
+} from '../u1-walking-skeleton/demo-sources.ts';
 
 export interface U2RouteOptions {
   readonly manager: RereadManager;
@@ -42,11 +47,36 @@ function metaOf(snapshot: Snapshot): Meta {
   };
 }
 
+/**
+ * U15 (BR113.2): the read-only sample plugin folder row of demo mode, from the latest read of
+ * demo:plugins in the current snapshot. Its location is the fixed relative text demo/plugins
+ * (the app root's absolute path is never shown) and registeredAt is that read's start time.
+ */
+function samplePluginRow(snapshot: Snapshot): Source | null {
+  if (snapshot.dataMode !== 'demo') return null;
+  const read = snapshot.sources.find((s) => s.sourceId === DEMO_PLUGINS_SOURCE_ID);
+  if (!read) return null;
+  return {
+    sourceId: DEMO_PLUGINS_SOURCE_ID,
+    kind: 'plugin-folder',
+    location: DEMO_PLUGINS_LOCATION,
+    tokenEnvVar: null,
+    projectKey: null,
+    role: null,
+    status: read.status,
+    failureReason: read.failureReason,
+    failureMessage: null,
+    lastReadAt: read.status === 'ok' ? snapshot.readAt : null,
+    registeredAt: snapshot.readStartedAt,
+    sample: true,
+  };
+}
+
 const registerBody = {
   type: 'object',
   required: ['kind', 'location'],
   properties: {
-    kind: { type: 'string', enum: ['local', 'git-hosting'] },
+    kind: { type: 'string', enum: ['local', 'git-hosting', 'plugin-folder'] },
     location: { type: 'string', minLength: 1, maxLength: MAX_LOCATION_LENGTH + 1 },
     tokenEnvVar: { type: 'string', maxLength: 200 },
   },
@@ -99,12 +129,16 @@ export const u2Routes: FastifyPluginAsync<U2RouteOptions> = async (app, options)
     return reply.code(202).send({ data: { accepted: true }, meta: metaOf(manager.get()) });
   });
 
-  app.get('/sources', async (): Promise<Envelope<Source[]>> => ({
-    data: settings.listSources().map(toSource),
-    meta: metaOf(manager.get()),
-  }));
+  app.get('/sources', async (): Promise<Envelope<Source[]>> => {
+    const snapshot = manager.get();
+    const sample = samplePluginRow(snapshot);
+    return {
+      data: [...settings.listSources().map(toSource), ...(sample ? [sample] : [])],
+      meta: metaOf(snapshot),
+    };
+  });
 
-  app.post<{ Body: { kind: 'local' | 'git-hosting'; location: string; tokenEnvVar?: string } }>(
+  app.post<{ Body: { kind: RegisteredSourceKind; location: string; tokenEnvVar?: string } }>(
     '/sources',
     { schema: { body: registerBody } },
     async (req, reply) => {

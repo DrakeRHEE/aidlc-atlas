@@ -68,8 +68,10 @@ export interface ReadStatus {
 
 /**
  * ReadIssue reasons counted as "unreadable records" (C1 unreadableLines, BR13.1). U9 (C15,
- * NFR7.31) adds the trace read reasons; the snapshot's re-read never gives them, so the read
- * status numbers stay as before.
+ * NFR7.31) adds the trace read reasons. U15 (BR111.1, NFR7.151): the snapshot's re-read now
+ * gives too-large, invalid-json and too-many-files too (plugin manifests, compose stamps and the
+ * stage graph); the snapshot also counts unsafe-path issues of the plugin reads on top of this
+ * list.
  */
 export const UNREADABLE_REASONS: readonly string[] = [
   'broken-line',

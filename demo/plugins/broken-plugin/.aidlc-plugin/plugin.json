@@ -1,0 +1,4 @@
+{
+  "name": "broken-plugin",
+  "version": "0.0.1",
+  "description": "(데모) 일부러 깨뜨린 매니페스트입니다: 닫는 괄호가 없습니다",

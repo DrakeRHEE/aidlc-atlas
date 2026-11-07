@@ -14,6 +14,7 @@
 // Build and Test (2026-11-07): an owner is a unit whose own tests cover the whole path, so
 // U11-U13 no longer own the shared time rules, ledger and calc paths, and value-metrics/** is
 // checked in full runs with U12 and U13 owning their own value-metrics files (22 targets).
+// U15 (NFR9.152): twenty-four targets in a full run (U15 added its two record-reader files).
 import { describe, expect, it } from 'vitest';
 import config, { pathTargets, PATH_TARGETS, scopedUnits } from '../../../vitest.config.ts';
 
@@ -79,10 +80,11 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // U13: fourteen -> seventeen targets, because U13 added three path targets (NFR9.42).
   // U14: seventeen -> twenty targets, because U14 added three path targets (NFR9.52).
   // Build and Test: twenty -> twenty-two, value-metrics/ split into the U12 and U13 files.
-  it('applies all twenty-two targets at 95% to a full run', () => {
+  // U15: twenty-two -> twenty-four, because U15 added two path targets (NFR9.152).
+  it('applies all twenty-four targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(22);
+    expect(Object.keys(targets)).toHaveLength(24);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 

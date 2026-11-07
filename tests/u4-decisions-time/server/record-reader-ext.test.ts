@@ -26,7 +26,8 @@ async function readOne(root: string) {
   const source: SourceInput = { sourceId: 'local-0000000000u4', kind: 'local', location: root };
   const outcome = await readSources([source], { claudeHome: join(tmp, 'claude-home') });
   const result = outcome.results[0];
-  if (result?.status !== 'ok') throw new Error('expected an ok read');
+  if (result?.status !== 'ok' || result.resultKind === 'plugin-folder')
+    throw new Error('expected an ok read');
   const intent = result.workspace.spaces[0]?.intents[0];
   if (!intent) throw new Error('expected one intent');
   return { intent, issues: result.issues };

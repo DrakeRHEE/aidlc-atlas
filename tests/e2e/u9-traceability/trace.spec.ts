@@ -237,10 +237,11 @@ test('shows the menu "추적" list within 3 s and opens a row on its trace tab (
   const menu = page.getByTestId('shell-navigation').getByRole('link', { name: '추적' });
   await expect(menu).toBeVisible();
   await menu.evaluate((el) => el.setAttribute('data-u9-menu', '1'));
+  // U15 (BR114.1): the studio sample workspace adds one intent, so the list shows 10 rows.
   const ms = await clickUntil(
     page,
     '[data-u9-menu="1"]',
-    'document.querySelectorAll(\'[data-testid="u9-list-link"]\').length === 9',
+    'document.querySelectorAll(\'[data-testid="u9-list-link"]\').length === 10',
   );
   process.stdout.write(`U9 e2e: list ${ms.toFixed(0)} ms\n`);
   expect(ms).toBeLessThan(3_000 * FACTOR);

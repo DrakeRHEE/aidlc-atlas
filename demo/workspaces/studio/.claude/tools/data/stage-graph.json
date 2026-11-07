@@ -1,0 +1,49 @@
+[
+  {
+    "slug": "intent-capture",
+    "number": "1.1",
+    "name": "Intent Capture",
+    "phase": "ideation",
+    "lead_agent": "aidlc-product-agent",
+    "produces": ["intent-statement"],
+    "scopes": ["enterprise", "feature", "mvp", "poc", "classic", "workshop"]
+  },
+  {
+    "slug": "requirements-analysis",
+    "number": "2.3",
+    "name": "Requirements Analysis",
+    "phase": "inception",
+    "lead_agent": "aidlc-product-agent",
+    "produces": ["requirements"],
+    "scopes": ["enterprise", "feature", "mvp", "classic"]
+  },
+  {
+    "slug": "code-generation",
+    "number": "3.5",
+    "name": "Code Generation",
+    "phase": "construction",
+    "lead_agent": "aidlc-developer-agent",
+    "produces": ["code-summary"],
+    "scopes": ["enterprise", "feature", "mvp", "poc", "classic"]
+  },
+  {
+    "slug": "prd-doc-generate",
+    "number": "4.8",
+    "name": "PRD Document Generation",
+    "plugin": "prd-doc",
+    "phase": "operation",
+    "lead_agent": "aidlc-product-agent",
+    "produces": ["prd-doc-prd-document"],
+    "scopes": ["enterprise", "feature", "mvp", "poc", "classic", "workshop"]
+  },
+  {
+    "slug": "prd-doc-review",
+    "number": "4.9",
+    "name": "PRD Document Review",
+    "plugin": "prd-doc",
+    "phase": "operation",
+    "lead_agent": "aidlc-product-lead-agent",
+    "produces": ["prd-doc-review-notes"],
+    "scopes": ["enterprise", "feature", "mvp", "poc", "classic", "workshop"]
+  }
+]

@@ -49,6 +49,7 @@ export function newCursorBook(prev: ReadonlyMap<string, unknown> = new Map()): C
 }
 
 const cursorIdOf = (ctx: SourceContext, rel: string): string => `${ctx.sourceId}:${rel}`;
+const NO_ISSUES: readonly ReadIssue[] = Object.freeze([]);
 const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
 
 function previous<K extends FileCursor['kind']>(
@@ -91,12 +92,15 @@ export async function cachedFile<T>(
   }
   const before = ctx.issues.length;
   const parsed = await load();
+  const own = ctx.issues.slice(before);
   const cursor: TextCursor = {
     kind: 'text',
     size: info.size,
     mtimeMs: info.mtimeMs,
     parsed,
-    issues: ctx.issues.slice(before),
+    // U15 (NFR1.155): files without an issue share one empty list (tens of thousands of
+    // plugin files are cached at scale).
+    issues: own.length > 0 ? own : NO_ISSUES,
   };
   ctx.cursors.next.set(id, cursor);
   ctx.cursors.stats.full += 1;

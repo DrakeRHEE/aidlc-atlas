@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { addIssue, isOutsideRoot, relPath, type SourceContext } from './context.ts';
 import { cachedFile } from './cursor.ts';
 import { stampVersion } from './git-history.ts';
+import { readHarnessPlugins, type HarnessPluginFields } from './harness-plugins.ts';
 import { createSafeFs, isNotFound, type SafeFs } from './safe-fs.ts';
 import type { CatalogDocument, ReviewCopy, RuleLine, StageOutputFile } from './types.ts';
 
@@ -91,17 +92,20 @@ export function parseRules(text: string, file: RuleLine['file'], phase: string |
   return rules;
 }
 
-async function readOptionalText(
-  ctx: SourceContext,
-  rel: string,
-): Promise<string | null | 'unreadable'> {
+/**
+ * The file's text; null when missing; false when it could not be read (its one issue is
+ * already added). U15 (NFR6.153): the "could not be read" value is no longer the string
+ * 'unreadable', which callers took for file text and parsed, adding a second issue for the
+ * same file (a JSON file linked outside the root gave unsafe-path and unreadable-file).
+ */
+async function readOptionalText(ctx: SourceContext, rel: string): Promise<string | null | false> {
   try {
     return await ctx.fs.readInside(join(ctx.root, rel));
   } catch (err) {
     if (isNotFound(err)) return null;
     if ((err as { name?: unknown }).name === 'SourceStoppedError') throw err;
     addIssue(ctx, rel, isOutsideRoot(err) ? 'unsafe-path' : 'unreadable-file');
-    return 'unreadable';
+    return false;
   }
 }
 
@@ -240,7 +244,7 @@ async function readJsonFile(ctx: SourceContext, rel: string): Promise<unknown> {
   });
 }
 
-export interface HarnessFields {
+export interface HarnessFields extends HarnessPluginFields {
   readonly harness: string;
   readonly harnessDir: string;
   readonly stamp: { frameworkVersion: string; distribution: string } | null;
@@ -256,6 +260,8 @@ export interface HarnessFields {
  * `enabledPlugins` that is neither an object nor a list makes the settings file an
  * unreadable-file issue (the same judgement as the Claude Code plugin tool). The shape issue
  * is added on every read, outside the cached parse, so a reused file still reports it once.
+ * U15 BR110: harness.json is still read once here; that one result (and whether it reported
+ * the file) gives the .claude plugin selection, beside the compose stamps and graph nodes.
  */
 export async function readHarnessFields(
   ctx: SourceContext,
@@ -272,8 +278,17 @@ export async function readHarnessFields(
     const enabledRaw =
       typeof settings === 'object' && settings !== null ? settings.enabledPlugins : undefined;
     if (isBadPluginShape(enabledRaw)) addIssue(ctx, settingsRel, 'unreadable-file');
-    const harnessData = (await readJsonFile(ctx, relPath(dir, 'tools', 'data', 'harness.json'))) as
-      { plugins?: unknown } | undefined;
+    const harnessRel = relPath(dir, 'tools', 'data', 'harness.json');
+    const harnessFrom = ctx.issues.length;
+    const harnessValue = await readJsonFile(ctx, harnessRel);
+    const harnessData = harnessValue as { plugins?: unknown } | null | undefined;
+    const reported = ctx.issues.slice(harnessFrom).some((i) => i.filePath === harnessRel);
+    const plugins = await readHarnessPlugins(
+      ctx,
+      dir,
+      { value: harnessValue, reported },
+      harnessFrom,
+    );
     out.push({
       harness: HARNESS_NAMES[dir] ?? 'unknown',
       harnessDir: dir,
@@ -287,6 +302,7 @@ export async function readHarnessFields(
       enabledPlugins: pluginNames(enabledRaw),
       disabledPlugins: disabledPluginNames(enabledRaw),
       selectedPlugins: pluginNames(harnessData?.plugins),
+      ...plugins,
     });
   }
   return out;

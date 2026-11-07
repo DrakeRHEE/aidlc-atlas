@@ -74,7 +74,7 @@ afterEach(() => removeDir(tmp));
 
 const entriesOf = (outcome: ReadOutcome, slug: string) => {
   const r = outcome.results[0];
-  if (r?.status !== 'ok') throw new Error('expected ok');
+  if (r?.status !== 'ok' || r.resultKind === 'plugin-folder') throw new Error('expected ok');
   return r.workspace.spaces[0]?.intents.find((i) => i.slug === slug)?.auditEntries ?? [];
 };
 

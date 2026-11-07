@@ -106,7 +106,7 @@ export function governanceSnapshot(
   const projectKeys = new Map<string, string>();
   const keyed: KeyedWorkspace[] = [];
   for (const r of results) {
-    if (r.status !== 'ok') continue;
+    if (r.status !== 'ok' || r.resultKind === 'plugin-folder') continue;
     const key = projectKeyFor(r.workspace.remote, r.workspace.realRootPath);
     projectKeys.set(r.source.sourceId, key);
     keyed.push({ projectKey: key, workspace: r.workspace });

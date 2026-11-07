@@ -1,0 +1,22 @@
+[
+  {
+    "slug": "intent-capture",
+    "number": "1.1",
+    "name": "Intent Capture",
+    "phase": "ideation",
+    "lead_agent": "aidlc-product-agent",
+    "produces": ["intent-statement"],
+    "scopes": ["enterprise", "feature", "mvp", "poc", "classic", "workshop"]
+  },
+  {
+    "slug": "prd-doc-generate",
+    "number": "4.8",
+    "name": "PRD Document Generation",
+    "plugin": "prd-doc",
+    "phase": "operation",
+    "lead_agent": "aidlc-product-agent",
+    "produces": ["prd-doc-prd-document"],
+    "scopes": ["enterprise", "feature", "mvp", "poc", "classic", "workshop"],
+    "enabled": false
+  }
+]

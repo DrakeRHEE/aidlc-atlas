@@ -90,8 +90,11 @@ describe('start-up', () => {
     expect(messages).toContainEqual(
       expect.stringMatching(/^source=demo:gone status=failed reason=folder-missing ms=\d+$/),
     );
+    // U15 (NFR6.155): the totals line ends with the plugin folder and plugin counts.
     expect(messages).toContainEqual(
-      expect.stringMatching(/^workspaces=1 spaces=2 intents=3 issues=0 ms=\d+$/),
+      expect.stringMatching(
+        /^workspaces=1 spaces=2 intents=3 issues=0 ms=\d+ pluginFolders=0 plugins=0$/,
+      ),
     );
     expect(messages.at(-1)).toBe(`AIDLC Atlas: http://127.0.0.1:${port}`);
   });

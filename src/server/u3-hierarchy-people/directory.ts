@@ -69,6 +69,11 @@ export interface DirectoryQuery {
   listProjects(): Promise<ProjectListing[]>;
 }
 
+/**
+ * The project source kind of a workspace source. U15 (BR107.5): plugin folder sources are
+ * never project sources (they never reach the directory), so only the workspace kinds map:
+ * local and git-hosting as they are, the demo-* workspace kinds to 'demo'.
+ */
 const sourceKindOf = (kind: string): ProjectSourceKind =>
   kind === 'local' || kind === 'git-hosting' ? kind : 'demo';
 

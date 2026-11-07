@@ -1,0 +1,10 @@
+{
+  "name": "review-kit",
+  "version": "0.3.1",
+  "description": "(데모) 검토 에이전트, 검사 센서, 검토 지식을 더합니다. 어느 샘플 프로젝트에도 합성되지 않았습니다.",
+  "author": { "name": "Demo Quality Team" },
+  "dependencies": ["core"],
+  "aidlc": {
+    "contributes": { "agents": "agents/", "sensors": "sensors/", "knowledge": "knowledge/" }
+  }
+}

@@ -26,7 +26,7 @@ const HOST = { host: '127.0.0.1:4780' };
 
 function snapshotFrom(outcome: ReadOutcome): Snapshot {
   const keyed = outcome.results.flatMap((r) =>
-    r.status === 'ok'
+    r.status === 'ok' && r.resultKind !== 'plugin-folder'
       ? [
           {
             projectKey: projectKeyFor(r.workspace.remote, r.workspace.realRootPath),
@@ -144,7 +144,7 @@ describe('U1 API routes', () => {
     const extra = await get(app, '/api/v1/intents?bar=complete&baz=mvp&foo=bar');
     expect(extra.status).toBe(200);
     expect(extra.body.data).toEqual(plain.body.data);
-    expect((plain.body.data as unknown[]).length).toBe(9);
+    expect((plain.body.data as unknown[]).length).toBe(10); // U15: + the studio intent
   });
 
   // U3 raised the key limit from 2048 to 4096 characters (NFR2.16).
@@ -188,9 +188,11 @@ describe('U1 API routes', () => {
       app,
       `/api/v1/orgs/${encodeURIComponent('github.com/demo-platform')}/projects`,
     );
+    // U15: the studio sample workspace belongs to demo-platform too.
     expect(projects.body.data).toEqual([
       expect.objectContaining({ name: 'billing', spaceCount: 1, intentCount: 2 }),
       expect.objectContaining({ name: 'orders', spaceCount: 2, intentCount: 3 }),
+      expect.objectContaining({ name: 'studio', spaceCount: 1, intentCount: 1 }),
     ]);
   });
 

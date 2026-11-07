@@ -11,7 +11,7 @@ import {
   type SourceRejectReason,
   type SourceRole,
 } from '../../shared/contracts/index.ts';
-import type { SourceInput, SourceKind } from '../record-reader/index.ts';
+import { isPluginFolderKind, type SourceInput, type SourceKind } from '../record-reader/index.ts';
 
 export interface RegistrationInput {
   readonly kind: RegisteredSourceKind;
@@ -37,10 +37,17 @@ const reject = (reason: SourceRejectReason, field: string): Validation => ({
   fields: [{ field, reason }],
 });
 
-/** 'local-' / 'git-' + the first 12 hex digits of SHA-256(kind + normalized location). */
+/** U15 (BR107.3): the id prefix of each registered kind. */
+const ID_PREFIX: Readonly<Record<RegisteredSourceKind, string>> = {
+  local: 'local',
+  'git-hosting': 'git',
+  'plugin-folder': 'plugin',
+};
+
+/** Kind prefix + '-' + the first 12 hex digits of SHA-256(kind + newline + normalized location). */
 export function sourceIdFor(kind: RegisteredSourceKind, location: string): string {
   const digest = createHash('sha256').update(`${kind}\n${location}`).digest('hex').slice(0, 12);
-  return `${kind === 'local' ? 'local' : 'git'}-${digest}`;
+  return `${ID_PREFIX[kind]}-${digest}`;
 }
 
 /** BR8.2: https only, no user info, query or fragment; host lower-cased, trailing slash dropped. */
@@ -68,27 +75,30 @@ async function isDirectory(path: string): Promise<boolean> {
   }
 }
 
-/** BR8.1, BR8.2: checks a registration; local folders must exist and hold aidlc/spaces/. */
+/**
+ * BR8.1, BR8.2: checks a registration; local folders must exist and hold aidlc/spaces/.
+ * U15 BR107.1, BR107.2: a plugin folder takes the same path checks in the same order except
+ * the aidlc/spaces one, refuses a non-empty tokenEnvVar and is stored by its real path.
+ */
 export async function validateRegistration(input: RegistrationInput): Promise<Validation> {
   const token =
     input.tokenEnvVar === undefined || input.tokenEnvVar === '' ? null : input.tokenEnvVar;
-  if (input.kind === 'local') {
+  if (input.kind === 'local' || input.kind === 'plugin-folder') {
+    const kind = input.kind;
     const path = input.location;
     if (!isAbsolute(path) || path.length > MAX_LOCATION_LENGTH || path.includes('\0')) {
       return reject('invalid-path', 'location');
     }
     if (!(await isDirectory(path))) return reject('not-found', 'location');
-    if (!(await isDirectory(join(path, 'aidlc', 'spaces'))))
+    if (kind === 'local' && !(await isDirectory(join(path, 'aidlc', 'spaces'))))
       return reject('no-aidlc-records', 'location');
+    if (kind === 'plugin-folder' && token !== null) {
+      return reject('invalid-token-var', 'tokenEnvVar');
+    }
     const real = await realpath(path);
     return {
       ok: true,
-      registration: {
-        sourceId: sourceIdFor('local', real),
-        kind: 'local',
-        location: real,
-        tokenEnvVar: null,
-      },
+      registration: { sourceId: sourceIdFor(kind, real), kind, location: real, tokenEnvVar: null },
     };
   }
   const url = normalizeGitUrl(input.location);
@@ -121,10 +131,12 @@ const kindRank = (kind: SourceKind): number => (kind === 'git-hosting' ? 1 : 0);
  * BR8.6: per project key, the first ok source by priority (local before Git hosting, then
  * earlier registration, then list order) is primary; other ok sources are standby; failed
  * or unread sources have no role. A failed primary therefore promotes the next one.
+ * U15 (BR107.5): plugin folder sources are never role candidates and get no entry.
  */
 export function assignRoles(candidates: readonly RoleCandidate[]): Map<string, SourceRole | null> {
   const roles = new Map<string, SourceRole | null>();
   const ordered = candidates
+    .filter((c) => !isPluginFolderKind(c.kind))
     .map((c, index) => ({ c, index }))
     .sort(
       (a, b) =>
@@ -153,7 +165,8 @@ export interface ActiveRegistration {
 
 /**
  * BR8.5: the sources one read uses. demo -> the demo sources only; real -> the registered
- * ones (Git hosting sources are read from their clone folder under repos/).
+ * ones (Git hosting sources are read from their clone folder under repos/; local and U15
+ * plugin folder sources in place, BR107.4).
  */
 export function activeSources(
   mode: 'demo' | 'real',
@@ -165,7 +178,7 @@ export function activeSources(
   return registered.map((r) => ({
     sourceId: r.sourceId,
     kind: r.kind,
-    location: r.kind === 'local' ? r.location : cloneDirOf(r.sourceId),
+    location: r.kind === 'git-hosting' ? cloneDirOf(r.sourceId) : r.location,
     registeredAt: r.registeredAt,
   }));
 }

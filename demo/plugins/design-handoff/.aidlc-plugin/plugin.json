@@ -1,0 +1,8 @@
+{
+  "name": "design-handoff",
+  "version": "0.1.0",
+  "description": "(데모) 시안 단계와 코드 생성 단계에 화면 설계 넘김 안내를 덧붙입니다.",
+  "author": { "name": "Demo Plugin Team" },
+  "dependencies": ["core"],
+  "aidlc": { "contributes": { "overlays": "contributions/" } }
+}

@@ -59,28 +59,34 @@ async function addSourceInUi(page: Page, location: string): Promise<void> {
   await expect(page.getByTestId('settings-add-done')).toBeVisible();
 }
 
-test('reads the demo audit logs with no unreadable records (BR14.1)', async ({ page, request }) => {
+// U15 (BR114.2, BR111.1): the sample plugin folder holds one deliberately broken manifest (the
+// "read issue" state), so the sample now has exactly one unreadable record; the demo audit logs
+// still have none.
+test('reads the demo audit logs with no unreadable records; the one unreadable record is the broken sample plugin (BR14.1, U15 BR114.2)', async ({
+  page,
+  request,
+}) => {
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(9);
+  await expect(rows(page)).toHaveCount(10);
   await expect(page.getByTestId('top-bar-last-read')).toContainText('마지막 읽기');
-  await expect(page.getByTestId('top-bar-unreadable')).toHaveCount(0);
+  await expect(page.getByTestId('top-bar-unreadable')).toHaveCount(1);
   const status = (await (await request.get('/api/v1/status')).json()) as {
     data: { unreadableLines: number };
   };
-  expect(status.data.unreadableLines).toBe(0);
+  expect(status.data.unreadableLines).toBe(1);
 });
 
 test('shows the first-run guide in real mode without sources (NFR10.4, AC1.8.1)', async ({
   page,
 }) => {
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(9);
+  await expect(rows(page)).toHaveCount(10);
   await page.getByTestId('top-bar-mode-switch').click();
   await expect(page.getByTestId('u2-first-run')).toHaveText('아직 연결된 기록이 없습니다');
   await expect(page.getByTestId('top-bar-data-mode')).toHaveText('데이터: 실제');
   await page.getByTestId('u2-first-run-demo').click();
   await expect(page.getByTestId('top-bar-data-mode')).toHaveText('데이터: 샘플');
-  await expect(rows(page)).toHaveCount(9);
+  await expect(rows(page)).toHaveCount(10);
 });
 
 test('adds a local source and shows its intents in real mode (AC1.1.1)', async ({ page }) => {
@@ -97,7 +103,7 @@ test('switches the data mode within 3 seconds and shows "switching" meanwhile (N
 }) => {
   await addSourceInUi(page, localWorkspace('beta'));
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(9);
+  await expect(rows(page)).toHaveCount(10);
   await page.evaluate(() => {
     const w = window as unknown as { __sawSwitching: boolean };
     w.__sawSwitching = false;
@@ -119,7 +125,7 @@ test('switches the data mode within 3 seconds and shows "switching" meanwhile (N
 
 test('switches the screen to English (AC1.7.1)', async ({ page }) => {
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(9);
+  await expect(rows(page)).toHaveCount(10);
   const names = await rows(page).allTextContents();
   // U14 (BR99.1): language and re-read are items of the [⚙ 설정] menu.
   await chooseSetting(page, 'top-bar-lang-en');
@@ -178,7 +184,7 @@ test('works with the keyboard only and has no axe findings of any impact in ligh
   // color transitions so axe never samples a half-way color.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(9);
+  await expect(rows(page)).toHaveCount(10);
   expect(await axeViolations(page, 'light /explore')).toEqual([]);
   // U14 (BR99.1): Tab reaches [⚙ 설정]; the arrows reach [다시 읽기] and the dark theme.
   await tabTo(page, 'top-bar-settings');
@@ -205,7 +211,7 @@ test('works with the keyboard only and has no axe findings of any impact in ligh
 
 test('puts notices in the screen reader alert region (NFR7.4)', async ({ page }) => {
   await page.goto('/explore');
-  await expect(rows(page)).toHaveCount(9);
+  await expect(rows(page)).toHaveCount(10);
   await page.getByTestId('top-bar-mode-switch').click();
   const guide = page.getByRole('status').filter({ hasText: '아직 연결된 기록이 없습니다' });
   await expect(guide).toHaveCount(1);

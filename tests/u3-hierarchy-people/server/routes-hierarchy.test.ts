@@ -38,12 +38,13 @@ describe('U3 hierarchy routes', () => {
     const res = await call(app, 'GET', '/api/v1/dashboard');
     expect(res.status).toBe(200);
     const data = res.body.data as DashboardCounts;
+    // U15 (BR114.1): + the studio project, team and in-flight intent.
     expect(data).toMatchObject({
       orgCount: 2,
-      projectCount: 4,
-      spaceCount: 6,
-      intentCount: 9,
-      inFlightCount: 5,
+      projectCount: 5,
+      spaceCount: 7,
+      intentCount: 10,
+      inFlightCount: 6,
       unassignedProjectCount: 1,
     });
     expect(data.orgs.map((o) => o.displayName)).toEqual(['demo-data', 'demo-platform', '미분류']);
@@ -155,7 +156,7 @@ describe('U3 hierarchy routes', () => {
       ],
       statuses: ['in-flight', 'complete'],
     });
-    expect((res.body.data as { spaces: unknown[] }).spaces).toHaveLength(6);
+    expect((res.body.data as { spaces: unknown[] }).spaces).toHaveLength(7); // U15: + studio
   });
 
   it('refuses empty and over-long search words, and finds every kind (BR22.1)', async () => {

@@ -65,9 +65,10 @@ test('shows the hierarchy numbers and the organization list within 3 seconds (NF
     '미분류',
   ]);
   expect(Date.now() - started).toBeLessThan(DASHBOARD_MS);
+  // U15 (BR114.1): + the studio intent (in flight).
   await expect(cardValue(page, 'orgs')).toHaveText('2');
-  await expect(cardValue(page, 'intents')).toHaveText('9');
-  await expect(cardValue(page, 'in-flight')).toHaveText('5');
+  await expect(cardValue(page, 'intents')).toHaveText('10');
+  await expect(cardValue(page, 'in-flight')).toHaveText('6');
   await expect(cardValue(page, 'unassigned')).toHaveText('1');
 });
 
@@ -225,15 +226,21 @@ test('links an unresolved clone through the mapping table, then resets the demo 
   page,
   request,
 }) => {
+  // U15 (BR114.1): the studio clone is a fourth unresolved clone of the sample.
   await page.goto('/people');
-  await expect(page.getByTestId('people-counts')).toHaveText('미확인 클론 3개(봇 0개)');
+  await expect(page.getByTestId('people-counts')).toHaveText('미확인 클론 4개(봇 0개)');
   const unresolved = page.getByTestId('people-unresolved');
-  await expect(unresolved.getByTestId('u3-attribution')).toHaveText(['미확인', '미확인', '미확인']);
+  await expect(unresolved.getByTestId('u3-attribution')).toHaveText([
+    '미확인',
+    '미확인',
+    '미확인',
+    '미확인',
+  ]);
   await unresolved.getByTestId('people-link').first().click();
   await page.getByTestId('people-link-person').getByRole('button').click();
   await page.getByRole('option', { name: /Kim Minji/ }).click();
   await page.getByTestId('people-link-save').click();
-  await expect(page.getByTestId('people-counts')).toHaveText('미확인 클론 2개(봇 0개)');
+  await expect(page.getByTestId('people-counts')).toHaveText('미확인 클론 3개(봇 0개)');
   const view = (await (await request.get('/api/v1/people')).json()) as {
     data: { attributions: Array<{ displayName: string | null; basis: string }> };
   };
@@ -241,7 +248,7 @@ test('links an unresolved clone through the mapping table, then resets the demo 
     view.data.attributions.filter((a) => a.displayName === 'Kim Minji' && a.basis === 'mapping'),
   ).toHaveLength(3);
   await page.getByTestId('people-reset-demo').click();
-  await expect(page.getByTestId('people-counts')).toHaveText('미확인 클론 3개(봇 0개)');
+  await expect(page.getByTestId('people-counts')).toHaveText('미확인 클론 4개(봇 0개)');
 });
 
 // U10 (BR83.4, NFR3.2): every axe impact counts now, through the shared helper.

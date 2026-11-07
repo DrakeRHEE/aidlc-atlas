@@ -3,7 +3,8 @@
 // answer for a repeated registration, `role: null`, and the display-only fields marked below.
 import type { DataMode, SourceFailureReason } from './common.ts';
 
-export type RegisteredSourceKind = 'local' | 'git-hosting';
+/** U15 (C31) adds plugin-folder: a folder of AI-DLC plugins (never a workspace). */
+export type RegisteredSourceKind = 'local' | 'git-hosting' | 'plugin-folder';
 export type SourceRole = 'primary' | 'standby';
 export type SourceStatus = 'ok' | 'failed' | 'not-read-yet';
 export type Language = 'ko' | 'en';
@@ -11,8 +12,8 @@ export type Theme = 'light' | 'dark';
 
 /** Pattern of a token environment variable name (C3, NFR2.9). */
 export const TOKEN_ENV_VAR_PATTERN = /^AIDLC_ATLAS_[A-Z0-9_]+$/;
-/** Pattern of a registered source id: kind prefix + 12 hex digits (entities.md). */
-export const SOURCE_ID_PATTERN = /^(?:local|git)-[0-9a-f]{12}$/;
+/** Pattern of a registered source id: kind prefix + 12 hex digits (entities.md; U15 C31 plugin). */
+export const SOURCE_ID_PATTERN = /^(?:local|git|plugin)-[0-9a-f]{12}$/;
 export const MAX_LOCATION_LENGTH = 2048;
 export const MIN_AUTO_INTERVAL_MINUTES = 1;
 export const MAX_AUTO_INTERVAL_MINUTES = 1440;
@@ -38,7 +39,27 @@ export interface Source {
   readonly lastReadAt: string | null;
   /** Added by U2: when the source was registered (UTC ISO 8601). */
   readonly registeredAt: string;
+  /**
+   * Added by U15 (C31, BR113.2): true on the read-only sample plugin folder row of demo mode
+   * (never saved, cannot be removed). Absent on registered sources.
+   */
+  readonly sample?: boolean;
 }
+
+/** Required Source field names in answer order (C3, C31 contract tests). */
+export const SOURCE_REQUIRED_FIELDS = [
+  'sourceId',
+  'kind',
+  'location',
+  'tokenEnvVar',
+  'projectKey',
+  'role',
+  'status',
+  'failureReason',
+  'failureMessage',
+  'lastReadAt',
+  'registeredAt',
+] as const;
 
 export interface Settings {
   readonly language: Language;
