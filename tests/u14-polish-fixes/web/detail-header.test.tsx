@@ -46,7 +46,9 @@ beforeEach(() => {
 describe('U14 intent detail header', () => {
   it('shows the progress of a complete intent in the explorer and in the part itself', async () => {
     renderApp(`/explore?intentKey=${encodeURIComponent(complete.intentKey)}`);
-    await screen.findByTestId('intent-detail-header');
+    // The explorer is a lazy route (U19): its first on-demand transform on a loaded CI runner
+    // can exceed the 1 s default wait, so the first await carries an explicit allowance.
+    await screen.findByTestId('intent-detail-header', undefined, { timeout: 15_000 });
     await waitFor(() => expect(stage()).toBe('✓ 완료 · 끝난 단계 9 / 11'));
     expect(progress.asked).toEqual([[complete.intentKey]]);
   });

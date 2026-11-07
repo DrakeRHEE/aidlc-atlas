@@ -105,7 +105,8 @@ const closePanelButton = (): HTMLElement => {
 describe('U19 explorer master-detail', () => {
   it('opens the panel on a keyed first load with the org values from the tree and the list (AC1.2.1, AC1.1.5)', async () => {
     renderApp(ORG_URL);
-    await waitFor(() => expect(panel()).toBeTruthy());
+    // First render in this file pays the lazy route's cold transform on CI: allow for it.
+    await waitFor(() => expect(panel()).toBeTruthy(), { timeout: 15_000 });
     // Tree: 1 project; tree aggregate: 2 teams; list answer total: 3 intents (no org screen).
     await waitFor(() => expect(cardValue('explorer-panel-projects')).toBe('1'));
     expect(cardValue('explorer-panel-spaces')).toBe('2');
