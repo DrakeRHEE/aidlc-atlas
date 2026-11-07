@@ -1,6 +1,6 @@
 # 인프라 명세 — U19 탐색 마스터-디테일·분할 패널 공유
 
-> 입력: 이 단위의 `nfr-design/{performance-design.md, security-design.md, logical-components.md}`, `functional-design/functional-spec.md`, team.md Deployment(로컬 실행만, `127.0.0.1`, `npm start`).
+> 입력: 이 단위의 `nfr-design/{performance-design.md, security-design.md, logical-components.md}`, `functional-design/functional-spec.md`, `inception/domain-design/components.md`(AppShell·ExplorerMasterDetail·DemoGuide — 같은 웹 묶음, 같은 Node 프로세스), team.md Deployment(로컬 실행만, `127.0.0.1`, `npm start`).
 
 ## 배포 대상
 

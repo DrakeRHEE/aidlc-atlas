@@ -1,0 +1,151 @@
+{
+ "stage": "code-generation",
+ "unit": "u19-explorer-master-detail",
+ "version": 1,
+ "writes": [
+  {
+   "path": "vitest.config.ts"
+  },
+  {
+   "path": "vite.config.ts"
+  },
+  {
+   "path": "scripts/check-bundle.mjs"
+  },
+  {
+   "path": "scripts/check-bundle.d.mts"
+  },
+  {
+   "path": "src/web/app-shell/split-panel-owner.ts"
+  },
+  {
+   "path": "src/web/app-shell/registry.ts"
+  },
+  {
+   "path": "src/web/app-shell/shell-context.tsx"
+  },
+  {
+   "path": "src/web/app-shell/ShellLayout.tsx"
+  },
+  {
+   "path": "src/web/app-shell/App.tsx"
+  },
+  {
+   "path": "src/web/app-shell/messages.ts"
+  },
+  {
+   "path": "src/web/u1-walking-skeleton/explorer-panel-state.ts"
+  },
+  {
+   "path": "src/web/u1-walking-skeleton/ExplorerPage.tsx"
+  },
+  {
+   "path": "src/web/u1-walking-skeleton/ExplorerPanelBoundary.tsx"
+  },
+  {
+   "path": "src/web/u1-walking-skeleton/ExplorerDetailPanel.tsx"
+  },
+  {
+   "path": "src/web/u1-walking-skeleton/panel-request.ts"
+  },
+  {
+   "path": "src/web/u1-walking-skeleton/ExplorerTree.tsx"
+  },
+  {
+   "path": "src/web/u1-walking-skeleton/IntentList.tsx"
+  },
+  {
+   "path": "src/web/u1-walking-skeleton/api.ts"
+  },
+  {
+   "path": "src/web/u1-walking-skeleton/use-explorer-data.ts"
+  },
+  {
+   "path": "src/web/u1-walking-skeleton/register.ts"
+  },
+  {
+   "path": "src/web/u1-walking-skeleton/messages.ts"
+  },
+  {
+   "path": "src/web/u1-walking-skeleton/u1.css"
+  },
+  {
+   "path": "src/web/u7-demo/guide-state.tsx"
+  },
+  {
+   "path": "src/web/u7-demo/GuidePanel.tsx"
+  },
+  {
+   "path": "src/web/u7-demo/TopBarControls.tsx"
+  },
+  {
+   "path": "src/web/u7-demo/slots/DemoStartButton.tsx"
+  },
+  {
+   "path": "src/web/u7-demo/register.ts"
+  },
+  {
+   "path": "src/web/u7-demo/messages.ts"
+  },
+  {
+   "path": "src/shared/contracts/demo.ts"
+  },
+  {
+   "path": "tests/u19-explorer-master-detail/server/split-panel-owner.test.ts"
+  },
+  {
+   "path": "tests/u19-explorer-master-detail/server/explorer-panel-state.test.ts"
+  },
+  {
+   "path": "tests/u19-explorer-master-detail/server/static-check.test.ts"
+  },
+  {
+   "path": "tests/u19-explorer-master-detail/server/check-bundle-panel.test.ts"
+  },
+  {
+   "path": "tests/u19-explorer-master-detail/web/shell-split-panel.test.tsx"
+  },
+  {
+   "path": "tests/u19-explorer-master-detail/web/explorer-master-detail.test.tsx"
+  },
+  {
+   "path": "tests/u19-explorer-master-detail/web/guide-running.test.tsx"
+  },
+  {
+   "path": "tests/e2e/u19-explorer-master-detail/explorer.spec.ts"
+  },
+  {
+   "path": "tests/u7-demo/web/shell-panel.test.tsx"
+  },
+  {
+   "path": "tests/u7-demo/web/role.test.tsx"
+  },
+  {
+   "path": "tests/u7-demo/web/guide.test.tsx"
+  },
+  {
+   "path": "tests/u1-walking-skeleton/web/tree.test.tsx"
+  },
+  {
+   "path": "tests/u1-walking-skeleton/web/helpers/fake-api.ts"
+  },
+  {
+   "path": "tests/u13-cost-report-charts/server/check-bundle-charts.test.ts"
+  },
+  {
+   "path": "tests/u10-visual-kit/server/vitest-config.test.ts"
+  },
+  {
+   "path": "tests/e2e/u7-demo/demo.spec.ts"
+  },
+  {
+   "path": "tests/u1-walking-skeleton/web/app-shell.test.tsx"
+  },
+  {
+   "path": "tests/u7-demo/web/highlight.test.tsx"
+  },
+  {
+   "path": "tests/u19-explorer-master-detail/web/restore-rules.test.tsx"
+  }
+ ]
+}

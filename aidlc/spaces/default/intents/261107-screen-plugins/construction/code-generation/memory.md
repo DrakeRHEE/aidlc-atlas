@@ -8,15 +8,28 @@
 - 2026-11-07T21:52:00Z — [u18] unit prop(NumberSlots·CostSlots): 지금 값들은 '경과 4.1h (대기 1.6h)', '$6.28*', '의사결정 21 (사람) · AI 리뷰 16'처럼 단위가 값 문자열에 섞인 합성 문구라, 분리하면 보이는 글자가 바뀐다(BR118.4 위반). "단위 있는 값에만" 조건에 해당하는 곳이 없어 두 파일은 바꾸지 않았다. unit prop 자체는 U18 시험이 확인한다.
 - 2026-11-07T21:38:00Z — [u18] 문턱값 도출: chromium(Open Sans bold, tabular-nums)에서 `$1,234,567.89` 실측 폭 184.06/157.77/131.47px(28/24/20px). 카드 가로 안쪽 여백은 0이라 W(F)=실측 올림+1px(플랫폼 허용 오차): W(28)=186, W(24)=159, W(20)=133. CSS 단계는 max-width 185px→24px, 158px→20px, 래퍼 min-inline-size 133px. 설계의 0.62em/자 추정(W(28)≈250)보다 실제 자폭이 좁았다 — 도출식이 기준이므로 실측값을 썼다.
 
+- 2026-11-08T00:35:00Z — [u19] 패널 머리의 동적 이름("프로젝트 · orders")은 C36 등록 필드를 늘리지 않고(계약: id·useAvailable·switchLabel만) 앱 틀의 setTitle(owner, title)로 해결했다 — ExplorerPage가 자기 owner id로 제목을 써 넣고, 앱 틀은 titles[activeOwner] ?? t(header)로 그린다. aria-live 한 줄도 같은 글자를 쓴다(FD의 "패널: <대상 이름> 상세" 예시는 "패널: 프로젝트 · orders" 꼴로 실현 — 수준·이름이 다 들어가 뜻이 같다).
+- 2026-11-08T00:35:00Z — [u19] Cloudscape SplitPanel에는 머리 action 자리가 없어 전환 버튼은 패널 내용 맨 위(`shell-panel-switch`)에 그린다 — 시각적으로 머리 바로 아래, 키보드 Tab 순서의 첫 요소.
+- 2026-11-08T00:35:00Z — [u19] aria-live 영역(PanelLiveRegion)은 ShellLayout이 아니라 App에 한 번 마운트한다 — 장면 이동마다 레이아웃이 리마운트돼도 같은 글자를 다시 알리지 않도록(BR121.3 "1회").
+- 2026-11-08T00:35:00Z — [u19] 조직 수준 패널에는 전체 상세 링크가 없다 — BR119.4가 기존 세 주소(/projects·/spaces·/intents)만 명시하고 조직 상세 화면이 없기 때문(FD 2절 각주와 일치).
+
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
 - 2026-11-07T21:38:00Z — [u18] NFR1.183 정적 검사: visual/ 전체에서 resize 리스너 0을 요구하지만 U14의 RelativeTime.tsx가 툴팁 닫기용 resize 리스너를 이미 정당하게 쓴다(카드 측정 훅 아님). 삭제 대신 그 한 파일로 고정(pin)하는 단언으로 좁혔다 — 새 사용이 생기면 실패한다. ResizeObserver 검사는 0건 그대로.
 - 2026-11-07T21:38:00Z — [u18] 웹 spy 시험: Cloudscape Container(HeroMetricCard의 기존 틀, U10부터)가 내부적으로 resize 리스너 1개를 등록한다. MetricCard 단독은 0개를 단언하고, hero는 라이브러리 내부 1개 이하로 고정했다. ResizeObserver 미생성은 두 부품 모두 단언.
 
+- 2026-11-08T00:36:00Z — [u19] 보안 설계의 "새 CSS는 기존 스타일시트에만"에서 u1에는 기존 CSS 파일이 없어 새 정적 파일 `src/web/u1-walking-skeleton/u1.css`를 만들었다 — 규칙의 뜻(동적 `<style>`·style 속성 금지)은 그대로 지켰고, 커밋된 정적 시트다.
+- 2026-11-08T00:36:00Z — [u19] 기존 본문의 프로젝트·팀 상세 링크(DetailLinks)는 패널의 [전체 상세 보기]로 옮기며 제거했다 — FD frontend-components의 "기존 explorer-*-detail-link 유지"대로 testid는 패널 링크가 그대로 이어받아 u3 e2e가 계속 성립한다.
+- 2026-11-08T00:36:00Z — [u19] 트리 로드 실패의 자리 오류+다시 시도(logical-components 실패 격리 행)는 계획 Step 6 목록에는 없지만 설계 문서 명시여서 구현했다(`explorer-tree-failed`·`explorer-tree-retry`).
+- 2026-11-08T01:25:00Z — [u19] **탐색 화면을 지연 라우트로 전환** (performance-design "ExplorerPage 골격은 진입에 남음" 전제와 다름): 역할 제거(-약 0.7KB)가 마스터-디테일 골격 추가(+약 2.5KB)를 상쇄하지 못해 최종 실측 진입이 711,447B로 한도(709,610B)를 1,837B 초과했다. NFR10.191의 강제 기준은 한도이고 한도·커버리지·시간 기준은 올릴 수 없으므로, U9가 이미 쓰는 지연 라우트 방식(register.ts의 React.lazy + Suspense)으로 탐색 화면을 옮겼다 — 등록·공유 저장(useAvailable)·패널 경계는 진입에 남아 C36 동작과 explorer-panel 청크 검사("진입의 import()로 도달")는 그대로 성립한다. 결과 진입 704,598B (순증가 **-4,035B**, 한도 여유 5,012B). 이 전환으로 지연 마운트에 기대던 기존 시험 3곳을 findBy로 바꿨다(값·단언 수 유지, guide.test 시작 헬퍼·highlight.test 시작 클릭·app-shell.test 데이터 모드 줄 — /status 보류 전제는 유지).
+
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
 - 2026-11-07T23:10:00Z — [u18] 진입 묶음 순증가 +541B(708,092 → 708,633B, 한도 709,610B 유지). 목표 0B 이하는 미달 — 새 부품 2개 + ko·en 문구가 제거분을 넘었다. 한도 내이므로 코드 축소 대신 수치를 기록해 남은 단위의 여유 계획에 쓴다(NFR10.181의 규칙대로 강제 기준은 한도).
 - 2026-11-07T22:50:00Z — [u18] 기능 명세 4절 표 밖에서 접힌 내용에 기대던 e2e 2건을 추가 이동(u5 cost.spec NFR1.47, u13 charts.spec NFR1.44 — 첫 화면 비용 카드 링크 클릭). 펼친 뒤 시간 측정을 시작해 측정 뜻을 유지했고, 단언 수는 늘었다(파일당 +2). 코드 요약 표에 더함.
+
+- 2026-11-08T00:37:00Z — [u19] 중간 실측(앱 틀 확장 뒤, 역할 제거 전): 진입 709,258B gzip (+625B, 한도 709,610B — 여유 352B). 역할 제거분이 패널 골격 추가분을 상쇄해야 한다 — 최종 실측은 Step 12.
+- 2026-11-08T01:45:00Z — [u19] 최종: `npm run verify` 통과(단위 1,602, 끝-끝 110, 커버리지 80%+경로별 95% 27곳). 진입 704,598B(순증가 -4,035B), explorer-panel 경로 2,739B(한도 30,720B). 전체 부하에서 기존 U9 시간 시험(trace-scale)이 한 번 3% 흔들렸으나(5,141ms/5,000ms) 단독·재실행 통과 — U19는 서버 무변경이라 비관련; CI에서 반복되면 team.md 안정화 규칙 대상.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

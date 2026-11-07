@@ -1,0 +1,249 @@
+{
+  "stage": "code-generation",
+  "unit": "u19-explorer-master-detail",
+  "upstream_ids": [
+    "AC1.1.1",
+    "AC1.1.2",
+    "AC1.1.3",
+    "AC1.1.5",
+    "AC1.1.6",
+    "AC1.1.4",
+    "AC1.2.1",
+    "AC1.2.3",
+    "AC1.2.2",
+    "AC1.3.1",
+    "AC1.3.2",
+    "AC1.4.1",
+    "AC1.4.2",
+    "AC14.1.1",
+    "AC14.1.2",
+    "AC14.1.3",
+    "NFR1.191",
+    "NFR1.192",
+    "NFR1.193",
+    "NFR10.191",
+    "NFR2.191",
+    "NFR2.192",
+    "NFR2.193",
+    "NFR4.191",
+    "NFR5.191",
+    "NFR11.191",
+    "BR119.1",
+    "BR119.2",
+    "BR119.3",
+    "BR119.4",
+    "BR119.5",
+    "BR120.1",
+    "BR120.2",
+    "BR121.1",
+    "BR121.2",
+    "BR121.3",
+    "BR121.5",
+    "BR121.4",
+    "BR122.1",
+    "BR122.2"
+  ],
+  "coverage": [
+    {
+      "id": "AC1.1.1",
+      "status": "OK",
+      "target": "tests/e2e/u19-explorer-master-detail/explorer.spec.ts"
+    },
+    {
+      "id": "AC1.1.2",
+      "status": "OK",
+      "target": "tests/e2e/u19-explorer-master-detail/explorer.spec.ts"
+    },
+    {
+      "id": "AC1.1.3",
+      "status": "OK",
+      "target": "tests/e2e/u19-explorer-master-detail/explorer.spec.ts"
+    },
+    {
+      "id": "AC1.1.5",
+      "status": "OK",
+      "target": "src/web/u1-walking-skeleton/ExplorerDetailPanel.tsx"
+    },
+    {
+      "id": "AC1.1.6",
+      "status": "OK",
+      "target": "tests/e2e/u19-explorer-master-detail/explorer.spec.ts"
+    },
+    {
+      "id": "AC1.1.4",
+      "status": "OK",
+      "target": "tests/e2e/u19-explorer-master-detail/explorer.spec.ts"
+    },
+    {
+      "id": "AC1.2.1",
+      "status": "OK",
+      "target": "tests/e2e/u19-explorer-master-detail/explorer.spec.ts"
+    },
+    {
+      "id": "AC1.2.3",
+      "status": "OK",
+      "target": "tests/e2e/u19-explorer-master-detail/explorer.spec.ts"
+    },
+    {
+      "id": "AC1.2.2",
+      "status": "OK",
+      "target": "tests/e2e/u19-explorer-master-detail/explorer.spec.ts"
+    },
+    {
+      "id": "AC1.3.1",
+      "status": "OK",
+      "target": "tests/e2e/u1-walking-skeleton/skeleton.spec.ts"
+    },
+    {
+      "id": "AC1.3.2",
+      "status": "OK",
+      "target": "tests/e2e/u19-explorer-master-detail/explorer.spec.ts"
+    },
+    {
+      "id": "AC1.4.1",
+      "status": "OK",
+      "target": "tests/e2e/u19-explorer-master-detail/explorer.spec.ts"
+    },
+    {
+      "id": "AC1.4.2",
+      "status": "OK",
+      "target": "tests/e2e/u19-explorer-master-detail/explorer.spec.ts"
+    },
+    {
+      "id": "AC14.1.1",
+      "status": "OK",
+      "target": "tests/e2e/u7-demo/demo.spec.ts"
+    },
+    {
+      "id": "AC14.1.2",
+      "status": "OK",
+      "target": "tests/u19-explorer-master-detail/web/guide-running.test.tsx"
+    },
+    {
+      "id": "AC14.1.3",
+      "status": "OK",
+      "target": "tests/e2e/u7-demo/demo.spec.ts"
+    },
+    {
+      "id": "NFR1.191",
+      "status": "OK",
+      "target": "tests/e2e/u19-explorer-master-detail/explorer.spec.ts"
+    },
+    {
+      "id": "NFR1.192",
+      "status": "OK",
+      "target": "tests/u19-explorer-master-detail/web/explorer-master-detail.test.tsx"
+    },
+    {
+      "id": "NFR1.193",
+      "status": "OK",
+      "target": "tests/u19-explorer-master-detail/web/guide-running.test.tsx"
+    },
+    {
+      "id": "NFR10.191",
+      "status": "OK",
+      "target": "scripts/check-bundle.mjs"
+    },
+    {
+      "id": "NFR2.191",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261107-screen-plugins/construction/u19-explorer-master-detail/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR2.192",
+      "status": "OK",
+      "target": "src/web/u1-walking-skeleton/ExplorerDetailPanel.tsx"
+    },
+    {
+      "id": "NFR2.193",
+      "status": "OK",
+      "target": "tests/u19-explorer-master-detail/server/static-check.test.ts"
+    },
+    {
+      "id": "NFR4.191",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261107-screen-plugins/construction/u19-explorer-master-detail/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR5.191",
+      "status": "OK",
+      "target": "tests/u19-explorer-master-detail/web/explorer-master-detail.test.tsx"
+    },
+    {
+      "id": "NFR11.191",
+      "status": "OK",
+      "target": "src/web/app-shell/split-panel-owner.ts"
+    },
+    {
+      "id": "BR119.1",
+      "status": "OK",
+      "target": "src/web/u1-walking-skeleton/ExplorerPage.tsx"
+    },
+    {
+      "id": "BR119.2",
+      "status": "OK",
+      "target": "src/web/u1-walking-skeleton/ExplorerDetailPanel.tsx"
+    },
+    {
+      "id": "BR119.3",
+      "status": "OK",
+      "target": "src/web/u1-walking-skeleton/explorer-panel-state.ts"
+    },
+    {
+      "id": "BR119.4",
+      "status": "OK",
+      "target": "src/web/u1-walking-skeleton/ExplorerDetailPanel.tsx"
+    },
+    {
+      "id": "BR119.5",
+      "status": "OK",
+      "target": "src/web/u1-walking-skeleton/ExplorerPage.tsx"
+    },
+    {
+      "id": "BR120.1",
+      "status": "OK",
+      "target": "src/web/u1-walking-skeleton/ExplorerTree.tsx"
+    },
+    {
+      "id": "BR120.2",
+      "status": "OK",
+      "target": "src/web/u1-walking-skeleton/ExplorerPage.tsx"
+    },
+    {
+      "id": "BR121.1",
+      "status": "OK",
+      "target": "src/web/app-shell/split-panel-owner.ts"
+    },
+    {
+      "id": "BR121.2",
+      "status": "OK",
+      "target": "src/web/app-shell/ShellLayout.tsx"
+    },
+    {
+      "id": "BR121.3",
+      "status": "OK",
+      "target": "src/web/app-shell/ShellLayout.tsx"
+    },
+    {
+      "id": "BR121.5",
+      "status": "OK",
+      "target": "src/web/app-shell/ShellLayout.tsx"
+    },
+    {
+      "id": "BR121.4",
+      "status": "OK",
+      "target": "src/web/app-shell/shell-context.tsx"
+    },
+    {
+      "id": "BR122.1",
+      "status": "OK",
+      "target": "src/web/u7-demo/TopBarControls.tsx"
+    },
+    {
+      "id": "BR122.2",
+      "status": "OK",
+      "target": "src/web/u7-demo/guide-state.tsx"
+    }
+  ],
+  "reverse": []
+}
