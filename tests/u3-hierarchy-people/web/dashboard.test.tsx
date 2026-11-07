@@ -24,10 +24,24 @@ beforeEach(() => use(makeFake()));
 
 const value = (id: string) => screen.getByTestId(`dashboard-card-${id}-value`).textContent;
 
+/** U18 (BR118.4): the count cards live in the folded detailed numbers - expand before reading. */
+async function expandDetailed(user: ReturnType<typeof userEvent.setup>) {
+  const header = within(screen.getByTestId('dashboard-detailed-numbers')).getByRole('button');
+  await user.click(header);
+  await waitFor(() => expect(header.getAttribute('aria-expanded')).toBe('true'));
+}
+
 describe('dashboard', () => {
-  it('shows the hierarchy numbers on the summary cards (AC2.1.1)', async () => {
+  it('shows the hierarchy numbers on the summary line and the expanded cards (AC2.1.1)', async () => {
+    const user = userEvent.setup();
     renderApp('/');
-    await screen.findByTestId('dashboard-card-orgs');
+    // U18 (BR117.1): the first-screen numbers are the one-line summary; the cards keep the
+    // same values inside the folded section.
+    const line = await screen.findByTestId('dashboard-summary-line');
+    expect(line.textContent).toContain(
+      '조직 2 · 프로젝트 3 · 팀 5 · 인텐트 6 · 진행 중 4 · 미분류 1',
+    );
+    await expandDetailed(user);
     expect(['orgs', 'projects', 'spaces', 'intents', 'in-flight', 'unassigned'].map(value)).toEqual(
       ['2', '3', '5', '6', '4', '1'],
     );
@@ -53,11 +67,15 @@ describe('dashboard', () => {
   it('opens the matching list from each card and an organization from its row (AC2.1.3)', async () => {
     const user = userEvent.setup();
     renderApp('/');
+    await screen.findByTestId('dashboard-detailed-numbers');
+    await expandDetailed(user);
     await user.click(await screen.findByTestId('dashboard-card-in-flight-link'));
     await waitFor(() =>
       expect(window.location.pathname + window.location.search).toBe('/intents?status=in-flight'),
     );
     renderApp('/');
+    await screen.findByTestId('dashboard-detailed-numbers');
+    await expandDetailed(user);
     await user.click(await screen.findByTestId('dashboard-card-unassigned-link'));
     await waitFor(() => expect(window.location.pathname).toBe('/settings/orgs'));
     renderApp('/');

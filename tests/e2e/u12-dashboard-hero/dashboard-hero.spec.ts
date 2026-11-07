@@ -111,6 +111,14 @@ test.afterAll(async ({ request }) => {
 
 const hero = (page: Page) => page.getByTestId('hero');
 
+/** U18 (BR118.4): the count cards live in the folded detailed numbers - expand before reading. */
+async function expandDetailed(page: Page): Promise<void> {
+  const header = page.getByTestId('dashboard-detailed-numbers').getByRole('button').first();
+  await expect(header).toBeVisible({ timeout: 15_000 });
+  await header.click();
+  await expect(header).toHaveAttribute('aria-expanded', 'true');
+}
+
 async function heroReady(page: Page): Promise<void> {
   await page.goto('/');
   await expect(hero(page)).toHaveAttribute('data-phase', 'ready', { timeout: 15_000 });
@@ -150,6 +158,7 @@ test('shows the four hero cards with eight weekly values and their meaning on th
   // Ten sample intents (U15 studio added one): no onboarding card (AC2.2.3); the earlier cards
   // stay below (AC2.3.1).
   await expect(page.getByTestId('onboarding-card')).toHaveCount(0);
+  await expandDetailed(page);
   await expect(page.getByTestId('dashboard-card-intents-value')).toHaveText('10');
 });
 
@@ -182,6 +191,7 @@ test('shows the onboarding card with three buttons in real mode and keeps it clo
   await expect(page.getByTestId('hero-heading')).toBeFocused();
   await page.reload();
   await expect(hero(page)).toBeVisible();
+  await expandDetailed(page);
   await expect(page.getByTestId('dashboard-card-intents-value')).toHaveText('2');
   await expect(page.getByTestId('onboarding-card')).toHaveCount(0);
 });
@@ -199,6 +209,7 @@ test('shows the hero error with [다시 시도] and leaves the rest of the dashb
   await page.goto('/');
   await expect(hero(page)).toHaveAttribute('data-phase', 'error', { timeout: 15_000 });
   await expect(page.getByTestId('hero-retry')).toBeVisible();
+  await expandDetailed(page);
   await expect(page.getByTestId('dashboard-card-intents-value')).toHaveText('10'); // U15: + studio
   await expect(page.getByTestId('dashboard-org-table')).toBeVisible();
   await page.unroute('**/api/v1/metrics/hero');

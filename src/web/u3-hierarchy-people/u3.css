@@ -2,3 +2,9 @@
 .u3-search {
   width: 320px;
 }
+
+/* U18 (BR117.1): the dashboard summary line - plain text with tabular digits; it wraps at
+   word boundaries on narrow screens (normal white space, no nowrap). */
+.u3-summary-line {
+  font-variant-numeric: tabular-nums;
+}

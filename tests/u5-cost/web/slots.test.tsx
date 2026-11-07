@@ -145,7 +145,9 @@ describe('U5 number slots', () => {
   it('draws the U3 numbers and the list first while the cost answers are late (NFR1.48)', async () => {
     fake.hold = true;
     renderApp('/');
-    await screen.findByTestId('dashboard-card-orgs-value');
+    // U18 (BR118.4): the summary line is the first-screen U3 number; the orgs card keeps the
+    // same value inside the (rendered) detailed-numbers section.
+    await screen.findByTestId('dashboard-summary-line');
     expect(screen.getByTestId('dashboard-card-orgs-value').textContent).toBe('2');
     expect(within(screen.getByTestId('u5-slot-dashboard')).getByText('…')).toBeTruthy();
     await act(async () => {

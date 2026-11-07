@@ -53,11 +53,20 @@ async function patchAnswer(
   });
 }
 
+/** U18 (BR118.4): the dashboard cost card lives in the folded detailed numbers - expand first. */
+async function expandDetailed(page: Page): Promise<void> {
+  const header = page.getByTestId('dashboard-detailed-numbers').getByRole('button').first();
+  await expect(header).toBeVisible({ timeout: 15_000 });
+  await header.click();
+  await expect(header).toHaveAttribute('aria-expanded', 'true');
+}
+
 test('draws the cost charts within 1 s of opening the screen and of a period change (NFR1.44)', async ({
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByTestId('dashboard-card-orgs')).toBeVisible();
+  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
+  await expandDetailed(page);
   const started = Date.now();
   await page.getByTestId('u5-slot-dashboard-link').click();
   await expect(page.getByTestId('u5-chart-model')).toBeVisible();
@@ -80,7 +89,7 @@ test('draws the report change lines and the heatmap within 1 s of opening the sc
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByTestId('dashboard-card-orgs')).toBeVisible();
+  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
   const started = Date.now();
   await page.getByRole('link', { name: '보고' }).click();
   await expect(page.getByTestId('u8-trend-spark')).toHaveCount(6);

@@ -11,6 +11,10 @@
 // The props are the interaction-spec ones plus `status` (default 'ready') for the three states
 // that are not data. Text is React text only (NFR2.3). U14 (BR103.1): drawn on the shared
 // MetricCard frame (label / number / secondary) with the sparkline and meaning below.
+// U18 (BR118.2): that frame is the one card spec - label, value and secondary render through
+// MetricCard (no own value drawing; the dead .atlas-hero__value CSS is removed), so the hero
+// cards take the same sizes and the same 28 -> 24 -> 20 px value steps. The seven states and
+// the earlier test ids are unchanged.
 import Box from '@cloudscape-design/components/box';
 import Container from '@cloudscape-design/components/container';
 import { useId } from 'react';

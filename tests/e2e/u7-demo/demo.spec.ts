@@ -42,7 +42,8 @@ test.afterEach(async ({ page, request }) => {
 
 /** Scene screens and highlights (src/web/u7-demo/scenes.ts) on the sample data. */
 const SCENES = [
-  { title: '조직 전체를 한눈에', url: '/', highlight: '[data-testid="dashboard-card-orgs"]' },
+  // U18 (BR115.4): scene 1 highlights the first-screen summary line (same org counts).
+  { title: '조직 전체를 한눈에', url: '/', highlight: '[data-testid="dashboard-summary-line"]' },
   {
     title: '프로젝트와 팀',
     url: `/projects/${enc(ORDERS)}`,
@@ -179,7 +180,7 @@ test("calls the sample data '샘플' in the top bar", async ({ page }) => {
   await expect(page.getByTestId('top-bar-data-mode')).toHaveText('데이터: 샘플');
   await expect(page.getByTestId('u7-demo-start')).toHaveText('▶ 시연 시작');
   // ATLAS_DEMO_SELF=off: this repository is not a source, so there is no notice line.
-  await expect(page.getByTestId('dashboard-card-orgs')).toBeVisible();
+  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
   await expect(page.getByTestId('u7-sample-notice')).toHaveCount(0);
 });
 

@@ -71,7 +71,7 @@ test('opens the summary for the sample reference period from the menu within 1 s
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByTestId('dashboard-card-orgs')).toBeVisible();
+  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
   const started = Date.now();
   await page.getByRole('link', { name: '보고' }).click();
   await expect(page.getByTestId('u8-report-area')).toBeVisible();

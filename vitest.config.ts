@@ -77,6 +77,9 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // the harness plugin file reading. Owned by U15 only: its own tests cover both files.
   ['src/server/record-reader/plugins.ts', ['u15-plugin-records']],
   ['src/server/record-reader/harness-plugins.ts', ['u15-plugin-records']],
+  // U18 path target (NFR9.183): the one card frame. Owned by U18 only: its own tests cover the
+  // whole file (the enforcement point of the one-card spec).
+  ['src/web/app-shell/visual/MetricCard.tsx', ['u18-metric-cards-dashboard']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -135,6 +138,7 @@ export default defineConfig({
             'tests/u14-polish-fixes/server/**/*.test.ts',
             'tests/u14-polish-fixes/web/**/*.test.ts',
             'tests/u15-plugin-records/server/**/*.test.ts',
+            'tests/u18-metric-cards-dashboard/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -213,6 +217,7 @@ export default defineConfig({
             'tests/u13-cost-report-charts/web/**/*.test.tsx',
             'tests/u14-polish-fixes/web/**/*.test.tsx',
             'tests/u15-plugin-records/web/**/*.test.tsx',
+            'tests/u18-metric-cards-dashboard/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

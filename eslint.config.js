@@ -857,6 +857,16 @@ export default tseslint.config(
         'error',
         { paths: WEB_RESTRICTED_PATHS, patterns: WEB_RESTRICTED_PATTERNS },
       ],
+      // U18 (NFR9.181): big numbers are never drawn by hand again; VisualKit alone may use the
+      // Cloudscape value-large variant (the exception block below turns this off there). One
+      // selector is enough: a JSX attribute string value is a Literal node too.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "Literal[value='awsui-value-large']",
+          message: 'Draw big numbers through VisualKit MetricCard (U18 one-card spec).',
+        },
+      ],
     },
   },
   {
@@ -873,6 +883,8 @@ export default tseslint.config(
         },
       ],
       'no-restricted-globals': ['error', ...visualKitGlobals],
+      // U18 (NFR9.181): VisualKit is the one place the value-large literal may appear.
+      'no-restricted-syntax': 'off',
     },
   },
   {

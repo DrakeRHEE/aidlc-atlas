@@ -54,7 +54,9 @@ const scene = (
 });
 
 export const SCENES: readonly Scene[] = [
-  scene(1, 'trace', 'none', DASHBOARD_PATH, '[data-testid="dashboard-card-orgs"]'),
+  // U18 (BR115.4): the org counts card moved into the folded detailed numbers, so scene 1
+  // highlights the first-screen summary line that carries the same org counts.
+  scene(1, 'trace', 'none', DASHBOARD_PATH, '[data-testid="dashboard-summary-line"]'),
   scene(
     2,
     'trace',

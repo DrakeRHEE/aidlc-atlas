@@ -1,0 +1,156 @@
+// U18 one card spec (BR118.1, BR118.2; AC3.1.1, AC3.1.2; NFR1.183): the optional unit beside
+// the value, the three-row structure with the root test id kept on the inner .atlas-metric
+// (the new .atlas-metric-box wrapper carries no test id, so earlier selectors keep working),
+// the CSS-only 28 -> 24 -> 20 px value steps (jsdom computes no container query - the rules
+// are asserted on the stylesheet text; the real steps run end to end, NFR1.184), the hero card
+// on the same frame, and no measuring: no size-observer construction, no resize listener.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { HeroMetricCard, MetricCard } from '../../../src/web/app-shell/visual/index.ts';
+import { renderIn } from '../../u10-visual-kit/web/render.tsx';
+
+// Vitest runs from the project root.
+const CSS = readFileSync(join(process.cwd(), 'src/web/app-shell/visual/visual-kit.css'), 'utf8');
+/** The declarations of one CSS rule in visual-kit.css (first occurrence). */
+const rule = (selector: string): string => {
+  const at = CSS.indexOf(`${selector} {`);
+  return at < 0 ? '' : CSS.slice(at, CSS.indexOf('}', at));
+};
+
+const HERO = {
+  label: '사람 차례',
+  value: '22%',
+  secondary: '대기 3.2h / 경과 14.5h',
+  meaning: '사람을 기다린 시간의 몫',
+  points: [0.18, 0.2, 0.2, 0.21, 0.25, 0.3, 0.1, 0.22],
+} as const;
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('U18 MetricCard unit prop (C37, AC3.1.1)', () => {
+  it('draws the unit at 0.6 em beside the value, inside the nowrap value line', () => {
+    renderIn(
+      <MetricCard label="경과 시간" value="56.0" unit="h" testids={{ value: 'card-value' }} />,
+    );
+    const value = screen.getByTestId('card-value');
+    expect(value.textContent).toBe('56.0 h');
+    const unit = value.querySelector('.atlas-metric__unit');
+    expect(unit?.textContent).toBe(' h');
+    // The unit sits inside the value span, so the nowrap rule covers value + unit together.
+    expect(unit?.closest('.atlas-number')).not.toBeNull();
+    expect(rule('.atlas-metric__unit')).toContain('font-size: 0.6em');
+  });
+
+  it('renders a unit with markup as plain text and no unit element without the prop', () => {
+    const { container, unmount } = renderIn(
+      <MetricCard label="x" value="1" unit="<img src=x onerror=alert(1)>" />,
+    );
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByText('<img src=x onerror=alert(1)>')).toBeTruthy();
+    unmount();
+    const plain = renderIn(<MetricCard label="x" value="1" testids={{ value: 'v' }} />);
+    expect(plain.container.querySelector('.atlas-metric__unit')).toBeNull();
+    expect(screen.getByTestId('v').textContent).toBe('1');
+  });
+});
+
+describe('U18 MetricCard structure (BR118.1)', () => {
+  it('keeps the root test id on .atlas-metric inside the test-id-less .atlas-metric-box', () => {
+    renderIn(
+      <MetricCard
+        label="조직"
+        value={4}
+        secondary="샘플"
+        testids={{ root: 'card', value: 'card-value', secondary: 'card-secondary' }}
+      />,
+    );
+    const card = screen.getByTestId('card');
+    expect(card.className).toBe('atlas-metric');
+    const box = card.parentElement!;
+    expect(box.className).toBe('atlas-metric-box');
+    expect(box.getAttribute('data-testid')).toBeNull();
+    // Three rows in order: label, value, secondary.
+    expect(card.textContent).toBe('조직4 샘플');
+    expect(within(card).getByText('4').className).toBe('atlas-number');
+    expect(screen.getByTestId('card-secondary').textContent).toBe('샘플');
+  });
+
+  it('steps the value 28 -> 24 -> 20 px with container queries only, above the W(20) floor', () => {
+    // jsdom computes no container query; the stylesheet carries the whole behaviour (CSS only,
+    // BR118.1) and the end-to-end probe executes all three steps (NFR1.184).
+    expect(rule('.atlas-metric-box')).toContain('container-type: inline-size');
+    expect(rule('.atlas-metric-box')).toContain('min-inline-size: 133px');
+    const value = rule('.atlas-metric .atlas-number');
+    expect(value).toContain('font-size: 28px');
+    expect(value).toContain('white-space: nowrap');
+    const steps = [
+      ...CSS.matchAll(
+        /@container \(max-width: (\d+)px\) \{\s*\.atlas-metric \.atlas-number \{\s*font-size: (\d+)px;/g,
+      ),
+    ];
+    expect(steps.map((m) => [m[1], m[2]])).toEqual([
+      ['185', '24'],
+      ['158', '20'],
+    ]);
+  });
+});
+
+describe('U18 HeroMetricCard on the frame (BR118.2)', () => {
+  it('draws label, value and secondary through the MetricCard skeleton with sparkline below', () => {
+    renderIn(<HeroMetricCard {...HERO} />);
+    const hero = screen.getByTestId('hero-metric-card');
+    const metric = hero.querySelector('.atlas-metric');
+    expect(metric).not.toBeNull();
+    expect(metric?.parentElement?.className).toBe('atlas-metric-box');
+    expect(within(metric as HTMLElement).getByTestId('hero-metric-value').textContent).toBe(
+      '22% 대기 3.2h / 경과 14.5h',
+    );
+    // Sparkline and meaning are children of the same frame, below the value body.
+    expect(metric?.querySelector('.atlas-sparkline')).not.toBeNull();
+    expect(within(metric as HTMLElement).getByTestId('hero-metric-meaning').textContent).toBe(
+      HERO.meaning,
+    );
+    // The dead hand-drawn hero value class is gone from the stylesheet.
+    expect(CSS).not.toContain('.atlas-hero__value');
+  });
+});
+
+describe('U18 no measuring (NFR1.183)', () => {
+  it('constructs no size observer and adds no resize listener when cards render', () => {
+    const constructed = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor() {
+          constructed();
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const addListener = vi.spyOn(window, 'addEventListener');
+    const resizeListeners = () =>
+      addListener.mock.calls.filter(([type]) => type === 'resize').length;
+    const { unmount } = renderIn(
+      <MetricCard label="비용" value="$1,234,567.89" unit="USD" secondary="보조" />,
+    );
+    // MetricCard itself registers nothing on the window.
+    expect(resizeListeners()).toBe(0);
+    const before = resizeListeners();
+    const hero = renderIn(<HeroMetricCard {...HERO} />);
+    const heroAdded = resizeListeners() - before;
+    // The hero card's own code measures nothing either; Cloudscape's Container registers one
+    // internal resize listener of its own (pre-existing since U10, library-internal). Pin it
+    // so a second, new listener fails here.
+    expect(heroAdded).toBeLessThanOrEqual(1);
+    expect(constructed).not.toHaveBeenCalled();
+    hero.unmount();
+    unmount();
+  });
+});

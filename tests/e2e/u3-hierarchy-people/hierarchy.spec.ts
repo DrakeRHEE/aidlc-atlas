@@ -47,6 +47,14 @@ test.afterEach(async ({ request }) => reset(request));
 const crumbs = (page: Page) => page.getByTestId('explorer-breadcrumbs');
 const cardValue = (page: Page, id: string) => page.getByTestId(`dashboard-card-${id}-value`);
 
+/** U18 (BR118.4): the count cards live in the folded detailed numbers - expand before reading. */
+async function expandDetailed(page: Page): Promise<void> {
+  const header = page.getByTestId('dashboard-detailed-numbers').getByRole('button').first();
+  await expect(header).toBeVisible({ timeout: 15_000 });
+  await header.click();
+  await expect(header).toHaveAttribute('aria-expanded', 'true');
+}
+
 async function timed(action: () => Promise<void>, done: () => Promise<void>): Promise<number> {
   const started = Date.now();
   await action();
@@ -65,7 +73,8 @@ test('shows the hierarchy numbers and the organization list within 3 seconds (NF
     '미분류',
   ]);
   expect(Date.now() - started).toBeLessThan(DASHBOARD_MS);
-  // U15 (BR114.1): + the studio intent (in flight).
+  // U15 (BR114.1): + the studio intent (in flight). U18: the same values in the folded section.
+  await expandDetailed(page);
   await expect(cardValue(page, 'orgs')).toHaveText('2');
   await expect(cardValue(page, 'intents')).toHaveText('10');
   await expect(cardValue(page, 'in-flight')).toHaveText('6');
@@ -174,9 +183,9 @@ test('reaches every screen within three steps from the dashboard (AC2.7.3, BR23.
     await page.goto('/');
     await expect(page.getByTestId('dashboard-org-link')).toHaveCount(3);
   };
-  // Explore: 1 step.
+  // Explore: 1 step (U18: the summary line's own explore link is the first-screen way).
   await from();
-  await page.getByTestId('dashboard-card-orgs-link').click();
+  await page.getByTestId('dashboard-summary-explore').click();
   await expect(page.getByTestId('explorer-tree')).toBeVisible();
   // Project and team detail: organization row (1), choose in the tree (same screen), detail (2), team (3).
   await from();
@@ -186,16 +195,19 @@ test('reaches every screen within three steps from the dashboard (AC2.7.3, BR23.
   await expect(page.getByTestId('project-detail')).toBeVisible();
   await page.getByTestId('project-space-link').filter({ hasText: 'default' }).click();
   await expect(page.getByTestId('space-detail')).toBeVisible();
-  // Intent detail: intents card (1), the intent (2).
+  // Intent detail (U18): expand the detailed numbers (1), intents card (2), the intent (3).
   await from();
+  await expandDetailed(page);
   await page.getByTestId('dashboard-card-intents-link').click();
   await page.getByTestId('u3-intent-name-link').filter({ hasText: 'checkout-redesign' }).click();
   await expect(page.getByTestId('intent-detail-header')).toContainText('checkout-redesign');
-  // People: the menu (1). Organization assignments: the unassigned card (1).
+  // People: the menu (1).
   await from();
   await page.getByTestId('shell-navigation').getByRole('link', { name: '사람' }).click();
   await expect(page.getByTestId('people-page')).toBeVisible();
+  // Organization assignments (U18): expand (1), the unassigned card (2).
   await from();
+  await expandDetailed(page);
   await page.getByTestId('dashboard-card-unassigned-link').click();
   await expect(page.getByTestId('orgs-unassigned')).toBeVisible();
 });
@@ -210,6 +222,7 @@ test('assigns the unassigned project, sees the count drop, and reverts it (AC2.3
   await page.getByTestId('u3-change-save').click();
   await expect(page.getByTestId('orgs-assignments')).toContainText('E2E Sandbox Team');
   await page.goto('/');
+  await expandDetailed(page);
   await expect(cardValue(page, 'unassigned')).toHaveText('0');
   await expect(page.getByTestId('dashboard-org-link')).toContainText(['E2E Sandbox Team']);
   await page.getByTestId('dashboard-org-link').filter({ hasText: 'E2E Sandbox Team' }).click();
@@ -219,6 +232,7 @@ test('assigns the unassigned project, sees the count drop, and reverts it (AC2.3
   await page.getByTestId('project-revert-org').click();
   await expect(page.getByTestId('project-org-source')).toHaveText('미분류 — 저장소 위치가 없음');
   await page.goto('/');
+  await expandDetailed(page);
   await expect(cardValue(page, 'unassigned')).toHaveText('1');
 });
 

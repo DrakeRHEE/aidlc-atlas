@@ -48,7 +48,7 @@ const statusRow = (page: Page, label: string) =>
 
 test('opens the plugin screen and its tabs within 1 s (NFR1.55)', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByTestId('dashboard-card-orgs')).toBeVisible();
+  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
   const started = Date.now();
   await page.getByRole('link', { name: '플러그인', exact: true }).click();
   await expect(catalogNames(page)).toHaveCount(4);

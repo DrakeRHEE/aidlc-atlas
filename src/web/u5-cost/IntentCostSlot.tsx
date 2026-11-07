@@ -2,6 +2,9 @@
 // filled by U5 from the existing /cost/summary?level=intent&key=<intentKey> (no new API). The
 // slot draws its own states: loading (spinner), failed ('불러오지 못함'), no cost information
 // (the reason text of the intent list cells) and the amount with its estimate mark.
+// U18 (BR118.3): the summary tab already wraps this slot in the shared MetricCard frame
+// (SummaryTab.tsx, U11), so the amount renders through MetricCard's value line - the slot's
+// own hand-drawn big-number variant (the last one) is removed; values and test ids unchanged.
 import Box from '@cloudscape-design/components/box';
 import Spinner from '@cloudscape-design/components/spinner';
 import { useCallback } from 'react';
@@ -48,9 +51,9 @@ export function IntentCost({ context }: SlotProps) {
     );
   }
   return (
-    <Box variant="awsui-value-large" data-testid="u5-slot-intent-detail">
+    <span data-testid="u5-slot-intent-detail">
       <EstimateAmount usd={value.totalUsd} testId="u5-slot-intent-detail-value" />
       {value.inProgressIntentCount > 0 ? ` ${t('u5.inProgress')}` : ''}
-    </Box>
+    </span>
   );
 }

@@ -6,7 +6,7 @@
 // demo's zero broken / shrinking cost counts, and axe in light and dark (NFR7.12). The demo
 // cost records span 2026-08-10T00:30Z to 2026-10-23T22:07Z, so 2026-08-01 ~ 2026-10-31 covers
 // them in any time zone; the presets depend on the clock, so only their shape is checked here.
-import { expect, test, type APIRequestContext } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { E2E_PORT } from '../../../playwright.config.ts';
 import { axeViolations } from '../helpers/axe.ts';
 // U14 (BR99.1): the theme is an item of the [⚙ 설정] menu.
@@ -47,11 +47,20 @@ async function reset(request: APIRequestContext): Promise<void> {
 test.beforeEach(async ({ request }) => reset(request));
 test.afterEach(async ({ request }) => reset(request));
 
+/** U18 (BR118.4): the dashboard cost card lives in the folded detailed numbers - expand first. */
+async function expandDetailed(page: Page): Promise<void> {
+  const header = page.getByTestId('dashboard-detailed-numbers').getByRole('button').first();
+  await expect(header).toBeVisible({ timeout: 15_000 });
+  await header.click();
+  await expect(header).toHaveAttribute('aria-expanded', 'true');
+}
+
 test('opens the cost screen with total, table, ranking and bars within 1 s (NFR1.47)', async ({
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByTestId('dashboard-card-orgs')).toBeVisible();
+  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
+  await expandDetailed(page);
   const started = Date.now();
   await page.getByTestId('u5-slot-dashboard-link').click();
   await expect(page.getByTestId('u5-total')).toContainText(DEMO_TOTAL);
@@ -209,6 +218,8 @@ test('has no axe findings of any impact on the cost screens in light and dark (N
     }
     for (const [url, ready] of screens) {
       await page.goto(url);
+      // U18 (BR118.4): the dashboard cost card is inside the folded detailed numbers.
+      if (url === '/') await expandDetailed(page);
       await expect(page.getByTestId(ready).first()).toBeVisible();
       if (theme === 'dark') await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
       findings.push(...(await axeViolations(page, `${theme} ${url}`)));

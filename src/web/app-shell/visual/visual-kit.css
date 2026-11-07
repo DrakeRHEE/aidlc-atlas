@@ -26,10 +26,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.atlas-hero__value {
-  margin: 0;
-}
-
 .atlas-sparkline {
   display: block;
   width: 100%;
@@ -166,6 +162,45 @@
    card is at least as tall as the card skeleton, so loading -> value does not move the page. */
 .atlas-metric {
   min-height: 96px;
+}
+
+/* U18 (BR118.1, NFR1.183, NFR1.184): the value line never wraps and steps 28 -> 24 -> 20 px
+   with CSS container queries only (no measuring hook, no size observer, no resize listener).
+   The wrapper - not .atlas-metric itself - is the size container, so the card never collapses
+   to width 0 where its width leans on content (NFR10.182). The thresholds come from W(F), the
+   measured width of the longest passing value `$1,234,567.89` (13 chars, Open Sans bold,
+   tabular-nums; chromium: 184.06 / 157.77 / 131.47 px at 28 / 24 / 20 px) plus the card's
+   horizontal padding (0) rounded up with 1 px cross-platform tolerance:
+   W(28) = 186, W(24) = 159, W(20) = 133. A step fires where the next size up no longer fits
+   (max-width: W(F) - 1), and min-inline-size: W(20) floors every placement whose width could
+   fall below the 20 px fit (performance-design.md section 1). Unsupported browsers ignore the
+   @container blocks and keep 28 px (graceful degradation). */
+.atlas-metric-box {
+  container-type: inline-size;
+  min-inline-size: 133px;
+}
+
+.atlas-metric .atlas-number {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 36px;
+  white-space: nowrap;
+}
+
+.atlas-metric__unit {
+  font-size: 0.6em;
+}
+
+@container (max-width: 185px) {
+  .atlas-metric .atlas-number {
+    font-size: 24px;
+  }
+}
+
+@container (max-width: 158px) {
+  .atlas-metric .atlas-number {
+    font-size: 20px;
+  }
 }
 
 .atlas-metric__secondary {

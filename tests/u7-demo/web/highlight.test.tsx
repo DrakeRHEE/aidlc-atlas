@@ -42,10 +42,10 @@ describe('U7 highlight', () => {
   });
 
   it('outlines an element that is already there after one frame', async () => {
-    const el = target('dashboard-card-orgs');
+    const el = target('dashboard-summary-line');
     document.body.appendChild(el);
     const cb = callbacks();
-    startHighlight('[data-testid="dashboard-card-orgs"]', cb);
+    startHighlight('[data-testid="dashboard-summary-line"]', cb);
     expect(cb.onFound).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(20);
     expect(cb.onFound).toHaveBeenCalledWith(el);
@@ -115,7 +115,9 @@ describe('U7 highlight on the app', () => {
     const user = userEvent.setup();
     renderApp('/explore');
     await user.click(screen.getByTestId('u7-demo-start'));
-    const card = await screen.findByTestId('dashboard-card-orgs');
+    // U18 (BR115.4): scene 1 highlights the first-screen summary line (same org counts).
+    const card = await screen.findByTestId('dashboard-summary-line');
+    expect(card.textContent).toContain('조직');
     await waitFor(() => expect(card.style.outline).toBe(HIGHLIGHT_OUTLINE));
     await waitFor(() =>
       expect(screen.getByTestId('u7-guide-live').textContent).toContain('강조됨: 조직 수 카드'),

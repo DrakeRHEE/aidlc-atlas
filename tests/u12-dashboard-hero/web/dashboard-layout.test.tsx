@@ -53,16 +53,19 @@ describe('U12 dashboard layout (BR89.1)', () => {
     expect(cardValues()).toEqual(['2', '3', '5', '6', '4', '1']);
   });
 
-  it('orders title, hero, onboarding card, earlier cards and the organization table', async () => {
+  it('orders title, onboarding card, hero, summary line, the organization table and the folded numbers', async () => {
+    // U18 (BR115.1): the onboarding card sits above the metrics, the summary line follows the
+    // hero, and the earlier cards live in the folded detailed numbers at the bottom.
     use(fewIntents());
     renderApp('/');
     const card = await screen.findByTestId('onboarding-card');
     const parts = [
       screen.getByRole('heading', { level: 1, name: '조직 대시보드' }),
-      screen.getByTestId('slot-dashboard.hero'),
       card,
-      screen.getByTestId('dashboard-card-orgs'),
+      screen.getByTestId('slot-dashboard.hero'),
+      screen.getByTestId('dashboard-summary-line'),
       screen.getByTestId('dashboard-org-table'),
+      screen.getByTestId('dashboard-detailed-numbers'),
     ];
     for (let i = 1; i < parts.length; i += 1) expect(before(parts[i - 1]!, parts[i]!)).toBe(true);
   });

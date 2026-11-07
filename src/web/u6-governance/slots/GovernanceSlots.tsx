@@ -6,6 +6,9 @@
 //   intent.detail.documents - documents linked to the intent / for the whole space.
 // Each slot loads on its own after the screen is drawn (NFR1.56); a failure shows
 // '불러오지 못함' in that slot only.
+// U18 (BR118.3): the two project-summary card shapes (plugins enabled, versions) render
+// through the shared MetricCard frame instead of a hand-drawn key-label pair; the wording,
+// values, links and test ids are unchanged (the plugin cell wording is U16's).
 import Badge from '@cloudscape-design/components/badge';
 import Box from '@cloudscape-design/components/box';
 import ExpandableSection from '@cloudscape-design/components/expandable-section';
@@ -17,6 +20,7 @@ import { useT } from '../../app-shell/messages.ts';
 import type { SlotProps } from '../../app-shell/registry.ts';
 import { followHandler } from '../../app-shell/router.ts';
 import { useShell } from '../../app-shell/shell-context.tsx';
+import { MetricCard } from '../../app-shell/visual/index.ts';
 import { fetchDocuments, fetchIntentVersion, fetchProjectVersions, fetchStatus } from '../api.ts';
 import { harnessLabel, intentVersionText, localTime, reasonText, versionText } from '../format.ts';
 import { pluginsHref } from '../paths.ts';
@@ -72,8 +76,7 @@ export function ProjectPlugins({ context }: SlotProps) {
   }
   return (
     <div data-testid="u6-slot-plugins">
-      <Box variant="awsui-key-label">{t('u6.slot.plugins')}</Box>
-      {body}
+      <MetricCard label={t('u6.slot.plugins')} value={body} />
     </div>
   );
 }
@@ -89,41 +92,41 @@ export function ProjectVersions({ context }: SlotProps) {
     projectKey ? `u6:versions:${projectKey}` : null,
     load,
   );
+  const body = failed ? (
+    <Failed />
+  ) : value === null ? (
+    <Pending />
+  ) : value.length === 0 ? (
+    <span data-testid="u6-slot-version-badge">{t('u6.version.none')}</span>
+  ) : (
+    <SpaceBetween direction="horizontal" size="xs">
+      {value.map((v) => (
+        <span key={v.harness} data-testid="u6-slot-version-badge">
+          <Badge color={v.isOlder ? 'severity-medium' : 'blue'}>
+            {t('u6.version.badge', {
+              version: versionText(t, v.frameworkVersion, v.stampUnreadable),
+              harness: harnessLabel(t, v.harness),
+            })}
+          </Badge>
+          {v.isOlder && v.newestVersion && (
+            <Box variant="small" display="inline" data-testid="u6-slot-version-older">
+              {' '}
+              {t('u6.version.older', { newest: v.newestVersion })}
+            </Box>
+          )}
+          {v.clonesDiffer && (
+            <Box variant="small" display="inline">
+              {' '}
+              {t('u6.status.clonesDiffer')}
+            </Box>
+          )}
+        </span>
+      ))}
+    </SpaceBetween>
+  );
   return (
     <div data-testid="u6-slot-versions">
-      <Box variant="awsui-key-label">{t('u6.slot.versions')}</Box>
-      {failed ? (
-        <Failed />
-      ) : value === null ? (
-        <Pending />
-      ) : value.length === 0 ? (
-        <span data-testid="u6-slot-version-badge">{t('u6.version.none')}</span>
-      ) : (
-        <SpaceBetween direction="horizontal" size="xs">
-          {value.map((v) => (
-            <span key={v.harness} data-testid="u6-slot-version-badge">
-              <Badge color={v.isOlder ? 'severity-medium' : 'blue'}>
-                {t('u6.version.badge', {
-                  version: versionText(t, v.frameworkVersion, v.stampUnreadable),
-                  harness: harnessLabel(t, v.harness),
-                })}
-              </Badge>
-              {v.isOlder && v.newestVersion && (
-                <Box variant="small" display="inline" data-testid="u6-slot-version-older">
-                  {' '}
-                  {t('u6.version.older', { newest: v.newestVersion })}
-                </Box>
-              )}
-              {v.clonesDiffer && (
-                <Box variant="small" display="inline">
-                  {' '}
-                  {t('u6.status.clonesDiffer')}
-                </Box>
-              )}
-            </span>
-          ))}
-        </SpaceBetween>
-      )}
+      <MetricCard label={t('u6.slot.versions')} value={body} />
     </div>
   );
 }
