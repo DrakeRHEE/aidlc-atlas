@@ -26,8 +26,15 @@ const PROJECTS = 2_000;
 const gc = (): void => {
   const collect = (globalThis as { gc?: () => void }).gc;
   if (!collect) throw new Error('run with --expose-gc (the memory test project)');
-  collect();
-  collect();
+  // Collect until heapUsed settles (at most five rounds): two rounds leave
+  // lazily-freed garbage behind on the CI runners and overstate what is kept.
+  let last = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < 5; i += 1) {
+    collect();
+    const used = process.memoryUsage().heapUsed;
+    if (last - used < MB / 4) break;
+    last = used;
+  }
 };
 
 let fs: MemFs;
@@ -48,6 +55,28 @@ describe('U15 memory (NFR1.155)', () => {
       kind: 'plugin-folder',
       location: `/plugins/s${s}`,
     }));
+    // Warm-up: run the whole read path once on a small slice and discard it, so
+    // first-call machinery (JIT code objects, feedback vectors, lazy caches) is
+    // allocated before the window opens; it is not data the records keep.
+    {
+      const warm = await readSources([sources[0]!], { fsFor: () => fs });
+      snapshotFromOutcome(warm, { dataMode: 'real' });
+      const root = '/ws/p0';
+      const cursors = newCursorBook();
+      const warmCtx: SourceContext = {
+        fs: rootedFs(fs, root, root),
+        sourceId: 'local-warm-up-000',
+        source: { sourceId: 'local-warm-up-000', kind: 'local', location: root },
+        root,
+        realRoot: root,
+        issues: [],
+        cursors,
+      };
+      const warmJson = JSON.parse(
+        await fs.readFile(posix.join(root, '.claude', 'tools', 'data', 'harness.json')),
+      ) as unknown;
+      await readHarnessPlugins(warmCtx, '.claude', { value: warmJson, reported: false }, 0);
+    }
     gc();
     const before = process.memoryUsage().heapUsed;
 
