@@ -143,8 +143,20 @@ test('keeps the acceptance bar: hero + summary line without scrolling at 1600x10
   expect(box.y + box.height).toBeLessThanOrEqual(1000);
 
   await page.setViewportSize({ width: 900, height: 900 });
-  const tops = [];
-  for (let i = 0; i < 4; i += 1) tops.push((await cards.nth(i).boundingBox())!.y);
+  const cardTops = async (): Promise<number[]> => {
+    const next = [];
+    for (let i = 0; i < 4; i += 1) next.push((await cards.nth(i).boundingBox())!.y);
+    return next;
+  };
+  // The grid reflows a frame after the resize; on a loaded runner a one-shot read can catch
+  // the mid-transition layout. Poll until it settles, then assert the same content.
+  await expect
+    .poll(async () => {
+      const t = await cardTops();
+      return t[0] === t[1] && t[2] === t[3] && t[2]! > t[0]!;
+    })
+    .toBe(true);
+  const tops = await cardTops();
   expect(tops[0]).toBe(tops[1]!); // 2 x 2: two rows of two cards
   expect(tops[2]).toBe(tops[3]!);
   expect(tops[2]!).toBeGreaterThan(tops[0]!);
