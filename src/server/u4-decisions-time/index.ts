@@ -20,6 +20,7 @@ import {
   type Totals,
 } from '../../shared/contracts/index.ts';
 import { intentTotal } from '../../shared/time-rules/index.ts';
+import { CLAUDE_HARNESS_DIR } from '../record-reader/index.ts';
 import type { Snapshot, SnapshotStore } from '../snapshot/index.ts';
 import type { DirectoryQuery, PeopleView } from '../u3-hierarchy-people/directory.ts';
 import { buildTimeline } from './timeline/build.ts';
@@ -123,10 +124,21 @@ function searchTextOf(e: DecisionEvent): string {
 export function intentsOf(snapshot: Snapshot): Map<string, TimelineIntent> {
   const out = new Map<string, TimelineIntent>();
   for (const ws of snapshot.workspaces) {
+    // U17 (BR129.1): the plugin stage nodes come from the `.claude` harness record of THIS
+    // workspace - the one already in hand - and no other clone or harness is consulted. No
+    // record, no nodes field or an unreadable graph (U15 gives no nodes then) = no attribution.
+    const claude = ws.harnesses?.find((h) => h.harnessDir === CLAUDE_HARNESS_DIR);
+    const pluginNodes = claude?.pluginStageNodes ?? [];
     for (const space of ws.spaces) {
       for (const record of space.intents) {
         const intentKey = `${ws.projectKey}/${space.name}/${record.dirName}`;
-        out.set(intentKey, { intentKey, projectKey: ws.projectKey, record, rootPath: ws.rootPath });
+        out.set(intentKey, {
+          intentKey,
+          projectKey: ws.projectKey,
+          record,
+          rootPath: ws.rootPath,
+          pluginNodes,
+        });
       }
     }
   }

@@ -2,7 +2,8 @@
 // AC3.1.4, AC3.2.1): bar length by elapsed time, hatched waits with their legend, the open run
 // marked "진행 중", folded unit rows behind aria-expanded buttons, the tooltip with the times in
 // the app language, the keyboard (arrows, Enter, Esc), the empty state, and phase colours that
-// always come with their names while record text stays text.
+// always come with their names - on the U17 phase head now rather than on the row (BR130.4,
+// BR130.5) - while record text stays text.
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StageRun } from '../../../src/shared/contracts/index.ts';
@@ -163,7 +164,9 @@ describe('Gantt (BR85)', () => {
     expect(screen.getAllByTestId('u4-timeline-row')).toHaveLength(4);
   });
 
-  it('pairs each phase colour with its name, gives unknown phases "기타" and draws markup as text (AC3.2.1, NFR2.12)', async () => {
+  // U17 (BR130.4, BR130.5): the phase name moved from the row to the phase head, so the same
+  // assertions read the head labels instead of the per-row chip (values and selectors only).
+  it('pairs each phase colour with its name on the phase head, gives unknown phases "기타" and draws markup as text (AC3.2.1, NFR2.12)', async () => {
     await renderGantt(
       [
         done('r1', 'intent-capture', '07:00', '08:00', { phase: 'ideation' }),
@@ -172,9 +175,9 @@ describe('Gantt (BR85)', () => {
       [],
     );
     const heads = screen.getAllByTestId('u4-gantt-row-head');
-    expect(heads.map((h) => within(h).getByTestId('u4-gantt-phase').textContent)).toEqual([
-      '아이디어',
-      '기타',
+    expect(screen.getAllByTestId('u4-gantt-group-head').map((h) => h.textContent)).toEqual([
+      '▾ 아이디어 (1)',
+      '▾ 기타 (1)',
     ]);
     expect(barOf('intent-capture').style.background).toBe('var(--atlas-g-phase-ideation)');
     expect(barOf(MARKUP).style.background).toBe('var(--atlas-g-neutral)');

@@ -32,6 +32,7 @@ const MEANINGS: Readonly<Record<SemanticMeaning, readonly [ko: string, en: strin
   'kind.RV': ['AI 리뷰', 'AI review'],
   'kind.autonomous': ['자동 승인', 'Automatic approval'],
   'series.value': ['값', 'Value'],
+  'plugin.stage': ['플러그인 단계', 'Plugin stage'],
   neutral: ['기타', 'Other'],
 };
 

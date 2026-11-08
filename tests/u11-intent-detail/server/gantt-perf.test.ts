@@ -75,4 +75,36 @@ describe('Gantt row performance (NFR1.14)', () => {
     console.log(`NFR1.14 buildGanttRows median: ${median(times).toFixed(2)} ms`);
     expect(median(times)).toBeLessThan(LIMIT_MS);
   });
+
+  // U17 (NFR1.175): the cost of the new work is the ROW count, not the node count - the scale
+  // case is 200 bar-less planned plugin rows on top of the same 500 runs, with the phase
+  // grouping pass included. The limit is unchanged (performance-design.md section 2).
+  it(`builds the same rows with 200 planned plugin rows and the groups in a median of ${LIMIT_MS} ms`, () => {
+    const runs = synthRuns(20261106);
+    const planned = Array.from({ length: 200 }, (_, i) =>
+      row(`plugin-stage-${i}`, ' ', i % 3 === 0 ? 'operation' : 'made-up-phase'),
+    );
+    const checklist = [...STAGES.map((stage) => row(stage, '-', 'construction')), ...planned];
+    const pluginStages = planned.map((item) => ({
+      slug: item.stage,
+      plugin: 'prd-doc',
+      phase: item.phase ?? 'made-up-phase',
+      enabledNow: true,
+    }));
+    const now = START + 4_000 * HOUR;
+    for (let i = 0; i < 2; i += 1) buildGanttRows(runs, checklist, now, pluginStages);
+    const times: number[] = [];
+    let model = buildGanttRows(runs, checklist, now, pluginStages);
+    for (let i = 0; i < 7; i += 1) {
+      const started = performance.now();
+      model = buildGanttRows(runs, checklist, now, pluginStages);
+      times.push(performance.now() - started);
+    }
+    expect(model.rows).toHaveLength(STAGES.length * (UNITS + 1) + planned.length);
+    expect(model.rows.filter((r) => r.bars.length === 0)).toHaveLength(planned.length);
+    // Six groups at most, whatever the number of rows (NFR1.176).
+    expect(model.groups.length).toBeLessThanOrEqual(6);
+    console.log(`NFR1.175 buildGanttRows + groups median: ${median(times).toFixed(2)} ms`);
+    expect(median(times)).toBeLessThan(LIMIT_MS);
+  });
 });

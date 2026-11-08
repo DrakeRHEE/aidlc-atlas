@@ -33,6 +33,12 @@ export {
 } from './HeroMetricCard.tsx';
 // U14 (C25 additions, BR103.1, BR101.2): the shared number card and the relative time.
 export { MetricCard, type MetricCardProps, type MetricCardTestIds } from './MetricCard.tsx';
+// U17 (C25 additions, BR130.4): the gantt's plugin stage badge (symbol + words).
+export {
+  PluginStageBadge,
+  PLUGIN_STAGE_MEANING,
+  type PluginStageBadgeProps,
+} from './PluginStageBadge.tsx';
 export {
   RelativeTime,
   relativeTimeTexts,

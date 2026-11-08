@@ -202,6 +202,9 @@ function registerIntentRoutes(app: Parameters<FastifyPluginAsync>[0], u4: U4Runt
         ...metaOf(slot.snapshot),
         checklist: timeline.checklist,
         hasAudit: timeline.hasAudit,
+        // U17 (C35): only this route carries the attribution list; /events and /outputs are
+        // unchanged, which is why it is a field of the timeline and not of timeline.meta.
+        pluginStages: timeline.pluginStages,
       },
     };
   });

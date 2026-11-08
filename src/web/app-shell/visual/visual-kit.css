@@ -28,6 +28,18 @@
   font-size: inherit;
 }
 
+/* U17 (BR130.4): the gantt's plugin badge - a thin plugin-colour outline around symbol + text. */
+.atlas-plugin-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  border: 1px solid;
+  border-radius: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
 .atlas-number {
   font-variant-numeric: tabular-nums;
 }

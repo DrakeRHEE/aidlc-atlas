@@ -2,6 +2,8 @@
 import type {
   DecisionEvent,
   IntentOutputs,
+  PluginAttribution,
+  PluginStageNode,
   StageChecklistItem,
   StageRun,
 } from '../../../shared/contracts/index.ts';
@@ -15,6 +17,11 @@ export interface TimelineIntent {
   readonly record: IntentRecord;
   /** Workspace root of the intent's source (for /outputs/content); null in pure tests. */
   readonly rootPath?: string | null;
+  /**
+   * U17 (BR129.1, review R-6): the plugin stage nodes of the `.claude` harness record of THIS
+   * intent's own workspace, filled by intentsOf(). Absent or empty = no attribution anywhere.
+   */
+  readonly pluginNodes?: readonly PluginStageNode[];
 }
 
 /** Synchronous C11 people lookup taken from one U3 state (peopleView().resolve). */
@@ -37,6 +44,12 @@ export interface Timeline {
   readonly checklist: readonly StageChecklistItem[];
   readonly hasAudit: boolean;
   readonly meta: TimelineMeta;
+  /**
+   * U17 (C35, NFR1.177, performance-design.md section 1): the attributable plugin stages of
+   * this intent. Its OWN field, never part of `meta`: /intents/{key}/events spreads
+   * `timeline.meta` into its answer, and /stages is the only route that adds this (NFR7.171).
+   */
+  readonly pluginStages: readonly PluginAttribution[];
   /** Workspace root for /outputs/content (null when unknown). */
   readonly rootPath: string | null;
   /** Openable output paths (stage outputs and review copies, BR31.2). */

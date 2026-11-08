@@ -11,9 +11,17 @@
 //   axis   - starts at the first start; ends at `now` while a run is open, else at the last end
 //   phase  - the checklist phase as a VisualKit phase meaning; a missing or unknown phase is
 //            'neutral' (drawn with the text "기타")
-import type { StageChecklistItem, StageRun } from '../../../shared/contracts/index.ts';
+// U17 (BR130.1, BR130.6): the model also carries the phase `groups` (gantt-groups.ts) and a row
+// may carry a plugin `attribution`. A checklist-only stage WITH an attribution comes back as a
+// bar-less planned row; every other stage without a drawable run is still left out.
+import type {
+  PluginAttribution,
+  StageChecklistItem,
+  StageRun,
+} from '../../../shared/contracts/index.ts';
 import { runTotal, runWaits, toMs, type Interval } from '../../../shared/time-rules/index.ts';
 import type { SemanticMeaning } from '../../app-shell/visual/index.ts';
+import { buildGanttGroups, type GanttPhaseGroup } from './gantt-groups.ts';
 import { buildTimelineRows, type RowStatus } from './rows.ts';
 
 const PHASES = ['initialization', 'ideation', 'inception', 'construction', 'operation'] as const;
@@ -49,6 +57,8 @@ export interface GanttRow {
   readonly unitRowIds: readonly string[];
   /** Unit rows: the id of their head row. */
   readonly parentId: string | null;
+  /** U17 (C35): set when the row's stage is a plugin stage; absent = ordinary stage. */
+  readonly attribution?: PluginAttribution;
 }
 
 export interface GanttModel {
@@ -56,6 +66,8 @@ export interface GanttModel {
   /** Time axis in UTC ms; equal to 0 / 0 when there is no bar. */
   readonly start: number;
   readonly end: number;
+  /** U17 (BR130.1): the phase groups over the same rows, five known phases then 'other'. */
+  readonly groups: readonly GanttPhaseGroup[];
 }
 
 export function phaseMeaning(phase: string | null): SemanticMeaning {
@@ -132,15 +144,36 @@ export function buildGanttRows(
   runs: readonly StageRun[],
   checklist: readonly StageChecklistItem[],
   now: number,
+  /** U17 (C35 meta.pluginStages): the attributable plugin stages; absent = none. */
+  pluginStages: readonly PluginAttribution[] = [],
 ): GanttModel {
   const grouped = groupRuns(runs, now);
+  const attributionOf = new Map(pluginStages.map((a) => [a.slug, a]));
   const rows: GanttRow[] = [];
   for (const timelineRow of buildTimelineRows(checklist, runs, now)) {
     const entry = grouped.get(timelineRow.stage);
-    if (!entry) continue;
     const { stage, phase, status } = timelineRow;
     const meaning = phaseMeaning(phase);
-    const base = { stage, phase, meaning };
+    const attribution = attributionOf.get(stage);
+    const plugin = attribution ? { attribution } : {};
+    const base = { stage, phase, meaning, ...plugin };
+    if (!entry) {
+      // U17 (BR130.6): a checklist-only stage is drawn only when it is a plugin stage - the
+      // FR6.3 case-2 row of the mockup. With no bar it adds nothing to `placed` (the keyboard
+      // bar order and barMover are unchanged) and `axisOf` sees no bar, so the axis holds.
+      if (!attribution) continue;
+      rows.push({
+        ...base,
+        id: `stage:${stage}`,
+        kind: 'stage',
+        unit: null,
+        status,
+        bars: [],
+        unitRowIds: [],
+        parentId: null,
+      });
+      continue;
+    }
     if (entry.units.size === 0) {
       rows.push({
         ...base,
@@ -185,7 +218,7 @@ export function buildGanttRows(
       });
     }
   }
-  return { rows, ...axisOf(rows, now) };
+  return { rows, ...axisOf(rows, now), groups: buildGanttGroups(rows) };
 }
 
 /** BR85.1: first start to `now` while a run is open, else to the last end (one definition). */

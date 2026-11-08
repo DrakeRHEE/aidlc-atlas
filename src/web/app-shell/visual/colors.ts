@@ -33,11 +33,15 @@ export const SEMANTIC_MEANINGS = [
   'kind.RV',
   'kind.autonomous',
   'series.value',
+  // U17 (NFR3.173): the one plugin-stage colour of the gantt, its own range so it collides with
+  // no phase, kind, series or model/agent token ("one range per graphic token").
+  'plugin.stage',
   'neutral',
 ] as const;
 export type SemanticMeaning = (typeof SEMANTIC_MEANINGS)[number];
 
-export type ColorRange = 'phase' | 'status' | 'kind' | 'series' | 'model-agent' | 'neutral';
+export type ColorRange =
+  'phase' | 'status' | 'kind' | 'series' | 'model-agent' | 'plugin' | 'neutral';
 
 /** One CSS variable with its light and dark value and the token they were copied from. */
 export interface ThemeColorValue {
@@ -94,6 +98,10 @@ const TOKENS = {
   colorChartsPaletteCategorical18: ['#003e38', '#d7f7f0'],
   colorChartsPaletteCategorical19: ['#9469d6', '#a173ea'],
   colorChartsPaletteCategorical20: ['#602400', '#ffede2'],
+  // U17: the plugin-stage colour. Categorical 1-20 are all taken (phases, kinds, the value
+  // series and the nine model/agent colours), so the plugin range starts at 25, which no other
+  // row uses and which holds 5.00:1 in light and 6.23:1 in dark.
+  colorChartsPaletteCategorical25: ['#bc4d01', '#f27c36'],
   colorChartsStatusPositive: ['#67a353', '#69ae34'],
   colorChartsStatusHigh: ['#ba2e0f', '#fe6e73'],
   colorChartsStatusLow: ['#b2911c', '#dfb52c'],
@@ -179,6 +187,8 @@ export const SEMANTIC_COLORS: readonly SemanticColorDefinition[] = [
   // Border only, no fill; told apart by ○ (the one allowed share of the neutral token).
   row('kind.autonomous', 'kind', 'colorChartsStatusNeutral', 'colorTextStatusInactive', '○'),
   row('series.value', 'series', 'colorChartsPaletteCategorical6', 'colorTextBodyDefault', null),
+  // U17 (BR130.4): the gantt's plugin rows - the hexagon always comes with the badge text.
+  row('plugin.stage', 'plugin', 'colorChartsPaletteCategorical25', 'colorTextBodyDefault', '⬢'),
   row('neutral', 'neutral', 'colorChartsStatusNeutral', 'colorTextStatusInactive', null),
 ];
 

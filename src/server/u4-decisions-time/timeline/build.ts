@@ -12,6 +12,7 @@ import type {
 import type { IntentRecord } from '../../record-reader/index.ts';
 import { buildEvents } from './events.ts';
 import { byFile, placeEntries, unitStagesOf } from './placement.ts';
+import { attributePluginStages } from './plugin-attribution.ts';
 import { buildRuns } from './runs.ts';
 import type { ResolveClone, Timeline, TimelineIntent, TimelineLogger } from './types.ts';
 
@@ -115,15 +116,26 @@ export function buildTimeline(
     stageOutputs: record.stageOutputs ?? [],
   });
   const outputs = buildOutputs(record, runsResult.runs, checklist);
+  // U17 (BR129.1, BR129.2): one attribution pass per intent, inside the build, so the result
+  // lands in the existing timeline cache (no new cache slot and no new request, NFR1.172).
+  const attribution = attributePluginStages(intent.pluginNodes ?? [], runsResult.runs, checklist);
+  const runs =
+    attribution.runs.size === 0
+      ? runsResult.runs
+      : runsResult.runs.map((run) => {
+          const found = attribution.runs.get(run.stageRunId);
+          return found ? { ...run, pluginAttribution: found } : run;
+        });
   const timeline: Timeline = {
     intentKey: intent.intentKey,
     projectKey: intent.projectKey,
-    runs: runsResult.runs,
+    runs,
     events: built.events,
     outputs,
     checklist,
     hasAudit: entries.length > 0,
     meta: { unplacedEvents: built.unplacedEvents, brokenDispositions: built.brokenDispositions },
+    pluginStages: attribution.pluginStages,
     rootPath: intent.rootPath ?? null,
     openable: new Set(outputs.paths),
   };

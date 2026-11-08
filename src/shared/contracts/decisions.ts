@@ -35,6 +35,20 @@ export interface StageRunOutput {
   readonly name: string;
 }
 
+/**
+ * U17 (C35, BR129.1): the plugin stage node a stage row is joined to. The slug is the only join
+ * key - never the display number, never a '<plugin>-' prefix guess. Absent = ordinary stage.
+ */
+export interface PluginAttribution {
+  readonly slug: string;
+  /** The node's own plugin field, never guessed from the slug. */
+  readonly plugin: string;
+  /** The node's phase (FR6.4); the gantt groups a plugin row by it. */
+  readonly phase: string;
+  /** The node's enabled field; false adds '(지금 꺼짐)' to the badge. */
+  readonly enabledNow: boolean;
+}
+
 export interface StageRun {
   /** intentKey + '#' + stage + ('@' + unit | '') + '#' + startedAt. */
   readonly stageRunId: string;
@@ -53,6 +67,11 @@ export interface StageRun {
   readonly outputs: readonly StageRunOutput[];
   /** code-generation unit runs: writes in source-manifest.json; null = no information. */
   readonly codeChanges: number | null;
+  /**
+   * U17 (C35): set when the run's stage slug matches a plugin stage node of the intent's own
+   * workspace. Optional, so DECISIONS_REQUIRED_FIELDS is unchanged (NFR7).
+   */
+  readonly pluginAttribution?: PluginAttribution;
 }
 
 /** meta of GET /intents/{key}/stages: the state file's timeline rows (BR27.3). */
@@ -60,6 +79,12 @@ export interface StagesMetaExtra {
   readonly checklist: readonly StageChecklistItem[];
   /** False when the intent has no audit entries ('시간 정보 없음'). */
   readonly hasAudit: boolean;
+  /**
+   * U17 (C35, NFR1.177): the attributable slugs of this intent - the plugin stage nodes whose
+   * slug matches a run or a checklist line here - so the screen can draw a planned (bar-less)
+   * plugin row that has no run yet (AC6.2.2). Optional; only GET /intents/{key}/stages adds it.
+   */
+  readonly pluginStages?: readonly PluginAttribution[];
 }
 
 export const DECISION_KINDS = [

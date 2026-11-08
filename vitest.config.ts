@@ -91,6 +91,11 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // judgement (BR126.1-BR126.4), a new sub-path outside the U6 rules/** glob, so the u6-scoped
   // run's figures are unchanged. Owned by U16 only: its own tests cover the whole file.
   ['src/server/u6-governance/adoption/judge.ts', ['u16-plugin-adoption']],
+  // U17 path targets (nfr-design/logical-components.md): the plugin-stage attribution on the
+  // server and the gantt phase grouping on the screen, both new pure files. Owned by U17 only:
+  // its own tests import and call each file directly (gantt-rows.ts keeps its U11 owner).
+  ['src/server/u4-decisions-time/timeline/plugin-attribution.ts', ['u17-gantt-plugin-stages']],
+  ['src/web/u4-decisions-time/timeline/gantt-groups.ts', ['u17-gantt-plugin-stages']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -154,6 +159,8 @@ export default defineConfig({
             'tests/u20-trace-chain/server/**/*.test.ts',
             'tests/u16-plugin-adoption/server/**/*.test.ts',
             'tests/u16-plugin-adoption/web/**/*.test.ts',
+            'tests/u17-gantt-plugin-stages/server/**/*.test.ts',
+            'tests/u17-gantt-plugin-stages/web/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -251,6 +258,7 @@ export default defineConfig({
             'tests/u19-explorer-master-detail/web/**/*.test.tsx',
             'tests/u20-trace-chain/web/**/*.test.tsx',
             'tests/u16-plugin-adoption/web/**/*.test.tsx',
+            'tests/u17-gantt-plugin-stages/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

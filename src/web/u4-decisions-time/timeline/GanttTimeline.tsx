@@ -1,6 +1,14 @@
 // U11 horizontal Gantt (BR85.1-BR85.4, BR87.3, US3.1, US3.2; interaction-spec GanttTimeline):
-// one row per (stage, unit) from buildGanttRows - a phase colour chip with the phase name and
-// the stage name (never colour alone) - and its bars: length = elapsed, approval waits hatched
+// one row per (stage, unit) from buildGanttRows - U17 (BR130.1-BR130.4) groups those rows under
+// one head per phase (five known phases, then one 기타 group last) and the row itself is ONE
+// line: the per-row phase chip and phase name are gone, because the phase is in the group head
+// now. A plugin stage carries a plugin-colour border and the VisualKit plugin badge (⬢ + the
+// words, never colour alone), and a planned plugin stage is a row with no bar at all. A group
+// head is a button with aria-expanded and aria-controls over its own bar region, worked by
+// click, Enter and Space; [모두 접기] folds every group. The time axis is computed from the
+// whole model, so folding never moves it, and the bars of hidden rows leave the keyboard order
+// through the same visible-row filter (review R-3).
+// The bars are unchanged: length = elapsed, approval waits hatched
 // (an SVG <pattern> in this document), an open run drawn to now with "→ 진행 중". Construction
 // stages show a head row whose unit rows open with their own button (aria-expanded). The bar
 // area is one Tab stop (roving tabindex, role list / listitem): ↑↓ rows, ←→ bars of the row,
@@ -16,9 +24,15 @@ import Header from '@cloudscape-design/components/header';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useT, type Translate } from '../../app-shell/messages.ts';
-import { formatDateTime, semanticColor } from '../../app-shell/visual/index.ts';
+import {
+  formatDateTime,
+  PluginStageBadge,
+  PLUGIN_STAGE_MEANING,
+  semanticColor,
+} from '../../app-shell/visual/index.ts';
 import { useDetail, type DetailData } from '../detail-context.tsx';
 import { browserTimeZone, hoursText, stageText, visualLang } from '../format.ts';
+import type { GanttPhaseGroup } from './gantt-groups.ts';
 import { buildGanttRows, type GanttBar, type GanttModel, type GanttRow } from './gantt-rows.ts';
 import { StageTimeline } from './StageTimeline.tsx';
 
@@ -26,16 +40,37 @@ const HATCH_ID = 'u4-gantt-hatch';
 const HEADS_ID = 'u4-gantt-heads';
 const TIP_ID = 'u4-gantt-tip';
 
+/** Id of the bar region a phase head controls (always in the document, even when folded). */
+const groupLanesId = (key: string): string => `u4-gantt-group-${key}`;
+
 interface Placed {
   readonly row: GanttRow;
   readonly rowIndex: number;
   readonly bar: GanttBar;
 }
 
+/** One phase group with the rows of it that are visible right now, in display order. */
+interface Section {
+  readonly group: GanttPhaseGroup;
+  readonly rows: readonly GanttRow[];
+}
+
 const pct = (value: number): string => `${Math.max(0, Math.min(100, value)).toFixed(3)}%`;
 
-function phaseName(t: Translate, row: GanttRow): string {
-  return t(semanticColor(row.meaning).labelKey);
+/** BR130.2: '<라벨> (n)' while expanded, '<라벨> (n) · 경과 x h' while collapsed. */
+function groupHeadText(t: Translate, group: GanttPhaseGroup, collapsed: boolean): string {
+  const values = { label: t(group.label), count: group.stageCount };
+  return collapsed
+    ? t('u4.gantt.groupCollapsed', { ...values, elapsed: hoursText(t, group.elapsedHours) })
+    : t('u4.gantt.group', values);
+}
+
+/** BR130.4: '<플러그인> 플러그인이 추가한 단계' plus '(지금 꺼짐)' when the plugin is off. */
+function pluginBadgeText(t: Translate, row: GanttRow): string | null {
+  const attribution = row.attribution;
+  if (!attribution) return null;
+  const text = t('u4.gantt.plugin', { plugin: attribution.plugin });
+  return attribution.enabledNow ? text : `${text} ${t('u4.gantt.pluginOff')}`;
 }
 
 function barTexts(t: Translate, row: GanttRow, bar: GanttBar) {
@@ -85,10 +120,29 @@ function Legend() {
   );
 }
 
+/** BR130.3: the phase head of the left column - a button over its own bar region. */
+function GroupHead(props: { group: GanttPhaseGroup; collapsed: boolean; onToggle(): void }) {
+  const t = useT();
+  const { group, collapsed } = props;
+  return (
+    <div className="u4-gantt-group-head" data-testid="u4-gantt-group-head" data-group={group.key}>
+      <button
+        type="button"
+        className="u4-gantt-group-toggle"
+        aria-expanded={!collapsed}
+        aria-controls={groupLanesId(group.key)}
+        onClick={props.onToggle}
+        data-testid="u4-gantt-group-toggle"
+      >
+        <span aria-hidden="true">{collapsed ? '▸' : '▾'}</span> {groupHeadText(t, group, collapsed)}
+      </button>
+    </div>
+  );
+}
+
 function RowHead(props: { row: GanttRow; expanded: boolean; onToggle(): void }) {
   const t = useT();
   const { row } = props;
-  const color = semanticColor(row.meaning);
   if (row.kind === 'unit') {
     return (
       <div className="u4-gantt-head u4-gantt-head-unit" data-testid="u4-gantt-row-head">
@@ -98,12 +152,17 @@ function RowHead(props: { row: GanttRow; expanded: boolean; onToggle(): void }) 
       </div>
     );
   }
+  const badge = pluginBadgeText(t, row);
+  // BR130.4: the plugin colour is a border, never the only sign - the badge says it in words.
+  const border = badge === null ? {} : { borderColor: semanticColor(PLUGIN_STAGE_MEANING).graphic };
   return (
-    <div className="u4-gantt-head" data-testid="u4-gantt-row-head" data-row={row.id}>
-      <span className="u4-gantt-phase">
-        <span className="u4-gantt-chip" style={{ background: color.graphic }} aria-hidden="true" />
-        <span data-testid="u4-gantt-phase">{phaseName(t, row)}</span>
-      </span>
+    <div
+      className={`u4-gantt-head${badge === null ? '' : ' u4-gantt-head-plugin'}`}
+      data-testid="u4-gantt-row-head"
+      data-row={row.id}
+      data-plugin={row.attribution?.plugin ?? ''}
+      style={border}
+    >
       <span className="u4-gantt-name" title={row.stage}>
         {row.kind === 'head' && (
           <button
@@ -121,6 +180,12 @@ function RowHead(props: { row: GanttRow; expanded: boolean; onToggle(): void }) 
         {row.stage}
         {row.kind === 'head' ? ` (${row.unitRowIds.length})` : ''}
       </span>
+      {badge !== null && <PluginStageBadge text={badge} />}
+      {badge !== null && row.bars.length === 0 && (
+        <span className="u4-gantt-planned" data-testid="u4-gantt-planned">
+          {t('u4.status.planned')}
+        </span>
+      )}
     </div>
   );
 }
@@ -178,10 +243,24 @@ function barMover(placed: readonly Placed[], rowsCount: number) {
 function GanttChart({ detail, model }: { detail: DetailData; model: GanttModel }) {
   const t = useT();
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [focused, setFocused] = useState(0);
   const [tip, setTip] = useState<number | null>(null);
   const barRefs = useRef(new Map<number, HTMLDivElement>());
-  const rows = model.rows.filter((r) => r.parentId === null || expanded.has(r.parentId));
+  // BR130.1, BR130.3: the rows in group order, with the rows of a folded group and the unit rows
+  // of a folded stage head left out. The two fold states are independent: expanding a group
+  // gives each stage head its own expansion back, untouched.
+  const byId = new Map(model.rows.map((row) => [row.id, row]));
+  const sections: Section[] = model.groups.map((group) => ({
+    group,
+    rows: collapsed.has(group.key)
+      ? []
+      : group.rowIds
+          .flatMap((id) => (byId.get(id) ? [byId.get(id)!] : []))
+          .filter((row) => row.parentId === null || expanded.has(row.parentId)),
+  }));
+  const rows = sections.flatMap((section) => section.rows);
+  const indexOfRow = new Map(rows.map((row, index) => [row.id, index]));
   const placed: Placed[] = rows.flatMap((row, rowIndex) =>
     row.bars.map((bar) => ({ row, rowIndex, bar })),
   );
@@ -190,6 +269,7 @@ function GanttChart({ detail, model }: { detail: DetailData; model: GanttModel }
   const span = Math.max(1, model.end - model.start);
   const lang = visualLang(t);
   const zone = browserTimeZone();
+  const allCollapsed = model.groups.length > 0 && model.groups.every((g) => collapsed.has(g.key));
   const toggle = (id: string) =>
     setExpanded((now) => {
       const next = new Set(now);
@@ -197,6 +277,15 @@ function GanttChart({ detail, model }: { detail: DetailData; model: GanttModel }
       else next.add(id);
       return next;
     });
+  const toggleGroup = (key: string) =>
+    setCollapsed((now) => {
+      const next = new Set(now);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  const toggleAll = () =>
+    setCollapsed(allCollapsed ? new Set() : new Set(model.groups.map((g) => g.key)));
   const choose = (p: Placed) => {
     const { selection } = detail;
     const same = selection.stage === p.row.stage && selection.unit === p.row.unit;
@@ -234,18 +323,32 @@ function GanttChart({ detail, model }: { detail: DetailData; model: GanttModel }
           </pattern>
         </defs>
       </svg>
+      <div className="u4-gantt-toolbar">
+        <Button onClick={toggleAll} data-testid="u4-gantt-fold-all">
+          {allCollapsed ? t('u4.gantt.expandAll') : t('u4.gantt.collapseAll')}
+        </Button>
+      </div>
       <Legend />
       <div className="u4-gantt-scroll">
         <div className="u4-gantt-grid">
           <div className="u4-gantt-heads" id={HEADS_ID}>
             <div className="u4-gantt-axis-gap" aria-hidden="true" />
-            {rows.map((row) => (
-              <RowHead
-                key={row.id}
-                row={row}
-                expanded={expanded.has(row.id)}
-                onToggle={() => toggle(row.id)}
-              />
+            {sections.map((section) => (
+              <div key={section.group.key}>
+                <GroupHead
+                  group={section.group}
+                  collapsed={collapsed.has(section.group.key)}
+                  onToggle={() => toggleGroup(section.group.key)}
+                />
+                {section.rows.map((row) => (
+                  <RowHead
+                    key={row.id}
+                    row={row}
+                    expanded={expanded.has(row.id)}
+                    onToggle={() => toggle(row.id)}
+                  />
+                ))}
+              </div>
             ))}
           </div>
           <div className="u4-gantt-track">
@@ -259,76 +362,93 @@ function GanttChart({ detail, model }: { detail: DetailData; model: GanttModel }
               className="u4-gantt-list"
               data-testid="u4-gantt-list"
             >
-              {rows.map((row, rowIndex) => (
-                <div key={row.id} className="u4-gantt-lane" data-testid="u4-gantt-lane">
-                  {placed.map((p, index) =>
-                    p.rowIndex !== rowIndex ? null : (
-                      <div
-                        key={p.bar.id}
-                        ref={(el) => {
-                          if (el) barRefs.current.set(index, el);
-                          else barRefs.current.delete(index);
-                        }}
-                        role="listitem"
-                        tabIndex={index === current ? 0 : -1}
-                        aria-label={barTexts(t, row, p.bar).label}
-                        aria-describedby={tip === index ? TIP_ID : undefined}
-                        className={`u4-gantt-bar${row.kind === 'head' ? ' u4-gantt-bar-head' : ''}`}
-                        data-testid="u4-gantt-bar"
-                        data-stage={row.stage}
-                        data-unit={row.unit ?? ''}
-                        data-open={p.bar.open ? 'true' : 'false'}
-                        data-selected={
-                          detail.selection.stage === row.stage && detail.selection.unit === row.unit
-                            ? 'true'
-                            : 'false'
-                        }
-                        style={{
-                          left: pct(((p.bar.start - model.start) / span) * 100),
-                          width: pct(Math.max(0.4, ((p.bar.end - p.bar.start) / span) * 100)),
-                          background: semanticColor(row.meaning).graphic,
-                        }}
-                        onFocus={() => {
-                          setFocused(index);
-                          setTip(index);
-                        }}
-                        onBlur={() => setTip((now) => (now === index ? null : now))}
-                        onMouseEnter={() => setTip(index)}
-                        onMouseLeave={() =>
-                          setTip((now) =>
-                            now === index && document.activeElement !== barRefs.current.get(index)
-                              ? null
-                              : now,
-                          )
-                        }
-                        onKeyDown={(event) => onKey(event, index)}
-                        onClick={() => choose(p)}
-                      >
-                        <WaitHatch bar={p.bar} />
-                        {tip === index && (
-                          <span
-                            id={TIP_ID}
-                            role="tooltip"
-                            className={`u4-gantt-tooltip${
-                              p.bar.start - model.start > span * 0.55 ? ' u4-gantt-tooltip-end' : ''
-                            }`}
-                            data-testid="u4-gantt-tooltip"
-                          >
-                            {barTexts(t, row, p.bar).tooltip}
-                          </span>
-                        )}
-                        {p.bar.open && (
-                          <span
-                            className="u4-gantt-open"
-                            aria-hidden="true"
-                            data-testid="u4-gantt-open"
-                          >
-                            → {t('u4.gantt.inProgress')}
-                          </span>
-                        )}
-                      </div>
-                    ),
-                  )}
+              {sections.map((section) => (
+                <div key={section.group.key} className="u4-gantt-group-lanes">
+                  {/* The empty line that keeps the two columns level with each phase head. */}
+                  <div className="u4-gantt-group-gap" aria-hidden="true" />
+                  <div id={groupLanesId(section.group.key)}>
+                    {section.rows.map((row) => {
+                      const rowIndex = indexOfRow.get(row.id)!;
+                      return (
+                        <div key={row.id} className="u4-gantt-lane" data-testid="u4-gantt-lane">
+                          {placed.map((p, index) =>
+                            p.rowIndex !== rowIndex ? null : (
+                              <div
+                                key={p.bar.id}
+                                ref={(el) => {
+                                  if (el) barRefs.current.set(index, el);
+                                  else barRefs.current.delete(index);
+                                }}
+                                role="listitem"
+                                tabIndex={index === current ? 0 : -1}
+                                aria-label={barTexts(t, row, p.bar).label}
+                                aria-describedby={tip === index ? TIP_ID : undefined}
+                                className={`u4-gantt-bar${row.kind === 'head' ? ' u4-gantt-bar-head' : ''}`}
+                                data-testid="u4-gantt-bar"
+                                data-stage={row.stage}
+                                data-unit={row.unit ?? ''}
+                                data-open={p.bar.open ? 'true' : 'false'}
+                                data-selected={
+                                  detail.selection.stage === row.stage &&
+                                  detail.selection.unit === row.unit
+                                    ? 'true'
+                                    : 'false'
+                                }
+                                style={{
+                                  left: pct(((p.bar.start - model.start) / span) * 100),
+                                  width: pct(
+                                    Math.max(0.4, ((p.bar.end - p.bar.start) / span) * 100),
+                                  ),
+                                  background: semanticColor(row.meaning).graphic,
+                                }}
+                                onFocus={() => {
+                                  setFocused(index);
+                                  setTip(index);
+                                }}
+                                onBlur={() => setTip((now) => (now === index ? null : now))}
+                                onMouseEnter={() => setTip(index)}
+                                onMouseLeave={() =>
+                                  setTip((now) =>
+                                    now === index &&
+                                    document.activeElement !== barRefs.current.get(index)
+                                      ? null
+                                      : now,
+                                  )
+                                }
+                                onKeyDown={(event) => onKey(event, index)}
+                                onClick={() => choose(p)}
+                              >
+                                <WaitHatch bar={p.bar} />
+                                {tip === index && (
+                                  <span
+                                    id={TIP_ID}
+                                    role="tooltip"
+                                    className={`u4-gantt-tooltip${
+                                      p.bar.start - model.start > span * 0.55
+                                        ? ' u4-gantt-tooltip-end'
+                                        : ''
+                                    }`}
+                                    data-testid="u4-gantt-tooltip"
+                                  >
+                                    {barTexts(t, row, p.bar).tooltip}
+                                  </span>
+                                )}
+                                {p.bar.open && (
+                                  <span
+                                    className="u4-gantt-open"
+                                    aria-hidden="true"
+                                    data-testid="u4-gantt-open"
+                                  >
+                                    → {t('u4.gantt.inProgress')}
+                                  </span>
+                                )}
+                              </div>
+                            ),
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               ))}
             </div>
@@ -344,7 +464,10 @@ export function GanttTimeline() {
   const detail = useDetail();
   const [tableOpen, setTableOpen] = useState(false);
   const model = useMemo(
-    () => (detail ? buildGanttRows(detail.runs, detail.checklist, detail.now) : null),
+    () =>
+      detail
+        ? buildGanttRows(detail.runs, detail.checklist, detail.now, detail.pluginStages ?? [])
+        : null,
     [detail],
   );
   if (!detail || !model) return null;

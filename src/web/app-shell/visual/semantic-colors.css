@@ -58,6 +58,8 @@
   --atlas-t-kind-autonomous: #656871;
   --atlas-g-series-value: #3759ce;
   --atlas-t-series-value: #0f141a;
+  --atlas-g-plugin-stage: #bc4d01;
+  --atlas-t-plugin-stage: #0f141a;
   --atlas-g-neutral: #8c8c94;
   --atlas-t-neutral: #656871;
   --atlas-g-model-1: #962249;
@@ -124,6 +126,8 @@ body.awsui-dark-mode {
   --atlas-t-kind-autonomous: #a4a4ad;
   --atlas-g-series-value: #8ea9ff;
   --atlas-t-series-value: #c6c6cd;
+  --atlas-g-plugin-stage: #f27c36;
+  --atlas-t-plugin-stage: #c6c6cd;
   --atlas-g-neutral: #8c8c94;
   --atlas-t-neutral: #a4a4ad;
   --atlas-g-model-1: #ffb0c8;

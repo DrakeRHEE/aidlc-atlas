@@ -148,6 +148,8 @@ export function IntentDetailPage() {
       runs: stagesValue.data,
       checklist: stagesValue.meta.checklist ?? [],
       hasAudit: stagesValue.meta.hasAudit ?? false,
+      // U17 (C35): absent in an older answer; the gantt then draws no plugin row.
+      pluginStages: stagesValue.meta.pluginStages ?? [],
       events: eventsValue.data,
       eventsMeta: {
         unplacedEvents: eventsValue.meta.unplacedEvents ?? EMPTY_META.unplacedEvents,

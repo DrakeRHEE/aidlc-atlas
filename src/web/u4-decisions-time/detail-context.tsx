@@ -8,6 +8,7 @@ import type {
   EventsMetaExtra,
   IntentDetail,
   IntentOutputs,
+  PluginAttribution,
   StageChecklistItem,
   StageRun,
 } from '../../shared/contracts/index.ts';
@@ -30,6 +31,8 @@ export interface DetailData {
   readonly runs: readonly StageRun[];
   readonly checklist: readonly StageChecklistItem[];
   readonly hasAudit: boolean;
+  /** U17 (C35 meta.pluginStages): the attributable plugin stages of this intent. */
+  readonly pluginStages?: readonly PluginAttribution[];
   readonly events: readonly DecisionEvent[];
   readonly eventsMeta: EventsMetaExtra;
   readonly outputs: IntentOutputs | null;

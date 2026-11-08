@@ -154,10 +154,12 @@ describe('buildGanttRows (BR85.1)', () => {
   });
 
   it('gives no rows and a zero axis for no runs, and leaves skipped runs out', () => {
+    // U17 (BR130.1): the model also carries `groups`, empty when there is no row (value only).
     expect(buildGanttRows([], [row('intent-capture', ' ', 'ideation')], NOW)).toEqual({
       rows: [],
       start: 0,
       end: 0,
+      groups: [],
     });
     const skipped = buildGanttRows(
       [run({ stageRunId: 's', stage: 'market-research', outcome: 'skipped' })],

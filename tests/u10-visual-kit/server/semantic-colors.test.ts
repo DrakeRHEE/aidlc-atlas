@@ -34,7 +34,8 @@ const SHARED_TOKEN = 'colorChartsStatusNeutral';
 describe('semantic colour list (BR80.1, BR80.2)', () => {
   it('has one row for every SemanticMeaning with a ko and en name (BR80.1, AC3.2.1)', () => {
     expect(SEMANTIC_COLORS.map((c) => c.meaning)).toEqual([...SEMANTIC_MEANINGS]);
-    expect(new Set(SEMANTIC_COLORS.map((c) => c.meaning)).size).toBe(27);
+    // U17 added plugin.stage (value only: 27 -> 28).
+    expect(new Set(SEMANTIC_COLORS.map((c) => c.meaning)).size).toBe(28);
     for (const c of SEMANTIC_COLORS) {
       expect(SHELL_MESSAGES.ko[c.labelKey]?.trim(), c.labelKey).toBeTruthy();
       expect(SHELL_MESSAGES.en[c.labelKey]?.trim(), c.labelKey).toBeTruthy();
@@ -60,6 +61,21 @@ describe('semantic colour list (BR80.1, BR80.2)', () => {
         (c) => c.range === 'kind' && c.graphic.sourceToken === SHARED_TOKEN,
       ).map((c) => c.meaning),
     ).toEqual(['kind.autonomous']);
+  });
+
+  // U17 (NFR3.173): the plugin colour must collide with no phase, kind, series or model/agent
+  // value, in light and in dark. The range check above forbids a shared TOKEN; this forbids a
+  // shared VALUE, which a second token with the same hex would otherwise slip through.
+  it('gives the plugin range a value no phase or model/agent row uses (NFR3.173)', () => {
+    const plugin = SEMANTIC_COLORS.filter((c) => c.range === 'plugin');
+    expect(plugin.map((c) => c.meaning)).toEqual(['plugin.stage']);
+    const others = [
+      ...SEMANTIC_COLORS.filter((c) => c.range !== 'plugin').map((c) => c.graphic),
+      ...MODEL_AGENT_COLORS,
+    ];
+    for (const theme of THEMES) {
+      expect(others.map((v) => v[theme])).not.toContain(plugin[0]!.graphic[theme]);
+    }
   });
 
   it('draws a glyph for every meaning but series.value and neutral (BR80.2, NFR3.4)', () => {

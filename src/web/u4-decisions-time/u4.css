@@ -61,16 +61,47 @@
   padding-bottom: 56px;
 }
 
+/* U17: the head column is wider, because the one-line row now carries the plugin badge. */
 .u4-gantt-grid {
   display: grid;
-  grid-template-columns: 200px minmax(440px, 1fr);
-  min-width: 640px;
+  grid-template-columns: 300px minmax(440px, 1fr);
+  min-width: 740px;
 }
 
 @media (max-width: 1279px) {
   .u4-gantt-grid {
-    grid-template-columns: 140px minmax(440px, 1fr);
+    grid-template-columns: 200px minmax(440px, 1fr);
   }
+}
+
+/* U17 (BR130.3): [모두 접기] / [모두 펼치기] above the chart. */
+.u4-gantt-toolbar {
+  margin-bottom: 8px;
+}
+
+/* U17 (BR130.2): one phase head per group, and the empty line that keeps the columns level. */
+.u4-gantt-group-head,
+.u4-gantt-group-gap {
+  display: flex;
+  align-items: center;
+  height: 28px;
+}
+
+.u4-gantt-group-toggle {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: bold;
+  text-align: left;
+  cursor: pointer;
+}
+
+.u4-gantt-group-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .u4-gantt-axis-gap,
@@ -85,10 +116,12 @@
   font-size: 12px;
 }
 
+/* U17 (BR130.4): one line - the stage name, then the plugin badge of a plugin row. */
 .u4-gantt-head {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
   height: 40px;
   overflow: hidden;
   font-size: 13px;
@@ -98,20 +131,19 @@
   padding-left: 24px;
 }
 
-.u4-gantt-phase {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
+/* U17: the plugin colour as a border; the badge beside it says the same in words. */
+.u4-gantt-head-plugin {
+  padding-left: 4px;
+  border-left: 3px solid;
 }
 
-.u4-gantt-chip {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
+.u4-gantt-planned {
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 .u4-gantt-name {
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
