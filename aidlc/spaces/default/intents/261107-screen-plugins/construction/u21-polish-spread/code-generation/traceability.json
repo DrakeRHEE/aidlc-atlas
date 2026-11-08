@@ -1,79 +1,249 @@
 {
-  "stage": "code-generation",
-  "unit": "u21-polish-spread",
-  "upstream_ids": [
-    "AC10.1.1",
-    "AC10.1.2",
-    "AC11.1.1",
-    "AC11.1.2",
-    "AC12.1.1",
-    "NFR1.211",
-    "NFR1.212",
-    "NFR1.213",
-    "NFR1.214",
-    "NFR1.68",
-    "NFR10.211",
-    "NFR1.215",
-    "NFR1.218",
-    "NFR2.211",
-    "NFR7.211",
-    "NFR2.212",
-    "NFR2.213",
-    "NFR5.211",
-    "NFR11.211",
-    "NFR1.216",
-    "NFR1.217",
-    "NFR6.211",
-    "NFR6.212",
-    "NFR6.213",
-    "NFR6.214",
-    "NFR6.215",
-    "BR131.1",
-    "BR131.2",
-    "BR131.3",
-    "BR131.4",
-    "BR132.1",
-    "BR132.2",
-    "BR133.1",
-    "BR133.2"
-  ],
-  "coverage": [
-    { "id": "AC10.1.1", "status": "OK", "target": "src/server/u8-reports-analytics/plugin-spread.ts" },
-    { "id": "AC10.1.2", "status": "OK", "target": "src/web/u8-reports-analytics/spread/index.tsx" },
-    { "id": "AC11.1.1", "status": "OK", "target": "src/web/u7-demo/u7.css" },
-    { "id": "AC11.1.2", "status": "OK", "target": "src/web/app-shell/ShellLayout.tsx" },
-    { "id": "AC12.1.1", "status": "OK", "target": "tests/e2e/u21-polish-spread/spread-polish.spec.ts" },
-    { "id": "NFR1.211", "status": "OK", "target": "tests/u8-reports-analytics/server/scale.test.ts" },
-    { "id": "NFR1.212", "status": "OK", "target": "tests/u21-polish-spread/server/plugin-spread.test.ts" },
-    { "id": "NFR1.213", "status": "OK", "target": "tests/u21-polish-spread/server/spread-route.test.ts" },
-    { "id": "NFR1.214", "status": "OK", "target": "tests/u8-reports-analytics/server/scale.test.ts" },
-    { "id": "NFR1.68", "status": "OK", "target": "tests/u8-reports-analytics/server/scale.test.ts" },
-    { "id": "NFR10.211", "status": "OK", "target": "vite.config.ts" },
-    { "id": "NFR1.215", "status": "OK", "target": "src/web/app-shell/ShellLayout.tsx" },
-    { "id": "NFR1.218", "status": "OK", "target": "tests/u21-polish-spread/server/perf/spread.test.ts" },
-    { "id": "NFR2.211", "status": "OK", "target": "tests/u21-polish-spread/server/spread-route.test.ts" },
-    { "id": "NFR7.211", "status": "OK", "target": "src/shared/contracts/reports.ts" },
-    { "id": "NFR2.212", "status": "OK", "target": "src/web/u8-reports-analytics/spread/index.tsx" },
-    { "id": "NFR2.213", "status": "OK", "target": "src/server/u8-reports-analytics/plugin-spread.ts" },
-    { "id": "NFR5.211", "status": "OK", "target": "tests/u21-polish-spread/server/spread-route.test.ts" },
-    { "id": "NFR11.211", "status": "OK", "target": "src/server/u8-reports-analytics/plugin-spread.ts" },
-    { "id": "NFR1.216", "status": "OK", "target": "tests/u21-polish-spread/server/plugin-spread.test.ts" },
-    { "id": "NFR1.217", "status": "OK", "target": "tests/u21-polish-spread/server/perf/spread.test.ts" },
-    { "id": "NFR6.211", "status": "OK", "target": "src/server/u8-reports-analytics/plugin-spread.ts" },
-    { "id": "NFR6.212", "status": "OK", "target": "src/web/app-shell/ShellLayout.tsx" },
-    { "id": "NFR6.213", "status": "OK", "target": "src/server/u8-reports-analytics/index.ts" },
-    { "id": "NFR6.214", "status": "OK", "target": "tests/u21-polish-spread/server/spread-route.test.ts" },
-    { "id": "NFR6.215", "status": "OK", "target": "tests/e2e/helpers/problems.ts" },
-    { "id": "BR131.1", "status": "OK", "target": "src/server/u8-reports-analytics/plugin-spread.ts" },
-    { "id": "BR131.2", "status": "OK", "target": "src/web/u8-reports-analytics/spread/index.tsx" },
-    { "id": "BR131.3", "status": "OK", "target": "src/server/u8-reports-analytics/index.ts" },
-    { "id": "BR131.4", "status": "OK", "target": "src/web/u8-reports-analytics/ReportsPage.tsx" },
-    { "id": "BR132.1", "status": "OK", "target": "src/web/u2-ingestion/TopBar.tsx" },
-    { "id": "BR132.2", "status": "OK", "target": "src/web/app-shell/ShellLayout.tsx" },
-    { "id": "BR133.1", "status": "OK", "target": "tests/e2e/helpers/problems.ts" },
-    { "id": "BR133.2", "status": "OK", "target": "tests/u2-ingestion/web/top-bar.test.tsx" }
-  ],
-  "reverse": [
-    { "id": "src/web/u8-reports-analytics/SpreadTabBoundary.tsx", "status": "N/A", "target": "lazy-chunk boundary required by NFR10.211 (performance-design.md section 3); no upstream id of its own" }
-  ]
+ "stage": "code-generation",
+ "unit": "u21-polish-spread",
+ "upstream_ids": [
+  "AC10.1.1",
+  "AC10.1.2",
+  "AC11.1.1",
+  "AC11.1.2",
+  "AC12.1.1",
+  "BR131.1",
+  "BR131.2",
+  "BR131.3",
+  "BR131.4",
+  "BR132.1",
+  "BR132.2",
+  "BR133.1",
+  "BR133.2",
+  "NFR1.211",
+  "NFR1.212",
+  "NFR1.213",
+  "NFR1.214",
+  "NFR1.215",
+  "NFR1.216",
+  "NFR1.217",
+  "NFR1.218",
+  "NFR1.68",
+  "NFR10.211",
+  "NFR11.211",
+  "NFR2.211",
+  "NFR2.212",
+  "NFR2.213",
+  "NFR3.211",
+  "NFR3.212",
+  "NFR3.213",
+  "NFR3.214",
+  "NFR5.211",
+  "NFR6.211",
+  "NFR6.212",
+  "NFR6.213",
+  "NFR6.214",
+  "NFR6.215",
+  "NFR7.211",
+  "NFR8.211"
+ ],
+ "coverage": [
+  {
+   "id": "AC10.1.1",
+   "status": "OK",
+   "target": "src/server/u8-reports-analytics/plugin-spread.ts"
+  },
+  {
+   "id": "AC10.1.2",
+   "status": "OK",
+   "target": "src/web/u8-reports-analytics/spread/index.tsx"
+  },
+  {
+   "id": "AC11.1.1",
+   "status": "OK",
+   "target": "src/web/u7-demo/u7.css"
+  },
+  {
+   "id": "AC11.1.2",
+   "status": "OK",
+   "target": "src/web/app-shell/ShellLayout.tsx"
+  },
+  {
+   "id": "AC12.1.1",
+   "status": "OK",
+   "target": "tests/e2e/u21-polish-spread/spread-polish.spec.ts"
+  },
+  {
+   "id": "NFR1.211",
+   "status": "OK",
+   "target": "tests/u8-reports-analytics/server/scale.test.ts"
+  },
+  {
+   "id": "NFR1.212",
+   "status": "OK",
+   "target": "tests/u21-polish-spread/server/plugin-spread.test.ts"
+  },
+  {
+   "id": "NFR1.213",
+   "status": "OK",
+   "target": "tests/u21-polish-spread/server/spread-route.test.ts"
+  },
+  {
+   "id": "NFR1.214",
+   "status": "OK",
+   "target": "tests/u8-reports-analytics/server/scale.test.ts"
+  },
+  {
+   "id": "NFR1.68",
+   "status": "OK",
+   "target": "tests/u8-reports-analytics/server/scale.test.ts"
+  },
+  {
+   "id": "NFR10.211",
+   "status": "OK",
+   "target": "vite.config.ts"
+  },
+  {
+   "id": "NFR1.215",
+   "status": "OK",
+   "target": "src/web/app-shell/ShellLayout.tsx"
+  },
+  {
+   "id": "NFR1.218",
+   "status": "OK",
+   "target": "tests/u21-polish-spread/server/perf/spread.test.ts"
+  },
+  {
+   "id": "NFR2.211",
+   "status": "OK",
+   "target": "tests/u21-polish-spread/server/spread-route.test.ts"
+  },
+  {
+   "id": "NFR7.211",
+   "status": "OK",
+   "target": "src/shared/contracts/reports.ts"
+  },
+  {
+   "id": "NFR2.212",
+   "status": "OK",
+   "target": "src/web/u8-reports-analytics/spread/index.tsx"
+  },
+  {
+   "id": "NFR2.213",
+   "status": "OK",
+   "target": "src/server/u8-reports-analytics/plugin-spread.ts"
+  },
+  {
+   "id": "NFR5.211",
+   "status": "OK",
+   "target": "tests/u21-polish-spread/server/spread-route.test.ts"
+  },
+  {
+   "id": "NFR11.211",
+   "status": "OK",
+   "target": "src/server/u8-reports-analytics/plugin-spread.ts"
+  },
+  {
+   "id": "NFR1.216",
+   "status": "OK",
+   "target": "tests/u21-polish-spread/server/plugin-spread.test.ts"
+  },
+  {
+   "id": "NFR1.217",
+   "status": "OK",
+   "target": "tests/u21-polish-spread/server/perf/spread.test.ts"
+  },
+  {
+   "id": "NFR6.211",
+   "status": "OK",
+   "target": "src/server/u8-reports-analytics/plugin-spread.ts"
+  },
+  {
+   "id": "NFR6.212",
+   "status": "OK",
+   "target": "src/web/app-shell/ShellLayout.tsx"
+  },
+  {
+   "id": "NFR6.213",
+   "status": "OK",
+   "target": "src/server/u8-reports-analytics/index.ts"
+  },
+  {
+   "id": "NFR6.214",
+   "status": "OK",
+   "target": "tests/u21-polish-spread/server/spread-route.test.ts"
+  },
+  {
+   "id": "NFR6.215",
+   "status": "OK",
+   "target": "tests/e2e/helpers/problems.ts"
+  },
+  {
+   "id": "BR131.1",
+   "status": "OK",
+   "target": "src/server/u8-reports-analytics/plugin-spread.ts"
+  },
+  {
+   "id": "BR131.2",
+   "status": "OK",
+   "target": "src/web/u8-reports-analytics/spread/index.tsx"
+  },
+  {
+   "id": "BR131.3",
+   "status": "OK",
+   "target": "src/server/u8-reports-analytics/index.ts"
+  },
+  {
+   "id": "BR131.4",
+   "status": "OK",
+   "target": "src/web/u8-reports-analytics/ReportsPage.tsx"
+  },
+  {
+   "id": "BR132.1",
+   "status": "OK",
+   "target": "src/web/u2-ingestion/TopBar.tsx"
+  },
+  {
+   "id": "BR132.2",
+   "status": "OK",
+   "target": "src/web/app-shell/ShellLayout.tsx"
+  },
+  {
+   "id": "BR133.1",
+   "status": "OK",
+   "target": "tests/e2e/helpers/problems.ts"
+  },
+  {
+   "id": "BR133.2",
+   "status": "OK",
+   "target": "tests/u2-ingestion/web/top-bar.test.tsx"
+  },
+  {
+   "id": "NFR3.211",
+   "status": "OK",
+   "target": "tests/e2e/u21-polish-spread/spread-polish.spec.ts"
+  },
+  {
+   "id": "NFR3.212",
+   "status": "OK",
+   "target": "src/web/u2-ingestion/TopBar.tsx"
+  },
+  {
+   "id": "NFR3.213",
+   "status": "OK",
+   "target": "tests/e2e/u21-polish-spread/spread-polish.spec.ts"
+  },
+  {
+   "id": "NFR3.214",
+   "status": "OK",
+   "target": "tests/e2e/u21-polish-spread/spread-polish.spec.ts"
+  },
+  {
+   "id": "NFR8.211",
+   "status": "OK",
+   "target": "src/web/u8-reports-analytics/messages.ts"
+  }
+ ],
+ "reverse": [
+  {
+   "id": "src/web/u8-reports-analytics/SpreadTabBoundary.tsx",
+   "status": "N/A",
+   "target": "lazy-chunk boundary required by NFR10.211 (performance-design.md section 3); no upstream id of its own"
+  }
+ ]
 }

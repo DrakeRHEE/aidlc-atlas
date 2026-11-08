@@ -1,264 +1,404 @@
 {
-  "stage": "code-generation",
-  "unit": "u16-plugin-adoption",
-  "upstream_ids": [
-    "AC4.1.1",
-    "AC4.1.2",
-    "AC4.1.3",
-    "AC4.1.4",
-    "AC4.1.5",
-    "AC4.1.6",
-    "AC4.2.1",
-    "AC4.2.2",
-    "AC4.2.3",
-    "AC4.3.1",
-    "AC4.3.2",
-    "AC5.1.1",
-    "AC5.1.2",
-    "AC5.1.3",
-    "AC5.1.4",
-    "AC5.1.5",
-    "AC5.1.7",
-    "AC5.1.8",
-    "AC5.1.9",
-    "AC5.1.6",
-    "AC5.2.1",
-    "AC5.2.2",
-    "AC5.3.1",
-    "AC5.3.3",
-    "AC5.3.2",
-    "AC5.4.1",
-    "AC5.4.2",
-    "AC5.4.3",
-    "AC9.1.1",
-    "AC9.1.2",
-    "AC9.1.3",
-    "AC13.1.1",
-    "AC13.1.2",
-    "AC13.1.3",
-    "AC13.1.4",
-    "NFR1.161",
-    "NFR1.162",
-    "NFR1.166",
-    "NFR1.163",
-    "NFR10.161",
-    "NFR2.161",
-    "NFR2.162",
-    "NFR4.161",
-    "NFR5.161",
-    "NFR11.161",
-    "NFR1.164",
-    "NFR1.165",
-    "NFR6.161",
-    "NFR6.162",
-    "NFR6.163",
-    "BR125.1",
-    "BR125.2",
-    "BR126.1",
-    "BR126.2",
-    "BR126.3",
-    "BR126.4",
-    "BR127.1",
-    "BR127.2",
-    "BR128.1",
-    "BR128.2",
-    "BR128.3",
-    "BR128.4"
-  ],
-  "coverage": [
-    {
-      "id": "AC4.1.1",
-      "status": "OK",
-      "target": "tests/u16-plugin-adoption/web/settings-form.test.tsx"
-    },
-    {
-      "id": "AC4.1.2",
-      "status": "OK",
-      "target": "tests/e2e/u16-plugin-adoption/adoption.spec.ts"
-    },
-    { "id": "AC4.1.3", "status": "OK", "target": "src/server/record-reader/plugins.ts" },
-    {
-      "id": "AC4.1.4",
-      "status": "OK",
-      "target": "src/web/u6-governance/plugins-tabs/AidlcCatalogTab.tsx"
-    },
-    {
-      "id": "AC4.1.5",
-      "status": "OK",
-      "target": "tests/u16-plugin-adoption/web/plugins-tabs.test.tsx"
-    },
-    { "id": "AC4.1.6", "status": "OK", "target": "tests/u16-plugin-adoption/server/catalog.test.ts" },
-    { "id": "AC4.2.1", "status": "OK", "target": "src/server/u6-governance/routes.ts" },
-    {
-      "id": "AC4.2.2",
-      "status": "OK",
-      "target": "src/web/u6-governance/plugins-tabs/AidlcCatalogTab.tsx"
-    },
-    { "id": "AC4.2.3", "status": "OK", "target": "src/shared/contracts/governance.ts" },
-    { "id": "AC4.3.1", "status": "OK", "target": "tests/u16-plugin-adoption/server/catalog.test.ts" },
-    {
-      "id": "AC4.3.2",
-      "status": "OK",
-      "target": "src/web/u6-governance/plugins-tabs/InternalTab.tsx"
-    },
-    { "id": "AC5.1.1", "status": "OK", "target": "src/server/u6-governance/adoption/judge.ts" },
-    { "id": "AC5.1.2", "status": "OK", "target": "tests/u16-plugin-adoption/server/judge.test.ts" },
-    { "id": "AC5.1.3", "status": "OK", "target": "tests/u16-plugin-adoption/server/judge.test.ts" },
-    { "id": "AC5.1.4", "status": "OK", "target": "tests/u16-plugin-adoption/server/judge.test.ts" },
-    {
-      "id": "AC5.1.5",
-      "status": "OK",
-      "target": "tests/u16-plugin-adoption/server/plugin-status-aidlc.test.ts"
-    },
-    {
-      "id": "AC5.1.7",
-      "status": "OK",
-      "target": "src/web/u6-governance/plugins-tabs/AdoptionCell.tsx"
-    },
-    {
-      "id": "AC5.1.8",
-      "status": "OK",
-      "target": "tests/u6-governance/web/internal-status.test.tsx"
-    },
-    {
-      "id": "AC5.1.9",
-      "status": "OK",
-      "target": "src/web/u6-governance/plugins-tabs/AidlcStatusTab.tsx"
-    },
-    {
-      "id": "AC5.1.6",
-      "status": "OK",
-      "target": "tests/u16-plugin-adoption/fixtures/queryless-plugin-status.json"
-    },
-    { "id": "AC5.2.1", "status": "OK", "target": "src/server/u6-governance/adoption/judge.ts" },
-    { "id": "AC5.2.2", "status": "OK", "target": "tests/u16-plugin-adoption/server/judge.test.ts" },
-    { "id": "AC5.3.1", "status": "OK", "target": "src/web/u6-governance/format.ts" },
-    { "id": "AC5.3.3", "status": "OK", "target": "tests/u16-plugin-adoption/web/format.test.ts" },
-    { "id": "AC5.3.2", "status": "OK", "target": "src/web/u6-governance/format.ts" },
-    {
-      "id": "AC5.4.1",
-      "status": "OK",
-      "target": "tests/e2e/u16-plugin-adoption/adoption.spec.ts"
-    },
-    {
-      "id": "AC5.4.2",
-      "status": "OK",
-      "target": "tests/u16-plugin-adoption/server/adoption-agreement.test.ts"
-    },
-    {
-      "id": "AC5.4.3",
-      "status": "OK",
-      "target": "tests/u16-plugin-adoption/web/plugins-tabs.test.tsx"
-    },
-    { "id": "AC9.1.1", "status": "OK", "target": "src/web/u6-governance/slots/GovernanceSlots.tsx" },
-    {
-      "id": "AC9.1.2",
-      "status": "OK",
-      "target": "tests/u16-plugin-adoption/web/project-cell.test.tsx"
-    },
-    {
-      "id": "AC9.1.3",
-      "status": "OK",
-      "target": "tests/u16-plugin-adoption/web/project-cell.test.tsx"
-    },
-    {
-      "id": "AC13.1.1",
-      "status": "OK",
-      "target": "tests/e2e/u16-plugin-adoption/adoption.spec.ts"
-    },
-    {
-      "id": "AC13.1.2",
-      "status": "OK",
-      "target": "tests/e2e/u16-plugin-adoption/adoption.spec.ts"
-    },
-    {
-      "id": "AC13.1.3",
-      "status": "Deferred",
-      "target": "the gantt plugin-stage badge is delivered by u17-gantt-plugin-stages; U16 changes no gantt code"
-    },
-    { "id": "AC13.1.4", "status": "OK", "target": "tests/u15-plugin-records/server/demo-data.test.ts" },
-    {
-      "id": "NFR1.161",
-      "status": "OK",
-      "target": "tests/u16-plugin-adoption/server/perf/adoption.test.ts"
-    },
-    {
-      "id": "NFR1.162",
-      "status": "OK",
-      "target": "tests/u16-plugin-adoption/server/perf/adoption.test.ts"
-    },
-    {
-      "id": "NFR1.166",
-      "status": "OK",
-      "target": "tests/u6-governance/server/memory/governance.memory.test.ts"
-    },
-    {
-      "id": "NFR1.163",
-      "status": "OK",
-      "target": "tests/u16-plugin-adoption/server/plugin-status-aidlc.test.ts"
-    },
-    { "id": "NFR10.161", "status": "OK", "target": "scripts/check-bundle.mjs" },
-    { "id": "NFR2.161", "status": "OK", "target": "src/server/u6-governance/routes.ts" },
-    {
-      "id": "NFR2.162",
-      "status": "OK",
-      "target": "src/web/u6-governance/plugins-tabs/AidlcCatalogTab.tsx"
-    },
-    { "id": "NFR4.161", "status": "OK", "target": "tests/u16-plugin-adoption/fixtures/adoption-world.ts" },
-    {
-      "id": "NFR5.161",
-      "status": "OK",
-      "target": "tests/u16-plugin-adoption/server/adoption-agreement.test.ts"
-    },
-    { "id": "NFR11.161", "status": "OK", "target": "eslint.config.js" },
-    {
-      "id": "NFR1.164",
-      "status": "OK",
-      "target": "tests/u16-plugin-adoption/server/perf/adoption.test.ts"
-    },
-    {
-      "id": "NFR1.165",
-      "status": "OK",
-      "target": "tests/u16-plugin-adoption/server/plugin-status-aidlc.test.ts"
-    },
-    { "id": "NFR6.161", "status": "OK", "target": "tests/u16-plugin-adoption/server/judge.test.ts" },
-    {
-      "id": "NFR6.162",
-      "status": "OK",
-      "target": "tests/u16-plugin-adoption/server/adoption-agreement.test.ts"
-    },
-    {
-      "id": "NFR6.163",
-      "status": "OK",
-      "target": "tests/u16-plugin-adoption/server/adoption-agreement.test.ts"
-    },
-    { "id": "BR125.1", "status": "OK", "target": "src/server/u6-governance/adoption/judge.ts" },
-    { "id": "BR125.2", "status": "OK", "target": "tests/u16-plugin-adoption/server/catalog.test.ts" },
-    { "id": "BR126.1", "status": "OK", "target": "src/server/u6-governance/adoption/judge.ts" },
-    { "id": "BR126.2", "status": "OK", "target": "src/server/u6-governance/adoption/judge.ts" },
-    { "id": "BR126.3", "status": "OK", "target": "src/server/u6-governance/adoption/judge.ts" },
-    { "id": "BR126.4", "status": "OK", "target": "src/shared/contracts/governance.ts" },
-    { "id": "BR127.1", "status": "OK", "target": "src/server/u6-governance/index.ts" },
-    { "id": "BR127.2", "status": "OK", "target": "src/web/u6-governance/format.ts" },
-    { "id": "BR128.1", "status": "OK", "target": "src/web/u6-governance/PluginsPage.tsx" },
-    { "id": "BR128.2", "status": "OK", "target": "src/web/u2-ingestion/SettingsPage.tsx" },
-    {
-      "id": "BR128.3",
-      "status": "OK",
-      "target": "tests/e2e/u16-plugin-adoption/adoption.spec.ts"
-    },
-    { "id": "BR128.4", "status": "OK", "target": "tests/u6-governance/web/internal-status.test.tsx" }
-  ],
-  "reverse": [
-    {
-      "id": "src/web/app-shell/visual/AdoptionBadge.tsx",
-      "status": "N/A",
-      "target": "C37 shared component owned by U16 (symbol + words badge); no acceptance criterion of its own"
-    },
-    {
-      "id": "src/web/u6-governance/PluginsTabsBoundary.tsx",
-      "status": "N/A",
-      "target": "the lazy chunk boundary of NFR10.161; its failure isolation has no acceptance criterion"
-    }
-  ]
+ "stage": "code-generation",
+ "unit": "u16-plugin-adoption",
+ "upstream_ids": [
+  "AC13.1.1",
+  "AC13.1.2",
+  "AC13.1.3",
+  "AC13.1.4",
+  "AC4.1.1",
+  "AC4.1.2",
+  "AC4.1.3",
+  "AC4.1.4",
+  "AC4.1.5",
+  "AC4.1.6",
+  "AC4.2.1",
+  "AC4.2.2",
+  "AC4.2.3",
+  "AC4.3.1",
+  "AC4.3.2",
+  "AC5.1.1",
+  "AC5.1.2",
+  "AC5.1.3",
+  "AC5.1.4",
+  "AC5.1.5",
+  "AC5.1.6",
+  "AC5.1.7",
+  "AC5.1.8",
+  "AC5.1.9",
+  "AC5.2.1",
+  "AC5.2.2",
+  "AC5.3.1",
+  "AC5.3.2",
+  "AC5.3.3",
+  "AC5.4.1",
+  "AC5.4.2",
+  "AC5.4.3",
+  "AC9.1.1",
+  "AC9.1.2",
+  "AC9.1.3",
+  "BR125.1",
+  "BR125.2",
+  "BR126.1",
+  "BR126.2",
+  "BR126.3",
+  "BR126.4",
+  "BR127.1",
+  "BR127.2",
+  "BR128.1",
+  "BR128.2",
+  "BR128.3",
+  "BR128.4",
+  "NFR1.161",
+  "NFR1.162",
+  "NFR1.163",
+  "NFR1.164",
+  "NFR1.165",
+  "NFR1.166",
+  "NFR10.161",
+  "NFR11.161",
+  "NFR2.161",
+  "NFR2.162",
+  "NFR3.161",
+  "NFR4.161",
+  "NFR5.161",
+  "NFR6.161",
+  "NFR6.162",
+  "NFR6.163",
+  "NFR8.161"
+ ],
+ "coverage": [
+  {
+   "id": "AC4.1.1",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/web/settings-form.test.tsx"
+  },
+  {
+   "id": "AC4.1.2",
+   "status": "OK",
+   "target": "tests/e2e/u16-plugin-adoption/adoption.spec.ts"
+  },
+  {
+   "id": "AC4.1.3",
+   "status": "OK",
+   "target": "src/server/record-reader/plugins.ts"
+  },
+  {
+   "id": "AC4.1.4",
+   "status": "OK",
+   "target": "src/web/u6-governance/plugins-tabs/AidlcCatalogTab.tsx"
+  },
+  {
+   "id": "AC4.1.5",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/web/plugins-tabs.test.tsx"
+  },
+  {
+   "id": "AC4.1.6",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/catalog.test.ts"
+  },
+  {
+   "id": "AC4.2.1",
+   "status": "OK",
+   "target": "src/server/u6-governance/routes.ts"
+  },
+  {
+   "id": "AC4.2.2",
+   "status": "OK",
+   "target": "src/web/u6-governance/plugins-tabs/AidlcCatalogTab.tsx"
+  },
+  {
+   "id": "AC4.2.3",
+   "status": "OK",
+   "target": "src/shared/contracts/governance.ts"
+  },
+  {
+   "id": "AC4.3.1",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/catalog.test.ts"
+  },
+  {
+   "id": "AC4.3.2",
+   "status": "OK",
+   "target": "src/web/u6-governance/plugins-tabs/InternalTab.tsx"
+  },
+  {
+   "id": "AC5.1.1",
+   "status": "OK",
+   "target": "src/server/u6-governance/adoption/judge.ts"
+  },
+  {
+   "id": "AC5.1.2",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/judge.test.ts"
+  },
+  {
+   "id": "AC5.1.3",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/judge.test.ts"
+  },
+  {
+   "id": "AC5.1.4",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/judge.test.ts"
+  },
+  {
+   "id": "AC5.1.5",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/plugin-status-aidlc.test.ts"
+  },
+  {
+   "id": "AC5.1.7",
+   "status": "OK",
+   "target": "src/web/u6-governance/plugins-tabs/AdoptionCell.tsx"
+  },
+  {
+   "id": "AC5.1.8",
+   "status": "OK",
+   "target": "tests/u6-governance/web/internal-status.test.tsx"
+  },
+  {
+   "id": "AC5.1.9",
+   "status": "OK",
+   "target": "src/web/u6-governance/plugins-tabs/AidlcStatusTab.tsx"
+  },
+  {
+   "id": "AC5.1.6",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/fixtures/queryless-plugin-status.json"
+  },
+  {
+   "id": "AC5.2.1",
+   "status": "OK",
+   "target": "src/server/u6-governance/adoption/judge.ts"
+  },
+  {
+   "id": "AC5.2.2",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/judge.test.ts"
+  },
+  {
+   "id": "AC5.3.1",
+   "status": "OK",
+   "target": "src/web/u6-governance/format.ts"
+  },
+  {
+   "id": "AC5.3.3",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/web/format.test.ts"
+  },
+  {
+   "id": "AC5.3.2",
+   "status": "OK",
+   "target": "src/web/u6-governance/format.ts"
+  },
+  {
+   "id": "AC5.4.1",
+   "status": "OK",
+   "target": "tests/e2e/u16-plugin-adoption/adoption.spec.ts"
+  },
+  {
+   "id": "AC5.4.2",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/adoption-agreement.test.ts"
+  },
+  {
+   "id": "AC5.4.3",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/web/plugins-tabs.test.tsx"
+  },
+  {
+   "id": "AC9.1.1",
+   "status": "OK",
+   "target": "src/web/u6-governance/slots/GovernanceSlots.tsx"
+  },
+  {
+   "id": "AC9.1.2",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/web/project-cell.test.tsx"
+  },
+  {
+   "id": "AC9.1.3",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/web/project-cell.test.tsx"
+  },
+  {
+   "id": "AC13.1.1",
+   "status": "OK",
+   "target": "tests/e2e/u16-plugin-adoption/adoption.spec.ts"
+  },
+  {
+   "id": "AC13.1.2",
+   "status": "OK",
+   "target": "tests/e2e/u16-plugin-adoption/adoption.spec.ts"
+  },
+  {
+   "id": "AC13.1.3",
+   "status": "Deferred",
+   "target": "the gantt plugin-stage badge is delivered by u17-gantt-plugin-stages; U16 changes no gantt code"
+  },
+  {
+   "id": "AC13.1.4",
+   "status": "OK",
+   "target": "tests/u15-plugin-records/server/demo-data.test.ts"
+  },
+  {
+   "id": "NFR1.161",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/perf/adoption.test.ts"
+  },
+  {
+   "id": "NFR1.162",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/perf/adoption.test.ts"
+  },
+  {
+   "id": "NFR1.166",
+   "status": "OK",
+   "target": "tests/u6-governance/server/memory/governance.memory.test.ts"
+  },
+  {
+   "id": "NFR1.163",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/plugin-status-aidlc.test.ts"
+  },
+  {
+   "id": "NFR10.161",
+   "status": "OK",
+   "target": "scripts/check-bundle.mjs"
+  },
+  {
+   "id": "NFR2.161",
+   "status": "OK",
+   "target": "src/server/u6-governance/routes.ts"
+  },
+  {
+   "id": "NFR2.162",
+   "status": "OK",
+   "target": "src/web/u6-governance/plugins-tabs/AidlcCatalogTab.tsx"
+  },
+  {
+   "id": "NFR4.161",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/fixtures/adoption-world.ts"
+  },
+  {
+   "id": "NFR5.161",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/adoption-agreement.test.ts"
+  },
+  {
+   "id": "NFR11.161",
+   "status": "OK",
+   "target": "eslint.config.js"
+  },
+  {
+   "id": "NFR1.164",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/perf/adoption.test.ts"
+  },
+  {
+   "id": "NFR1.165",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/plugin-status-aidlc.test.ts"
+  },
+  {
+   "id": "NFR6.161",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/judge.test.ts"
+  },
+  {
+   "id": "NFR6.162",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/adoption-agreement.test.ts"
+  },
+  {
+   "id": "NFR6.163",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/adoption-agreement.test.ts"
+  },
+  {
+   "id": "BR125.1",
+   "status": "OK",
+   "target": "src/server/u6-governance/adoption/judge.ts"
+  },
+  {
+   "id": "BR125.2",
+   "status": "OK",
+   "target": "tests/u16-plugin-adoption/server/catalog.test.ts"
+  },
+  {
+   "id": "BR126.1",
+   "status": "OK",
+   "target": "src/server/u6-governance/adoption/judge.ts"
+  },
+  {
+   "id": "BR126.2",
+   "status": "OK",
+   "target": "src/server/u6-governance/adoption/judge.ts"
+  },
+  {
+   "id": "BR126.3",
+   "status": "OK",
+   "target": "src/server/u6-governance/adoption/judge.ts"
+  },
+  {
+   "id": "BR126.4",
+   "status": "OK",
+   "target": "src/shared/contracts/governance.ts"
+  },
+  {
+   "id": "BR127.1",
+   "status": "OK",
+   "target": "src/server/u6-governance/index.ts"
+  },
+  {
+   "id": "BR127.2",
+   "status": "OK",
+   "target": "src/web/u6-governance/format.ts"
+  },
+  {
+   "id": "BR128.1",
+   "status": "OK",
+   "target": "src/web/u6-governance/PluginsPage.tsx"
+  },
+  {
+   "id": "BR128.2",
+   "status": "OK",
+   "target": "src/web/u2-ingestion/SettingsPage.tsx"
+  },
+  {
+   "id": "BR128.3",
+   "status": "OK",
+   "target": "tests/e2e/u16-plugin-adoption/adoption.spec.ts"
+  },
+  {
+   "id": "BR128.4",
+   "status": "OK",
+   "target": "tests/u6-governance/web/internal-status.test.tsx"
+  },
+  {
+   "id": "NFR3.161",
+   "status": "OK",
+   "target": "tests/e2e/u16-plugin-adoption/adoption.spec.ts"
+  },
+  {
+   "id": "NFR8.161",
+   "status": "OK",
+   "target": "src/web/u6-governance/messages.ts"
+  }
+ ],
+ "reverse": [
+  {
+   "id": "src/web/app-shell/visual/AdoptionBadge.tsx",
+   "status": "N/A",
+   "target": "C37 shared component owned by U16 (symbol + words badge); no acceptance criterion of its own"
+  },
+  {
+   "id": "src/web/u6-governance/PluginsTabsBoundary.tsx",
+   "status": "N/A",
+   "target": "the lazy chunk boundary of NFR10.161; its failure isolation has no acceptance criterion"
+  }
+ ]
 }
