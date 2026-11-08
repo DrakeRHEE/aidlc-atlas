@@ -1,0 +1,38 @@
+{
+ "stage": "functional-design",
+ "unit": "u21-polish-spread",
+ "upstream_ids": [
+  "AC10.1.1",
+  "AC10.1.2",
+  "AC11.1.1",
+  "AC11.1.2",
+  "AC12.1.1"
+ ],
+ "coverage": [
+  {
+   "id": "AC10.1.1",
+   "status": "OK",
+   "target": "BR131.1 (adopted, judgeable and unknownCount counted per organization from the C34 adoption summary, one row per plugin the organization actually uses per Q2 A) with BR131.3 (the new kind rides the existing /analytics route, its 404/400/timeZone/409 rules and GovernanceDoor), BR131.4 (the fifth reports tab beside rule spread) and BR133.2 (the moved kind-list assertions keep their counts)"
+  },
+  {
+   "id": "AC10.1.2",
+   "status": "OK",
+   "target": "BR131.2 (a zero denominator shows the dash and still shows 확인 불가 n; the server ships three integers and never divides)"
+  },
+  {
+   "id": "AC11.1.1",
+   "status": "OK",
+   "target": "BR132.1 (the start control gets a no-wrap rule and does not shrink below its text, and 마지막 읽음 moves into the existing settings menu so the bar carries one fewer flexible text at 900px)"
+  },
+  {
+   "id": "AC11.1.2",
+   "status": "OK",
+   "target": "BR132.2 (the shell navigation starts collapsed below the threshold, and a table keeps all six columns while scrolling only inside its own container so the document never scrolls sideways at 900px per Q1 A)"
+  },
+  {
+   "id": "AC12.1.1",
+   "status": "OK",
+   "target": "BR133.1 (console errors, page errors and 4xx/5xx stay at zero on the real build's first dashboard load, extending the existing chromium-channel watcher to the screens this intent changed; warnings are recorded rather than gated per Q3 A)"
+  }
+ ]
+}

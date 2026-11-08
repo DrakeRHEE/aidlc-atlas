@@ -6,6 +6,7 @@
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
+- 2026-11-08 — [u21] 검토(NOT-READY, Critical 1·Minor 4) 반영: 설정 메뉴에 쓰려던 `ButtonDropdown` 항목 `description`이 설치 버전에서 **deprecated·효과 없음**임을 타입 정의로 확인하고 실제로 그려지는 `secondaryText`로 교체 — 항목에는 `data-testid`를 붙일 수 없어(`dataAttributes`의 testid 예약) test id 대신 열린 메뉴 안 글자로 확인하도록 FD 이동 표까지 고침(R-1). `syntheticWorld()`는 `u8-setup.ts`가 아니라 `fixtures/synthetic.ts`에 있어 확장 대상이 셋임을 정정(R-2), `namedChunk`가 이름 청크 1개가 아니면 오류라 vite 그룹·CHART_CHUNKS 등록을 같은 변경에 넣고 임시 한도로 시작(R-3), 기간 400의 근거는 `PERIOD_ANALYTICS`가 아니라 index.ts 237행의 직접 판정(R-4), 실제 U6 perf 시험의 조직 이름은 U3 연결 경로로 스냅샷을 조직 10개로 나눠 뽑음(R-5).
 - 2026-11-07 — [u18] 검토(NOT-READY, Major 1·Minor 6) 반영: 문턱값을 도출식 W(F)(최장 합격 값의 실측 폭 + 여백)로 바꾸고 경계 폭 탐침 시험(W(28)−1·W(24)−1·W(20), page.evaluate 탐침 노드)을 설계에 추가(M1); 측정 전 펼침·폭>0 단언(m4); ESLint 선택자 1개로 축소·866행 기존 visual 블록에 off 추가·자체 시험은 실제 설정을 읽는 ESLint 클래스(m1~m3); testids.root 위치와 교체 4곳 자리 분류(m5); NFR6 N/A 근거를 설계 추적표 notes로 연결(m6).
 
 ## Tradeoffs

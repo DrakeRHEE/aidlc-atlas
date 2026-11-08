@@ -1,0 +1,176 @@
+{
+ "stage": "nfr-design",
+ "unit": "u21-polish-spread",
+ "upstream_ids": [
+  "NFR1.211",
+  "NFR1.212",
+  "NFR1.213",
+  "NFR1.214",
+  "NFR1.215",
+  "NFR1.216",
+  "NFR1.217",
+  "NFR1.218",
+  "NFR1.68",
+  "NFR10.211",
+  "NFR11.211",
+  "NFR2.211",
+  "NFR2.212",
+  "NFR2.213",
+  "NFR3.211",
+  "NFR3.212",
+  "NFR3.213",
+  "NFR3.214",
+  "NFR5.211",
+  "NFR6.211",
+  "NFR6.212",
+  "NFR6.213",
+  "NFR6.214",
+  "NFR6.215",
+  "NFR7.211",
+  "NFR8.211",
+  "NFR9.211",
+  "NFR9.212"
+ ],
+ "coverage": [
+  {
+   "id": "NFR1.211",
+   "status": "OK",
+   "target": "performance-design.md section 1 (GovernanceDoor and the u8-setup fake both gain aidlcAdoption, and syntheticWorld takes an optional deterministic summary so the existing scale loop can run the new kind at the unchanged limits)"
+  },
+  {
+   "id": "NFR1.212",
+   "status": "OK",
+   "target": "performance-design.md section 2 (a pure fold test builds an AidlcAdoptionSummary directly for 2,000 x 50, with neither the fake door nor real U6 in the way) and scalability-design.md"
+  },
+  {
+   "id": "NFR1.213",
+   "status": "OK",
+   "target": "performance-design.md section 2 (the cross-order test asserts aidlcBuilds is 1 whether /plugins or the spread request comes first, instead of the self-fulfilling same-request repeat)"
+  },
+  {
+   "id": "NFR1.214",
+   "status": "N/A",
+   "target": "no design change: the linear-growth test measures bottleneck and quality only, and this unit does not touch them"
+  },
+  {
+   "id": "NFR1.215",
+   "status": "OK",
+   "target": "performance-design.md section 4 (lazy useState initialiser reads matchMedia once and registers no listener) and logical-components.md app-shell row"
+  },
+  {
+   "id": "NFR1.216",
+   "status": "OK",
+   "target": "scalability-design.md (the three fixture routes separated: a hand-built summary for the pure fold, synth-governance.ts for the real-U6 perf case, and the optional deterministic summary for the fake door)"
+  },
+  {
+   "id": "NFR1.217",
+   "status": "OK",
+   "target": "scalability-design.md (unused pairs absent from the answer plus a 4MB response-size assertion at 2,000 x 50)"
+  },
+  {
+   "id": "NFR1.218",
+   "status": "OK",
+   "target": "performance-design.md section 2 (the first real spread request measured through real U6 against U16's own cold 1000ms / warm 300ms / 4MB limits, placed in the perf group so the timing runs alone)"
+  },
+  {
+   "id": "NFR2.211",
+   "status": "OK",
+   "target": "security-design.md section 1 (the existing checkPeriodQuery branch at calc/period.ts lines 116-120 already rejects any from or to for a period-less kind, so leaving plugin-spread out of PERIOD_ANALYTICS gives the 400 with no new rule)"
+  },
+  {
+   "id": "NFR2.212",
+   "status": "OK",
+   "target": "security-design.md section 2 (organization and plugin names rendered as React text children only)"
+  },
+  {
+   "id": "NFR2.213",
+   "status": "OK",
+   "target": "security-design.md section 2 (the spread calculation and the width decision add no log lines)"
+  },
+  {
+   "id": "NFR3.211",
+   "status": "OK",
+   "target": "observability-design.md accessibility row (axe light and dark over the spread tab with rows and empty, and the 900px dashboard and intent list with the sidebar collapsed)"
+  },
+  {
+   "id": "NFR3.212",
+   "status": "OK",
+   "target": "observability-design.md settings-menu section (the last-read line rides the reload item's secondaryText, which the installed Cloudscape actually renders - description is deprecated with no effect - so no disabled item is created, the arrow-key target count is unchanged, and because dataAttributes reserves the testid key the moved assertions read the wording inside the opened menu instead of a test id)"
+  },
+  {
+   "id": "NFR3.213",
+   "status": "OK",
+   "target": "observability-design.md 900px measurement table (document scrollWidth vs clientWidth on four named screens, with the table container allowed to overflow inside itself)"
+  },
+  {
+   "id": "NFR3.214",
+   "status": "OK",
+   "target": "observability-design.md 900px measurement table (the start control's height stays one line at width 900 on the dashboard)"
+  },
+  {
+   "id": "NFR5.211",
+   "status": "OK",
+   "target": "security-design.md section 3 (no file read: the spread input is the C34 summary; a hash-invariance server test plus the existing lint rules over the new files)"
+  },
+  {
+   "id": "NFR6.211",
+   "status": "OK",
+   "target": "reliability-design.md (boundary tests for no projects, no organizations, an empty plugin list, an all-unknown organization, a missing organization name, duplicate names and a stamp-only plugin name)"
+  },
+  {
+   "id": "NFR6.212",
+   "status": "OK",
+   "target": "reliability-design.md (a missing or throwing matchMedia falls back to open, which is today's behaviour, verified by rendering with matchMedia removed)"
+  },
+  {
+   "id": "NFR6.213",
+   "status": "OK",
+   "target": "reliability-design.md (aidlcAdoption keeps U6's five-attempt retry and the analytics answer passes its 409 through)"
+  },
+  {
+   "id": "NFR6.214",
+   "status": "OK",
+   "target": "reliability-design.md (all three readers share one C34 memo, fixed by a server test comparing the spread answer with the kind=aidlc page)"
+  },
+  {
+   "id": "NFR6.215",
+   "status": "OK",
+   "target": "reliability-design.md (watchProblems lifted into tests/e2e/helpers/ with a start-just-before-navigation rule so deliberate 4xx tests stay separate, over the four changed screens)"
+  },
+  {
+   "id": "NFR7.211",
+   "status": "OK",
+   "target": "logical-components.md route/contract row (one enum value only, plugin-spread kept out of PERIOD_ANALYTICS, existing 404/400/409 tests unchanged)"
+  },
+  {
+   "id": "NFR8.211",
+   "status": "OK",
+   "target": "observability-design.md wording section (new ko and en keys for the tab, the columns, the dash wording and the empty state; existing keys unchanged)"
+  },
+  {
+   "id": "NFR9.211",
+   "status": "OK",
+   "target": "logical-components.md test-layout section (server, perf, web and e2e folders with their vitest include lines)"
+  },
+  {
+   "id": "NFR9.212",
+   "status": "OK",
+   "target": "logical-components.md component map and test-layout section (plugin-spread.ts owned by u21, PATH_TARGETS 31 to 32 with the u10 count, name and comment synced; calc/** owners untouched)"
+  },
+  {
+   "id": "NFR10.211",
+   "status": "OK",
+   "target": "performance-design.md section 3 (the tab body lazy behind one import() the way governance-plugins does it, a new plugin-spread chunk registered in vite groups and CHART_CHUNKS so both the static-reach and size checks apply, entry limit unchanged with one mid-build measurement)"
+  },
+  {
+   "id": "NFR11.211",
+   "status": "OK",
+   "target": "security-design.md section 4 and logical-components.md component map (spread calculation outside calc/**, screen under src/web/u8-reports-analytics/spread/, width decision in the app shell, contract value in reports.ts, and the existing U8-to-U6 boundary test reused rather than duplicated)"
+  },
+  {
+   "id": "NFR1.68",
+   "status": "N/A",
+   "target": "no design change: the linear-growth limit belongs to the existing bottleneck and quality measurement, which this unit does not touch (performance-design.md section 2 lists the four measurements U21 adds)"
+  }
+ ]
+}

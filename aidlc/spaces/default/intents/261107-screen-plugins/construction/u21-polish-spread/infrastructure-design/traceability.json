@@ -1,0 +1,188 @@
+{
+ "stage": "infrastructure-design",
+ "unit": "u21-polish-spread",
+ "upstream_ids": [
+  "NFR1.211",
+  "NFR1.212",
+  "NFR1.213",
+  "NFR1.214",
+  "NFR1.215",
+  "NFR1.216",
+  "NFR1.217",
+  "NFR1.218",
+  "NFR1.68",
+  "NFR10.211",
+  "NFR11.211",
+  "NFR2.211",
+  "NFR2.212",
+  "NFR2.213",
+  "NFR3.211",
+  "NFR3.212",
+  "NFR3.213",
+  "NFR3.214",
+  "NFR5.211",
+  "NFR6.211",
+  "NFR6.212",
+  "NFR6.213",
+  "NFR6.214",
+  "NFR6.215",
+  "NFR7.211",
+  "NFR7.212",
+  "NFR7.213",
+  "NFR8.211",
+  "NFR9.211",
+  "NFR9.212"
+ ],
+ "coverage": [
+  {
+   "id": "NFR1.211",
+   "status": "N/A",
+   "target": "no infrastructure for the value itself; the CI evidence is the existing scale loop inside npm run verify (cicd-pipeline step 1) once the fake door carries the new method"
+  },
+  {
+   "id": "NFR1.212",
+   "status": "N/A",
+   "target": "no infrastructure: the pure fold test runs inside verify (nfr-design scalability-design)"
+  },
+  {
+   "id": "NFR1.213",
+   "status": "OK",
+   "target": "infrastructure-specification.md cache row (the new kind rides the existing analytics cache and U16's memo is built once per snapshot; no new cache slot)"
+  },
+  {
+   "id": "NFR1.215",
+   "status": "N/A",
+   "target": "no infrastructure: the single matchMedia read is proven by the web test inside verify"
+  },
+  {
+   "id": "NFR1.216",
+   "status": "N/A",
+   "target": "no infrastructure: the 2,000 x 50 cases run inside verify (the perf one in the perf group, cicd-pipeline step 1)"
+  },
+  {
+   "id": "NFR1.217",
+   "status": "N/A",
+   "target": "no infrastructure: the row-count and 4MB assertions run inside verify"
+  },
+  {
+   "id": "NFR1.218",
+   "status": "OK",
+   "target": "cicd-pipeline step 1 (the real-U6 first-request timing lives in tests/u21-polish-spread/server/perf/ and is registered in the perf group so it runs alone)"
+  },
+  {
+   "id": "NFR2.211",
+   "status": "OK",
+   "target": "infrastructure-specification.md server-routes row (no new route shape; the new kind takes the existing 404/400/409/no-store code path)"
+  },
+  {
+   "id": "NFR2.212",
+   "status": "N/A",
+   "target": "no infrastructure: output handling lives in the screen layer (nfr-design security-design section 2)"
+  },
+  {
+   "id": "NFR3.211",
+   "status": "OK",
+   "target": "cicd-pipeline step 1 e2e row and monitoring-design.md accessibility row (axe light/dark over the spread tab and the 900px screens inside verify)"
+  },
+  {
+   "id": "NFR3.213",
+   "status": "OK",
+   "target": "cicd-pipeline step 0a (the width-900 baseline measured first and recorded) and monitoring-design.md 900px row"
+  },
+  {
+   "id": "NFR3.214",
+   "status": "OK",
+   "target": "cicd-pipeline step 0a and monitoring-design.md 900px row (the start control measured at width 900)"
+  },
+  {
+   "id": "NFR5.211",
+   "status": "OK",
+   "target": "infrastructure-specification.md reads-writes row (snapshot-only, hash-invariance server test) and server-routes row (no new route, no write)"
+  },
+  {
+   "id": "NFR6.211",
+   "status": "N/A",
+   "target": "no infrastructure: total-function boundary tests run inside verify (nfr-design reliability-design)"
+  },
+  {
+   "id": "NFR6.212",
+   "status": "N/A",
+   "target": "no infrastructure: the matchMedia fallback is proven by the web test inside verify"
+  },
+  {
+   "id": "NFR6.213",
+   "status": "OK",
+   "target": "infrastructure-specification.md server-routes row (the 409 of the existing analytics path carries U6's retry outcome unchanged)"
+  },
+  {
+   "id": "NFR6.214",
+   "status": "OK",
+   "target": "infrastructure-specification.md cache row (all readers share one C34 memo, so the three counts cannot disagree; the agreement test runs in verify)"
+  },
+  {
+   "id": "NFR6.215",
+   "status": "OK",
+   "target": "monitoring-design.md screen-error and watch-start rows (the shared watcher moved to tests/e2e/helpers/ with a start-just-before-navigation rule) and cicd-pipeline step 1"
+  },
+  {
+   "id": "NFR9.211",
+   "status": "OK",
+   "target": "cicd-pipeline step 1 (vitest include for server, web and the perf group, plus the e2e testDir recursion)"
+  },
+  {
+   "id": "NFR9.212",
+   "status": "OK",
+   "target": "cicd-pipeline step 1 (PATH_TARGETS 31 to 32 for plugin-spread.ts owned by u21 with calc/** owners untouched, and the u10 count/name/comment sync)"
+  },
+  {
+   "id": "NFR10.211",
+   "status": "OK",
+   "target": "infrastructure-specification.md web-bundle row and cicd-pipeline step 0b (vite group and CHART_CHUNKS registered in one change with a temporary limit, then tightened by the first measurement; entry limit unchanged)"
+  },
+  {
+   "id": "NFR11.211",
+   "status": "OK",
+   "target": "infrastructure-specification.md new-files and modified-files rows (spread calculation outside calc/**, screen folder under src/web/u8-reports-analytics/spread/, width decision in the app shell, contract value in reports.ts)"
+  },
+  {
+   "id": "NFR1.214",
+   "status": "N/A",
+   "target": "no infrastructure: the linear-growth test measures bottleneck and quality only and this unit does not touch them"
+  },
+  {
+   "id": "NFR1.68",
+   "status": "N/A",
+   "target": "no infrastructure: same linear-growth limit, outside this unit's measurement set"
+  },
+  {
+   "id": "NFR2.213",
+   "status": "OK",
+   "target": "monitoring-design.md server-log row (the spread calculation and the width decision add no log lines)"
+  },
+  {
+   "id": "NFR3.212",
+   "status": "OK",
+   "target": "cicd-pipeline step 1 e2e row and monitoring-design.md accessibility row (the settings-menu secondaryText line is covered by the axe run inside verify, and the moved assertions read the wording inside the opened menu)"
+  },
+  {
+   "id": "NFR7.211",
+   "status": "OK",
+   "target": "infrastructure-specification.md server-routes row (one enum value only; the existing 404/400/409/no-store path is reused so the existing route tests stay)"
+  },
+  {
+   "id": "NFR7.212",
+   "status": "OK",
+   "target": "cicd-pipeline step 1 (the moved expectations follow the FD section 4 table and the per-file before/after assertion counts are a required code-summary item)"
+  },
+  {
+   "id": "NFR7.213",
+   "status": "OK",
+   "target": "cicd-pipeline risk section (the six e2e files that use shell-navigation call the shared ensureNavigationOpen helper before using a sidebar link, so the collapsed start never blocks a demo scene)"
+  },
+  {
+   "id": "NFR8.211",
+   "status": "N/A",
+   "target": "no infrastructure: the ko/en message pairs are proven by the wording test inside verify"
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "stage": "nfr-requirements",
+ "unit": "u21-polish-spread",
+ "upstream_ids": [
+  "NFR1",
+  "NFR2",
+  "NFR3",
+  "NFR4",
+  "NFR5",
+  "NFR6",
+  "NFR7",
+  "NFR8",
+  "NFR9",
+  "NFR10",
+  "NFR11"
+ ],
+ "coverage": [
+  {
+   "id": "NFR1",
+   "status": "OK",
+   "target": "performance-requirements.md NFR1.211-NFR1.215 and NFR1.218 (existing per-kind limits unchanged, the fake governance door and syntheticWorld extended so the scale loop can even run, a pure fold test, a cross-order memo test, a single matchMedia read, and the first real spread request measured through real U6 against U16's own cold 1000ms / warm 300ms / 4MB limits) with scalability-requirements.md NFR1.216-NFR1.217"
+  },
+  {
+   "id": "NFR2",
+   "status": "OK",
+   "target": "security-requirements.md NFR2.211-NFR2.213 (the existing /analytics/:kind checks with 404/400/timeZone, organization and plugin names as React text children, no names added to logs)"
+  },
+  {
+   "id": "NFR3",
+   "status": "OK",
+   "target": "observability-requirements.md NFR3.211-NFR3.214 (axe zero at every impact in light and dark, the settings-menu last-read item readable without reading as an action, no sideways document scroll at 900px, and the start button on one line)"
+  },
+  {
+   "id": "NFR4",
+   "status": "N/A",
+   "target": "functional-spec.md section 4: U21 adds no sample data (the spread rows come straight from the sample adoption states U15 and U16 built), so no new real-data surface exists"
+  },
+  {
+   "id": "NFR5",
+   "status": "OK",
+   "target": "security-requirements.md NFR5.211 (U21 reads no file: the spread input is the C34 summary; hash invariance test and the existing child_process ban)"
+  },
+  {
+   "id": "NFR6",
+   "status": "OK",
+   "target": "reliability-requirements.md NFR6.211-NFR6.215 (total spread function, a failed width read falls back to open, the existing 409 retry, the three counts agreeing with the other C34 readers, and zero console errors on every changed screen)"
+  },
+  {
+   "id": "NFR7",
+   "status": "OK",
+   "target": "tech-stack-decisions.md NFR7.211-NFR7.213 (one enum value and one new answer only, existing analytics shapes and route rules unchanged, moved assertions keep their per-file counts with the U18 900x900 e2e treated as a risk, and the eight demo scenes keep working)"
+  },
+  {
+   "id": "NFR8",
+   "status": "OK",
+   "target": "observability-requirements.md NFR8.211 (every new string in ko and en: tab name, column names, the dash wording and the empty state)"
+  },
+  {
+   "id": "NFR9",
+   "status": "OK",
+   "target": "tech-stack-decisions.md NFR9.211-NFR9.212 (test layout per layer plus the e2e, and PATH_TARGETS 31 to 32 for the new spread file only when U21's own tests cover it, leaving calc/** owners untouched)"
+  },
+  {
+   "id": "NFR10",
+   "status": "OK",
+   "target": "performance-requirements.md NFR10.211 (entry limit 709,610B unchanged, re-measured as 702,963B, the new tab body lazy the way U16's governance-plugins chunk does it with the import boundary, vite chunk rule and check-bundle registration all settled in design) and tech-stack-decisions.md NFR10.212 (no new runtime dependency)"
+  },
+  {
+   "id": "NFR11",
+   "status": "OK",
+   "target": "security-requirements.md NFR11.211 and tech-stack-decisions.md NFR11.212 (spread calculation outside calc/**, screen under src/web/u8-reports-analytics/, width decision in the app shell, contract value in reports.ts, plus vite.config.ts, check-bundle.mjs, the U8 fake door and the shared e2e helper folder)"
+  }
+ ]
+}
