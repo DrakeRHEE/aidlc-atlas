@@ -10,6 +10,7 @@
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
+- 2026-11-08 — [u16] 검토(READY, Major 1·Minor 5) 반영: 판정 파일이 `rules/**` 밖으로 가며 시계 읽기 금지 린트에서 빠지는 문제 — `eslint.config.js`의 해당 블록 files에 `adoption/**/*.ts` 추가 + lint-boundaries 확인 케이스(M1). 시간 한도 시험은 `perf` 그룹에 홀로(server exclude, U15 선례 — m1), 수정 파일 목록에 synth-governance.ts·governance.memory.test.ts 추가(m2), 흐름 표 1행에 규모·메모리 시험 명시(m3), 0b는 vite 그룹+CHART_CHUNKS 임시 한도 등록 뒤 실측(m4), 파일별 전후 단언 수 표를 코드 요약 필수 항목으로(m5).
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

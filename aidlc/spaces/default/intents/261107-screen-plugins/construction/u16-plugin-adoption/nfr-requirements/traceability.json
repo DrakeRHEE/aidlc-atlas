@@ -1,0 +1,74 @@
+{
+ "stage": "nfr-requirements",
+ "unit": "u16-plugin-adoption",
+ "upstream_ids": [
+  "NFR1",
+  "NFR2",
+  "NFR3",
+  "NFR4",
+  "NFR5",
+  "NFR6",
+  "NFR7",
+  "NFR8",
+  "NFR9",
+  "NFR10",
+  "NFR11"
+ ],
+ "coverage": [
+  {
+   "id": "NFR1",
+   "status": "OK",
+   "target": "NFR1.161, NFR1.162, NFR1.163, NFR1.164, NFR1.165, NFR1.166"
+  },
+  {
+   "id": "NFR2",
+   "status": "OK",
+   "target": "NFR2.161, NFR2.162, NFR2.163"
+  },
+  {
+   "id": "NFR3",
+   "status": "OK",
+   "target": "NFR3.161"
+  },
+  {
+   "id": "NFR4",
+   "status": "OK",
+   "target": "NFR4.161"
+  },
+  {
+   "id": "NFR5",
+   "status": "OK",
+   "target": "NFR5.161"
+  },
+  {
+   "id": "NFR6",
+   "status": "OK",
+   "target": "NFR6.161, NFR6.162, NFR6.163, NFR6.164"
+  },
+  {
+   "id": "NFR7",
+   "status": "OK",
+   "target": "NFR7.161"
+  },
+  {
+   "id": "NFR8",
+   "status": "OK",
+   "target": "NFR8.161"
+  },
+  {
+   "id": "NFR9",
+   "status": "OK",
+   "target": "NFR9.161, NFR9.162"
+  },
+  {
+   "id": "NFR10",
+   "status": "OK",
+   "target": "NFR10.161, NFR10.162"
+  },
+  {
+   "id": "NFR11",
+   "status": "OK",
+   "target": "NFR11.161, NFR11.162"
+  }
+ ]
+}

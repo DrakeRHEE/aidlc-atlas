@@ -1,0 +1,152 @@
+{
+ "stage": "nfr-design",
+ "unit": "u16-plugin-adoption",
+ "upstream_ids": [
+  "NFR1.161",
+  "NFR1.162",
+  "NFR1.166",
+  "NFR1.163",
+  "NFR10.161",
+  "NFR2.161",
+  "NFR2.162",
+  "NFR4.161",
+  "NFR5.161",
+  "NFR11.161",
+  "NFR1.164",
+  "NFR1.165",
+  "NFR6.161",
+  "NFR6.162",
+  "NFR6.163",
+  "NFR2.163",
+  "NFR6.164",
+  "NFR10.162",
+  "NFR11.162",
+  "NFR9.161",
+  "NFR9.162",
+  "NFR7.161",
+  "NFR3.161",
+  "NFR8.161"
+ ],
+ "coverage": [
+  {
+   "id": "NFR1.161",
+   "status": "OK",
+   "target": "performance-design.md section 1 (200-project fixture + aidlc data, same limits)"
+  },
+  {
+   "id": "NFR1.162",
+   "status": "OK",
+   "target": "performance-design.md section 1 (synth-governance fixture extension 2000x50, pre-measurement at codegen start)"
+  },
+  {
+   "id": "NFR1.166",
+   "status": "OK",
+   "target": "performance-design.md section 3 (memory case added to governance.memory.test, 10MB bound)"
+  },
+  {
+   "id": "NFR1.163",
+   "status": "OK",
+   "target": "performance-design.md section 1 (queryless path untouched by the separate fields)"
+  },
+  {
+   "id": "NFR10.161",
+   "status": "OK",
+   "target": "performance-design.md section 2 (tab bodies lazy, governance-plugins chunk + CHART_CHUNKS limit, entry shrink-or-neutral with the limit as the failure condition)"
+  },
+  {
+   "id": "NFR2.161",
+   "status": "OK",
+   "target": "security-design.md section 1 (closed schemas, 400/404)"
+  },
+  {
+   "id": "NFR2.162",
+   "status": "OK",
+   "target": "security-design.md section 2 (text children, truncation after judgement)"
+  },
+  {
+   "id": "NFR4.161",
+   "status": "OK",
+   "target": "logical-components.md test layout (sample unchanged, seven states from U15 workspaces)"
+  },
+  {
+   "id": "NFR5.161",
+   "status": "OK",
+   "target": "security-design.md section 3 (routes table, hash invariance, lint coverage confirmed, installed-* absence)"
+  },
+  {
+   "id": "NFR11.161",
+   "status": "OK",
+   "target": "security-design.md section 4 and logical-components.md component map (rules placement, u8 value-add only)"
+  },
+  {
+   "id": "NFR1.164",
+   "status": "OK",
+   "target": "scalability-design.md (50-column timed, 200-column completion-only)"
+  },
+  {
+   "id": "NFR1.165",
+   "status": "OK",
+   "target": "scalability-design.md (50 rows per page, one-cell detail)"
+  },
+  {
+   "id": "NFR6.161",
+   "status": "OK",
+   "target": "reliability-design.md (total function, boundary matrix)"
+  },
+  {
+   "id": "NFR6.162",
+   "status": "OK",
+   "target": "reliability-design.md (existing Governance retry rules reused)"
+  },
+  {
+   "id": "NFR6.163",
+   "status": "OK",
+   "target": "reliability-design.md (three readers of one slot field, agreement test)"
+  },
+  {
+   "id": "NFR2.163",
+   "status": "OK",
+   "target": "observability-design.md (no new logs, U15-style log-double test)"
+  },
+  {
+   "id": "NFR6.164",
+   "status": "OK",
+   "target": "observability-design.md (console-zero via existing e2e scope)"
+  },
+  {
+   "id": "NFR10.162",
+   "status": "OK",
+   "target": "performance-design.md section 2 and logical-components.md bundle row (lazy boundary, vite group, chunk limit, boundary wrapper)"
+  },
+  {
+   "id": "NFR11.162",
+   "status": "OK",
+   "target": "logical-components.md component map (file placement incl. adoption/judge.ts (outside rules/** per review M-2) and plugins-tabs chunk)"
+  },
+  {
+   "id": "NFR9.161",
+   "status": "OK",
+   "target": "logical-components.md test layout (server/web/e2e folders and assertions)"
+  },
+  {
+   "id": "NFR9.162",
+   "status": "OK",
+   "target": "logical-components.md test layout (PATH_TARGETS 28 to 29, vitest-config expectation synced)"
+  },
+  {
+   "id": "NFR7.161",
+   "status": "OK",
+   "target": "logical-components.md test layout (FD section-4 migration incl. content moves and byte-identity capture)"
+  },
+  {
+   "id": "NFR3.161",
+   "status": "OK",
+   "target": "logical-components.md test layout (axe light/dark x four tabs + settings error state)"
+  },
+  {
+   "id": "NFR8.161",
+   "status": "OK",
+   "target": "logical-components.md component map (new ko/en keys; internal-tools keys unchanged)"
+  }
+ ]
+}

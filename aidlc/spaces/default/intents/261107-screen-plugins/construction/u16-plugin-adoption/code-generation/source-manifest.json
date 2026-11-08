@@ -1,0 +1,184 @@
+{
+ "stage": "code-generation",
+ "unit": "u16-plugin-adoption",
+ "version": 1,
+ "writes": [
+  {
+   "path": ".prettierignore"
+  },
+  {
+   "path": "eslint.config.js"
+  },
+  {
+   "path": "scripts/check-bundle.mjs"
+  },
+  {
+   "path": "src/server/u6-governance/adoption/judge.ts"
+  },
+  {
+   "path": "src/server/u6-governance/index.ts"
+  },
+  {
+   "path": "src/server/u6-governance/routes.ts"
+  },
+  {
+   "path": "src/shared/contracts/governance.ts"
+  },
+  {
+   "path": "src/web/app-shell/visual/AdoptionBadge.tsx"
+  },
+  {
+   "path": "src/web/app-shell/visual/index.ts"
+  },
+  {
+   "path": "src/web/app-shell/visual/visual-kit.css"
+  },
+  {
+   "path": "src/web/u2-ingestion/SettingsPage.tsx"
+  },
+  {
+   "path": "src/web/u2-ingestion/messages.ts"
+  },
+  {
+   "path": "src/web/u6-governance/PluginsPage.tsx"
+  },
+  {
+   "path": "src/web/u6-governance/PluginsTabsBoundary.tsx"
+  },
+  {
+   "path": "src/web/u6-governance/api.ts"
+  },
+  {
+   "path": "src/web/u6-governance/format.ts"
+  },
+  {
+   "path": "src/web/u6-governance/messages.ts"
+  },
+  {
+   "path": "src/web/u6-governance/paths.ts"
+  },
+  {
+   "path": "src/web/u6-governance/plugins-tabs/AdoptionCell.tsx"
+  },
+  {
+   "path": "src/web/u6-governance/plugins-tabs/AidlcCatalogTab.tsx"
+  },
+  {
+   "path": "src/web/u6-governance/plugins-tabs/AidlcStatusTab.tsx"
+  },
+  {
+   "path": "src/web/u6-governance/plugins-tabs/CatalogForm.tsx"
+  },
+  {
+   "path": "src/web/u6-governance/plugins-tabs/DeleteConfirm.tsx"
+  },
+  {
+   "path": "src/web/u6-governance/plugins-tabs/InternalCatalogSection.tsx"
+  },
+  {
+   "path": "src/web/u6-governance/plugins-tabs/InternalStatusTable.tsx"
+  },
+  {
+   "path": "src/web/u6-governance/plugins-tabs/InternalTab.tsx"
+  },
+  {
+   "path": "src/web/u6-governance/plugins-tabs/VersionsTab.tsx"
+  },
+  {
+   "path": "src/web/u6-governance/plugins-tabs/index.tsx"
+  },
+  {
+   "path": "src/web/u6-governance/slots/GovernanceSlots.tsx"
+  },
+  {
+   "path": "tests/e2e/u16-plugin-adoption/adoption.spec.ts"
+  },
+  {
+   "path": "tests/e2e/u6-governance/governance.spec.ts"
+  },
+  {
+   "path": "tests/u10-visual-kit/server/vitest-config.test.ts"
+  },
+  {
+   "path": "tests/u13-cost-report-charts/server/check-bundle-charts.test.ts"
+  },
+  {
+   "path": "tests/u15-plugin-records/web/settings-kind.test.tsx"
+  },
+  {
+   "path": "tests/u16-plugin-adoption/fixtures/adoption-world.ts"
+  },
+  {
+   "path": "tests/u16-plugin-adoption/fixtures/capture-queryless.ts"
+  },
+  {
+   "path": "tests/u16-plugin-adoption/fixtures/queryless-plugin-status.json"
+  },
+  {
+   "path": "tests/u16-plugin-adoption/server/adoption-agreement.test.ts"
+  },
+  {
+   "path": "tests/u16-plugin-adoption/server/catalog.test.ts"
+  },
+  {
+   "path": "tests/u16-plugin-adoption/server/judge.test.ts"
+  },
+  {
+   "path": "tests/u16-plugin-adoption/server/perf/adoption.test.ts"
+  },
+  {
+   "path": "tests/u16-plugin-adoption/server/plugin-status-aidlc.test.ts"
+  },
+  {
+   "path": "tests/u16-plugin-adoption/web/format.test.ts"
+  },
+  {
+   "path": "tests/u16-plugin-adoption/web/plugins-tabs.test.tsx"
+  },
+  {
+   "path": "tests/u16-plugin-adoption/web/project-cell.test.tsx"
+  },
+  {
+   "path": "tests/u16-plugin-adoption/web/settings-form.test.tsx"
+  },
+  {
+   "path": "tests/u16-plugin-adoption/web/tabs-boundary.test.tsx"
+  },
+  {
+   "path": "tests/u18-metric-cards-dashboard/web/card-replacements.test.tsx"
+  },
+  {
+   "path": "tests/u6-governance/fixtures/governance-builder.ts"
+  },
+  {
+   "path": "tests/u6-governance/fixtures/synth-governance.ts"
+  },
+  {
+   "path": "tests/u6-governance/server/lint-boundaries.test.ts"
+  },
+  {
+   "path": "tests/u6-governance/server/memory/governance.memory.test.ts"
+  },
+  {
+   "path": "tests/u6-governance/web/catalog.test.tsx"
+  },
+  {
+   "path": "tests/u6-governance/web/format.test.ts"
+  },
+  {
+   "path": "tests/u6-governance/web/helpers.ts"
+  },
+  {
+   "path": "tests/u6-governance/web/internal-status.test.tsx"
+  },
+  {
+   "path": "tests/u6-governance/web/slots.test.tsx"
+  },
+  {
+   "path": "vite.config.ts"
+  },
+  {
+   "path": "vitest.config.ts"
+  }
+ ]
+}

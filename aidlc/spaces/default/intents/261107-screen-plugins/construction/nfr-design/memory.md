@@ -10,6 +10,7 @@
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
+- 2026-11-08 — [u16] 검토(READY, Major 2·Minor 5) 반영: aidlc 판정을 슬롯 채움이 아니라 첫 aidlc 요청 때 만드는 지연 메모 필드로(키별 Promise 공유, 슬롯 버림 공유 — 쿼리 없는 cold 경로 불변, M-1), 판정 파일은 `rules/**` 소유 글롭 밖 `adoption/judge.ts`(u6 단독 95% 집계 보호, M-2 (a)). 소수점: 측정식 heapUsed+arrayBuffers·값 인턴(m-1), 청크 폴더 `plugins-tabs/` + 진입 공유 모듈 목록(m-2), fixture 선택 파라미터·entries 50·폴더 200≠열 200·pluginFolders 없음 경계(m-3), 해시 불변은 server 시험·라우트는 실제 등록물(m-4), 증명 시험 파일명 명시(m-5).
 - 2026-11-07 — [u18] 접힌 영역을 지연 마운트하지 않고 DOM에 둠(ExpandableSection 기본): 9개 글자 카드라 렌더 비용이 무시 가능하고 펼침이 즉시이며, 중복 문제는 보이는 요소 기준 단언으로 이미 풀림 — 복잡도를 더하지 않는 선택.
 - 2026-11-07 — [u18] 컨테이너를 카드 자신이 아니라 바깥 래퍼(.atlas-metric-box)로 둠: container-type의 크기 포함이 인라인 배치에서 폭 0 붕괴를 일으키는 것을 피함(검토 m7 반영). 문턱값 220px·170px는 제안값으로 적고 확정은 코드 생성의 chromium 실측에 맡김.
 

@@ -17,3 +17,4 @@
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
+- 2026-11-08 — [u16] 요청자 결정 2건(메시지 60ae73e0): Q1 A 같은 이름 플러그인이 카탈로그에 둘 이상이면 저작 버전 모름(버전 다름 미판정), Q2 A source-changed 판정 안 함. 검토(NOT-READY, Major 4·Minor 9) 반영: 열거 소비처를 실제 파일(format.ts·index.ts·org-comparison.ts·시험 2곳)로 교정하고 U9 status-meaning.ts 제외(M1), 쿼리 없는 unknownByReason은 네 키 유지 + record-unreadable은 kind=aidlc 전용·캡처 비교 회귀(M2), 탭 id aidlc/status/internal/versions + 지난 사내 도구 적용 표는 internal 탭의 u6-internal-status-table로 내용째 이동(M3 — 시안 4.2 우선), AI-DLC 판정은 같은 캐시 슬롯의 분리 필드(사내 도구 배열 불변 — org-comparison 보호, M4).

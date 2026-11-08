@@ -1,0 +1,230 @@
+{
+ "stage": "functional-design",
+ "unit": "u16-plugin-adoption",
+ "upstream_ids": [
+  "AC4.1.1",
+  "AC4.1.2",
+  "AC4.1.3",
+  "AC4.1.4",
+  "AC4.1.5",
+  "AC4.1.6",
+  "AC4.2.1",
+  "AC4.2.2",
+  "AC4.2.3",
+  "AC4.3.1",
+  "AC4.3.2",
+  "AC5.1.1",
+  "AC5.1.2",
+  "AC5.1.3",
+  "AC5.1.4",
+  "AC5.1.5",
+  "AC5.1.7",
+  "AC5.1.8",
+  "AC5.1.9",
+  "AC5.1.6",
+  "AC5.2.1",
+  "AC5.2.2",
+  "AC5.3.1",
+  "AC5.3.3",
+  "AC5.3.2",
+  "AC5.4.1",
+  "AC5.4.2",
+  "AC5.4.3",
+  "AC9.1.1",
+  "AC9.1.2",
+  "AC9.1.3",
+  "AC13.1.1",
+  "AC13.1.2",
+  "AC13.1.3",
+  "AC13.1.4"
+ ],
+ "coverage": [
+  {
+   "id": "AC4.1.1",
+   "status": "OK",
+   "target": "BR128.2"
+  },
+  {
+   "id": "AC4.1.2",
+   "status": "OK",
+   "target": "BR128.2 (path rules; reading side delivered by U15)"
+  },
+  {
+   "id": "AC4.1.3",
+   "status": "OK",
+   "target": "BR125.1 (U15 record fields; no new reads)"
+  },
+  {
+   "id": "AC4.1.4",
+   "status": "OK",
+   "target": "BR125.2"
+  },
+  {
+   "id": "AC4.1.5",
+   "status": "OK",
+   "target": "BR125.2"
+  },
+  {
+   "id": "AC4.1.6",
+   "status": "OK",
+   "target": "BR125.2"
+  },
+  {
+   "id": "AC4.2.1",
+   "status": "OK",
+   "target": "BR125.1"
+  },
+  {
+   "id": "AC4.2.2",
+   "status": "OK",
+   "target": "BR125.1 (overlayTargets)"
+  },
+  {
+   "id": "AC4.2.3",
+   "status": "OK",
+   "target": "BR125.1 (folderName shown when different)"
+  },
+  {
+   "id": "AC4.3.1",
+   "status": "OK",
+   "target": "BR125.1, BR125.2 (readIssues; reading side U15)"
+  },
+  {
+   "id": "AC4.3.2",
+   "status": "OK",
+   "target": "BR128.1 (internal-tools tab intact)"
+  },
+  {
+   "id": "AC5.1.1",
+   "status": "OK",
+   "target": "BR126.1 row 4"
+  },
+  {
+   "id": "AC5.1.2",
+   "status": "OK",
+   "target": "BR126.1 rows 5-6"
+  },
+  {
+   "id": "AC5.1.3",
+   "status": "OK",
+   "target": "BR126.1 row 2"
+  },
+  {
+   "id": "AC5.1.4",
+   "status": "OK",
+   "target": "BR126.1 row 1"
+  },
+  {
+   "id": "AC5.1.5",
+   "status": "OK",
+   "target": "BR126.1 (harness.json authority + records-disagree)"
+  },
+  {
+   "id": "AC5.1.7",
+   "status": "OK",
+   "target": "BR126.1 row 3 (no cell)"
+  },
+  {
+   "id": "AC5.1.8",
+   "status": "OK",
+   "target": "BR126.4 (not-offered stays internal-tools only)"
+  },
+  {
+   "id": "AC5.1.9",
+   "status": "OK",
+   "target": "BR128.1 (empty state)"
+  },
+  {
+   "id": "AC5.1.6",
+   "status": "OK",
+   "target": "BR127.1 (byte-identical without kind; no installed-disabled in aidlc cells per BR126.4)"
+  },
+  {
+   "id": "AC5.2.1",
+   "status": "OK",
+   "target": "BR126.2"
+  },
+  {
+   "id": "AC5.2.2",
+   "status": "OK",
+   "target": "BR126.2 (unknown incl. Q1 A multi-folder case)"
+  },
+  {
+   "id": "AC5.3.1",
+   "status": "OK",
+   "target": "BR126.3"
+  },
+  {
+   "id": "AC5.3.3",
+   "status": "OK",
+   "target": "BR126.3 (both type, two add-on lines)"
+  },
+  {
+   "id": "AC5.3.2",
+   "status": "OK",
+   "target": "BR126.3"
+  },
+  {
+   "id": "AC5.4.1",
+   "status": "OK",
+   "target": "BR128.1 (no install/compose/enable anywhere)"
+  },
+  {
+   "id": "AC5.4.2",
+   "status": "Deferred",
+   "target": "hash-invariance test and child_process-absence lint double are the NFR stage responsibility (BR128.1 covers only the absence of buttons/routes); the judgement is snapshot-derived with no write path"
+  },
+  {
+   "id": "AC5.4.3",
+   "status": "OK",
+   "target": "BR126.4"
+  },
+  {
+   "id": "AC9.1.1",
+   "status": "OK",
+   "target": "BR127.2"
+  },
+  {
+   "id": "AC9.1.2",
+   "status": "OK",
+   "target": "BR127.2"
+  },
+  {
+   "id": "AC9.1.3",
+   "status": "OK",
+   "target": "BR127.2"
+  },
+  {
+   "id": "AC13.1.1",
+   "status": "OK",
+   "target": "BR128.3"
+  },
+  {
+   "id": "AC13.1.2",
+   "status": "OK",
+   "target": "BR128.3 (U15 demo:plugins source)"
+  },
+  {
+   "id": "AC13.1.3",
+   "status": "Deferred",
+   "target": "gantt plugin-stage badge is delivered by u17-gantt-plugin-stages"
+  },
+  {
+   "id": "AC13.1.4",
+   "status": "OK",
+   "target": "BR128.3 scoped: sample values delivered and repository-checked by U15; U16 adds no sample data"
+  }
+ ],
+ "reverse": [
+  {
+   "id": "BR127.1",
+   "status": "N/A",
+   "target": "enum-append impact rules come from C33 and NFR7, scoped by FR5.2"
+  },
+  {
+   "id": "BR128.4",
+   "status": "N/A",
+   "target": "test-migration constraint comes from team.md and the unit-of-work note"
+  }
+ ]
+}
