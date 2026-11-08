@@ -177,7 +177,11 @@ export function HeroSlot(_props: SlotProps) {
             </Box>
           )}
         </div>
-        <ColumnLayout columns={4} minColumnWidth={240}>
+        {/* 300 keeps a 1280px collapsed-sidebar viewport at three hero columns (cards ~280px wide,
+            the pre-collapse width), where the turn-wait secondary line stays under the 144px
+            card cap on Linux font metrics too; 240 packed four ~242px columns there, one
+            wrapped line over the cap. 900px keeps 2x2 and a 1600px viewport keeps four. */}
+        <ColumnLayout columns={4} minColumnWidth={300}>
           {cards.map((card) => (
             <HeroMetricCard key={card.label} {...card} />
           ))}

@@ -142,7 +142,13 @@ test('keeps the acceptance bar: hero + summary line without scrolling at 1600x10
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(box.y + box.height).toBeLessThanOrEqual(1000);
 
+  // U21: the sidebar decides open/collapsed once at mount (open at 1600 and wider, collapsed
+  // from 900 to 1599 - mockups section 10). A resize alone would keep the 1600 sidebar open and
+  // measure a squeezed body the 900 band never shows by default, so reload to measure the
+  // default 900 state. Same assertions as before.
   await page.setViewportSize({ width: 900, height: 900 });
+  await page.goto('/');
+  await dashboardReady(page);
   const cardTops = async (): Promise<number[]> => {
     const next = [];
     for (let i = 0; i < 4; i += 1) next.push((await cards.nth(i).boundingBox())!.y);
