@@ -20,6 +20,7 @@
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
+- 2026-11-08 — [u17] 코드 검토(READY, Major 0·Minor 1) 반영: `TimelineIntent.pluginNodes`가 선택 필드로 구현된 것을 엔터티 문서 표현과 맞춤(R-1). 빌더의 설계 이탈 1건은 사실 정정으로 수용 — 관측 설계가 고른 `colorChartsPaletteCategorical10`이 이미 `MODEL_AGENT_COLORS[3]`라 "한 범위 한 토큰" 단언이 깨지므로 같은 주황 계열의 미사용 `Categorical25`로 대체(검토자가 코드로 확인). ⬢는 배지 부품이 품고 있어 행에 따로 그리지 않음.
 - 2026-11-07T21:38:00Z — [u18] NFR1.183 정적 검사: visual/ 전체에서 resize 리스너 0을 요구하지만 U14의 RelativeTime.tsx가 툴팁 닫기용 resize 리스너를 이미 정당하게 쓴다(카드 측정 훅 아님). 삭제 대신 그 한 파일로 고정(pin)하는 단언으로 좁혔다 — 새 사용이 생기면 실패한다. ResizeObserver 검사는 0건 그대로.
 - 2026-11-07T21:38:00Z — [u18] 웹 spy 시험: Cloudscape Container(HeroMetricCard의 기존 틀, U10부터)가 내부적으로 resize 리스너 1개를 등록한다. MetricCard 단독은 0개를 단언하고, hero는 라이브러리 내부 1개 이하로 고정했다. ResizeObserver 미생성은 두 부품 모두 단언.
 

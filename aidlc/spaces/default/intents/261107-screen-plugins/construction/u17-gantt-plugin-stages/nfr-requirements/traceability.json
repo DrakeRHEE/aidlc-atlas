@@ -1,0 +1,74 @@
+{
+ "stage": "nfr-requirements",
+ "unit": "u17-gantt-plugin-stages",
+ "upstream_ids": [
+  "NFR1",
+  "NFR2",
+  "NFR3",
+  "NFR4",
+  "NFR5",
+  "NFR6",
+  "NFR7",
+  "NFR8",
+  "NFR9",
+  "NFR10",
+  "NFR11"
+ ],
+ "coverage": [
+  {
+   "id": "NFR1",
+   "status": "OK",
+   "target": "performance-requirements.md NFR1.171-NFR1.174 and NFR1.177 (existing 500-run limits unchanged, one attribution pass in the existing timeline cache, hash map built once with call-count verification, no new request, and meta.pluginStages bounded to the slugs this intent uses) with scalability-requirements.md NFR1.175-NFR1.176"
+  },
+  {
+   "id": "NFR2",
+   "status": "OK",
+   "target": "security-requirements.md NFR2.171-NFR2.173 (intentKey check unchanged, record text as React text children only, no plugin names or paths added to logs)"
+  },
+  {
+   "id": "NFR3",
+   "status": "OK",
+   "target": "observability-requirements.md NFR3.171-NFR3.173 (axe zero at every impact in light and dark over three fold states, head button ARIA and keyboard, and the plugin colour added as a SEMANTIC_MEANINGS row so the existing contrast test checks 3:1 and its distinctness)"
+  },
+  {
+   "id": "NFR4",
+   "status": "N/A",
+   "target": "observability-requirements.md and functional-spec section 4: U17 adds no sample data (U15 built the sample plugin records and U16 verified the made-up names), so no new real-data surface exists"
+  },
+  {
+   "id": "NFR5",
+   "status": "OK",
+   "target": "security-requirements.md NFR5.171 (U17 reads no file: attribution comes from the snapshot nodes U15 already read; hash invariance test and the existing child_process ban)"
+  },
+  {
+   "id": "NFR6",
+   "status": "OK",
+   "target": "reliability-requirements.md NFR6.171-NFR6.174 (total attribution and grouping functions, unreadable graph degrades without a second read issue, group count and elapsed invariants) and observability-requirements.md NFR6.175"
+  },
+  {
+   "id": "NFR7",
+   "status": "OK",
+   "target": "tech-stack-decisions.md NFR7.171-NFR7.173 (two optional fields only with DECISIONS_REQUIRED_FIELDS unchanged, moved assertions keep their per-file counts, u4-timeline selector and the eight demo scenes keep working)"
+  },
+  {
+   "id": "NFR8",
+   "status": "OK",
+   "target": "observability-requirements.md NFR8.171 (every new string in ko and en; the phase labels and the 기타 label are reused rather than added)"
+  },
+  {
+   "id": "NFR9",
+   "status": "OK",
+   "target": "tech-stack-decisions.md NFR9.171-NFR9.172 (test layout per layer plus the e2e; the 95% owners gain only the two new pure files, PATH_TARGETS 29 to 31, while gantt-rows.ts keeps u11-intent-detail unless U17 alone measurably covers it)"
+  },
+  {
+   "id": "NFR10",
+   "status": "OK",
+   "target": "performance-requirements.md NFR10.171 (entry limit 709,610B unchanged with a +1,500B target and no new lazy chunk) and tech-stack-decisions.md NFR10.172 (no new runtime dependency)"
+  },
+  {
+   "id": "NFR11",
+   "status": "OK",
+   "target": "security-requirements.md NFR11.171 (existing U4-to-U6 boundary test is enough; no duplicate added) and tech-stack-decisions.md NFR11.172 (attribution in plugin-attribution.ts, grouping in gantt-groups.ts, colour token and badge in the shared app-shell visual kit, contract shape in decisions.ts)"
+  }
+ ]
+}

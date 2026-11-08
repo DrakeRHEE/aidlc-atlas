@@ -1,0 +1,92 @@
+{
+ "stage": "functional-design",
+ "unit": "u17-gantt-plugin-stages",
+ "upstream_ids": [
+  "AC6.1.1",
+  "AC6.1.2",
+  "AC6.1.3",
+  "AC6.2.1",
+  "AC6.2.2",
+  "AC6.2.3",
+  "AC6.2.4",
+  "AC6.2.5",
+  "AC8.1.1",
+  "AC8.1.2",
+  "AC13.1.1",
+  "AC13.1.2",
+  "AC13.1.3",
+  "AC13.1.4"
+ ],
+ "coverage": [
+  {
+   "id": "AC6.1.1",
+   "status": "OK",
+   "target": "BR129.1 (slug-only join to the intent workspace's .claude plugin nodes) and BR130.4 (icon, plugin-colour border and badge text, never colour alone)"
+  },
+  {
+   "id": "AC6.1.2",
+   "status": "OK",
+   "target": "BR129.1 (exact slug equality; the display number and a '<plugin>-' prefix are never used)"
+  },
+  {
+   "id": "AC6.1.3",
+   "status": "OK",
+   "target": "BR129.4 (the gantt groups an attributed row by the node phase) and BR130.1 (the five known phases in fixed order)"
+  },
+  {
+   "id": "AC6.2.1",
+   "status": "OK",
+   "target": "BR129.2 case 1 (a run whose slug matches a node carries pluginAttribution; the bar is unchanged)"
+  },
+  {
+   "id": "AC6.2.2",
+   "status": "OK",
+   "target": "BR129.2 case 2 with BR130.6 (a checklist-only plugin stage is drawn as a bar-less planned gantt row from meta.pluginStages; review R-1) and BR130.4 (same icon, border and badge)"
+  },
+  {
+   "id": "AC6.2.3",
+   "status": "OK",
+   "target": "BR129.2 case 3 (enabledNow false) and BR130.4 ('(지금 꺼짐)' inside the badge, bar unchanged)"
+  },
+  {
+   "id": "AC6.2.4",
+   "status": "OK",
+   "target": "BR129.2 case 4 (a slug in no node gets no attribution and is drawn as an ordinary stage)"
+  },
+  {
+   "id": "AC6.2.5",
+   "status": "OK",
+   "target": "BR129.3 (unreadable graph removes attribution, the answer still succeeds, and U15's single C30 read issue is not duplicated)"
+  },
+  {
+   "id": "AC8.1.1",
+   "status": "OK",
+   "target": "BR130.1 (one phase head per group) and BR130.2 (stage count excludes unit rows) with BR130.4 (one-line rows)"
+  },
+  {
+   "id": "AC8.1.2",
+   "status": "OK",
+   "target": "BR130.3 (head button with aria-expanded/aria-controls, click/Enter/Space, bars, wait hatching and table view unchanged) with BR130.5 (the moved fold/row assertions keep their count per file)"
+  },
+  {
+   "id": "AC13.1.1",
+   "status": "N/A",
+   "target": "U16 covers the sample adoption states (its functional-design traceability marks AC13.1.1 OK); U17 changes no sample data"
+  },
+  {
+   "id": "AC13.1.2",
+   "status": "N/A",
+   "target": "U16 covers the sample plugin-folder source auto-registration (AC13.1.2 OK there); U17 changes no sample data"
+  },
+  {
+   "id": "AC13.1.3",
+   "status": "OK",
+   "target": "functional-spec section 4 (the sample intent studio/261103-prd-pilot already ran prd-doc-generate and has prd-doc-review planned, so the e2e asserts both the badged bar and the bar-less planned row over unchanged sample data) with BR129.2 and BR130.6"
+  },
+  {
+   "id": "AC13.1.4",
+   "status": "N/A",
+   "target": "U15 built the sample names and U16 verified them; U17 adds no sample data (functional-spec section 4)"
+  }
+ ]
+}

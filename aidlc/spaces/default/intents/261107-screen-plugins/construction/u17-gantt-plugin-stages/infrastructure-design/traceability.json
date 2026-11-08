@@ -1,0 +1,158 @@
+{
+ "stage": "infrastructure-design",
+ "unit": "u17-gantt-plugin-stages",
+ "upstream_ids": [
+  "NFR1.171",
+  "NFR1.172",
+  "NFR1.173",
+  "NFR1.174",
+  "NFR1.175",
+  "NFR1.176",
+  "NFR1.177",
+  "NFR10.171",
+  "NFR10.172",
+  "NFR11.171",
+  "NFR2.171",
+  "NFR2.172",
+  "NFR3.171",
+  "NFR3.172",
+  "NFR3.173",
+  "NFR5.171",
+  "NFR6.171",
+  "NFR6.172",
+  "NFR6.173",
+  "NFR6.174",
+  "NFR6.175",
+  "NFR7.171",
+  "NFR7.172",
+  "NFR9.171",
+  "NFR9.172"
+ ],
+ "coverage": [
+  {
+   "id": "NFR1.171",
+   "status": "N/A",
+   "target": "no infrastructure for the value itself; the CI evidence is the existing gantt-perf test running inside npm run verify (cicd-pipeline step 1), with before/after medians recorded in the code summary"
+  },
+  {
+   "id": "NFR1.172",
+   "status": "OK",
+   "target": "infrastructure-specification.md cache row (attribution rides the existing IndexSlot.timelines cache; no new cache slot and no new request)"
+  },
+  {
+   "id": "NFR1.173",
+   "status": "N/A",
+   "target": "no infrastructure: the slug-to-node map is in-process, verified by the call-count test inside verify (cicd-pipeline step 1)"
+  },
+  {
+   "id": "NFR1.174",
+   "status": "OK",
+   "target": "infrastructure-specification.md server-routes row (no new route; the screen computes grouping from the one existing /stages answer)"
+  },
+  {
+   "id": "NFR1.175",
+   "status": "OK",
+   "target": "cicd-pipeline step 1 (the 200 planned-row case added to gantt-perf.test.ts at the same limit)"
+  },
+  {
+   "id": "NFR1.176",
+   "status": "N/A",
+   "target": "no infrastructure: the six-group bound is proven by the grouping unit test inside verify"
+  },
+  {
+   "id": "NFR1.177",
+   "status": "OK",
+   "target": "infrastructure-specification.md server-routes row (meta.pluginStages is the only added meta field and carries just this intent's matching slugs)"
+  },
+  {
+   "id": "NFR2.171",
+   "status": "OK",
+   "target": "infrastructure-specification.md server-routes and CSP rows (no new query, body or route; existing Fastify registration and checkKey unchanged)"
+  },
+  {
+   "id": "NFR2.172",
+   "status": "N/A",
+   "target": "no infrastructure: output handling lives in the screen layer (nfr-design security-design section 2)"
+  },
+  {
+   "id": "NFR3.173",
+   "status": "OK",
+   "target": "cicd-pipeline step 1 (the semantic-colors test runs inside verify, so the new plugin colour row is contrast-checked; its count assertion moves 27 to 28 value-only)"
+  },
+  {
+   "id": "NFR5.171",
+   "status": "OK",
+   "target": "infrastructure-specification.md reads-writes row (snapshot-only, hash-invariance server test) and server-routes row (no new route, no write)"
+  },
+  {
+   "id": "NFR6.171",
+   "status": "N/A",
+   "target": "no infrastructure: total-function boundary tests run inside verify (nfr-design reliability-design)"
+  },
+  {
+   "id": "NFR6.172",
+   "status": "OK",
+   "target": "monitoring-design.md graph-read-failure row (badges disappear, the screen stays, and U15's single C30 read issue is not duplicated)"
+  },
+  {
+   "id": "NFR6.173",
+   "status": "N/A",
+   "target": "no infrastructure: grouping totality is proven by the unit tests inside verify"
+  },
+  {
+   "id": "NFR6.174",
+   "status": "N/A",
+   "target": "no infrastructure: the count and elapsed invariants are proven by the unit tests inside verify"
+  },
+  {
+   "id": "NFR7.171",
+   "status": "OK",
+   "target": "infrastructure-specification.md server-routes row (two optional fields only; /events and /outputs unchanged because attribution rides Timeline.pluginStages and is attached in the /stages route)"
+  },
+  {
+   "id": "NFR9.171",
+   "status": "OK",
+   "target": "cicd-pipeline step 1 (vitest include for tests/u17-gantt-plugin-stages/{server,web}, e2e testDir recursion, PATH_TARGETS 29 to 31 with the two new pure files, and the u10 config-count sync)"
+  },
+  {
+   "id": "NFR10.171",
+   "status": "OK",
+   "target": "infrastructure-specification.md web-bundle row (entry limit unchanged, no new lazy chunk) and cicd-pipeline step 0 (mid-build measurement against the 701,877B baseline)"
+  },
+  {
+   "id": "NFR10.172",
+   "status": "OK",
+   "target": "infrastructure-specification.md dependency row and cicd-pipeline step 2 (empty package.json diff recorded in the code summary)"
+  },
+  {
+   "id": "NFR11.171",
+   "status": "OK",
+   "target": "infrastructure-specification.md new-files and modified-files rows (file placement per nfr-design logical-components.md; the existing U4-to-U6 boundary test is reused)"
+  },
+  {
+   "id": "NFR3.171",
+   "status": "OK",
+   "target": "cicd-pipeline step 1 e2e row (axe light/dark over three fold states runs inside verify)"
+  },
+  {
+   "id": "NFR3.172",
+   "status": "N/A",
+   "target": "no infrastructure: the group-head ARIA and keyboard behaviour is proven by the web tests inside verify (nfr-design observability-design)"
+  },
+  {
+   "id": "NFR6.175",
+   "status": "OK",
+   "target": "monitoring-design.md screen-error row (the console-zero e2e check covers folding and the badges)"
+  },
+  {
+   "id": "NFR7.172",
+   "status": "OK",
+   "target": "cicd-pipeline step 1 (the moved expectations follow the FD section 4 table and the per-file before/after assertion counts are a required code-summary item)"
+  },
+  {
+   "id": "NFR9.172",
+   "status": "OK",
+   "target": "cicd-pipeline step 1 (PATH_TARGETS 29 to 31 with the two new pure files owned by u17 while gantt-rows.ts keeps u11-intent-detail, plus the u10 count/name/comment sync)"
+  }
+ ]
+}

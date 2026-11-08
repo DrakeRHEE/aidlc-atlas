@@ -1,0 +1,97 @@
+{
+ "stage": "code-generation",
+ "unit": "u17-gantt-plugin-stages",
+ "version": 1,
+ "writes": [
+  {
+   "path": "src/server/u4-decisions-time/timeline/plugin-attribution.ts"
+  },
+  {
+   "path": "src/server/u4-decisions-time/timeline/types.ts"
+  },
+  {
+   "path": "src/server/u4-decisions-time/timeline/build.ts"
+  },
+  {
+   "path": "src/server/u4-decisions-time/index.ts"
+  },
+  {
+   "path": "src/server/u4-decisions-time/routes.ts"
+  },
+  {
+   "path": "src/shared/contracts/decisions.ts"
+  },
+  {
+   "path": "src/web/u4-decisions-time/timeline/gantt-groups.ts"
+  },
+  {
+   "path": "src/web/u4-decisions-time/timeline/gantt-rows.ts"
+  },
+  {
+   "path": "src/web/u4-decisions-time/timeline/GanttTimeline.tsx"
+  },
+  {
+   "path": "src/web/u4-decisions-time/detail-context.tsx"
+  },
+  {
+   "path": "src/web/u4-decisions-time/IntentDetailPage.tsx"
+  },
+  {
+   "path": "src/web/u4-decisions-time/messages.ts"
+  },
+  {
+   "path": "src/web/u4-decisions-time/u4.css"
+  },
+  {
+   "path": "src/web/app-shell/visual/PluginStageBadge.tsx"
+  },
+  {
+   "path": "src/web/app-shell/visual/colors.ts"
+  },
+  {
+   "path": "src/web/app-shell/visual/semantic-colors.css"
+  },
+  {
+   "path": "src/web/app-shell/visual/messages.ts"
+  },
+  {
+   "path": "src/web/app-shell/visual/visual-kit.css"
+  },
+  {
+   "path": "src/web/app-shell/visual/index.ts"
+  },
+  {
+   "path": "vitest.config.ts"
+  },
+  {
+   "path": "tests/u17-gantt-plugin-stages/server/plugin-attribution.test.ts"
+  },
+  {
+   "path": "tests/u17-gantt-plugin-stages/server/stages-route.test.ts"
+  },
+  {
+   "path": "tests/u17-gantt-plugin-stages/web/gantt-groups.test.ts"
+  },
+  {
+   "path": "tests/u17-gantt-plugin-stages/web/gantt-plugin-stages.test.tsx"
+  },
+  {
+   "path": "tests/e2e/u17-gantt-plugin-stages/gantt.spec.ts"
+  },
+  {
+   "path": "tests/u10-visual-kit/server/vitest-config.test.ts"
+  },
+  {
+   "path": "tests/u10-visual-kit/server/semantic-colors.test.ts"
+  },
+  {
+   "path": "tests/u11-intent-detail/web/gantt.test.tsx"
+  },
+  {
+   "path": "tests/u11-intent-detail/server/gantt-rows.test.ts"
+  },
+  {
+   "path": "tests/u11-intent-detail/server/gantt-perf.test.ts"
+  }
+ ]
+}
