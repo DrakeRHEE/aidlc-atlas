@@ -105,6 +105,19 @@ function isExplorerPanelModule(id: string): boolean {
   return EXPLORER_PANEL_FILES.some((file) => normalized.endsWith(file));
 }
 
+/**
+ * U16 `governance-plugins` (NFR10.161, performance-design.md section 2, review m-2): the bodies
+ * of the four plugin-screen tabs, reached only through PluginsTabsBoundary's import(). One
+ * folder decides: the shared modules of that screen (PluginsPage's tab frame, format.ts,
+ * messages.ts, api.ts, StatusCell.tsx, AdoptionBadge, GovernanceSlots) stay outside it and so
+ * stay in the entry.
+ */
+const GOVERNANCE_PLUGINS_FOLDER = '/src/web/u6-governance/plugins-tabs/';
+
+function isGovernancePluginsModule(id: string): boolean {
+  return id.split('\\').join('/').includes(GOVERNANCE_PLUGINS_FOLDER);
+}
+
 // Web UI build (performance-design.md, security-design.md):
 // - assetsInlineLimit 0: the build generates no data: URIs; the CSP's only image exception
 //   (img-src data:) is for the U8 report export, whose pictures are made in the browser;
@@ -177,6 +190,15 @@ export default defineConfig({
               priority: -2,
               includeDependenciesRecursively: false,
               test: (id: string) => isExplorerPanelModule(id),
+            },
+            {
+              // U16 (NFR10.161): the plugin-screen tab bodies, reached only through
+              // PluginsTabsBoundary's import(). Below '$initial' (priority -2) like the other
+              // lazy chunks, so modules the first screen loads stay in the entry.
+              name: 'governance-plugins',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isGovernancePluginsModule(id),
             },
             {
               // U9 (NFR10.31, NFR10.33): every module the first screen already loads (Rolldown's

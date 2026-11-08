@@ -119,10 +119,12 @@ describe('U6 display helpers', () => {
       projectKey: key,
       page: 2,
     });
-    expect(pluginsHref({ tab: 'catalog', page: 1 })).toBe('/plugins');
+    expect(pluginsHref({ tab: 'aidlc', page: 1 })).toBe('/plugins');
     expect(readPluginsLocation(new URLSearchParams('tab=nope&page=-3'))).toEqual({
-      tab: 'catalog',
+      tab: 'aidlc',
       page: 1,
     });
+    // U16 (BR128.1): an old ?tab=catalog link lands on the in-house tool tab.
+    expect(readPluginsLocation(new URLSearchParams('tab=catalog')).tab).toBe('internal');
   });
 });

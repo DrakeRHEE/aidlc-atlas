@@ -1,6 +1,8 @@
-// Catalog tab (W26; AC4.1.1-AC4.1.3, BR44.3, BR44.4, NFR2.34, NFR7.14): adding and editing,
+// In-house tool catalog section (W26; AC4.1.1-AC4.1.3, BR44.3, BR44.4, NFR2.34, NFR7.14): adding and editing,
 // field messages that keep the other values, the delete dialog and its focus, the 409 note, the
 // demo reset and names drawn as text.
+// U16 (BR128.4): the same assertions, now on the 사내 도구 tab (?tab=internal) where the form
+// moved; only the tab id in the addresses changed.
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,12 +30,15 @@ const field = (testId: string): HTMLInputElement | HTMLTextAreaElement => {
   return (root.querySelector('input, textarea') ?? root) as HTMLInputElement;
 };
 const names = () => screen.getAllByTestId('u6-catalog-name').map((n) => n.textContent);
+// The tab bodies load through a lazy chunk (U16), so a first look allows for its cold
+// on-demand transform on a loaded runner (the U19 way).
+const FIRST_LOAD_MS = 15_000;
 
-describe('U6 catalog tab', () => {
+describe('U6 in-house tool catalog section', () => {
   it('adds an entry and edits it, sending the base updatedAt (AC4.1.1)', async () => {
     const user = userEvent.setup();
-    renderApp('/plugins');
-    await screen.findByTestId('u6-catalog-table');
+    renderApp('/plugins?tab=internal');
+    await screen.findByTestId('u6-catalog-table', {}, { timeout: FIRST_LOAD_MS });
     expect(screen.getByTestId('u6-catalog-demo-base')).toBeTruthy();
     await user.click(screen.getByTestId('u6-catalog-add'));
     await user.type(field('u6-form-name'), 'notion-export');
@@ -64,7 +69,7 @@ describe('U6 catalog tab', () => {
 
   it('says "이름을 입력하세요" under the empty name and keeps the other values (AC4.1.2)', async () => {
     const user = userEvent.setup();
-    renderApp('/plugins');
+    renderApp('/plugins?tab=internal');
     await user.click(await screen.findByTestId('u6-catalog-add'));
     await user.type(field('u6-form-tool'), '지라');
     await user.type(field('u6-form-doc-link'), 'https://docs.example.com/x');
@@ -84,7 +89,7 @@ describe('U6 catalog tab', () => {
 
   it('shows the server field problems under their fields, values kept', async () => {
     const user = userEvent.setup();
-    renderApp('/plugins');
+    renderApp('/plugins?tab=internal');
     await user.click(await screen.findByTestId('u6-catalog-add'));
     await user.type(field('u6-form-name'), 'x');
     await user.type(field('u6-form-tool'), 'y');
@@ -100,8 +105,8 @@ describe('U6 catalog tab', () => {
 
   it('deletes only after [삭제]; [취소] and Esc change nothing and return the focus (AC4.1.3)', async () => {
     const user = userEvent.setup();
-    renderApp('/plugins');
-    await screen.findByTestId('u6-catalog-table');
+    renderApp('/plugins?tab=internal');
+    await screen.findByTestId('u6-catalog-table', {}, { timeout: FIRST_LOAD_MS });
     const rowOf = () =>
       screen
         .getAllByTestId('u6-catalog-name')
@@ -130,7 +135,7 @@ describe('U6 catalog tab', () => {
 
   it('says the catalog changed elsewhere on 409 and offers a reload (BR44.3)', async () => {
     const user = userEvent.setup();
-    renderApp('/plugins');
+    renderApp('/plugins?tab=internal');
     await user.click(await screen.findByTestId('u6-catalog-add'));
     await user.type(field('u6-form-name'), 'late');
     await user.type(field('u6-form-tool'), 't');
@@ -148,7 +153,7 @@ describe('U6 catalog tab', () => {
   it('resets the demo catalog after confirming', async () => {
     const user = userEvent.setup();
     install({ ...makeU6Fake(), isDemoBase: false, updatedAt: '2026-11-01T00:00:00.000Z' });
-    renderApp('/plugins');
+    renderApp('/plugins?tab=internal');
     await user.click(await screen.findByTestId('u6-catalog-reset'));
     await user.click(await screen.findByTestId('u6-reset-modal-confirm'));
     await waitFor(() => expect(fake.sent).toHaveLength(1));
@@ -164,8 +169,8 @@ describe('U6 catalog tab', () => {
         entry('safe', { docLink: 'https://docs.example.com/safe' }),
       ],
     });
-    renderApp('/plugins');
-    const table = await screen.findByTestId('u6-catalog-table');
+    renderApp('/plugins?tab=internal');
+    const table = await screen.findByTestId('u6-catalog-table', {}, { timeout: FIRST_LOAD_MS });
     expect(names()).toContain('<img src=x onerror=alert(1)>');
     expect(table.querySelector('img')).toBeNull();
     const links = [...table.querySelectorAll('a')].map((a) => [
@@ -182,7 +187,7 @@ describe('U6 catalog tab', () => {
       isDemoBase: false,
       catalogExtra: { droppedEntries: 2, demoBaseBroken: false },
     });
-    renderApp('/plugins');
+    renderApp('/plugins?tab=internal');
     const warning = await screen.findByTestId('u6-catalog-dropped');
     expect(warning.textContent).toBe('읽지 못한 항목 2건은 다음 저장 때 지워집니다');
     const table = screen.getByTestId('u6-catalog-table');
@@ -191,8 +196,8 @@ describe('U6 catalog tab', () => {
   });
 
   it('shows no warning when nothing was left out', async () => {
-    renderApp('/plugins');
-    await screen.findByTestId('u6-catalog-table');
+    renderApp('/plugins?tab=internal');
+    await screen.findByTestId('u6-catalog-table', {}, { timeout: FIRST_LOAD_MS });
     expect(screen.queryByTestId('u6-catalog-dropped')).toBeNull();
   });
 });

@@ -22,11 +22,11 @@ import {
   type CatalogEntry,
   type CatalogEntryInput,
   type KnownHarness,
-} from '../../shared/contracts/index.ts';
-import { ApiClientError } from '../api/client.ts';
-import { useT, type Translate } from '../app-shell/messages.ts';
-import { useShell } from '../app-shell/shell-context.tsx';
-import { createEntry, updateEntry } from './api.ts';
+} from '../../../shared/contracts/index.ts';
+import { ApiClientError } from '../../api/client.ts';
+import { useT, type Translate } from '../../app-shell/messages.ts';
+import { useShell } from '../../app-shell/shell-context.tsx';
+import { createEntry, updateEntry } from '../api.ts';
 
 export interface CatalogFormProps {
   /** null = a new entry. */

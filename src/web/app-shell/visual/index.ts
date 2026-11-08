@@ -12,6 +12,13 @@ export {
   type SemanticMeaning,
   type ThemeColorValue,
 } from './colors.ts';
+// U16 (C37 additions, BR128.1): the AI-DLC adoption badge (symbol + words, never colour alone).
+export {
+  AdoptionBadge,
+  ADOPTION_SYMBOLS,
+  type AdoptionBadgeProps,
+  type AdoptionBadgeState,
+} from './AdoptionBadge.tsx';
 export { Avatar, initialOf, type AvatarProps } from './Avatar.tsx';
 export {
   DecisionKindBadge,

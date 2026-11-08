@@ -43,11 +43,14 @@ describe('U6 lint boundaries', () => {
     ).toEqual([]);
   });
 
-  it('keeps the clock out of rules/ only', async () => {
+  // U16 (infrastructure-specification.md review M1): the clock ban covers adoption/ too.
+  it('keeps the clock out of rules/ and adoption/ only', async () => {
     const code =
       'export const a = Date.now();\nexport const b = new Date();\nexport const c = new Date(0);\n';
     const rules = await messages(code, 'src/server/u6-governance/rules/sample.ts');
     expect(rules.filter((m) => m.includes('NFR8.6'))).toHaveLength(2);
+    const adoption = await messages(code, 'src/server/u6-governance/adoption/sample.ts');
+    expect(adoption.filter((m) => m.includes('NFR8.6'))).toHaveLength(2);
     expect(await messages(code, 'src/server/u6-governance/sample.ts')).toEqual([]);
   });
 

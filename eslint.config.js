@@ -660,8 +660,10 @@ export default tseslint.config(
     },
   },
   {
-    // U6 rules: the same syntax rules plus no clock (NFR8.6; index.ts passes now).
-    files: ['src/server/u6-governance/rules/**/*.ts'],
+    // U6 rules and the U16 adoption judgement: the same syntax rules plus no clock (NFR8.6;
+    // index.ts passes now). U16 (infrastructure-specification.md review M1): adoption/ is a
+    // total pure function outside rules/**, so the clock ban is extended to it by path.
+    files: ['src/server/u6-governance/rules/**/*.ts', 'src/server/u6-governance/adoption/**/*.ts'],
     rules: { 'no-restricted-syntax': ['error', ...u6Syntax, ...u6ClockSelectors] },
   },
   {

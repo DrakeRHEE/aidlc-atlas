@@ -1,3 +1,6 @@
+// In-house tool catalog section (W26; BR44.2-BR44.4, US4.1). U16 (BR128.1, BR128.4): the old
+// "카탈로그" tab moved under the new 사내 도구 tab unchanged - the same form, table, dialogs and
+// test ids; only the file name and the tab it sits in changed.
 // Catalog tab (W26; BR44.2-BR44.4, US4.1): the current mode's catalog as a table with the form
 // beside it, [Delete] behind a confirm dialog that gives the focus back to its own button on
 // cancel, the demo-base note and [Reset to the demo catalog] in demo mode, and the count of
@@ -13,11 +16,11 @@ import Link from '@cloudscape-design/components/link';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
 import { useCallback, useRef, useState } from 'react';
-import { HARNESS_LABELS, HARNESSES, type CatalogEntry } from '../../shared/contracts/index.ts';
-import { useT } from '../app-shell/messages.ts';
-import { useShell } from '../app-shell/shell-context.tsx';
-import { useRequest } from '../u3-hierarchy-people/use-request.ts';
-import { deleteEntry, fetchCatalog, resetDemoCatalog } from './api.ts';
+import { HARNESS_LABELS, HARNESSES, type CatalogEntry } from '../../../shared/contracts/index.ts';
+import { useT } from '../../app-shell/messages.ts';
+import { useShell } from '../../app-shell/shell-context.tsx';
+import { useRequest } from '../../u3-hierarchy-people/use-request.ts';
+import { deleteEntry, fetchCatalog, resetDemoCatalog } from '../api.ts';
 import { CatalogForm } from './CatalogForm.tsx';
 import { DeleteConfirm } from './DeleteConfirm.tsx';
 
@@ -29,7 +32,7 @@ const isHttp = (link: string): boolean => {
   return lower.startsWith('https://') || lower.startsWith('http://');
 };
 
-export function CatalogTab() {
+export function InternalCatalogSection() {
   const t = useT();
   const { reportError } = useShell();
   const load = useCallback(() => fetchCatalog(), []);

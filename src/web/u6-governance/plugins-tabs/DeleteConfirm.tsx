@@ -6,7 +6,7 @@ import Button from '@cloudscape-design/components/button';
 import Modal from '@cloudscape-design/components/modal';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import { useState } from 'react';
-import { useT } from '../app-shell/messages.ts';
+import { useT } from '../../app-shell/messages.ts';
 
 export interface ConfirmProps {
   readonly visible: boolean;

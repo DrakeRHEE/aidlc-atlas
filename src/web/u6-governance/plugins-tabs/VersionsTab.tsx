@@ -8,13 +8,13 @@ import Link from '@cloudscape-design/components/link';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
 import { useCallback } from 'react';
-import type { VersionGroup } from '../../shared/contracts/index.ts';
-import { useT } from '../app-shell/messages.ts';
-import { followHandler } from '../app-shell/router.ts';
-import { useRequest } from '../u3-hierarchy-people/use-request.ts';
-import { fetchVersionSummary } from './api.ts';
-import { harnessLabel, versionText } from './format.ts';
-import { projectHref } from './paths.ts';
+import type { VersionGroup } from '../../../shared/contracts/index.ts';
+import { useT } from '../../app-shell/messages.ts';
+import { followHandler } from '../../app-shell/router.ts';
+import { useRequest } from '../../u3-hierarchy-people/use-request.ts';
+import { fetchVersionSummary } from '../api.ts';
+import { harnessLabel, versionText } from '../format.ts';
+import { projectHref } from '../paths.ts';
 
 function GroupRow({ group }: { group: VersionGroup }) {
   const t = useT();

@@ -14,16 +14,26 @@
 //     contents, NFR6.54), refusals included; the shared request log keeps the route template.
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import {
+  MAX_AIDLC_AUTHOR_LENGTH,
+  MAX_AIDLC_DESCRIPTION_LENGTH,
+  MAX_AIDLC_NAME_LENGTH,
+  MAX_AIDLC_STAGE_NAME_LENGTH,
+  MAX_AIDLC_VERSION_LENGTH,
   MAX_KEY_LENGTH,
   MAX_PAGE,
   MAX_SMALL_BODY_BYTES,
+  type AidlcCatalogMetaExtra,
+  type AidlcPluginCatalog,
+  type AidlcPluginView,
   type CatalogMetaExtra,
   type Meta,
+  type PluginManifestRecord,
   type PluginStatusMeta,
   type SaveCatalogRequest,
 } from '../../shared/contracts/index.ts';
 import { HttpError } from '../http/errors.ts';
 import type { Snapshot } from '../snapshot/index.ts';
+import { typeOfKeys } from './adoption/judge.ts';
 import type { Governance, GovernanceLogger } from './index.ts';
 
 export interface U6RouteOptions {
@@ -53,10 +63,15 @@ const resetQuery = {
   properties: { scope: { type: 'string', enum: ['demo-section'] } },
 } as const;
 
+// U16 (C33): the only extra query value of both schemas; any other kind is a 400 INVALID_INPUT
+// (the schemas stay additionalProperties: false).
+const kind = { type: 'string', enum: ['aidlc'] } as const;
+
 const statusQuery = {
   type: 'object',
   additionalProperties: false,
   properties: {
+    kind,
     orgKey: key,
     projectKey: key,
     page: { type: 'integer', minimum: 1, maximum: MAX_PAGE, default: 1 },
@@ -67,7 +82,7 @@ const cellQuery = {
   type: 'object',
   additionalProperties: false,
   required: ['projectKey', 'catalogId'],
-  properties: { projectKey: key, catalogId: { type: 'string', maxLength: 64 } },
+  properties: { kind, projectKey: key, catalogId: { type: 'string', maxLength: 64 } },
 } as const;
 
 const documentsQuery = {
@@ -75,6 +90,47 @@ const documentsQuery = {
   additionalProperties: false,
   properties: { spaceKey: key, intentKey: key },
 } as const;
+
+/** U16 (C32): a text cut to its answer limit; the judgement always compares untruncated. */
+function cut(value: string, limit: number): { text: string; truncated: boolean } {
+  return value.length > limit
+    ? { text: value.slice(0, limit), truncated: true }
+    : { text: value, truncated: false };
+}
+
+/** U16 (C32, BR125.1): one manifest as the catalog answer shows it (answer-layer limits). */
+export function pluginViewOf(sourceLabel: string, plugin: PluginManifestRecord): AidlcPluginView {
+  const name = cut(plugin.name, MAX_AIDLC_NAME_LENGTH);
+  const version = cut(plugin.version, MAX_AIDLC_VERSION_LENGTH);
+  const description = plugin.description
+    ? cut(plugin.description, MAX_AIDLC_DESCRIPTION_LENGTH)
+    : null;
+  const author = plugin.authorName ? cut(plugin.authorName, MAX_AIDLC_AUTHOR_LENGTH) : null;
+  const stages = (plugin.addedStages ?? []).map((s) => cut(s.slug, MAX_AIDLC_STAGE_NAME_LENGTH));
+  return {
+    name: name.text,
+    folderName: plugin.folderName,
+    pluginDir: plugin.pluginDir,
+    sourceLabel,
+    version: version.text,
+    description: description?.text ?? null,
+    authorName: author?.text ?? null,
+    dependencies: plugin.dependencies ?? [],
+    contributionKeys: plugin.contributionKeys,
+    pluginType: typeOfKeys(plugin.contributionKeys),
+    addedStages: (plugin.addedStages ?? []).map((s, i) => ({
+      slug: stages[i]?.text ?? s.slug,
+      phase: s.phase,
+    })),
+    overlayTargets: plugin.overlayTargets,
+    truncated:
+      name.truncated ||
+      version.truncated ||
+      (description?.truncated ?? false) ||
+      (author?.truncated ?? false) ||
+      stages.some((s) => s.truncated),
+  };
+}
 
 const invalid = (field: string, reason: string): HttpError =>
   new HttpError(400, 'INVALID_INPUT', { fields: [{ field, reason }] });
@@ -182,28 +238,68 @@ export const u6Routes: FastifyPluginAsync<U6RouteOptions> = async (app, options)
     },
   );
 
-  app.get<{ Querystring: { orgKey?: string; projectKey?: string; page: number } }>(
-    '/plugin-status',
-    { schema: { querystring: statusQuery } },
-    async (req) => {
-      const answer = await governance.statusPage(req.query);
+  app.get<{
+    Querystring: { kind?: 'aidlc'; orgKey?: string; projectKey?: string; page: number };
+  }>('/plugin-status', { schema: { querystring: statusQuery } }, async (req) => {
+    const { kind: wanted, ...query } = req.query;
+    // U16 (C33, NFR1.163): without kind nothing of the adoption path runs, and the answer -
+    // meta fields and their order included - is byte-for-byte today's.
+    if (wanted === undefined) {
+      const answer = await governance.statusPage(query);
       const meta: PluginStatusMeta = {
         ...metaOf(answer.snapshot),
         page: answer.page,
         unknownByReason: answer.unknownByReason,
       };
       return { data: answer.data, meta };
-    },
-  );
+    }
+    const answer = await governance.aidlcStatusPage(query);
+    const meta: PluginStatusMeta = {
+      ...metaOf(answer.snapshot),
+      page: answer.page,
+      unknownByReason: answer.unknownByReason,
+      readIssues: answer.readIssues ?? [],
+      readIssuesTruncated: answer.readIssuesTruncated ?? false,
+    };
+    return { data: answer.data, meta };
+  });
 
-  app.get<{ Querystring: { projectKey: string; catalogId: string } }>(
+  app.get<{ Querystring: { kind?: 'aidlc'; projectKey: string; catalogId: string } }>(
     '/plugin-status/cell',
     { schema: { querystring: cellQuery } },
     async (req) => {
-      const answer = found(await governance.cell(req.query.projectKey, req.query.catalogId));
+      const { kind: wanted, projectKey, catalogId } = req.query;
+      // A kind/id mismatch simply finds nothing: 404 NOT_FOUND (C33).
+      const answer = found(
+        wanted === 'aidlc'
+          ? await governance.aidlcCell(projectKey, catalogId)
+          : await governance.cell(projectKey, catalogId),
+      );
       return { data: answer.data, meta: metaOf(answer.snapshot) };
     },
   );
+
+  // U16 (C32): the AI-DLC plugin catalog of the active plugin folder sources. GET only - there
+  // is no route that installs, composes or enables a plugin (FR5.6).
+  app.get('/aidlc-plugins', async (_req, reply) => {
+    reply.header('cache-control', 'no-store');
+    const answer = await governance.aidlcCatalog();
+    const data: AidlcPluginCatalog = {
+      folders: answer.folders.map((f) => ({
+        sourceId: f.sourceId,
+        label: f.label,
+        sample: f.sample,
+        pluginCount: f.plugins.length,
+      })),
+      plugins: answer.folders.flatMap((f) => f.plugins.map((p) => pluginViewOf(f.label, p))),
+    };
+    const meta: Meta & AidlcCatalogMetaExtra = {
+      ...metaOf(answer.snapshot),
+      readIssues: answer.readIssues,
+      readIssuesTruncated: answer.readIssuesTruncated,
+    };
+    return { data, meta };
+  });
 
   app.get('/versions/summary', async () => {
     const answer = await governance.versionSummary();

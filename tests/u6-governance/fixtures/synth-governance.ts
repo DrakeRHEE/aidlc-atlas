@@ -5,7 +5,14 @@
 // unreadable and offers every entry on every harness, so each cell line carries a reason (and the
 // Claude Code line its reason file and install note): the largest /plugin-status page.
 import { HARNESSES } from '../../../src/shared/contracts/index.ts';
-import type { CatalogDocument, HarnessRecord } from '../../../src/shared/contracts/index.ts';
+import type {
+  CatalogDocument,
+  HarnessPluginSelection,
+  HarnessPluginSelectionState,
+  HarnessRecord,
+  PluginFolderRecord,
+  PluginManifestRecord,
+} from '../../../src/shared/contracts/index.ts';
 import type { Snapshot } from '../../../src/server/snapshot/index.ts';
 import {
   governanceSnapshot,
@@ -34,6 +41,16 @@ export interface SynthOptions {
   readonly worst?: boolean;
   readonly snapshotId?: string;
   readonly seed?: number;
+  // U16 (performance-design.md section 1, review m-3): optional AI-DLC plugin scale. Every
+  // default is "none", so the earlier calls of this generator are unchanged.
+  /** Plugin folder sources to build (0 = none). */
+  readonly pluginFolders?: number;
+  /** AI-DLC plugins in each folder; the column union is pluginFolders x pluginsPerFolder. */
+  readonly pluginsPerFolder?: number;
+  /** Share of (project x plugin) pairs that get a compose stamp (0..1). */
+  readonly stampRatio?: number;
+  /** Spread the four pluginSelection states (and a few graph nodes) over the projects. */
+  readonly selectionMix?: boolean;
 }
 
 export interface SynthGovernance {
@@ -42,6 +59,8 @@ export interface SynthGovernance {
   readonly section: { schemaVersion: 1; updatedAt: string; entries: object[] };
   readonly projectKeys: readonly string[];
   readonly documentCount: number;
+  /** U16: the AI-DLC plugin names of the synthetic plugin folders (empty by default). */
+  readonly pluginNames: readonly string[];
 }
 
 const UPDATED_AT = '2026-10-01T00:00:00.000Z';
@@ -84,11 +103,110 @@ function documents(space: number, rand: () => number, uuids: string[]): CatalogD
   }));
 }
 
+/**
+ * U16: the AI-DLC plugin folders of the synthetic world - `folders` folders of
+ * `perFolder` plugins each, named aidlc-plugin-<n> across the folders (so the column union is
+ * folders x perFolder). Every third plugin adds stages, every fourth only overlays.
+ */
+export function synthPluginFolders(folders: number, perFolder: number): PluginFolderRecord[] {
+  const out: PluginFolderRecord[] = [];
+  let next = 0;
+  for (let f = 0; f < folders; f += 1) {
+    const plugins: PluginManifestRecord[] = [];
+    for (let i = 0; i < perFolder; i += 1) {
+      const n = next;
+      next += 1;
+      const name = `aidlc-plugin-${n}`;
+      const stages = n % 3 === 0;
+      const overlays = !stages && n % 4 === 0;
+      plugins.push({
+        pluginDir: `${name}`,
+        folderName: name,
+        name,
+        version: `0.${n % 9}.0`,
+        description: `(synth) plugin ${n}`,
+        authorName: 'Synth Author',
+        dependencies: ['core'],
+        contributionKeys: stages ? ['stages'] : overlays ? ['overlays'] : ['agents'],
+        addedStages: stages ? [{ slug: `${name}-generate`, phase: 'operation' }] : [],
+        overlayTargets: overlays ? [{ phase: 'inception', target: 'refined-mockups' }] : [],
+      });
+    }
+    out.push({
+      sourceId: `plugin-synth-${String(f).padStart(3, '0')}`,
+      label: `synth-plugins-${f}`,
+      sample: false,
+      status: 'ok',
+      plugins,
+      issues: [],
+    });
+  }
+  return out;
+}
+
+/** U16: the plugin names of the given folders, in folder order. */
+const pluginNamesOf = (folders: readonly PluginFolderRecord[]): string[] =>
+  folders.flatMap((f) => f.plugins.map((p) => p.name));
+
+/** U16: the four pluginSelection states, spread over the projects (selectionMix). */
+const SELECTION_STATES: readonly HarnessPluginSelectionState[] = [
+  'no-key',
+  'list',
+  'absent-file',
+  'unreadable',
+];
+
 export function synthGovernance(options: SynthOptions = {}): SynthGovernance {
   const projectCount = options.projects ?? 200;
   const entryCount = options.entries ?? 500;
   const worst = options.worst ?? false;
   const rand = seeded(options.seed ?? 6);
+  const pluginFolders = synthPluginFolders(
+    options.pluginFolders ?? 0,
+    options.pluginsPerFolder ?? 0,
+  );
+  const pluginNames = pluginNamesOf(pluginFolders);
+  const stampRatio = options.stampRatio ?? 0;
+  const selectionMix = options.selectionMix ?? false;
+  /** The AI-DLC plugin fields of one project's Claude Code harness (BR110, C30). */
+  const pluginFieldsOf = (p: number): Partial<HarnessRecord> => {
+    if (pluginNames.length === 0) return {};
+    const composed = pluginNames.filter((_, i) => rand() < stampRatio || (i + p) % 7 === 0);
+    const composeStamps = composed.map((name) => ({
+      stampFile: `tools/data/plugin-compose-${name}.json`,
+      name,
+      version: `0.${(p + name.length) % 9}.0`,
+      sourceHash: `sha256:${String(p).padStart(8, '0')}`,
+    }));
+    const state = selectionMix
+      ? SELECTION_STATES[p % SELECTION_STATES.length]!
+      : ('no-key' as HarnessPluginSelectionState);
+    const selection: HarnessPluginSelection =
+      state === 'list' ? { state, plugins: composed.filter((_, i) => i % 2 === 0) } : { state };
+    const nodes =
+      selectionMix && p % 5 === 0
+        ? composed.slice(0, 2).map((name) => ({
+            nodeKey: `synth|${p}|${name}-generate`,
+            slug: `${name}-generate`,
+            plugin: name,
+            name: `${name} generation`,
+            phase: 'operation',
+            leadAgent: null,
+            produces: [],
+            scopes: [],
+            enabled: p % 10 !== 0,
+          }))
+        : [];
+    return {
+      composeStamps,
+      pluginSelection: selection,
+      pluginStageNodes: nodes,
+      pluginRecordIssues:
+        selectionMix && state === 'unreadable'
+          ? [{ file: 'tools/data/harness.json', reason: 'harness-invalid' as const }]
+          : [],
+    };
+  };
   const specs: ProjectSpec[] = [];
   let documentCount = 0;
   for (let p = 0; p < projectCount; p += 1) {
@@ -103,6 +221,7 @@ export function synthGovernance(options: SynthOptions = {}): SynthGovernance {
         enabledPlugins: enabled,
         disabledPlugins: disabled,
         installedHere: worst ? [] : enabled.slice(0, 3),
+        ...pluginFieldsOf(p),
       }),
       ...(worst || p % 2 === 0 ? [harness('.kiro', { stampHistory: history() })] : []),
     ];
@@ -132,9 +251,11 @@ export function synthGovernance(options: SynthOptions = {}): SynthGovernance {
   const snapshot = governanceSnapshot(specs, {
     snapshotId: options.snapshotId ?? 'synth-u6',
     dataMode: 'real',
+    pluginFolders,
   });
   return {
     snapshot,
+    pluginNames,
     section: {
       schemaVersion: 1,
       updatedAt: UPDATED_AT,

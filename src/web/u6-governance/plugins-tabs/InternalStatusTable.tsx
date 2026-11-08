@@ -1,4 +1,4 @@
-// Status tab (W27; BR47.1, AC4.2.1-AC4.2.4, NFR1.55, NFR6.56): rows = projects (organization,
+// In-house tool status table (W27; BR47.1, AC4.2.1-AC4.2.4, NFR1.55, NFR6.56): rows = projects (organization,
 // then name), columns = catalog entries (name order), 50 projects per page from the server, an
 // organization filter and a project filter kept in the address, an entry-name filter on the
 // screen, and one line above the table with the unknown counts. There is no install, enable or
@@ -17,15 +17,15 @@ import {
   PLUGIN_STATUS_PAGE_SIZE,
   UNASSIGNED_ORG_KEY,
   type PluginStatusRow,
-} from '../../shared/contracts/index.ts';
-import { useT } from '../app-shell/messages.ts';
-import { followHandler, navigate } from '../app-shell/router.ts';
-import { useShell } from '../app-shell/shell-context.tsx';
-import { useRequest } from '../u3-hierarchy-people/use-request.ts';
-import { fetchOrgs, fetchStatus, statusQueryString } from './api.ts';
-import { unknownSummary } from './format.ts';
-import { pluginsHref, projectHref, type PluginsLocation } from './paths.ts';
-import { StatusCell } from './StatusCell.tsx';
+} from '../../../shared/contracts/index.ts';
+import { useT } from '../../app-shell/messages.ts';
+import { followHandler, navigate } from '../../app-shell/router.ts';
+import { useShell } from '../../app-shell/shell-context.tsx';
+import { useRequest } from '../../u3-hierarchy-people/use-request.ts';
+import { fetchOrgs, fetchStatus, statusQueryString } from '../api.ts';
+import { unknownSummary } from '../format.ts';
+import { pluginsHref, projectHref, type PluginsLocation } from '../paths.ts';
+import { StatusCell } from '../StatusCell.tsx';
 
 interface OrgOption {
   readonly value: string;
@@ -59,7 +59,7 @@ function useOrgOptions(): OrgOption[] {
   return orgs;
 }
 
-export function StatusTab({ location }: { location: PluginsLocation }) {
+export function InternalStatusTable({ location }: { location: PluginsLocation }) {
   const t = useT();
   const [filter, setFilter] = useState('');
   const query = { orgKey: location.orgKey, projectKey: location.projectKey, page: location.page };
@@ -88,7 +88,7 @@ export function StatusTab({ location }: { location: PluginsLocation }) {
   if (!answer) return <Box data-testid="u6-status-loading">{t('u6.loading')}</Box>;
   const { data, meta } = answer;
   const go = (change: Partial<PluginsLocation>): void =>
-    navigate(pluginsHref({ ...location, tab: 'status', page: 1, ...change }));
+    navigate(pluginsHref({ ...location, tab: 'internal', page: 1, ...change }));
   const summary = unknownSummary(t, meta.unknownByReason);
 
   if (data.entries.length === 0) {
@@ -96,8 +96,8 @@ export function StatusTab({ location }: { location: PluginsLocation }) {
       <SpaceBetween size="s" data-testid="u6-status-empty">
         <Box>{t('u6.status.empty')}</Box>
         <Link
-          href={pluginsHref()}
-          onFollow={followHandler(pluginsHref())}
+          href={pluginsHref({ tab: 'internal' })}
+          onFollow={followHandler(pluginsHref({ tab: 'internal' }))}
           data-testid="u6-status-to-catalog"
         >
           {t('u6.status.toCatalog')}
@@ -164,7 +164,7 @@ export function StatusTab({ location }: { location: PluginsLocation }) {
         </SpaceBetween>
       )}
       <Table
-        data-testid="u6-status-table"
+        data-testid="u6-internal-status-table"
         variant="container"
         stickyHeader
         wrapLines
@@ -172,7 +172,7 @@ export function StatusTab({ location }: { location: PluginsLocation }) {
         trackBy="projectKey"
         columnDefinitions={columns}
         empty={<Box data-testid="u6-status-no-projects">{t('u6.status.noProjects')}</Box>}
-        header={<Header variant="h2">{t('u6.tab.status')}</Header>}
+        header={<Header variant="h2">{t('u6.internal.statusTitle')}</Header>}
         filter={
           <SpaceBetween direction="horizontal" size="s">
             <div data-testid="u6-status-org">

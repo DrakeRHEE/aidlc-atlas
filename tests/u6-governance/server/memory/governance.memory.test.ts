@@ -5,7 +5,10 @@ import { describe, expect, it } from 'vitest';
 import type { Snapshot } from '../../../../src/server/snapshot/index.ts';
 import {
   Governance,
+  buildAidlcJudgement,
   buildJudgement,
+  prepareAidlc,
+  type AidlcJudgement,
   type Judgement,
 } from '../../../../src/server/u6-governance/index.ts';
 import type { CatalogMirror } from '../../../../src/server/u6-governance/catalog/store.ts';
@@ -57,6 +60,49 @@ describe('U6 memory', () => {
     // 3 code arrays of 200,000 bytes alone are about 0.6 MB: the measurement is not vacuous.
     expect(mb).toBeGreaterThan(0.5);
     expect(mb).toBeLessThan(30);
+  });
+
+  // U16 (NFR1.166): the adoption fields of 2,000 projects x 50 plugin columns, measured the
+  // same way (heapUsed + arrayBuffers after forced collections, the smallest of three rounds).
+  it('adds at most 10 MB for the AI-DLC adoption fields at 2,000 x 50 (NFR1.166)', () => {
+    const world = synthGovernance({
+      projects: 2_000,
+      entries: 50,
+      pluginFolders: 5,
+      pluginsPerFolder: 10,
+      stampRatio: 0.3,
+      selectionMix: true,
+      snapshotId: 'synth-u16-memory',
+    });
+    const prepared = prepareAidlc(world.snapshot, listingsOf(world.snapshot));
+    const used = (): number => {
+      const m = process.memoryUsage();
+      return m.heapUsed + m.arrayBuffers;
+    };
+    const growth: number[] = [];
+    let lines = 0;
+    let columns = 0;
+    for (let round = 0; round < 3; round += 1) {
+      gc();
+      const before = used();
+      let judged: AidlcJudgement | null = buildAidlcJudgement(
+        world.snapshot,
+        prepared,
+        `aidlc-k${round}`,
+      );
+      gc();
+      growth.push(used() - before);
+      lines = judged.lineCount;
+      columns = judged.plugins.length;
+      judged = null;
+    }
+    expect(columns).toBe(50);
+    // 2,000 projects, every second one with a second (Kiro) harness line: 3,000 lines x 50.
+    expect(lines).toBe(3_000 * 50);
+    const mb = Math.min(...growth) / MB;
+    // Six code arrays over 100,000 cells are about 0.9 MB alone: the measurement is not vacuous.
+    expect(mb).toBeGreaterThan(0.5);
+    expect(mb).toBeLessThan(10);
   });
 
   it('lets the previous judgement go after a new snapshot', async () => {

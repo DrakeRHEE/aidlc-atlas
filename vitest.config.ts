@@ -87,6 +87,10 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // U20 path target (NFR9.202): the trace-state judgement and the code-generation path
   // predicate (BR123.1), outside chain/. Owned by U20 only: its own tests cover the whole file.
   ['src/server/u9-traceability/trace-state.ts', ['u20-trace-chain']],
+  // U16 path target (nfr-design/logical-components.md, review M-2): the AI-DLC plugin adoption
+  // judgement (BR126.1-BR126.4), a new sub-path outside the U6 rules/** glob, so the u6-scoped
+  // run's figures are unchanged. Owned by U16 only: its own tests cover the whole file.
+  ['src/server/u6-governance/adoption/judge.ts', ['u16-plugin-adoption']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -148,6 +152,8 @@ export default defineConfig({
             'tests/u18-metric-cards-dashboard/server/**/*.test.ts',
             'tests/u19-explorer-master-detail/server/**/*.test.ts',
             'tests/u20-trace-chain/server/**/*.test.ts',
+            'tests/u16-plugin-adoption/server/**/*.test.ts',
+            'tests/u16-plugin-adoption/web/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -159,6 +165,12 @@ export default defineConfig({
             'tests/u9-traceability/server/memory/**',
             'tests/u15-plugin-records/server/memory/**',
             'tests/u15-plugin-records/server/perf/**',
+            'tests/u16-plugin-adoption/server/perf/**',
+            // U16 (team.md "stabilise the measurement, never raise the limit"): the U9 scale
+            // test reads 20,800 real files and timed out beside the busy server pool once the
+            // suite grew (6.9 s against its unchanged 5 s limit, 4.2 s on its own). It joins
+            // the perf group, which runs alone after every other project.
+            'tests/u9-traceability/server/trace-scale.test.ts',
           ],
           env: SERVER_ENV,
         },
@@ -166,12 +178,21 @@ export default defineConfig({
       {
         // U15 (NFR1.152, team.md "split the test"): the plugin read timings measure real file
         // reads, so they run in their own group after every other project has finished instead
-        // of beside a dozen busy workers. The limits are unchanged.
+        // of beside a dozen busy workers. The limits are unchanged. U16 (NFR1.161, NFR1.162,
+        // NFR1.164, cicd-pipeline.md item 1) adds its adoption timings to the same group.
         test: {
           name: 'perf',
           environment: 'node',
-          include: ['tests/u15-plugin-records/server/perf/**/*.test.ts'],
+          include: [
+            'tests/u15-plugin-records/server/perf/**/*.test.ts',
+            'tests/u16-plugin-adoption/server/perf/**/*.test.ts',
+            'tests/u9-traceability/server/trace-scale.test.ts',
+          ],
           sequence: { groupOrder: 1 },
+          // The group now holds more than one timing file, and running them beside each other
+          // reintroduces exactly the contention this group exists to avoid. One file at a time
+          // keeps every limit as written.
+          fileParallelism: false,
           env: SERVER_ENV,
         },
       },
@@ -229,6 +250,7 @@ export default defineConfig({
             'tests/u18-metric-cards-dashboard/web/**/*.test.tsx',
             'tests/u19-explorer-master-detail/web/**/*.test.tsx',
             'tests/u20-trace-chain/web/**/*.test.tsx',
+            'tests/u16-plugin-adoption/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

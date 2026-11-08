@@ -69,6 +69,11 @@ export const U2_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
     'u2.settings.add.location': '위치',
     'u2.settings.add.location.local': '이 컴퓨터의 절대 경로 (예: /Users/me/work/project)',
     'u2.settings.add.location.git': 'https:// 주소 (예: https://github.com/org/repo)',
+    'u2.settings.add.location.plugin-folder':
+      '플러그인 폴더의 절대 경로. 바로 아래 폴더 중 .aidlc-plugin/plugin.json이 있는 것을 플러그인으로 읽습니다. dist/는 읽지 않습니다.',
+    'u2.settings.add.cancel': '취소',
+    'u2.settings.reason.empty-path': '경로를 입력하세요.',
+    'u2.settings.reason.outside-root': '출처 루트 밖이라 추가할 수 없습니다.',
     'u2.settings.add.token': '토큰 환경 변수 이름 (선택)',
     'u2.settings.add.token.hint':
       '토큰 값이 아니라 AIDLC_ATLAS_로 시작하는 환경 변수 이름만 넣습니다. 읽기 전용 토큰을 쓰세요.',
@@ -158,6 +163,11 @@ export const U2_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
     'u2.settings.add.location.local':
       'Absolute path on this computer (e.g. /Users/me/work/project)',
     'u2.settings.add.location.git': 'https:// address (e.g. https://github.com/org/repo)',
+    'u2.settings.add.location.plugin-folder':
+      'Absolute path of a plugin folder. Every child folder with .aidlc-plugin/plugin.json is read as a plugin; dist/ is never read.',
+    'u2.settings.add.cancel': 'Cancel',
+    'u2.settings.reason.empty-path': 'Enter a path.',
+    'u2.settings.reason.outside-root': 'Outside the source root, so it cannot be added.',
     'u2.settings.add.token': 'Token environment variable name (optional)',
     'u2.settings.add.token.hint':
       'Enter only the name of an environment variable starting with AIDLC_ATLAS_, never the token itself. Use a read-only token.',

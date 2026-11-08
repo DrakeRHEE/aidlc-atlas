@@ -13,6 +13,9 @@ aidlc.settings.json
 aidlc.settings.local.json
 .mcp.json
 
+# U16: the captured queryless /plugin-status answer is compared byte for byte (C33)
+tests/u16-plugin-adoption/fixtures/queryless-plugin-status.json
+
 # Demo records keep the exact AI-DLC on-disk format
 demo/
 tests/u4-decisions-time/fixtures/real-shape/

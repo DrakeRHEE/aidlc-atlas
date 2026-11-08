@@ -2,7 +2,10 @@
 // location, role, status, failure reason, last read, remove with confirmation), the add form
 // (field-level errors; values stay on failure, AC1.1.5) and the automatic read interval.
 // U15 (NFR3.151): the plugin-folder kind text, and the read-only sample plugin folder row of
-// demo mode (a "sample" badge, no remove button). The add form's kind list is U16's.
+// demo mode (a "sample" badge, no remove button).
+// U16 (BR128.2, FR4.1): the add form's kind menu carries the plugin folder, with the
+// interaction-spec error wordings (empty path / outside the source root / no such folder), a
+// loading [추가] button and [취소]/Esc giving the focus back to it.
 import Alert from '@cloudscape-design/components/alert';
 import Badge from '@cloudscape-design/components/badge';
 import Box from '@cloudscape-design/components/box';
@@ -17,7 +20,7 @@ import Select from '@cloudscape-design/components/select';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import StatusIndicator from '@cloudscape-design/components/status-indicator';
 import Table from '@cloudscape-design/components/table';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   MAX_AUTO_INTERVAL_MINUTES,
   MIN_AUTO_INTERVAL_MINUTES,
@@ -134,12 +137,27 @@ function AddSourceForm(props: { onAdded: () => void }) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [done, setDone] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const kindOptions = (['local', 'git-hosting'] as const).map((value) => ({
+  const submitButton = useRef<{ focus(): void } | null>(null);
+  // U16 (BR128.2, FR4.1): the kind menu gains the plugin folder.
+  const kindOptions = (['local', 'git-hosting', 'plugin-folder'] as const).map((value) => ({
     value,
     label: t(`u2.settings.kind.${value}`),
   }));
+  /** U16 (BR128.2): Esc or [취소] clears the draft and gives the focus back to [추가]. */
+  const cancel = (): void => {
+    setLocation('');
+    setTokenEnvVar('');
+    setErrors({});
+    setDone(null);
+    submitButton.current?.focus();
+  };
 
   const submit = (): void => {
+    // U16 (interaction-spec SourceAddPluginFolder): an empty path is refused before sending.
+    if (location.trim() === '') {
+      setErrors({ location: t('u2.settings.reason.empty-path') });
+      return;
+    }
     setBusy(true);
     setDone(null);
     addSource({
@@ -167,7 +185,11 @@ function AddSourceForm(props: { onAdded: () => void }) {
             for (const f of fields) {
               const field =
                 f.field.replace(/^\//, '') === 'tokenEnvVar' ? 'tokenEnvVar' : 'location';
-              const key = `u2.settings.reason.${f.reason}`;
+              // U16: for a plugin folder an invalid-path is the path-safety refusal
+              // ("출처 루트 밖이라 추가할 수 없습니다", interaction-spec).
+              const reason =
+                kind === 'plugin-folder' && f.reason === 'invalid-path' ? 'outside-root' : f.reason;
+              const key = `u2.settings.reason.${reason}`;
               const text = t(key);
               next[field] = text === key ? t('u2.settings.reason.unknown') : text;
             }
@@ -186,18 +208,36 @@ function AddSourceForm(props: { onAdded: () => void }) {
         e.preventDefault();
         submit();
       }}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape') return;
+        e.preventDefault();
+        cancel();
+      }}
       data-testid="settings-add-form"
     >
       <Form
         actions={
-          <Button
-            variant="primary"
-            formAction="submit"
-            loading={busy}
-            data-testid="settings-add-submit"
-          >
-            {t('u2.settings.add.submit')}
-          </Button>
+          <SpaceBetween direction="horizontal" size="xs">
+            <Button
+              variant="link"
+              formAction="none"
+              onClick={cancel}
+              data-testid="settings-add-cancel"
+            >
+              {t('u2.settings.add.cancel')}
+            </Button>
+            <Button
+              variant="primary"
+              formAction="submit"
+              loading={busy}
+              ref={(b) => {
+                submitButton.current = b;
+              }}
+              data-testid="settings-add-submit"
+            >
+              {t('u2.settings.add.submit')}
+            </Button>
+          </SpaceBetween>
         }
       >
         <SpaceBetween size="m">
@@ -212,9 +252,7 @@ function AddSourceForm(props: { onAdded: () => void }) {
           </FormField>
           <FormField
             label={t('u2.settings.add.location')}
-            description={t(
-              kind === 'local' ? 'u2.settings.add.location.local' : 'u2.settings.add.location.git',
-            )}
+            description={t(`u2.settings.add.location.${kind}`)}
             errorText={errors.location}
           >
             <Input

@@ -23,11 +23,15 @@ beforeEach(() => install(makeU6Fake()));
 const headerOf = (group: HTMLElement): string =>
   within(group).getAllByRole('button')[0]?.textContent ?? '';
 
+// The tab bodies load through a lazy chunk (U16), so a first look allows for its cold
+// on-demand transform on a loaded runner (the U19 way).
+const FIRST_LOAD_MS = 15_000;
+
 describe('U6 versions tab', () => {
   it("lists '버전 · 하니스 · 프로젝트 수' rows that open to their projects (C19-3)", async () => {
     const user = userEvent.setup();
     renderApp('/plugins?tab=versions');
-    const groups = await screen.findAllByTestId('u6-version-group');
+    const groups = await screen.findAllByTestId('u6-version-group', {}, { timeout: FIRST_LOAD_MS });
     expect(groups.map(headerOf)).toEqual([
       '2.11.2 · Claude Code · 1',
       '버전 정보 없음 · 하니스 모름 · 2',
@@ -63,7 +67,7 @@ describe('U6 versions tab', () => {
     });
     const user = userEvent.setup();
     renderApp('/plugins?tab=versions');
-    const groups = await screen.findAllByTestId('u6-version-group');
+    const groups = await screen.findAllByTestId('u6-version-group', {}, { timeout: FIRST_LOAD_MS });
     expect(headerOf(groups[1]!)).toBe('2.10.4 · Claude Code · 1 — 최신보다 낮음 (최신 2.11.2)');
     await user.click(within(groups[1]!).getAllByRole('button')[0]!);
     expect((await within(groups[1]!).findByTestId('u6-version-older')).textContent).toBe(

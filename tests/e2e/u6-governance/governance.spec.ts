@@ -41,9 +41,11 @@ test.beforeEach(async ({ request }) => reset(request));
 test.afterEach(async ({ request }) => reset(request));
 
 const catalogNames = (page: Page) => page.getByTestId('u6-catalog-name');
+// U16 (BR128.4): the in-house tool adoption table moved to the 사내 도구 tab under its new
+// selector; `u6-status-table` is the AI-DLC table now (its sample values are U16's own spec).
 const statusRow = (page: Page, label: string) =>
   page
-    .getByTestId('u6-status-table')
+    .getByTestId('u6-internal-status-table')
     .locator('tr', { has: page.getByText(label, { exact: true }) });
 
 test('opens the plugin screen and its tabs within 1 s (NFR1.55)', async ({ page }) => {
@@ -51,10 +53,13 @@ test('opens the plugin screen and its tabs within 1 s (NFR1.55)', async ({ page 
   await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
   const started = Date.now();
   await page.getByRole('link', { name: '플러그인', exact: true }).click();
-  await expect(catalogNames(page)).toHaveCount(4);
+  // U16 (BR128.1): the AI-DLC plugin cards are the default tab; the hand-kept catalog is on
+  // the 사내 도구 tab.
+  await expect(page.getByTestId('u6-aidlc-card-name')).toHaveCount(3);
   expect(Date.now() - started).toBeLessThan(SCREEN_MS);
   for (const [tab, ready] of [
-    ['적용 현황', 'u6-cell'],
+    ['적용 현황', 'u6-adoption-cell'],
+    ['사내 도구', 'u6-cell'],
     ['버전', 'u6-version-group'],
   ] as const) {
     const at = Date.now();
@@ -66,7 +71,7 @@ test('opens the plugin screen and its tabs within 1 s (NFR1.55)', async ({ page 
 });
 
 test('keeps an added entry after a reload (AC4.1.1)', async ({ page }) => {
-  await page.goto('/plugins');
+  await page.goto('/plugins?tab=internal');
   await expect(page.getByTestId('u6-catalog-demo-base')).toBeVisible();
   await page.getByTestId('u6-catalog-add').click();
   await page.getByTestId('u6-form-name').locator('input').fill('notion-export');
@@ -77,15 +82,18 @@ test('keeps an added entry after a reload (AC4.1.1)', async ({ page }) => {
   await expect(catalogNames(page)).toHaveCount(5);
   await expect(catalogNames(page).filter({ hasText: 'notion-export' })).toHaveCount(1);
   await expect(page.getByTestId('u6-catalog-demo-base')).toHaveCount(0);
-  // The new column is in the status table at once.
-  await page.getByRole('tab', { name: '적용 현황' }).click();
-  await expect(page.getByRole('columnheader', { name: 'notion-export' })).toBeVisible();
+  // The new column is in the in-house tool table at once.
+  await expect(
+    page.getByTestId('u6-internal-status-table').getByRole('columnheader', {
+      name: 'notion-export',
+    }),
+  ).toBeVisible();
 });
 
 test('says "이름을 입력하세요" under an empty name and keeps the other values (AC4.1.2)', async ({
   page,
 }) => {
-  await page.goto('/plugins');
+  await page.goto('/plugins?tab=internal');
   await page.getByTestId('u6-catalog-add').click();
   await page.getByTestId('u6-form-tool').locator('input').fill('지라');
   await page.getByTestId('u6-form-doc-link').locator('input').fill('https://docs.example.com/x');
@@ -101,7 +109,7 @@ test('says "이름을 입력하세요" under an empty name and keeps the other v
 test('deletes only after [삭제]; [취소] and Esc return the focus to [삭제] (AC4.1.3)', async ({
   page,
 }) => {
-  await page.goto('/plugins');
+  await page.goto('/plugins?tab=internal');
   const row = page.getByTestId('u6-catalog-table').locator('tr', { hasText: 'slack-digest' });
   const remove = row.getByTestId('u6-catalog-delete');
   await remove.click();
@@ -124,7 +132,7 @@ test('deletes only after [삭제]; [취소] and Esc return the focus to [삭제]
 test('shows the demo status table with reasons and no install button (AC4.2.1-AC4.2.4)', async ({
   page,
 }) => {
-  await page.goto('/plugins?tab=status');
+  await page.goto('/plugins?tab=internal');
   const orders = statusRow(page, 'orders');
   const cells = orders.getByTestId('u6-cell');
   // Columns in name order: confluence-publish, figma-handoff, jira-sync, slack-digest.
@@ -178,11 +186,15 @@ test('shows the version distribution and the project-detail slots (C19-1, C19-3,
   await expect(groups.nth(1).getByRole('link', { name: 'insights' })).toBeVisible();
 
   await page.goto(`/projects/${enc(ORDERS)}`);
-  await expect(page.getByTestId('u6-slot-plugins-value')).toHaveText('플러그인 켜짐 1/4');
+  // U16 (FR9): the project cell writes the AI-DLC adoption sentence now.
+  await expect(page.getByTestId('u6-slot-plugins-value')).toHaveText(
+    '적용 2개 · design-handoff 0.1.0, prd-doc 0.1.0 ⚠ 버전 다름(저작 0.2.0)',
+  );
   await expect(page.getByTestId('u6-slot-version-badge')).toHaveText(['2.11.2 (Claude Code)']);
-  // U15: insights is judged now (0 of 4 catalog plugins enabled, version row without a stamp).
+  // U15: insights is judged now (version row without a stamp); U16: prd-doc is composed there
+  // but switched off, so no plugin is applied.
   await page.goto(`/projects/${enc(INSIGHTS)}`);
-  await expect(page.getByTestId('u6-slot-plugins-value')).toHaveText('플러그인 켜짐 0/4');
+  await expect(page.getByTestId('u6-slot-plugins-value')).toHaveText('꺼짐 1개');
   await expect(page.getByTestId('u6-slot-version-badge')).toHaveText([
     '버전 정보 없음 (Claude Code)',
   ]);
@@ -222,8 +234,8 @@ test('has no axe findings of any impact on the U6 screens in light and dark (NFR
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const screens: Array<[string, string]> = [
-    ['/plugins', 'u6-catalog-name'],
-    ['/plugins?tab=status', 'u6-cell'],
+    ['/plugins?tab=internal', 'u6-catalog-name'],
+    ['/plugins?tab=internal', 'u6-cell'],
     ['/plugins?tab=versions', 'u6-version-group'],
     [`/documents?spaceKey=${enc(`${ORDERS}/default`)}`, 'u6-doc-title'],
   ];
@@ -241,7 +253,7 @@ test('has no axe findings of any impact on the U6 screens in light and dark (NFR
       findings.push(...(await axeViolations(page, `${theme} ${url}`)));
     }
     // The open form and the delete dialog too.
-    await page.goto('/plugins');
+    await page.goto('/plugins?tab=internal');
     await page.getByTestId('u6-catalog-add').click();
     await expect(page.getByTestId('u6-form')).toBeVisible();
     findings.push(...(await axeViolations(page, `${theme} form`)));

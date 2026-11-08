@@ -22,7 +22,13 @@ import { followHandler } from '../../app-shell/router.ts';
 import { useShell } from '../../app-shell/shell-context.tsx';
 import { MetricCard } from '../../app-shell/visual/index.ts';
 import { fetchDocuments, fetchIntentVersion, fetchProjectVersions, fetchStatus } from '../api.ts';
-import { harnessLabel, intentVersionText, localTime, reasonText, versionText } from '../format.ts';
+import {
+  adoptionSummaryText,
+  harnessLabel,
+  intentVersionText,
+  localTime,
+  versionText,
+} from '../format.ts';
 import { pluginsHref } from '../paths.ts';
 import { useGovernanceLoad } from './use-load.ts';
 
@@ -40,10 +46,19 @@ function Pending() {
   return <Box data-testid="u6-slot-pending">{t('u6.pending')}</Box>;
 }
 
+/**
+ * U16 (FR9, BR127.2): the project's AI-DLC plugin cell. It asks the same status path with
+ * kind=aidlc and writes '적용 n개 · <이름> <버전>, …' with '버전 다름(저작 x.y.z)' per plugin,
+ * then '꺼짐 n개'; an unjudgeable project shows '확인 불가' only. The empty state (no plugin
+ * folder and no compose stamp anywhere) keeps the way to the plugin screen.
+ */
 export function ProjectPlugins({ context }: SlotProps) {
   const t = useT();
   const projectKey = context.projectKey ?? '';
-  const load = useCallback(() => fetchStatus({ projectKey }).then((r) => r.data), [projectKey]);
+  const load = useCallback(
+    () => fetchStatus({ kind: 'aidlc', projectKey }).then((r) => r.data),
+    [projectKey],
+  );
   const { value, failed } = useGovernanceLoad(projectKey ? `u6:plugins:${projectKey}` : null, load);
   const row = value?.rows[0];
   let body;
@@ -52,25 +67,18 @@ export function ProjectPlugins({ context }: SlotProps) {
   else if (value.entries.length === 0) {
     body = (
       <SpaceBetween direction="horizontal" size="xs">
-        <span data-testid="u6-slot-plugins-value">{t('u6.slot.noCatalog')}</span>
+        <span data-testid="u6-slot-plugins-value">{t('u6.adoption.empty')}</span>
         <Link href={pluginsHref()} onFollow={followHandler(pluginsHref())}>
-          {t('u6.slot.toCatalog')}
+          {t('u6.slot.toPlugins')}
         </Link>
       </SpaceBetween>
     );
   } else if (!row) body = <Failed />;
-  else if (row.summary.unknownReason !== null) {
-    const file = row.cells.flat().find((l) => l.f)?.f ?? null;
-    body = (
-      <span data-testid="u6-slot-plugins-value">
-        {t('u6.slot.pluginsUnknown', { reason: reasonText(t, row.summary.unknownReason, file) })}
-      </span>
-    );
-  } else {
+  else {
     const href = pluginsHref({ tab: 'status', projectKey });
     body = (
       <Link href={href} onFollow={followHandler(href)} data-testid="u6-slot-plugins-value">
-        {t('u6.slot.pluginsEnabled', { n: row.summary.enabled, m: row.summary.offered })}
+        {adoptionSummaryText(t, row.adoption)}
       </Link>
     );
   }

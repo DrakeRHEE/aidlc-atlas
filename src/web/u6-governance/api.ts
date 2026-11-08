@@ -2,6 +2,8 @@
 // carry the Origin header the server checks); DELETE sends no body and no content-type (an
 // empty JSON body would be a 400, security-design.md NFR2.32).
 import type {
+  AidlcCatalogMetaExtra,
+  AidlcPluginCatalog,
   CatalogEntry,
   CatalogEntryInput,
   CatalogMetaExtra,
@@ -53,10 +55,13 @@ export interface StatusQuery {
   readonly orgKey?: string | undefined;
   readonly projectKey?: string | undefined;
   readonly page?: number | undefined;
+  /** U16 (C33): 'aidlc' asks for the AI-DLC plugin columns; absent = the in-house catalog. */
+  readonly kind?: 'aidlc' | undefined;
 }
 
 export function statusQueryString(query: StatusQuery): string {
   const params = new URLSearchParams();
+  if (query.kind) params.set('kind', query.kind);
   if (query.orgKey) params.set('orgKey', query.orgKey);
   if (query.projectKey) params.set('projectKey', query.projectKey);
   if (query.page && query.page > 1) params.set('page', String(query.page));
@@ -70,10 +75,20 @@ export const fetchStatus = (query: StatusQuery) => {
   >;
 };
 
-export const fetchCell = (projectKey: string, catalogId: string) =>
+export const fetchCell = (projectKey: string, catalogId: string, kind?: 'aidlc') =>
   apiGet<PluginCell[]>(
-    `/plugin-status/cell?${new URLSearchParams({ projectKey, catalogId }).toString()}`,
+    `/plugin-status/cell?${new URLSearchParams({
+      ...(kind ? { kind } : {}),
+      projectKey,
+      catalogId,
+    }).toString()}`,
   );
+
+/** U16 (C32): the AI-DLC plugin catalog of the registered plugin folders. */
+export const fetchAidlcPlugins = () =>
+  apiGet<AidlcPluginCatalog>('/aidlc-plugins') as unknown as Promise<
+    Answer<AidlcPluginCatalog, Meta & AidlcCatalogMetaExtra>
+  >;
 
 export const fetchVersionSummary = () => apiGet<VersionGroup[]>('/versions/summary');
 

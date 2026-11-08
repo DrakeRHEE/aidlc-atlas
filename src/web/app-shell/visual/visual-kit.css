@@ -22,6 +22,12 @@
   font-size: 12px;
 }
 
+/* U16 (C37 AdoptionBadge): symbol + words inline; the words may wrap in a narrow cell. */
+.atlas-adoption {
+  display: inline;
+  font-size: inherit;
+}
+
 .atlas-number {
   font-variant-numeric: tabular-nums;
 }

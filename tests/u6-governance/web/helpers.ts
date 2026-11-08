@@ -3,6 +3,8 @@
 // typed with the C7 contract, shaped like the demo records (functional-spec.md section 6).
 // Other paths fall through to the U5 (and U4, U3, U1) fakes.
 import type {
+  AidlcPluginCatalog,
+  AidlcPluginView,
   CatalogEntry,
   CatalogMetaExtra,
   CatalogView,
@@ -11,6 +13,7 @@ import type {
   IntentVersionEstimate,
   Meta,
   PluginCell,
+  PluginReadIssueView,
   PluginStatusMeta,
   PluginStatusPage,
   PluginStatusRow,
@@ -114,6 +117,102 @@ export function demoRows(): PluginStatusRow[] {
   ];
 }
 
+/**
+ * U16 (C33): the kind=aidlc answer of the fake - three AI-DLC plugin columns and the demo-shaped
+ * adoption of each project (orders: prd-doc enabled with a version diff and design-handoff
+ * composed but switched off; insights: nothing judgeable).
+ */
+export const demoAidlcEntries = (): PluginStatusPage['entries'] => [
+  { catalogId: 'aidlc-000000000001', name: 'design-handoff' },
+  { catalogId: 'aidlc-000000000002', name: 'prd-doc' },
+  { catalogId: 'aidlc-000000000003', name: 'review-kit' },
+];
+
+export function demoAidlcRows(): PluginStatusRow[] {
+  const unknown = [{ h: 'unknown', s: 'u', r: 'nf', t: '?' }];
+  return [
+    {
+      ...row(INSIGHTS, 'insights', 'demo-data', [unknown, unknown, unknown], {
+        enabled: 0,
+        offered: 0,
+        unknownReason: 'no-harness-folder',
+      }),
+      adoption: { enabled: [], disabledCount: 0, unknown: true },
+    },
+    {
+      ...row(
+        ORDERS,
+        'orders',
+        'demo-platform',
+        [
+          [{ h: 'claude', s: 'c', v: '0.1.0', a: '0.1.0', m: 'same', t: 'o' }],
+          [
+            {
+              h: 'claude',
+              s: 'e',
+              v: '0.1.0',
+              a: '0.2.0',
+              m: 'diff',
+              t: 's',
+              g: ['prd-doc-generate|operation'],
+            },
+          ],
+          [{ h: 'claude', s: 'n', t: 'x' }],
+        ],
+        { enabled: 1, offered: 3, unknownReason: null },
+      ),
+      adoption: {
+        enabled: [
+          { name: 'prd-doc', version: '0.1.0', versionMark: 'diff', authoredVersion: '0.2.0' },
+        ],
+        disabledCount: 1,
+        unknown: false,
+      },
+    },
+  ];
+}
+
+/** U16 (C32): the demo-shaped plugin catalog of the fake (one folder, three manifests). */
+export function demoAidlcCatalog(): AidlcPluginCatalog {
+  const view = (
+    name: string,
+    version: string,
+    extra: Partial<AidlcPluginView> = {},
+  ): AidlcPluginView => ({
+    name,
+    folderName: name,
+    pluginDir: name,
+    sourceLabel: 'demo-plugins',
+    version,
+    description: `(데모) ${name}`,
+    authorName: 'Demo Plugin Team',
+    dependencies: ['core'],
+    contributionKeys: ['stages'],
+    pluginType: 'stages',
+    addedStages: [{ slug: `${name}-generate`, phase: 'operation' }],
+    overlayTargets: [],
+    truncated: false,
+    ...extra,
+  });
+  return {
+    folders: [{ sourceId: 'demo:plugins', label: 'demo-plugins', sample: true, pluginCount: 3 }],
+    plugins: [
+      view('design-handoff', '0.1.0', {
+        contributionKeys: ['overlays'],
+        pluginType: 'overlays',
+        addedStages: [],
+        overlayTargets: [{ phase: 'inception', target: 'refined-mockups' }],
+      }),
+      view('prd-doc', '0.2.0'),
+      view('review-kit', '0.3.1', {
+        contributionKeys: ['agents', 'sensors', 'knowledge'],
+        pluginType: 'other',
+        addedStages: [],
+      }),
+    ],
+  };
+}
+
 export interface FakeU6 {
   catalog: CatalogEntry[];
   updatedAt: string | null;
@@ -121,6 +220,13 @@ export interface FakeU6 {
   catalogExtra: CatalogMetaExtra;
   dataMode: 'demo' | 'real';
   rows: PluginStatusRow[];
+  /** U16 (C33): the kind=aidlc columns and rows, and the C32 catalog. */
+  aidlcEntries: PluginStatusPage['entries'];
+  aidlcRows: PluginStatusRow[];
+  aidlcCatalog: AidlcPluginCatalog;
+  aidlcReadIssues: PluginReadIssueView[];
+  aidlcReadIssuesTruncated: boolean;
+  aidlcCells: (projectKey: string, catalogId: string) => PluginCell[];
   totalRows: number | null;
   unknownByReason: PluginStatusMeta['unknownByReason'];
   cells: (projectKey: string, catalogId: string) => PluginCell[];
@@ -166,6 +272,32 @@ export function makeU6Fake(): FakeU6 {
     catalogExtra: { droppedEntries: 0, demoBaseBroken: false },
     dataMode: 'demo',
     rows: demoRows(),
+    aidlcEntries: demoAidlcEntries(),
+    aidlcRows: demoAidlcRows(),
+    aidlcCatalog: demoAidlcCatalog(),
+    aidlcReadIssues: [],
+    aidlcReadIssuesTruncated: false,
+    aidlcCells: (projectKey, catalogId) => [
+      {
+        projectKey,
+        catalogId,
+        harness: 'claude',
+        state: 'enabled',
+        matchedBy: null,
+        pluginKey: 'prd-doc',
+        installedHere: null,
+        reason: null,
+        reasonFile: null,
+        clonesDiffer: false,
+        composedVersion: '0.1.0',
+        authoredVersion: '0.2.0',
+        versionMark: 'diff',
+        pluginType: 'stages',
+        catalogPluginDir: 'prd-doc',
+        addedStages: [{ slug: 'prd-doc-generate', phase: 'operation' }],
+        evidence: 'harness-no-key',
+      },
+    ],
     totalRows: null,
     unknownByReason: {
       'no-harness-folder': 8,
@@ -287,6 +419,45 @@ export function u6Handlers(fake: FakeU6, u3Fake: FakeU3 = makeFake()) {
     if (url.pathname === '/catalog') {
       fake.gets.push(path);
       return answer(() => env(catalogView(), fake.catalogExtra));
+    }
+    // U16 (C32): the AI-DLC plugin catalog.
+    if (url.pathname === '/aidlc-plugins') {
+      fake.gets.push(path);
+      return answer(() =>
+        env(fake.aidlcCatalog, {
+          readIssues: fake.aidlcReadIssues,
+          readIssuesTruncated: fake.aidlcReadIssuesTruncated,
+        }),
+      );
+    }
+    // U16 (C33): the same path with kind=aidlc answers the AI-DLC columns.
+    if (url.pathname === '/plugin-status' && q.get('kind') === 'aidlc') {
+      fake.gets.push(path);
+      return answer(() => {
+        const projectKey = q.get('projectKey');
+        const orgKey = q.get('orgKey');
+        const rows = fake.aidlcRows.filter(
+          (r) => (!projectKey || r.projectKey === projectKey) && (!orgKey || r.orgKey === orgKey),
+        );
+        if (projectKey && rows.length === 0) throw notFound();
+        const data: PluginStatusPage = { entries: fake.aidlcEntries, rows };
+        return env(data, {
+          page: {
+            page: Number(q.get('page') ?? '1'),
+            pageSize: 50,
+            totalRows: fake.totalRows ?? rows.length,
+          },
+          unknownByReason: { ...fake.unknownByReason, 'record-unreadable': 0 },
+          readIssues: fake.aidlcReadIssues,
+          readIssuesTruncated: fake.aidlcReadIssuesTruncated,
+        });
+      });
+    }
+    if (url.pathname === '/plugin-status/cell' && q.get('kind') === 'aidlc') {
+      fake.gets.push(path);
+      return answer(() =>
+        env(fake.aidlcCells(q.get('projectKey') ?? '', q.get('catalogId') ?? '')),
+      );
     }
     if (url.pathname === '/plugin-status') {
       fake.gets.push(path);

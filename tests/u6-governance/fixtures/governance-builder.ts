@@ -1,7 +1,11 @@
 // Small hand-made snapshots for the U6 rule, API and cache tests (unit-test-instructions.md:
 // rule tests get snapshot objects and project lists; no files). Built with the real U1/U2
 // snapshot builder, so the fixtures follow the real Snapshot shape and break when it changes.
-import type { DataMode, HarnessRecord } from '../../../src/shared/contracts/index.ts';
+import type {
+  DataMode,
+  HarnessRecord,
+  PluginFolderRecord,
+} from '../../../src/shared/contracts/index.ts';
 import type {
   IntentRecord,
   ReadIssue,
@@ -86,7 +90,12 @@ export function workspaceOf(p: ProjectSpec): WorkspaceRecord {
 /** A frozen snapshot of the given projects, as the U2 loader would build it. */
 export function governanceSnapshot(
   projects: readonly ProjectSpec[],
-  options: { snapshotId?: string; dataMode?: DataMode } = {},
+  options: {
+    snapshotId?: string;
+    dataMode?: DataMode;
+    /** U16: plugin folder sources of this read (snapshot.pluginFolders). */
+    pluginFolders?: readonly PluginFolderRecord[];
+  } = {},
 ): Snapshot {
   const results: SourceReadResult[] = projects.map((p) => {
     const ws = workspaceOf(p);
@@ -98,6 +107,20 @@ export function governanceSnapshot(
       durationMs: 1,
     };
   });
+  for (const folder of options.pluginFolders ?? []) {
+    results.push({
+      source: {
+        sourceId: folder.sourceId,
+        kind: folder.sample ? 'demo-plugin-folder' : 'plugin-folder',
+        location: `/work/plugins/${folder.label}`,
+      },
+      status: 'ok',
+      resultKind: 'plugin-folder',
+      folder,
+      issues: [],
+      durationMs: 1,
+    });
+  }
   const outcome: ReadOutcome = {
     readStartedAt: '2026-11-01T00:00:00.000Z',
     readFinishedAt: '2026-11-01T00:00:01.000Z',

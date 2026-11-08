@@ -234,10 +234,20 @@ export const EXPLORER_PANEL_CHUNK = 'explorer-panel';
  * lazy explorer screen chunk it shares modules with), far under the limit.
  */
 export const EXPLORER_PANEL_LIMIT_BYTES = 30_720;
+/** U16 (NFR10.161): the plugin-screen tab bodies (cards, both tables, the catalog form). */
+export const GOVERNANCE_PLUGINS_CHUNK = 'governance-plugins';
+/**
+ * U16: the governance-plugins path limit - 60 KB gzip (performance-design.md section 2 proposed
+ * 61,440 bytes and the first build after the split confirmed it: 15,426 bytes gzip over 3 files
+ * - the chunk, the lazy plugin-screen chunk it shares modules with, and their CSS - about a
+ * quarter of the limit, while the entry fell from 704,860 to 701,465 bytes).
+ */
+export const GOVERNANCE_PLUGINS_LIMIT_BYTES = 61_440;
 export const CHART_CHUNKS = [
   { name: COST_CHARTS_CHUNK, limit: COST_CHARTS_LIMIT_BYTES },
   { name: REPORT_CHARTS_CHUNK, limit: REPORT_CHARTS_LIMIT_BYTES },
   { name: EXPLORER_PANEL_CHUNK, limit: EXPLORER_PANEL_LIMIT_BYTES },
+  { name: GOVERNANCE_PLUGINS_CHUNK, limit: GOVERNANCE_PLUGINS_LIMIT_BYTES },
 ];
 
 const gzipOf = (readFile, file) => gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;

@@ -113,7 +113,11 @@ describe('U18 card replacements (BR118.3)', () => {
     installU6();
     renderApp(`/projects/${encodeURIComponent(ORDERS)}`);
     const value = await screen.findByTestId('u6-slot-plugins-value');
-    await waitFor(() => expect(value.textContent).toBe('플러그인 켜짐 1/4'));
+    // U16 (FR9): the plugin cell's wording is the AI-DLC adoption sentence now; the frame,
+    // the link and the version card beside it are unchanged.
+    await waitFor(() =>
+      expect(value.textContent).toBe('적용 1개 · prd-doc 0.1.0 ⚠ 버전 다름(저작 0.2.0) · 꺼짐 1개'),
+    );
     expect(value.getAttribute('href')).toBe(
       `/plugins?tab=status&projectKey=${encodeURIComponent(ORDERS)}`,
     );

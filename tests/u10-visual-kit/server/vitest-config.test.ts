@@ -86,10 +86,11 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // U19: twenty-five -> twenty-seven, because U19 added the explorer panel store and the split
   // panel owner rules (NFR9.192; both measured at 95%+ in a U19-scoped run).
   // U20: twenty-seven -> twenty-eight, because U20 added trace-state.ts (NFR9.202).
-  it('applies all twenty-eight targets at 95% to a full run', () => {
+  // U16: twenty-eight -> twenty-nine, because U16 added adoption/judge.ts (nfr-design M-2).
+  it('applies all twenty-nine targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(28);
+    expect(Object.keys(targets)).toHaveLength(29);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 

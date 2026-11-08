@@ -2,6 +2,7 @@
 // and sample texts exist in ko and en, the sample row shows its badge and has no remove button,
 // and registered rows keep theirs. The API client is swapped for the U2 test fake.
 import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiGet, apiSend } from '../../../src/web/api/client.ts';
 import { U2_MESSAGES } from '../../../src/web/u2-ingestion/messages.ts';
@@ -96,10 +97,14 @@ describe('U15 settings source table', () => {
     expect(within(table()).queryByTestId('settings-source-sample')).toBeNull();
   });
 
-  it('keeps the add form kind list unchanged (local and Git hosting; plugin folder is U16)', async () => {
+  // U16 (BR128.2): the kind menu gained the plugin folder, so the list is no longer "unchanged";
+  // the local folder stays the chosen kind and the menu now offers the plugin folder too.
+  it('offers the plugin folder in the add form kind menu beside the local folder (U16)', async () => {
     renderApp('/settings');
     await waitFor(() => expect(screen.getByTestId('settings-add-kind')).toBeTruthy());
     expect(screen.getByTestId('settings-add-kind').textContent).toContain('로컬 폴더');
-    expect(screen.getByTestId('settings-add-kind').textContent).not.toContain('플러그인 폴더');
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId('settings-add-kind').querySelector('button')!);
+    expect(await screen.findByRole('option', { name: '플러그인 폴더' })).toBeTruthy();
   });
 });

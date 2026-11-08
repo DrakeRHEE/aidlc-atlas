@@ -101,15 +101,25 @@ export type CatalogFieldReason =
 export type CatalogConflictReason = 'stale-catalog' | 'mode-switching';
 export const NOT_DEMO_MODE = 'not-demo-mode';
 
-/** PluginCell.state (R-05 plus not-offered, Q4 A). */
+/**
+ * PluginCell.state (R-05 plus not-offered, Q4 A). U16 (C33, BR126.4) appends
+ * composed-disabled (index 5) for an AI-DLC plugin that is composed but switched off; it is
+ * never produced for the internal-tool catalog, so the queryless answer is unchanged.
+ */
 export type PluginState =
-  'enabled' | 'installed-disabled' | 'not-applied' | 'unknown' | 'not-offered';
+  | 'enabled'
+  | 'installed-disabled'
+  | 'not-applied'
+  | 'unknown'
+  | 'not-offered'
+  | 'composed-disabled';
 export const PLUGIN_STATES: readonly PluginState[] = [
   'enabled',
   'installed-disabled',
   'not-applied',
   'unknown',
   'not-offered',
+  'composed-disabled',
 ];
 /** Position of each state in PLUGIN_STATES (the server's per-cell state code). */
 export const PLUGIN_STATE_INDEX: Readonly<Record<PluginState, number>> = {
@@ -118,16 +128,34 @@ export const PLUGIN_STATE_INDEX: Readonly<Record<PluginState, number>> = {
   'not-applied': 2,
   unknown: 3,
   'not-offered': 4,
+  'composed-disabled': 5,
 };
 
-/** Why a line is unknown (BR46.2). */
+/**
+ * Why a line is unknown (BR46.2). U16 (C33, functional-spec.md section 1 review M2) appends
+ * record-unreadable: a compose stamp or harness.json of that harness could not be read (a
+ * stage-graph.json failure never changes the state). It is produced for kind=aidlc only.
+ */
 export type UnknownReason =
-  'no-harness-folder' | 'settings-unreadable' | 'unknown-harness' | 'harness-unsupported';
+  | 'no-harness-folder'
+  | 'settings-unreadable'
+  | 'unknown-harness'
+  | 'harness-unsupported'
+  | 'record-unreadable';
+/**
+ * The four reasons the queryless /plugin-status answer counts in meta.unknownByReason. U16
+ * keeps this list at four values on purpose: the queryless answer stays byte-identical (C33).
+ */
 export const UNKNOWN_REASONS: readonly UnknownReason[] = [
   'no-harness-folder',
   'settings-unreadable',
   'unknown-harness',
   'harness-unsupported',
+];
+/** Every reason, including the aidlc-only record-unreadable (code decoding, aidlc counts). */
+export const ALL_UNKNOWN_REASONS: readonly UnknownReason[] = [
+  ...UNKNOWN_REASONS,
+  'record-unreadable',
 ];
 
 export type MatchedBy = 'id' | 'name';
@@ -150,6 +178,17 @@ export interface PluginCell {
   readonly reasonFile: string | null;
   /** Another clone's settings differ from the representative clone's (BR46.0). */
   readonly clonesDiffer: boolean;
+  // U16 (C33 PluginCellAdded): optional fields of a kind=aidlc cell.
+  readonly composedVersion?: string | null;
+  readonly authoredVersion?: string | null;
+  /** null unless the state is enabled or composed-disabled. */
+  readonly versionMark?: VersionMark | null;
+  readonly pluginType?: AidlcPluginType;
+  readonly catalogPluginDir?: string | null;
+  /** Graph nodes of this plugin when present, else the manifest stage names. */
+  readonly addedStages?: readonly { readonly slug: string; readonly phase: string | null }[];
+  /** Message key of the deciding record, e.g. harness-plugins-listed. */
+  readonly evidence?: string;
 }
 
 /**
@@ -162,15 +201,34 @@ export const STATE_CODES: Readonly<Record<PluginState, string>> = {
   'not-applied': 'n',
   unknown: 'u',
   'not-offered': 'x',
+  'composed-disabled': 'c',
 };
 export const REASON_CODES: Readonly<Record<UnknownReason, string>> = {
   'no-harness-folder': 'nf',
   'settings-unreadable': 'su',
   'unknown-harness': 'uh',
   'harness-unsupported': 'hu',
+  'record-unreadable': 'ru',
 };
 
-/** One short cell line of GET /plugin-status (functional-spec.md section 4). */
+/** U16 (C33): the version mark of an aidlc cell; null for every other state. */
+export type VersionMark = 'same' | 'diff' | 'unknown';
+/** U16 (C33, FR5.4): the plugin type of an aidlc cell. */
+export type AidlcPluginType = 'stages' | 'overlays' | 'both' | 'other' | 'unknown';
+/** U16 (C33): short type codes of a cell line (t). */
+export const PLUGIN_TYPE_CODES: Readonly<Record<AidlcPluginType, string>> = {
+  stages: 's',
+  overlays: 'o',
+  both: 'b',
+  other: 'x',
+  unknown: '?',
+};
+
+/**
+ * One short cell line of GET /plugin-status (functional-spec.md section 4). U16 (C33
+ * PluginCellLineAdded) adds the optional v, a, m, t and g fields; they are present for
+ * kind=aidlc answers only, so the queryless answer is byte-identical.
+ */
 export interface PluginCellLine {
   /** Harness. */
   readonly h: string;
@@ -178,12 +236,22 @@ export interface PluginCellLine {
   readonly s: string;
   /** Reason code (REASON_CODES), unknown lines only. */
   readonly r?: string;
-  /** Reason file (settings-unreadable only). */
+  /** Reason file (settings-unreadable, record-unreadable). */
   readonly f?: string;
   /** Installed on this computer (local sources only). */
   readonly i?: boolean;
   /** Present (true) when clones differ. */
   readonly d?: true;
+  /** U16: composed version (aidlc, enabled and composed-disabled lines). */
+  readonly v?: string;
+  /** U16: authored version of the catalog; absent when unknown. */
+  readonly a?: string;
+  /** U16: version mark; only for enabled and composed-disabled lines. */
+  readonly m?: VersionMark;
+  /** U16: plugin type code (PLUGIN_TYPE_CODES). */
+  readonly t?: string;
+  /** U16: added stages as '<slug>|<phase>' ('<slug>|' when the phase is unknown). */
+  readonly g?: readonly string[];
 }
 
 /** BR51.1 count of one project ('플러그인 켜짐 n/m'), added by U6 to each status row. */
@@ -194,6 +262,23 @@ export interface PluginRowSummary {
   readonly offered: number;
   /** Set when no harness of the project can be judged (no '0/0', BR51.1). */
   readonly unknownReason: UnknownReason | null;
+}
+
+/** U16 (C33 PluginStatusRowAdded, FR9): one enabled AI-DLC plugin of a project. */
+export interface AdoptedPlugin {
+  readonly name: string;
+  /** Composed version. */
+  readonly version: string;
+  readonly versionMark: VersionMark;
+  readonly authoredVersion?: string | null;
+}
+
+/** U16 (C33 PluginStatusRowAdded, BR127.2): the project's AI-DLC adoption summary (FR9). */
+export interface AidlcAdoption {
+  readonly enabled: readonly AdoptedPlugin[];
+  readonly disabledCount: number;
+  /** No harness of the project can be judged. */
+  readonly unknown: boolean;
 }
 
 export interface PluginStatusRow {
@@ -207,6 +292,8 @@ export interface PluginStatusRow {
   readonly cells: readonly (readonly PluginCellLine[])[];
   /** Added by U6 (BR51.1). */
   readonly summary: PluginRowSummary;
+  /** U16 (C33): the FR9 adoption summary; kind=aidlc answers only. */
+  readonly adoption?: AidlcAdoption;
 }
 
 /** GET /plugin-status data. */
@@ -216,13 +303,97 @@ export interface PluginStatusPage {
   readonly rows: readonly PluginStatusRow[];
 }
 
+/**
+ * U16: unknown-line counts by reason. The queryless answer carries exactly the four
+ * UNKNOWN_REASONS keys (byte-identical, C33); a kind=aidlc answer may also carry
+ * record-unreadable, so the shape is partial.
+ */
+export type UnknownReasonCounts = Readonly<Partial<Record<UnknownReason, number>>>;
+
+/** U16 (C32, C33): one plugin read issue shown beside a catalog or status answer (BR125.1). */
+export interface PluginReadIssueView {
+  readonly sourceLabel: string;
+  /** Source-relative file, never absolute. */
+  readonly file: string;
+  readonly reason: string;
+}
+
 export interface PluginStatusMetaExtra {
   readonly page: { readonly page: number; readonly pageSize: number; readonly totalRows: number };
   /** Unknown lines by reason over the whole table (NFR6.56). */
-  readonly unknownByReason: Readonly<Record<UnknownReason, number>>;
+  readonly unknownByReason: UnknownReasonCounts;
+  /** U16 (C33 PluginStatusMetaAdded): plugin read issues; kind=aidlc answers only. */
+  readonly readIssues?: readonly PluginReadIssueView[];
+  readonly readIssuesTruncated?: boolean;
 }
 
 export type PluginStatusMeta = Omit<Meta, 'page'> & PluginStatusMetaExtra;
+
+// U16 (C32 GET /aidlc-plugins, BR125.1): the AI-DLC plugin catalog read from the plugin folder
+// sources. Answer-layer limits (C30/C32) truncate long texts; the judgement compares untruncated
+// values.
+export const MAX_AIDLC_NAME_LENGTH = 200;
+export const MAX_AIDLC_VERSION_LENGTH = 64;
+export const MAX_AIDLC_DESCRIPTION_LENGTH = 1000;
+export const MAX_AIDLC_AUTHOR_LENGTH = 200;
+export const MAX_AIDLC_STAGE_NAME_LENGTH = 200;
+/** C32: at most 50 plugin read issues ride a catalog or status answer. */
+export const MAX_PLUGIN_READ_ISSUES = 50;
+
+/** One plugin folder of the catalog answer (C32). */
+export interface AidlcPluginFolder {
+  readonly sourceId: string;
+  readonly label: string;
+  readonly sample: boolean;
+  readonly pluginCount: number;
+}
+
+/** One plugin of the catalog answer (C32 AidlcPluginView). */
+export interface AidlcPluginView {
+  readonly name: string;
+  readonly folderName: string;
+  readonly pluginDir: string;
+  readonly sourceLabel: string;
+  readonly version: string;
+  readonly description: string | null;
+  readonly authorName: string | null;
+  readonly dependencies: readonly string[];
+  readonly contributionKeys: readonly string[];
+  readonly pluginType: AidlcPluginType;
+  readonly addedStages: readonly { readonly slug: string; readonly phase: string | null }[];
+  readonly overlayTargets: readonly { readonly phase: string; readonly target: string }[];
+  /** A text of this view was cut to its answer limit. */
+  readonly truncated: boolean;
+}
+
+/** GET /aidlc-plugins data (C32). */
+export interface AidlcPluginCatalog {
+  readonly folders: readonly AidlcPluginFolder[];
+  readonly plugins: readonly AidlcPluginView[];
+}
+
+/** Extra meta of GET /aidlc-plugins (C32). */
+export interface AidlcCatalogMetaExtra {
+  readonly readIssues: readonly PluginReadIssueView[];
+  readonly readIssuesTruncated: boolean;
+}
+
+/** U16 (C34): one project of the module-gate adoption summary. */
+export interface AidlcAdoptionProject {
+  readonly projectKey: string;
+  readonly orgKey: string;
+  readonly unknown: boolean;
+  /** Plugin names in state enabled. */
+  readonly enabled: readonly string[];
+}
+
+/** U16 (C34): Governance.aidlcAdoption(snapshotId). */
+export interface AidlcAdoptionSummary {
+  readonly snapshotId: string;
+  /** Column names. */
+  readonly plugins: readonly string[];
+  readonly projects: readonly AidlcAdoptionProject[];
+}
 
 /** Current AI-DLC version of a project x harness (C19 Must, BR48.1-BR48.2). */
 export interface HarnessVersion {
@@ -379,3 +550,55 @@ export const GOVERNANCE_REQUIRED_FIELDS = {
   IntentVersionEstimate: readonly (keyof IntentVersionEstimate)[];
   ReferenceDocument: readonly (keyof ReferenceDocument)[];
 };
+
+/**
+ * U16 (C32, C33, C34): fields every item of an AI-DLC plugin answer carries. The C7 list above
+ * is unchanged - the new fields are optional there, so the earlier required-field tests pass.
+ */
+export const AIDLC_PLUGIN_REQUIRED_FIELDS = {
+  AidlcPluginCatalog: ['folders', 'plugins'],
+  AidlcPluginFolder: ['sourceId', 'label', 'sample', 'pluginCount'],
+  AidlcPluginView: [
+    'name',
+    'folderName',
+    'pluginDir',
+    'sourceLabel',
+    'version',
+    'description',
+    'authorName',
+    'dependencies',
+    'contributionKeys',
+    'pluginType',
+    'addedStages',
+    'overlayTargets',
+    'truncated',
+  ],
+  AidlcCatalogMetaExtra: ['readIssues', 'readIssuesTruncated'],
+  PluginReadIssueView: ['sourceLabel', 'file', 'reason'],
+  AidlcAdoption: ['enabled', 'disabledCount', 'unknown'],
+  AdoptedPlugin: ['name', 'version', 'versionMark'],
+  AidlcAdoptionSummary: ['snapshotId', 'plugins', 'projects'],
+  AidlcAdoptionProject: ['projectKey', 'orgKey', 'unknown', 'enabled'],
+} as const satisfies {
+  AidlcPluginCatalog: readonly (keyof AidlcPluginCatalog)[];
+  AidlcPluginFolder: readonly (keyof AidlcPluginFolder)[];
+  AidlcPluginView: readonly (keyof AidlcPluginView)[];
+  AidlcCatalogMetaExtra: readonly (keyof AidlcCatalogMetaExtra)[];
+  PluginReadIssueView: readonly (keyof PluginReadIssueView)[];
+  AidlcAdoption: readonly (keyof AidlcAdoption)[];
+  AdoptedPlugin: readonly (keyof AdoptedPlugin)[];
+  AidlcAdoptionSummary: readonly (keyof AidlcAdoptionSummary)[];
+  AidlcAdoptionProject: readonly (keyof AidlcAdoptionProject)[];
+};
+
+/** U16 (C33): the fields a kind=aidlc cell always carries (the C7 list plus the aidlc ones). */
+export const AIDLC_STATUS_REQUIRED_FIELDS: readonly (keyof PluginCell)[] = [
+  ...GOVERNANCE_REQUIRED_FIELDS.PluginCell,
+  'composedVersion',
+  'authoredVersion',
+  'versionMark',
+  'pluginType',
+  'catalogPluginDir',
+  'addedStages',
+  'evidence',
+];

@@ -1,6 +1,8 @@
-// Status tab (W27; AC4.2.1-AC4.2.4, BR47.1, NFR6.56, NFR7.14): the cell words with icons, the
-// unknown line opening by keyboard, no install or apply button, paging, the empty catalog and
-// the unknown-count line.
+// In-house tool status table (W27; AC4.2.1-AC4.2.4, AC5.1.8, BR47.1, NFR6.56, NFR7.14): the
+// cell words with icons, the unknown line opening by keyboard, no install or apply button,
+// paging, the empty catalog and the unknown-count line.
+// U16 (BR128.4): the same assertions on the same values, now under the 사내 도구 tab and its new
+// selector `u6-internal-status-table` (the old `u6-status-table` is the AI-DLC table now).
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -22,16 +24,20 @@ function install(f: FakeU6) {
 }
 beforeEach(() => install(makeU6Fake()));
 
+// The tab bodies load through a lazy chunk (U16), so a first look allows for its cold
+// on-demand transform on a loaded runner (the U19 way).
+const FIRST_LOAD_MS = 15_000;
+
 const rowOf = async (label: string): Promise<HTMLElement> => {
-  const link = (await screen.findAllByTestId('u6-status-project')).find(
-    (l) => l.textContent === label,
-  );
+  const link = (
+    await screen.findAllByTestId('u6-status-project', {}, { timeout: FIRST_LOAD_MS })
+  ).find((l) => l.textContent === label);
   return link!.closest('tr')!;
 };
 
-describe('U6 status tab', () => {
+describe('U6 in-house tool status table', () => {
   it('writes each line as icon + state + harness (AC4.2.1, AC4.2.2)', async () => {
-    renderApp('/plugins?tab=status');
+    renderApp('/plugins?tab=internal');
     const orders = await rowOf('orders');
     const cells = within(orders)
       .getAllByTestId('u6-cell')
@@ -52,7 +58,7 @@ describe('U6 status tab', () => {
   });
 
   it('opens an unknown line by keyboard to its reason, asking for the cell detail (AC4.2.3)', async () => {
-    renderApp('/plugins?tab=status');
+    renderApp('/plugins?tab=internal');
     const insights = await rowOf('insights');
     const unknown = within(insights).getAllByTestId('u6-cell-unknown')[0]!;
     const toggle = within(unknown).getByRole('button');
@@ -76,7 +82,7 @@ describe('U6 status tab', () => {
   });
 
   it('has no install, enable or apply button (AC4.2.4)', async () => {
-    renderApp('/plugins?tab=status');
+    renderApp('/plugins?tab=internal');
     await rowOf('orders');
     const page = screen.getByTestId('u6-plugins-page');
     const words = within(page)
@@ -91,7 +97,7 @@ describe('U6 status tab', () => {
   it('pages by the server: 50 projects a page, the page kept in the address', async () => {
     const user = userEvent.setup();
     install({ ...makeU6Fake(), totalRows: 120 });
-    renderApp('/plugins?tab=status');
+    renderApp('/plugins?tab=internal');
     await rowOf('orders');
     const pager = screen.getByTestId('u6-status-pagination');
     expect(
@@ -100,20 +106,22 @@ describe('U6 status tab', () => {
         .map((b) => b.textContent),
     ).toEqual(expect.arrayContaining(['1', '2', '3']));
     await user.click(within(pager).getByRole('button', { name: /\+1/ }));
-    await waitFor(() => expect(window.location.search).toBe('?tab=status&page=2'));
+    await waitFor(() => expect(window.location.search).toBe('?tab=internal&page=2'));
     await waitFor(() => expect(fake.gets).toContain('/plugin-status?page=2'));
   });
 
   it('shows the empty-catalog note with a way to the catalog', async () => {
     install({ ...makeU6Fake(), catalog: [] });
-    renderApp('/plugins?tab=status');
+    renderApp('/plugins?tab=internal');
     const empty = await screen.findByTestId('u6-status-empty');
     expect(empty.textContent).toContain('카탈로그에 등록된 플러그인이 없습니다');
-    expect(screen.getByTestId('u6-status-to-catalog').getAttribute('href')).toBe('/plugins');
+    expect(screen.getByTestId('u6-status-to-catalog').getAttribute('href')).toBe(
+      '/plugins?tab=internal',
+    );
   });
 
   it('writes one line above the table with the unknown counts (NFR6.56) and filters a project', async () => {
-    renderApp(`/plugins?tab=status&projectKey=${encodeURIComponent(ORDERS)}`);
+    renderApp(`/plugins?tab=internal&projectKey=${encodeURIComponent(ORDERS)}`);
     expect((await screen.findByTestId('u6-status-unknown-summary')).textContent).toBe(
       '확인 불가 8칸: 하니스 폴더 없음 8',
     );
