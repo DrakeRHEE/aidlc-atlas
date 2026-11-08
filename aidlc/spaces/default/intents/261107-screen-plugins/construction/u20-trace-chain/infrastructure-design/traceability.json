@@ -1,0 +1,92 @@
+{
+ "stage": "infrastructure-design",
+ "unit": "u20-trace-chain",
+ "upstream_ids": [
+  "NFR1.201",
+  "NFR10.201",
+  "NFR1.202",
+  "NFR2.201",
+  "NFR11.201",
+  "NFR2.202",
+  "NFR4.201",
+  "NFR5.201",
+  "NFR1.204",
+  "NFR1.205",
+  "NFR6.201",
+  "NFR6.204",
+  "NFR6.202",
+  "NFR9.201"
+ ],
+ "coverage": [
+  {
+   "id": "NFR1.201",
+   "status": "N/A",
+   "target": "no infrastructure for the value itself; the CI evidence is the existing trace-scale test running inside npm run verify (cicd-pipeline step 1), with prebuildMs before/after recorded in the code summary"
+  },
+  {
+   "id": "NFR10.201",
+   "status": "OK",
+   "target": "infrastructure-specification web-bundle row and cicd-pipeline step 1 (verify bundle check, before/after record)"
+  },
+  {
+   "id": "NFR1.202",
+   "status": "N/A",
+   "target": "no infrastructure for the value itself; the CI evidence is the existing trace-scale test running inside npm run verify (cicd-pipeline step 1), with prebuildMs before/after recorded in the code summary"
+  },
+  {
+   "id": "NFR2.201",
+   "status": "N/A",
+   "target": "no infrastructure: in-process derived value in the existing Node process (see nfr-design)"
+  },
+  {
+   "id": "NFR11.201",
+   "status": "OK",
+   "target": "infrastructure-specification chain row and cicd-pipeline step 2 (chain diff + porcelain check recorded in the code summary)"
+  },
+  {
+   "id": "NFR2.202",
+   "status": "N/A",
+   "target": "no infrastructure: React rendering rule (see nfr-design)"
+  },
+  {
+   "id": "NFR4.201",
+   "status": "OK",
+   "target": "infrastructure-specification: no sample-data files added; demo:audit regeneration not needed"
+  },
+  {
+   "id": "NFR5.201",
+   "status": "OK",
+   "target": "infrastructure-specification: no new write place; rollback is a plain checkout (derived value disappears both ways)"
+  },
+  {
+   "id": "NFR1.204",
+   "status": "N/A",
+   "target": "no infrastructure: in-process derived value in the existing Node process (see nfr-design)"
+  },
+  {
+   "id": "NFR1.205",
+   "status": "N/A",
+   "target": "no infrastructure: in-process derived value in the existing Node process (see nfr-design)"
+  },
+  {
+   "id": "NFR6.201",
+   "status": "N/A",
+   "target": "no infrastructure: in-process derived value in the existing Node process (see nfr-design)"
+  },
+  {
+   "id": "NFR6.204",
+   "status": "N/A",
+   "target": "no infrastructure: in-process derived value in the existing Node process (see nfr-design)"
+  },
+  {
+   "id": "NFR6.202",
+   "status": "N/A",
+   "target": "no infrastructure: in-panel error handling (see nfr-design)"
+  },
+  {
+   "id": "NFR9.201",
+   "status": "OK",
+   "target": "cicd-pipeline step 1: new test folders, PATH_TARGETS 27 to 28 and migrations run inside npm run verify and GitHub Actions"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+  "stage": "code-generation",
+  "unit": "u20-trace-chain",
+  "version": 1,
+  "writes": [
+    { "path": "src/server/u9-traceability/trace-state.ts" },
+    { "path": "src/server/u9-traceability/index.ts" },
+    { "path": "src/server/u9-traceability/routes.ts" },
+    { "path": "src/shared/contracts/trace.ts" },
+    { "path": "src/web/u9-traceability/TraceListPage.tsx" },
+    { "path": "src/web/u9-traceability/TraceTab.tsx" },
+    { "path": "src/web/u9-traceability/TraceSummaryLine.tsx" },
+    { "path": "src/web/u9-traceability/messages.ts" },
+    { "path": "vitest.config.ts" },
+    { "path": "tests/u20-trace-chain/server/trace-state.test.ts" },
+    { "path": "tests/u20-trace-chain/server/index-paths.test.ts" },
+    { "path": "tests/u20-trace-chain/server/routes.test.ts" },
+    { "path": "tests/u20-trace-chain/web/trace-master-detail.test.tsx" },
+    { "path": "tests/u20-trace-chain/web/not-yet-surfaces.test.tsx" },
+    { "path": "tests/e2e/u20-trace-chain/trace.spec.ts" },
+    { "path": "tests/u9-traceability/server/routes.test.ts" },
+    { "path": "tests/u9-traceability/web/trace-list.test.tsx" },
+    { "path": "tests/e2e/u9-traceability/trace.spec.ts" },
+    { "path": "tests/u10-visual-kit/server/vitest-config.test.ts" }
+  ]
+}

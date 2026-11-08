@@ -13,6 +13,7 @@
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
+- 2026-11-08 — [u20] 검토(NOT-READY, Major 4·Minor 6) 반영: 판정 불리언을 index.ts의 자기 캐시 기록 네 경로에 싣는 배관과 경로 기준·200개 상한 경계를 규칙화(M1), traceState는 서버가 항상 채우고 routes.test의 정확 일치 단언 2곳을 "필수 전부·순서 + 선택 필드 허용"으로 값만 이동(M2), 줄 클릭=펼침·이동은 링크로 분리하고 AC1.4.2 단언 이동(M3), not-yet 표면별 표시 단일 표(목록 비율 열 문구 포함 — FR7.3의 "상위 FR 0/8" 바로 그 자리, M4). 샘플 261020-refund-automation이 not-yet 사례임을 확인(샘플 불변 유지).
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

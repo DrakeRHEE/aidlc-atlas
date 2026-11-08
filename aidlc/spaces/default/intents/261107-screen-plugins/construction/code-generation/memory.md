@@ -13,6 +13,11 @@
 - 2026-11-08T00:35:00Z — [u19] aria-live 영역(PanelLiveRegion)은 ShellLayout이 아니라 App에 한 번 마운트한다 — 장면 이동마다 레이아웃이 리마운트돼도 같은 글자를 다시 알리지 않도록(BR121.3 "1회").
 - 2026-11-08T00:35:00Z — [u19] 조직 수준 패널에는 전체 상세 링크가 없다 — BR119.4가 기존 세 주소(/projects·/spaces·/intents)만 명시하고 조직 상세 화면이 없기 때문(FD 2절 각주와 일치).
 
+- 2026-11-08T01:30:00Z — [u20] 요약 줄의 not-yet 변형(`u9.summary.textNotYet`)은 tree-model.ts의 summaryText를 고치지 않고 TraceSummaryLine 안에서 분기했다 — tree-model.ts는 [u9-traceability] 소유의 95% 경로라, U20 분기를 넣으면 u9 단독 실행이 그 경로 95%를 자기 시험만으로 못 지킬 수 있다(team.md 소유 단위 규칙).
+- 2026-11-08T01:30:00Z — [u20] 경로 술어는 unit 마디의 `.`·`..`도 거부한다 — 보안 설계의 적대 입력 목록(`../` 조각)을 한 단계 넓힌 방어적 확장(실제 입력은 listTrace의 posix.join 경로뿐).
+- 2026-11-08T01:30:00Z — [u20] FD 4절 "샘플 모드 값 시험(목록·데모)" 행을 확인한 결과, `261020-refund-automation` 목록 줄의 비율·끊김 **표시**를 단언하던 기존 시험은 없었다(demo-trace-data.test.ts는 파일 무결성만 단언) — 갱신할 기대값이 없었고, 새 not-yet 표시는 U20 e2e가 단언한다.
+- 2026-11-08T01:30:00Z — [u20] 펼침 토글은 Cloudscape Button 대신 네이티브 `<button>`으로 그렸다 — `aria-controls`를 펼친 줄에만 다는 제어가 필요하고 Enter·Space가 네이티브 의미로 보장된다. 줄 클릭도 토글이므로 토글 자체 클릭은 stopPropagation으로 한 번만 토글되게 했다.
+
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
 - 2026-11-07T21:38:00Z — [u18] NFR1.183 정적 검사: visual/ 전체에서 resize 리스너 0을 요구하지만 U14의 RelativeTime.tsx가 툴팁 닫기용 resize 리스너를 이미 정당하게 쓴다(카드 측정 훅 아님). 삭제 대신 그 한 파일로 고정(pin)하는 단언으로 좁혔다 — 새 사용이 생기면 실패한다. ResizeObserver 검사는 0건 그대로.
@@ -23,6 +28,8 @@
 - 2026-11-08T00:36:00Z — [u19] 트리 로드 실패의 자리 오류+다시 시도(logical-components 실패 격리 행)는 계획 Step 6 목록에는 없지만 설계 문서 명시여서 구현했다(`explorer-tree-failed`·`explorer-tree-retry`).
 - 2026-11-08T01:25:00Z — [u19] **탐색 화면을 지연 라우트로 전환** (performance-design "ExplorerPage 골격은 진입에 남음" 전제와 다름): 역할 제거(-약 0.7KB)가 마스터-디테일 골격 추가(+약 2.5KB)를 상쇄하지 못해 최종 실측 진입이 711,447B로 한도(709,610B)를 1,837B 초과했다. NFR10.191의 강제 기준은 한도이고 한도·커버리지·시간 기준은 올릴 수 없으므로, U9가 이미 쓰는 지연 라우트 방식(register.ts의 React.lazy + Suspense)으로 탐색 화면을 옮겼다 — 등록·공유 저장(useAvailable)·패널 경계는 진입에 남아 C36 동작과 explorer-panel 청크 검사("진입의 import()로 도달")는 그대로 성립한다. 결과 진입 704,598B (순증가 **-4,035B**, 한도 여유 5,012B). 이 전환으로 지연 마운트에 기대던 기존 시험 3곳을 findBy로 바꿨다(값·단언 수 유지, guide.test 시작 헬퍼·highlight.test 시작 클릭·app-shell.test 데이터 모드 줄 — /status 보류 전제는 유지).
 
+- 2026-11-08T01:32:00Z — [u20] 쪽(페이지) 이동 시 펼침을 접는다 — 계획에 명시되지 않은 소소한 추가. 영역이 다른 쪽의 보이지 않는 줄을 가리키지 않게 하기 위함이고, 선택 상태는 화면 상태뿐이라는 규칙(NFR5.201)은 그대로다.
+
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
 - 2026-11-07T23:10:00Z — [u18] 진입 묶음 순증가 +541B(708,092 → 708,633B, 한도 709,610B 유지). 목표 0B 이하는 미달 — 새 부품 2개 + ko·en 문구가 제거분을 넘었다. 한도 내이므로 코드 축소 대신 수치를 기록해 남은 단위의 여유 계획에 쓴다(NFR10.181의 규칙대로 강제 기준은 한도).
@@ -31,7 +38,12 @@
 - 2026-11-08T00:37:00Z — [u19] 중간 실측(앱 틀 확장 뒤, 역할 제거 전): 진입 709,258B gzip (+625B, 한도 709,610B — 여유 352B). 역할 제거분이 패널 골격 추가분을 상쇄해야 한다 — 최종 실측은 Step 12.
 - 2026-11-08T01:45:00Z — [u19] 최종: `npm run verify` 통과(단위 1,602, 끝-끝 110, 커버리지 80%+경로별 95% 27곳). 진입 704,598B(순증가 -4,035B), explorer-panel 경로 2,739B(한도 30,720B). 전체 부하에서 기존 U9 시간 시험(trace-scale)이 한 번 3% 흔들렸으나(5,141ms/5,000ms) 단독·재실행 통과 — U19는 서버 무변경이라 비관련; CI에서 반복되면 team.md 안정화 규칙 대상.
 
+- 2026-11-08T01:35:00Z — [u20] 최종: `npm run verify` 통과(단위 1,633, 끝-끝 115, 전체 커버리지 96.63%·경로별 95% 28곳). 진입 704,860B(순증가 **+262B**, 목표 +1,000B 이하 충족, 한도 여유 4,750B). `trace-scale` 단독 prebuildMs 전 2,840.9ms → 후 2,943.3ms(+3.6%, 잡음 수준 — 한도·배수 불변).
+- 2026-11-08T01:35:00Z — [u20] 전체 부하 1차 verify에서 trace-scale 2건이 크게 흔들림(prebuild 11,921ms/5,000ms, rebuild 2,201ms/1,000ms) — 단독 통과, 전체 재실행 통과(prebuild 4,011.4ms). U20이 더한 동시 서버 시험(201파일 상한 fixture 포함)이 경합을 키웠을 수 있다. 한도는 올리지 않았고, CI에서 반복되면 team.md 안정화 규칙(측정 격리 — U15의 perf 그룹 방식)으로 별도 fix-forward 커밋.
+
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
 - 2026-11-07T22:05:00Z — [u18] 시연 장면 1의 강조 이름(`u7.scene.1.highlight` = "조직 수 카드")은 BR115.4가 "장면 메시지는 그대로"라고 해 바꾸지 않았다. 강조 대상이 이제 카드가 아니라 요약 줄이라 이름과 실물이 어긋난다 — 문구 수정은 U7 몫인지 리뷰에서 판단 요청.
 - 2026-11-07T22:05:00Z — [u18] 보고 화면 추세 줄(TrendLine)의 값 줄은 13자(최장 합격 값)보다 긴 문장형 값이라 NFR1.184의 잘림 없음 보장 범위 밖이다. 측정 시험은 13자 이하 값에만 (c)를 단언하고, 긴 값의 실제 넘침 여부는 e2e 실행 결과로 확인해 코드 요약에 적는다.
+
+- 2026-11-08T01:36:00Z — [u20] trace-scale의 전체 부하 흔들림이 GitHub Actions에서도 반복되는지 지켜볼 것 — 반복되면 측정 격리(U15 perf 그룹 방식)로 안정화하는 별도 fix-forward 커밋을 리뷰에 올린다(한도 불변).

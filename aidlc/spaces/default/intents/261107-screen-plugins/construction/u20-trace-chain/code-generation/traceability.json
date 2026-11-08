@@ -1,0 +1,183 @@
+{
+  "stage": "code-generation",
+  "unit": "u20-trace-chain",
+  "upstream_ids": [
+    "AC7.1.1",
+    "AC7.1.2",
+    "AC7.2.1",
+    "AC7.3.1",
+    "AC7.3.2",
+    "AC7.3.3",
+    "AC7.3.4",
+    "NFR1.201",
+    "NFR1.202",
+    "NFR1.203",
+    "NFR10.201",
+    "NFR2.201",
+    "NFR2.202",
+    "NFR4.201",
+    "NFR5.201",
+    "NFR11.201",
+    "NFR1.204",
+    "NFR1.205",
+    "NFR6.201",
+    "NFR6.202",
+    "NFR6.204",
+    "BR123.1",
+    "BR123.2",
+    "BR123.3",
+    "BR124.1",
+    "BR124.2",
+    "BR124.3",
+    "BR124.4",
+    "BR124.5"
+  ],
+  "coverage": [
+    {
+      "id": "AC7.1.1",
+      "status": "OK",
+      "target": "src/web/u9-traceability/TraceListPage.tsx"
+    },
+    {
+      "id": "AC7.1.2",
+      "status": "OK",
+      "target": "tests/e2e/u20-trace-chain/trace.spec.ts"
+    },
+    {
+      "id": "AC7.2.1",
+      "status": "OK",
+      "target": "src/web/u9-traceability/TraceListPage.tsx"
+    },
+    {
+      "id": "AC7.3.1",
+      "status": "OK",
+      "target": "src/web/u9-traceability/TraceListPage.tsx"
+    },
+    {
+      "id": "AC7.3.2",
+      "status": "OK",
+      "target": "tests/u20-trace-chain/server/trace-state.test.ts"
+    },
+    {
+      "id": "AC7.3.3",
+      "status": "OK",
+      "target": "tests/u20-trace-chain/server/index-paths.test.ts"
+    },
+    {
+      "id": "AC7.3.4",
+      "status": "OK",
+      "target": "src/web/u9-traceability/TraceSummaryLine.tsx"
+    },
+    {
+      "id": "NFR1.201",
+      "status": "OK",
+      "target": "tests/u9-traceability/server/trace-scale.test.ts"
+    },
+    {
+      "id": "NFR1.202",
+      "status": "OK",
+      "target": "tests/u20-trace-chain/web/trace-master-detail.test.tsx"
+    },
+    {
+      "id": "NFR1.203",
+      "status": "OK",
+      "target": "tests/u20-trace-chain/server/routes.test.ts"
+    },
+    {
+      "id": "NFR10.201",
+      "status": "OK",
+      "target": "scripts/check-bundle.mjs"
+    },
+    {
+      "id": "NFR2.201",
+      "status": "OK",
+      "target": "src/server/u9-traceability/trace-state.ts"
+    },
+    {
+      "id": "NFR2.202",
+      "status": "OK",
+      "target": "src/web/u9-traceability/messages.ts"
+    },
+    {
+      "id": "NFR4.201",
+      "status": "OK",
+      "target": "tests/u9-traceability/server/demo-trace-data.test.ts"
+    },
+    {
+      "id": "NFR5.201",
+      "status": "OK",
+      "target": "tests/u20-trace-chain/web/trace-master-detail.test.tsx"
+    },
+    {
+      "id": "NFR11.201",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261107-screen-plugins/construction/u20-trace-chain/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR1.204",
+      "status": "OK",
+      "target": "tests/u9-traceability/server/trace-scale.test.ts"
+    },
+    {
+      "id": "NFR1.205",
+      "status": "OK",
+      "target": "tests/u20-trace-chain/server/index-paths.test.ts"
+    },
+    {
+      "id": "NFR6.201",
+      "status": "OK",
+      "target": "tests/u20-trace-chain/server/trace-state.test.ts"
+    },
+    {
+      "id": "NFR6.202",
+      "status": "OK",
+      "target": "tests/u20-trace-chain/web/trace-master-detail.test.tsx"
+    },
+    {
+      "id": "NFR6.204",
+      "status": "OK",
+      "target": "tests/u20-trace-chain/server/index-paths.test.ts"
+    },
+    {
+      "id": "BR123.1",
+      "status": "OK",
+      "target": "src/server/u9-traceability/trace-state.ts"
+    },
+    {
+      "id": "BR123.2",
+      "status": "OK",
+      "target": "src/server/u9-traceability/routes.ts"
+    },
+    {
+      "id": "BR123.3",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261107-screen-plugins/construction/u20-trace-chain/code-generation/code-summary.md"
+    },
+    {
+      "id": "BR124.1",
+      "status": "OK",
+      "target": "src/web/u9-traceability/TraceListPage.tsx"
+    },
+    {
+      "id": "BR124.2",
+      "status": "OK",
+      "target": "src/web/u9-traceability/TraceTree.tsx"
+    },
+    {
+      "id": "BR124.3",
+      "status": "OK",
+      "target": "src/web/u9-traceability/TraceListPage.tsx"
+    },
+    {
+      "id": "BR124.4",
+      "status": "OK",
+      "target": "src/web/u9-traceability/TraceListPage.tsx"
+    },
+    {
+      "id": "BR124.5",
+      "status": "OK",
+      "target": "src/web/u9-traceability/TraceTab.tsx"
+    }
+  ],
+  "reverse": []
+}

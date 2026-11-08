@@ -1,0 +1,27 @@
+{
+  "stage": "functional-design",
+  "unit": "u20-trace-chain",
+  "upstream_ids": [
+    "AC7.1.1",
+    "AC7.1.2",
+    "AC7.2.1",
+    "AC7.3.1",
+    "AC7.3.2",
+    "AC7.3.3",
+    "AC7.3.4"
+  ],
+  "coverage": [
+    { "id": "AC7.1.1", "status": "OK", "target": "BR124.1" },
+    { "id": "AC7.1.2", "status": "OK", "target": "BR124.2" },
+    { "id": "AC7.2.1", "status": "OK", "target": "BR124.3" },
+    { "id": "AC7.3.1", "status": "OK", "target": "BR123.1, BR124.4" },
+    { "id": "AC7.3.2", "status": "OK", "target": "BR123.1, BR124.4" },
+    { "id": "AC7.3.3", "status": "OK", "target": "BR123.1" },
+    { "id": "AC7.3.4", "status": "OK", "target": "BR123.1, BR124.4" }
+  ],
+  "reverse": [
+    { "id": "BR123.2", "status": "N/A", "target": "response-shape constraint comes from C38 and NFR7, scoped by FR7.3" },
+    { "id": "BR123.3", "status": "N/A", "target": "chain/** freeze comes from the unit-of-work U20 boundary" },
+    { "id": "BR124.5", "status": "N/A", "target": "the other trace-wording places come from the U18 boundary note, scoped by FR7.3; verified by the trace-tab and summary-line migrated tests named in functional-spec section 4" }
+  ]
+}
