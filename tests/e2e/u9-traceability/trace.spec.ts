@@ -253,7 +253,9 @@ test('shows the menu "추적" list within 3 s and opens a row on its trace tab (
   );
   const order = table.getByRole('row').filter({ hasText: 'order-history-export' });
   await expect(order).toContainText('✓ 완료');
-  await order.getByRole('cell').last().click();
+  // U20 (BR124.1, FD section 4): a row click now toggles the expansion; the navigation moved to
+  // the intent link - same destination, value-only migration.
+  await order.getByTestId('u9-list-link').click();
   await expect(page).toHaveURL(/tab=trace/);
   await expect(page.getByRole('tab', { name: '추적', selected: true })).toBeVisible();
   await expect(page.getByTestId('trace-gauge-value').first()).toHaveText('2 / 3');

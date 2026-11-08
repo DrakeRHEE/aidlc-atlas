@@ -84,6 +84,9 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // rules (BR121.1, BR121.5). Owned by U19 only: its own tests cover both whole files.
   ['src/web/u1-walking-skeleton/explorer-panel-state.ts', ['u19-explorer-master-detail']],
   ['src/web/app-shell/split-panel-owner.ts', ['u19-explorer-master-detail']],
+  // U20 path target (NFR9.202): the trace-state judgement and the code-generation path
+  // predicate (BR123.1), outside chain/. Owned by U20 only: its own tests cover the whole file.
+  ['src/server/u9-traceability/trace-state.ts', ['u20-trace-chain']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -144,6 +147,7 @@ export default defineConfig({
             'tests/u15-plugin-records/server/**/*.test.ts',
             'tests/u18-metric-cards-dashboard/server/**/*.test.ts',
             'tests/u19-explorer-master-detail/server/**/*.test.ts',
+            'tests/u20-trace-chain/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -224,6 +228,7 @@ export default defineConfig({
             'tests/u15-plugin-records/web/**/*.test.tsx',
             'tests/u18-metric-cards-dashboard/web/**/*.test.tsx',
             'tests/u19-explorer-master-detail/web/**/*.test.tsx',
+            'tests/u20-trace-chain/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

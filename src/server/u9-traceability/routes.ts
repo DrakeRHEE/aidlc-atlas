@@ -10,6 +10,7 @@ import {
   isNodePath,
   MAX_KEY_LENGTH,
   MAX_NODE_PATH_LENGTH,
+  toStatusGroup,
   TRACE_CHILDREN_ALL,
   TRACE_CHILDREN_PAGE,
   type Meta,
@@ -18,9 +19,10 @@ import {
   type TraceView,
 } from '../../shared/contracts/index.ts';
 import { HttpError } from '../http/errors.ts';
-import type { Snapshot } from '../snapshot/index.ts';
+import { lookupKey, type Snapshot } from '../snapshot/index.ts';
 import type { TraceNode } from './chain/index.ts';
 import { TraceRetryError, type TraceIndex, type TraceLogger } from './index.ts';
+import { decideTraceState } from './trace-state.ts';
 
 export interface U9RouteOptions {
   readonly index: TraceIndex;
@@ -146,7 +148,11 @@ export const u9Routes: FastifyPluginAsync<U9RouteOptions> = async (app, options)
     async (req, reply) => {
       noStore(reply);
       return run(req, NO_NAMES, async () => {
-        const { chain, snapshot } = await index.view(req.params.intentKey);
+        const { chain, hasCodeGenTraceability, snapshot } = await index.view(req.params.intentKey);
+        // U20 (BR123.2, NFR6.204): completed is evaluated at answer time from this snapshot's
+        // intent status - the same toStatusGroup judgement the list rows use - so the C15
+        // answer and the C17 row of one snapshot always agree. view() 404s on an unknown key.
+        const status = lookupKey(snapshot.index.intentByKey, req.params.intentKey)?.status ?? '';
         const data: TraceView = {
           intentKey: req.params.intentKey,
           hasTrace: chain.hasTrace,
@@ -157,6 +163,11 @@ export const u9Routes: FastifyPluginAsync<U9RouteOptions> = async (app, options)
           readIssuesTruncated: chain.readIssueCount > chain.readIssues.length,
           unknownValueCount: chain.unknownValueCount,
           roots: chain.roots.map((r) => nodeView(r, true)),
+          traceState: decideTraceState({
+            completed: toStatusGroup(status) === 'complete',
+            hasTrace: chain.hasTrace,
+            hasCodeGenTraceability,
+          }),
         };
         return { data, meta: metaOf(snapshot) };
       });

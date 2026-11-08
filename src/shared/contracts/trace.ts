@@ -51,6 +51,10 @@ export type TraceReadReason = (typeof TRACE_READ_REASONS)[number];
 
 export type TraceFileKind = 'code' | 'test' | 'other';
 
+/** C38 TraceState (U20, FR7.3): the one derived judgement over values the index already holds. */
+export const TRACE_STATES = ['traced', 'not-yet', 'none'] as const;
+export type TraceState = (typeof TRACE_STATES)[number];
+
 /** The three end groups of the roots (BR91.5, BR91.10). */
 export const TRACE_GROUP_IDS = ['team-targets', 'orphan-nfr-detail', 'unknown-story-ac'] as const;
 export type TraceGroupId = (typeof TRACE_GROUP_IDS)[number];
@@ -139,6 +143,8 @@ export interface TraceView {
   readonly readIssuesTruncated: boolean;
   readonly unknownValueCount: number;
   readonly roots: readonly TraceNodeView[];
+  /** C38 (U20): optional in the contract; the server always fills it. TRACE_REQUIRED_FIELDS unchanged. */
+  readonly traceState?: TraceState;
 }
 
 /** C16 data. */
@@ -162,6 +168,8 @@ export interface TraceListRow {
   readonly subFr?: FrGauge;
   readonly nfrMet?: NfrGauge;
   readonly brokenCount: number;
+  /** C38 (U20): optional in the contract; the server always fills it. TRACE_LIST_REQUIRED_FIELDS unchanged. */
+  readonly traceState?: TraceState;
 }
 
 /** The most read issues a C15 answer carries. */

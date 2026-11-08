@@ -64,7 +64,11 @@ describe('U9 routes (C15-C17)', () => {
     expect(res.status).toBe(200);
     expect(res.headers['cache-control']).toBe('no-store');
     const data = res.body.data as TraceView;
-    expect(Object.keys(data)).toEqual(TRACE_REQUIRED_FIELDS.TraceView);
+    // U20 (BR123.2, FD section 4): every required field, in order; the optional traceState key
+    // (always filled by the server) is the one allowed addition.
+    expect(Object.keys(data).filter((k) => k !== 'traceState')).toEqual([
+      ...TRACE_REQUIRED_FIELDS.TraceView,
+    ]);
     expect(data.hasTrace).toBe(true);
     expect(data.gauges.subFr).toMatchObject({ numerator: 2, denominator: 2 });
     expect(data.roots.map((r) => r.label)).toEqual([
@@ -123,7 +127,11 @@ describe('U9 routes (C15-C17)', () => {
     const byName = new Intl.Collator('ko', { sensitivity: 'base', numeric: true });
     expect(labels, labels.join(',')).toEqual([...labels].sort(byName.compare));
     const none = rows.find((r) => r.intentKey === key('261005-none'))!;
-    expect(Object.keys(none)).toEqual(TRACE_LIST_REQUIRED_FIELDS);
+    // U20 (BR123.2, FD section 4): every required field, in order; the optional traceState key
+    // (always filled by the server) is the one allowed addition.
+    expect(Object.keys(none).filter((k) => k !== 'traceState')).toEqual([
+      ...TRACE_LIST_REQUIRED_FIELDS,
+    ]);
     expect(none.hasTrace).toBe(false);
     const alpha = rows.find((r) => r.intentKey === key('261001-alpha'))!;
     expect([alpha.completed, alpha.topFr?.numerator, alpha.nfrMet?.numerator]).toEqual([

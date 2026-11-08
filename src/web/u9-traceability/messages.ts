@@ -90,8 +90,12 @@ const ko: MessageBundle = {
   'u9.status.verdictNa': '판정: 해당 없음',
 
   'u9.summary.text': '상위 FR {top} · 하위 FR {sub} · NFR Met {nfr} · 끊김 {broken}',
+  'u9.summary.textNotYet': '상위 FR {top} · 하위 FR {sub} · NFR Met {nfr} · 아직 추적 전',
   'u9.summary.label': '추적',
   'u9.summary.link': '추적 탭에서 보기',
+
+  'u9.state.notYet': '아직 추적 전',
+  'u9.state.notYet.detail': '아직 추적 전 — 코드 생성이 시작되면 사슬이 채워집니다',
 
   'u9.list.title': '추적',
   'u9.list.description':
@@ -107,6 +111,10 @@ const ko: MessageBundle = {
   'u9.list.unassigned': '미분류',
   'u9.list.ratio': '{n}/{m}',
   'u9.list.empty': '인텐트가 없습니다.',
+  'u9.list.col.toggle': '펼침',
+  'u9.list.toggle': '추적 사슬: {intent}',
+  'u9.detail.region': '추적 사슬 상세',
+  'u9.detail.link': '전체 상세 보기',
   'u9.page.next': '다음 쪽',
   'u9.page.previous': '이전 쪽',
   'u9.page.page': '{n} 쪽',
@@ -201,8 +209,12 @@ const en: MessageBundle = {
   'u9.status.verdictNa': 'Verdict: not applicable',
 
   'u9.summary.text': 'Top FRs {top} · Sub FRs {sub} · NFR Met {nfr} · Broken {broken}',
+  'u9.summary.textNotYet': 'Top FRs {top} · Sub FRs {sub} · NFR Met {nfr} · not yet traced',
   'u9.summary.label': 'Trace',
   'u9.summary.link': 'Open the trace tab',
+
+  'u9.state.notYet': 'Not yet traced',
+  'u9.state.notYet.detail': 'Not yet traced — the chain fills in once code generation starts',
 
   'u9.list.title': 'Trace',
   'u9.list.description':
@@ -218,6 +230,10 @@ const en: MessageBundle = {
   'u9.list.unassigned': 'Unassigned',
   'u9.list.ratio': '{n}/{m}',
   'u9.list.empty': 'No intents.',
+  'u9.list.col.toggle': 'Expand',
+  'u9.list.toggle': 'Trace chain: {intent}',
+  'u9.detail.region': 'Trace chain detail',
+  'u9.detail.link': 'Open the full detail',
   'u9.page.next': 'Next page',
   'u9.page.previous': 'Previous page',
   'u9.page.page': 'Page {n}',

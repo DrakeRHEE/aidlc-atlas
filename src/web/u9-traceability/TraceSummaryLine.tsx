@@ -28,9 +28,20 @@ export function TraceSummaryLine({ context }: SlotProps) {
     body = <span data-testid="u9-summary-failed">{t('u9.failed')}</span>;
   else if (!trace.value.hasTrace) body = <span data-testid="u9-summary-none">{t('u9.none')}</span>;
   else {
+    // U20 (BR124.4-BR124.5): while not-yet the value row carries the waiting wording - the
+    // summaryText variant without the broken term; the link below stays. Other states unchanged.
+    const { gauges, brokenCount, traceState } = trace.value;
+    const ratio = (g: { numerator: number; denominator: number }) =>
+      `${g.numerator}/${g.denominator}`;
     body = (
       <span data-testid="u9-summary-text">
-        {summaryText(t, trace.value.gauges, trace.value.brokenCount)}
+        {traceState === 'not-yet'
+          ? t('u9.summary.textNotYet', {
+              top: ratio(gauges.topFr),
+              sub: ratio(gauges.subFr),
+              nfr: ratio(gauges.nfr),
+            })
+          : summaryText(t, gauges, brokenCount)}
       </span>
     );
     link = (

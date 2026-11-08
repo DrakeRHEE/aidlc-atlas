@@ -43,6 +43,7 @@ import {
   type TraceListRow,
 } from '../../shared/contracts/index.ts';
 import { buildChain, summarizeChain, type ChainSummary, type TraceChain } from './chain/index.ts';
+import { decideTraceState, isCodeGenTraceabilityPath } from './trace-state.ts';
 
 export const MAX_ATTEMPTS = 5;
 export const DETAIL_CACHE_SIZE = 20;
@@ -89,13 +90,15 @@ export interface TraceIndexOptions {
   readonly now?: () => number;
 }
 
-/** The list summary of one intent (BR92.3). */
+/** The list summary of one intent (BR92.3; U20 adds the code-generation boolean, NFR6.204). */
 export interface IntentTraceSummary {
   readonly hasTrace: boolean;
   readonly topFr: FrGauge;
   readonly subFr: FrGauge;
   readonly nfr: NfrGauge;
   readonly brokenCount: number;
+  /** U20 (BR123.1): any read files[].relativePath is a unit's code-generation traceability file. */
+  readonly hasCodeGenTraceability: boolean;
 }
 
 /** 409 after five snapshot changes in a row (the route logs trace-retry-exhausted). */
@@ -118,12 +121,20 @@ interface Slot {
   readonly fsBySource: Map<string, Promise<RootedFs>>;
   list: TraceListRow[] | null;
   listPromise: Promise<TraceListRow[]> | null;
-  readonly reading: Map<string, Promise<TraceChain>>;
+  readonly reading: Map<string, Promise<ChainWithCodeGen>>;
 }
 
 interface CachedChain {
   readonly snapshotId: string;
   readonly chain: TraceChain;
+  /** U20 (NFR6.204): carried beside the chain - chain/** types stay untouched (BR123.3). */
+  readonly hasCodeGenTraceability: boolean;
+}
+
+/** U20: a chain answered with the boolean the judgement needs (completed stays answer-time). */
+export interface ChainWithCodeGen {
+  readonly chain: TraceChain;
+  readonly hasCodeGenTraceability: boolean;
 }
 
 const ZERO_FR: FrGauge = {
@@ -148,14 +159,16 @@ const EMPTY_SUMMARY: IntentTraceSummary = {
   subFr: ZERO_FR,
   nfr: ZERO_NFR,
   brokenCount: 0,
+  hasCodeGenTraceability: false,
 };
 
-const summaryOf = (chain: ChainSummary): IntentTraceSummary => ({
+const summaryOf = (chain: ChainSummary, hasCodeGenTraceability: boolean): IntentTraceSummary => ({
   hasTrace: chain.hasTrace,
   topFr: chain.gauges.topFr,
   subFr: chain.gauges.subFr,
   nfr: chain.gauges.nfr,
   brokenCount: chain.brokenCount,
+  hasCodeGenTraceability,
 });
 
 /** performance-design.md section 4: the reuse signature of an intent's trace records. */
@@ -312,6 +325,11 @@ export class TraceIndex {
     const started = this.now();
     const records = await this.readRecords(slot, place);
     const read = this.now();
+    // U20 (BR123.1, NFR1.201): judged over the files actually read, before the chain result
+    // drops the file list. O(files) path comparison once per read.
+    const hasCodeGenTraceability = records.files.some((f) =>
+      isCodeGenTraceabilityPath(f.relativePath),
+    );
     const chain = buildChain(records, place.checklist, place.target.intentDirRelative);
     const computed = this.now();
     this.counts.detailReads += 1;
@@ -327,15 +345,23 @@ export class TraceIndex {
     if (computed - started > (this.options.slowMs ?? SLOW_MS)) {
       this.options.logger?.warn({ ...line, event: 'trace-slow' }, 'trace-slow');
     }
-    return { chain, signature: signatureOf(records.stats, place.checklist) };
+    return {
+      chain,
+      hasCodeGenTraceability,
+      signature: signatureOf(records.stats, place.checklist),
+    };
   }
 
   /** List: read and judge only (no rows kept, nothing put into the detail LRU). */
   private async readSummary(slot: Slot, place: IntentPlace) {
     const records = await this.readRecords(slot, place);
     this.counts.listReads += 1;
+    // U20 (BR123.1): same read-time judgement as the detail path, so C15 and C17 agree.
+    const hasCodeGenTraceability = records.files.some((f) =>
+      isCodeGenTraceabilityPath(f.relativePath),
+    );
     return {
-      summary: summaryOf(summarizeChain(records, place.checklist)),
+      summary: summaryOf(summarizeChain(records, place.checklist), hasCodeGenTraceability),
       signature: signatureOf(records.stats, place.checklist),
     };
   }
@@ -357,17 +383,17 @@ export class TraceIndex {
     }
   }
 
-  private cached(slot: Slot, intentKey: string): TraceChain | null {
+  private cached(slot: Slot, intentKey: string): ChainWithCodeGen | null {
     const hit = this.lru.get(intentKey);
     if (!hit || hit.snapshotId !== slot.snapshot.snapshotId) return null;
     // Most recently used last.
     this.lru.delete(intentKey);
     this.lru.set(intentKey, hit);
-    return hit.chain;
+    return { chain: hit.chain, hasCodeGenTraceability: hit.hasCodeGenTraceability };
   }
 
   /** One snapshot's chain of one intent (throws AbortError when the snapshot changes). */
-  private chainOf(slot: Slot, intentKey: string): Promise<TraceChain> {
+  private chainOf(slot: Slot, intentKey: string): Promise<ChainWithCodeGen> {
     const hit = this.cached(slot, intentKey);
     if (hit) return Promise.resolve(hit);
     const pending = slot.reading.get(intentKey);
@@ -387,13 +413,22 @@ export class TraceIndex {
             [],
             '',
           );
+        const hasCodeGenTraceability = result?.hasCodeGenTraceability ?? false;
         if (this.slot === slot && !slot.controller.signal.aborted) {
-          this.remember(intentKey, { snapshotId: slot.snapshot.snapshotId, chain });
-          if (result)
-            this.reuse.set(intentKey, { signature: result.signature, summary: summaryOf(chain) });
+          this.remember(intentKey, {
+            snapshotId: slot.snapshot.snapshotId,
+            chain,
+            hasCodeGenTraceability,
+          });
+          if (result) {
+            this.reuse.set(intentKey, {
+              signature: result.signature,
+              summary: summaryOf(chain, hasCodeGenTraceability),
+            });
+          }
         }
         slot.reading.delete(intentKey);
-        return chain;
+        return { chain, hasCodeGenTraceability };
       },
       (err: unknown) => {
         slot.reading.delete(intentKey);
@@ -405,19 +440,21 @@ export class TraceIndex {
   }
 
   /** C15 / C16: the current snapshot's chain of one intent (404 for an unknown intent). */
-  async view(intentKey: string): Promise<{ chain: TraceChain; snapshot: Snapshot }> {
+  async view(
+    intentKey: string,
+  ): Promise<{ chain: TraceChain; hasCodeGenTraceability: boolean; snapshot: Snapshot }> {
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
       const snapshot = this.options.store.get();
       if (!lookupKey(snapshot.index.intentByKey, intentKey)) throw new HttpError(404, 'NOT_FOUND');
-      let chain: TraceChain;
+      let answer: ChainWithCodeGen;
       try {
-        chain = await this.chainOf(this.slotFor(snapshot), intentKey);
+        answer = await this.chainOf(this.slotFor(snapshot), intentKey);
       } catch (err) {
         if (isAbortError(err)) continue;
         throw err;
       }
       if (this.options.store.get().snapshotId !== snapshot.snapshotId) continue;
-      return { chain, snapshot };
+      return { ...answer, snapshot };
     }
     throw new TraceRetryError();
   }
@@ -426,7 +463,7 @@ export class TraceIndex {
 
   private async summarize(slot: Slot, intentKey: string): Promise<IntentTraceSummary> {
     const hit = this.cached(slot, intentKey);
-    if (hit) return summaryOf(hit);
+    if (hit) return summaryOf(hit.chain, hit.hasCodeGenTraceability);
     const place = this.placeOf(slot, intentKey);
     if (!place) return EMPTY_SUMMARY;
     const signal = slot.controller.signal;
@@ -495,6 +532,13 @@ export class TraceIndex {
         hasTrace: summary.hasTrace,
         completed: toStatusGroup(intent.status) === 'complete',
       };
+      // U20 (BR123.2, C38): always filled; completed is this snapshot's judgement (the same
+      // toStatusGroup the row itself carries), so the C17 row and the C15 answer agree.
+      const traceState = decideTraceState({
+        completed: base.completed,
+        hasTrace: summary.hasTrace,
+        hasCodeGenTraceability: summary.hasCodeGenTraceability,
+      });
       return summary.hasTrace
         ? {
             ...base,
@@ -502,8 +546,9 @@ export class TraceIndex {
             subFr: summary.subFr,
             nfrMet: summary.nfr,
             brokenCount: summary.brokenCount,
+            traceState,
           }
-        : { ...base, brokenCount: 0 };
+        : { ...base, brokenCount: 0, traceState };
     });
     rows.sort(
       (a, b) =>

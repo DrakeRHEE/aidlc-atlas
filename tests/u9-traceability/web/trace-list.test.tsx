@@ -7,8 +7,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiGet, apiSend } from '../../../src/web/api/client.ts';
 import { App } from '../../../src/web/app-shell/App.tsx';
 import { loadRegistrations } from '../../../src/web/app-shell/registry.ts';
-import { fetchTraceList } from '../../../src/web/u9-traceability/api.ts';
-import { env, failure, listRow, shellHandlers } from './helpers.tsx';
+import { fetchTrace, fetchTraceList } from '../../../src/web/u9-traceability/api.ts';
+import { env, failure, listRow, shellHandlers, view } from './helpers.tsx';
 
 vi.mock('../../../src/web/api/client.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../src/web/api/client.ts')>();
@@ -24,6 +24,7 @@ beforeEach(() => {
   vi.mocked(apiGet).mockImplementation(handlers.apiGet as typeof apiGet);
   vi.mocked(apiSend).mockImplementation(handlers.apiSend as typeof apiSend);
   vi.mocked(fetchTraceList).mockReset();
+  vi.mocked(fetchTrace).mockReset();
 });
 
 function openList() {
@@ -52,16 +53,17 @@ describe('U9 TraceListPage', () => {
     );
     await openList();
     await waitFor(() => expect(bodyRows()).toHaveLength(2));
-    // The intent column is the row header; the cells are context, top FR, sub FR, NFR, broken.
+    // The intent column is the row header; U20 added the toggle as the first cell, so the cells
+    // are toggle, context, top FR, sub FR, NFR, broken (indices moved by one - value-only).
     const [first, second] = bodyRows().map((r) =>
       within(r)
         .getAllByRole('cell')
         .map((c) => c.textContent),
     );
-    expect(first?.slice(0, 2)).toEqual(['demo-x · shop · default', '1/2']);
-    expect(first?.[2]).toBe('3/4');
-    expect(first?.[4]).toBe('2');
-    expect(second).toEqual([
+    expect(first?.slice(1, 3)).toEqual(['demo-x · shop · default', '1/2']);
+    expect(first?.[3]).toBe('3/4');
+    expect(first?.[5]).toBe('2');
+    expect(second?.slice(1)).toEqual([
       '미분류 · shop · default',
       '추적 정보 없음',
       '추적 정보 없음',
@@ -89,7 +91,10 @@ describe('U9 TraceListPage', () => {
     expect(within(bodyRows()[0]!).getByTestId('u9-list-link').textContent).toBe('intent-100');
   });
 
-  it('opens the intent trace tab from a row click and from the intent link (AC1.4.2)', async () => {
+  it('opens the intent trace tab from the full-detail link and from the intent link (AC1.4.2)', async () => {
+    // U20 (BR124.1, FD section 4): a row click now toggles the expansion; the row-click
+    // navigation moved to the full-detail link inside the expanded area - same destination.
+    vi.mocked(fetchTrace).mockResolvedValue(env(view({ intentKey: 'org/p/s/261101-a' })));
     vi.mocked(fetchTraceList).mockResolvedValue(
       env([listRow({ intentKey: 'org/p/s/261101-a', label: 'a' })]),
     );
@@ -97,7 +102,8 @@ describe('U9 TraceListPage', () => {
     await waitFor(() => expect(bodyRows()).toHaveLength(1));
     const href = `/intents/${encodeURIComponent('org/p/s/261101-a')}?tab=trace`;
     expect(within(bodyRows()[0]!).getByTestId('u9-list-link').getAttribute('href')).toBe(href);
-    fireEvent.click(within(bodyRows()[0]!).getAllByRole('cell')[4]!);
+    fireEvent.click(within(bodyRows()[0]!).getAllByRole('cell')[5]!); // the row click expands
+    fireEvent.click(await screen.findByTestId('u20-detail-link'));
     await waitFor(() => expect(window.location.pathname + window.location.search).toBe(href));
     window.history.pushState(null, '', '/trace');
     window.dispatchEvent(new PopStateEvent('popstate'));
@@ -136,7 +142,8 @@ describe('U9 TraceListPage', () => {
     await waitFor(() => expect(bodyRows()).toHaveLength(1));
     const bar = within(bodyRows()[0]!).getByRole('progressbar') as HTMLProgressElement;
     expect(bar.value).toBe(75);
-    const cell = within(bodyRows()[0]!).getAllByRole('cell')[3]!;
+    // U20: the toggle column moved the NFR cell from index 3 to 4 (value-only).
+    const cell = within(bodyRows()[0]!).getAllByRole('cell')[4]!;
     expect(cell.textContent).toContain('3/4');
     expect(cell.textContent).toContain('75%');
   });

@@ -61,7 +61,7 @@ function Gauges({ view }: { view: TraceView }) {
   );
 }
 
-function Badges({ view }: { view: TraceView }) {
+function Badges({ view, hideBroken }: { view: TraceView; hideBroken: boolean }) {
   const t = useT();
   const counts = badgeCounts(
     view.gauges,
@@ -69,7 +69,7 @@ function Badges({ view }: { view: TraceView }) {
     view.readIssueCount,
     view.unknownValueCount,
   );
-  const badges: Array<[string, SemanticMeaning, string]> = [
+  const all: Array<[string, SemanticMeaning, string]> = [
     [
       'not-applicable',
       'trace.not-applicable',
@@ -87,6 +87,9 @@ function Badges({ view }: { view: TraceView }) {
     ],
     ['read-issues', 'neutral', t('u9.badge.readIssues', { n: counts.readIssues })],
   ];
+  // U20 (BR124.4): the broken badge drops out of the row while not-yet (a broken COUNT); the
+  // other badges and every server value stay.
+  const badges = hideBroken ? all.filter(([id]) => id !== 'broken') : all;
   return (
     <ul
       aria-label={t('u9.badges.label')}
@@ -192,11 +195,19 @@ export function TraceTab({ context }: SlotProps) {
       </SpaceBetween>
     );
   }
+  // U20 (BR124.4-BR124.5): while not-yet the waiting message takes the gauges' place and the
+  // broken badge drops out; the tree below renders its nodes unchanged. Every other state keeps
+  // today's rendering; server values never change - display only.
+  const notYet = view.traceState === 'not-yet';
   return (
     <div data-testid="u9-trace-tab">
       <SpaceBetween size="l">
-        <Gauges view={view} />
-        <Badges view={view} />
+        {notYet ? (
+          <Box data-testid="u9-trace-not-yet">{t('u9.state.notYet.detail')}</Box>
+        ) : (
+          <Gauges view={view} />
+        )}
+        <Badges view={view} hideBroken={notYet} />
         <ReadIssues view={view} />
         <section aria-labelledby="u9-trace-tree-title">
           <h2 id="u9-trace-tree-title" style={{ marginBottom: 0 }}>
