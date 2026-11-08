@@ -19,6 +19,8 @@
 // U17: thirty-one targets in a full run (U17 added the plugin-stage attribution and the gantt
 // phase grouping), and its test folders are included - server for both its .test.ts folders
 // (the pure grouping test has no DOM) and web for its .test.tsx screen tests.
+// U21: thirty-two targets in a full run (U21 added the plugin-spread fold, outside calc/**),
+// and its test folders are included the same way (server, web and a perf group entry).
 import { describe, expect, it } from 'vitest';
 import config, { pathTargets, PATH_TARGETS, scopedUnits } from '../../../vitest.config.ts';
 
@@ -92,10 +94,12 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // U16: twenty-eight -> twenty-nine, because U16 added adoption/judge.ts (nfr-design M-2).
   // U17: twenty-nine -> thirty-one, because U17 added plugin-attribution.ts and gantt-groups.ts
   // (nfr-design/logical-components.md; both measured at 95%+ in a U17-scoped run).
-  it('applies all thirty-one targets at 95% to a full run', () => {
+  // U21: thirty-one -> thirty-two, because U21 added plugin-spread.ts (outside calc/**, so the
+  // U8 owner list is unchanged; measured at 95%+ in a U21-scoped run).
+  it('applies all thirty-two targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(31);
+    expect(Object.keys(targets)).toHaveLength(32);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 

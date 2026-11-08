@@ -179,6 +179,21 @@ export function PanelLiveRegion() {
   );
 }
 
+/**
+ * U21 (BR132.2, NFR6.212): the navigation's start state - open at 1600px and wider, collapsed
+ * below (the mockup threshold), read from matchMedia exactly ONCE. Without matchMedia, or when
+ * it throws, the shell starts open - today's behaviour, so the render never fails on it.
+ */
+export function initialNavigationOpen(): boolean {
+  try {
+    return typeof window.matchMedia === 'function'
+      ? window.matchMedia('(min-width: 1600px)').matches
+      : true;
+  } catch {
+    return true;
+  }
+}
+
 export function ShellLayout({ navigation, breadcrumbs, children }: ShellLayoutProps) {
   const t = useT();
   const { registrations, statusMeta, status } = useShell();
@@ -189,7 +204,9 @@ export function ShellLayout({ navigation, breadcrumbs, children }: ShellLayoutPr
     statusMeta !== null &&
     status.state === 'reading' &&
     status.settingsDataMode !== statusMeta.dataMode;
-  const [navigationOpen, setNavigationOpen] = useState(true);
+  // U21 (BR132.2, NFR1.215): the INITIAL value is read once at mount (lazy initializer, no
+  // resize listener); afterwards the value follows the person's own toggling, not persisted.
+  const [navigationOpen, setNavigationOpen] = useState(initialNavigationOpen);
   const notices = useNotices();
   // U3: items are ordered by their `order` (default 50); sort keeps registration order on ties.
   const menu = registrations

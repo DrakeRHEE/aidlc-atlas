@@ -118,6 +118,17 @@ function isGovernancePluginsModule(id: string): boolean {
   return id.split('\\').join('/').includes(GOVERNANCE_PLUGINS_FOLDER);
 }
 
+/**
+ * U21 `plugin-spread` (NFR10.211, performance-design.md section 3): the plugin-spread tab body,
+ * reached only through the report screen's lazy boundary import(). One folder decides; the tab
+ * frame (ReportsPage), paths.ts, messages.ts and api.ts stay outside it and so in the entry.
+ */
+const PLUGIN_SPREAD_FOLDER = '/src/web/u8-reports-analytics/spread/';
+
+function isPluginSpreadModule(id: string): boolean {
+  return id.split('\\').join('/').includes(PLUGIN_SPREAD_FOLDER);
+}
+
 // Web UI build (performance-design.md, security-design.md):
 // - assetsInlineLimit 0: the build generates no data: URIs; the CSP's only image exception
 //   (img-src data:) is for the U8 report export, whose pictures are made in the browser;
@@ -199,6 +210,15 @@ export default defineConfig({
               priority: -2,
               includeDependenciesRecursively: false,
               test: (id: string) => isGovernancePluginsModule(id),
+            },
+            {
+              // U21 (NFR10.211): the plugin-spread tab body, reached only through the report
+              // screen's lazy boundary import(). Below '$initial' (priority -2) like the other
+              // lazy chunks, so modules the first screen loads stay in the entry.
+              name: 'plugin-spread',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isPluginSpreadModule(id),
             },
             {
               // U9 (NFR10.31, NFR10.33): every module the first screen already loads (Rolldown's

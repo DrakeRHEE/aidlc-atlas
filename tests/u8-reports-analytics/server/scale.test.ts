@@ -17,6 +17,9 @@ function setupOf(world: SyntheticWorld) {
     projects: world.projects,
     judgement: world.judgement,
     cost: world.cost,
+    // U21 (NFR1.211): the fake governance door answers this summary immediately, so the
+    // plugin-spread turn of the ANALYTICS_KINDS loop measures the fold only.
+    adoption: world.adoption,
   });
 }
 

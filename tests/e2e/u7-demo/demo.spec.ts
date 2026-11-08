@@ -8,6 +8,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { E2E_PORT } from '../../../playwright.config.ts';
 import { axeViolations } from '../helpers/axe.ts';
+import { ensureNavigationOpen } from '../helpers/navigation.ts';
 // U14 (BR99.1): the theme is an item of the [⚙ 설정] menu.
 import { chooseSetting } from '../helpers/settings.ts';
 
@@ -163,6 +164,8 @@ test('shows no role box and ignores a stored role: "/" opens the dashboard (AC14
 }) => {
   // A screen without its own extra navigation (the explorer adds its tree in the body).
   await page.goto('/cost');
+  // U21 (BR132.2): the navigation starts collapsed at the 1280 default width; open it first.
+  await ensureNavigationOpen(page);
   const menu = page.getByTestId('shell-navigation').getByRole('link');
   await expect(menu.first()).toBeVisible();
   const count = await menu.count();
@@ -176,6 +179,7 @@ test('shows no role box and ignores a stored role: "/" opens the dashboard (AC14
   await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
   // The menu is unchanged, and the stored value is neither deleted nor overwritten.
   await page.goto('/cost');
+  await ensureNavigationOpen(page);
   await expect(menu).toHaveCount(count);
   expect(await page.evaluate(() => window.localStorage.getItem('atlas.role'))).toBe('adoption');
 });

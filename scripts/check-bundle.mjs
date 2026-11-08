@@ -243,11 +243,22 @@ export const GOVERNANCE_PLUGINS_CHUNK = 'governance-plugins';
  * quarter of the limit, while the entry fell from 704,860 to 701,465 bytes).
  */
 export const GOVERNANCE_PLUGINS_LIMIT_BYTES = 61_440;
+/** U21 (NFR10.211): the plugin-spread tab body of the report screen. */
+export const PLUGIN_SPREAD_CHUNK = 'plugin-spread';
+/**
+ * U21: the plugin-spread path limit - the first build after the split measured 558 bytes gzip
+ * over 1 file (the Cloudscape table modules are already in the entry, so the chunk holds only
+ * the tab body). Tightened from the 61,440-byte starting value to 4 KB: enough headroom for
+ * message or column growth, 1/15 of the start, and any dependency leaking into the chunk
+ * (which would add kilobytes at once) still fails the check.
+ */
+export const PLUGIN_SPREAD_LIMIT_BYTES = 4_096;
 export const CHART_CHUNKS = [
   { name: COST_CHARTS_CHUNK, limit: COST_CHARTS_LIMIT_BYTES },
   { name: REPORT_CHARTS_CHUNK, limit: REPORT_CHARTS_LIMIT_BYTES },
   { name: EXPLORER_PANEL_CHUNK, limit: EXPLORER_PANEL_LIMIT_BYTES },
   { name: GOVERNANCE_PLUGINS_CHUNK, limit: GOVERNANCE_PLUGINS_LIMIT_BYTES },
+  { name: PLUGIN_SPREAD_CHUNK, limit: PLUGIN_SPREAD_LIMIT_BYTES },
 ];
 
 const gzipOf = (readFile, file) => gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;

@@ -12,6 +12,7 @@ import { expect, test, type APIRequestContext, type Page, type TestInfo } from '
 import { E2E_PORT } from '../../../playwright.config.ts';
 import { axeViolations } from '../helpers/axe.ts';
 import { watchCsp } from '../helpers/csp.ts';
+import { ensureNavigationOpen } from '../helpers/navigation.ts';
 // U14 (BR99.1): the theme is an item of the [⚙ 설정] menu.
 import { chooseSetting } from '../helpers/settings.ts';
 
@@ -72,6 +73,9 @@ test('opens the summary for the sample reference period from the menu within 1 s
 }) => {
   await page.goto('/');
   await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
+  // U21 (BR132.2): the navigation starts collapsed at the 1280 default width; open it first
+  // (before the clock starts - the measured span stays "from the menu click").
+  await ensureNavigationOpen(page);
   const started = Date.now();
   await page.getByRole('link', { name: '보고' }).click();
   await expect(page.getByTestId('u8-report-area')).toBeVisible();

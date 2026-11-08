@@ -6,6 +6,7 @@
 // are passed to the components; the process TZ is never changed (NFR8.8).
 import type { FastifyInstance } from 'fastify';
 import type {
+  AidlcAdoptionSummary,
   AuditEntry,
   DecisionEvent,
   RuleLine,
@@ -140,6 +141,11 @@ export interface DoorOptions {
   readonly timelineOf?: (intentKey: string) => TimelineRead;
   readonly cost?: CostCents;
   readonly judgement?: JudgementLines;
+  /**
+   * U21 (C34): what the fake governance door's aidlcAdoption answers, without computing
+   * anything (its snapshotId is replaced by the door's current one). Default an empty summary.
+   */
+  readonly adoption?: Pick<AidlcAdoptionSummary, 'plugins' | 'projects'>;
   readonly projects?: readonly ProjectListing[];
   /** The snapshot id each door claims (to imitate a door that answered from another one). */
   readonly snapshotIdOf?: () => string;
@@ -211,6 +217,13 @@ export function doors(store: { get(): Snapshot }, options: DoorOptions = {}): Do
         const snapshotId = idOf();
         after('governance');
         return { snapshot: { snapshotId }, judgement: options.judgement ?? EMPTY_JUDGEMENT };
+      },
+      // U21 (C34): answers immediately with the given summary (or an empty one) - no judgement
+      // is computed in the double. The id follows the door, like view() above.
+      async aidlcAdoption() {
+        const snapshotId = idOf();
+        after('governance');
+        return { snapshotId, plugins: [], projects: [], ...(options.adoption ?? {}) };
       },
     },
     directory: {

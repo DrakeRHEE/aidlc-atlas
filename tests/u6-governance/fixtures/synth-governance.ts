@@ -51,6 +51,12 @@ export interface SynthOptions {
   readonly stampRatio?: number;
   /** Spread the four pluginSelection states (and a few graph nodes) over the projects. */
   readonly selectionMix?: boolean;
+  /**
+   * U21 (scalability-design.md): the index (0-9) of the demo-org whose EVERY project gets an
+   * unreadable harness.json, so that whole organization is adoption-unknown (judgeable 0).
+   * Default none - the earlier calls of this generator are unchanged.
+   */
+  readonly unknownOrg?: number;
 }
 
 export interface SynthGovernance {
@@ -178,9 +184,13 @@ export function synthGovernance(options: SynthOptions = {}): SynthGovernance {
       version: `0.${(p + name.length) % 9}.0`,
       sourceHash: `sha256:${String(p).padStart(8, '0')}`,
     }));
-    const state = selectionMix
-      ? SELECTION_STATES[p % SELECTION_STATES.length]!
-      : ('no-key' as HarnessPluginSelectionState);
+    const state: HarnessPluginSelectionState =
+      options.unknownOrg !== undefined && p % 10 === options.unknownOrg
+        ? // U21: an unreadable harness.json makes the whole Claude line unknown (judge row 1).
+          'unreadable'
+        : selectionMix
+          ? SELECTION_STATES[p % SELECTION_STATES.length]!
+          : 'no-key';
     const selection: HarnessPluginSelection =
       state === 'list' ? { state, plugins: composed.filter((_, i) => i % 2 === 0) } : { state };
     const nodes =

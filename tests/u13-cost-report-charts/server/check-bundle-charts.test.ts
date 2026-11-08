@@ -27,6 +27,8 @@ const REPORT = 'u8-reports-analytics/ReportCharts.tsx';
 const PANEL = 'u1-walking-skeleton/ExplorerDetailPanel.tsx';
 // U16 (NFR10.161): and the governance-plugins chunk of the plugin-screen tab bodies.
 const TABS = 'u6-governance/plugins-tabs/index.tsx';
+// U21 (NFR10.211): and the plugin-spread chunk of the report screen's fifth tab body.
+const SPREAD = 'u8-reports-analytics/spread/index.tsx';
 
 /** A build shaped like the real one: each dynamic entry and its named chunk import each other. */
 function good(): {
@@ -39,7 +41,7 @@ function good(): {
         file: 'assets/index.js',
         isEntry: true,
         imports: ['_runtime.js'],
-        dynamicImports: [COST, REPORT, PANEL, TABS],
+        dynamicImports: [COST, REPORT, PANEL, TABS, SPREAD],
         css: ['assets/index.css'],
       },
       '_runtime.js': { file: 'assets/runtime.js', name: 'rolldown-runtime' },
@@ -85,6 +87,16 @@ function good(): {
         name: 'governance-plugins',
         imports: ['_runtime.js', 'index.html', TABS],
       },
+      [SPREAD]: {
+        file: 'assets/SpreadTab.js',
+        isDynamicEntry: true,
+        imports: ['_runtime.js', '_plugin-spread.js', 'index.html'],
+      },
+      '_plugin-spread.js': {
+        file: 'assets/plugin-spread.js',
+        name: 'plugin-spread',
+        imports: ['_runtime.js', 'index.html', SPREAD],
+      },
     },
     files: {
       'assets/index.js': 'app code',
@@ -100,6 +112,8 @@ function good(): {
       'assets/explorer-panel.js': 'panel cards',
       'assets/PluginsTabBody.js': 'plugin tab bodies',
       'assets/governance-plugins.js': 'cards and tables',
+      'assets/SpreadTab.js': 'spread tab body',
+      'assets/plugin-spread.js': 'spread table',
     },
   };
 }
@@ -121,6 +135,7 @@ describe('U13 check:bundle chart chunks', () => {
     expect(result.lines[1]).toMatch(/^report-charts path: \d+ bytes gzip over 2 files/);
     expect(result.lines[2]).toMatch(/^explorer-panel path: \d+ bytes gzip over 2 files/);
     expect(result.lines[3]).toMatch(/^governance-plugins path: \d+ bytes gzip over 2 files/);
+    expect(result.lines[4]).toMatch(/^plugin-spread path: \d+ bytes gzip over 2 files/);
     expect(result.lines.join('\n')).not.toContain('assets/index.js');
   });
 
@@ -143,7 +158,7 @@ describe('U13 check:bundle chart chunks', () => {
       'an entry imports the cost-charts chunk statically; it must load only through import()',
     ]);
     const unreached = good();
-    unreached.manifest['index.html']!.dynamicImports = [COST, PANEL, TABS];
+    unreached.manifest['index.html']!.dynamicImports = [COST, PANEL, TABS, SPREAD];
     expect(run(unreached).errors).toEqual([
       "the report-charts chunk is not loaded through an entry's import()",
     ]);

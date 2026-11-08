@@ -17,6 +17,7 @@ import { E2E_PORT } from '../../../playwright.config.ts';
 import { buildWorkspace } from '../../u2-ingestion/fixtures/workspace-builder.ts';
 import { axeViolations } from '../helpers/axe.ts';
 import { watchCsp } from '../helpers/csp.ts';
+import { ensureNavigationOpen } from '../helpers/navigation.ts';
 
 const FACTOR = process.env.CI ? 2 : 1;
 const ORIGIN = `http://127.0.0.1:${E2E_PORT}`;
@@ -234,6 +235,8 @@ test('shows the menu "추적" list within 3 s and opens a row on its trace tab (
   page,
 }) => {
   await page.goto('/');
+  // U21 (BR132.2): the navigation starts collapsed at the 1280 default width; open it first.
+  await ensureNavigationOpen(page);
   const menu = page.getByTestId('shell-navigation').getByRole('link', { name: '추적' });
   await expect(menu).toBeVisible();
   await menu.evaluate((el) => el.setAttribute('data-u9-menu', '1'));

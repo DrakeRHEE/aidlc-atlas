@@ -84,7 +84,10 @@ describe('first run, guides, language and theme', () => {
     await openSettings();
     await userEvent.click(screen.getByTestId('top-bar-lang-en'));
     await openSettings();
-    await waitFor(() => expect(screen.getByTestId('top-bar-reload').textContent).toBe('Re-read'));
+    // U21 (BR132.1): the item also carries the last-read secondary text now, so contains.
+    await waitFor(() =>
+      expect(screen.getByTestId('top-bar-reload').textContent).toContain('Re-read'),
+    );
     expect(screen.getByTestId('top-bar-data-mode').textContent).toBe('Data: Sample');
     expect(within(screen.getByTestId('shell-navigation')).getByText('Settings')).toBeTruthy();
     expect(

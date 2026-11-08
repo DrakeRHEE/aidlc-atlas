@@ -10,6 +10,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import { E2E_PORT } from '../../../playwright.config.ts';
 import { axeViolations } from '../helpers/axe.ts';
 import { watchCsp } from '../helpers/csp.ts';
+import { ensureNavigationOpen } from '../helpers/navigation.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
 const SCREEN_MS = 1_000 * FACTOR;
@@ -90,6 +91,9 @@ test('draws the report change lines and the heatmap within 1 s of opening the sc
 }) => {
   await page.goto('/');
   await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
+  // U21 (BR132.2): the navigation starts collapsed at the 1280 default width; open it first
+  // (before the clock starts - the measured span stays "from the menu click").
+  await ensureNavigationOpen(page);
   const started = Date.now();
   await page.getByRole('link', { name: '보고' }).click();
   await expect(page.getByTestId('u8-trend-spark')).toHaveCount(6);

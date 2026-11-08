@@ -9,6 +9,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import { E2E_PORT } from '../../../playwright.config.ts';
 import { buildWorkspace } from '../../u2-ingestion/fixtures/workspace-builder.ts';
 import { axeViolations } from '../helpers/axe.ts';
+import { ensureNavigationOpen } from '../helpers/navigation.ts';
 import { chooseSetting, chooseSettingWithKeyboard, openSettings } from '../helpers/settings.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
@@ -68,7 +69,11 @@ test('reads the demo audit logs with no unreadable records; the one unreadable r
 }) => {
   await page.goto('/explore');
   await expect(rows(page)).toHaveCount(10);
-  await expect(page.getByTestId('top-bar-last-read')).toContainText('마지막 읽기');
+  // U21 (BR132.1): the last-read line lives in the open [⚙ 설정] menu now (same wording; a
+  // Cloudscape item takes no test id, so the open menu's text is what is read).
+  await openSettings(page);
+  await expect(page.getByTestId('top-bar-reload')).toContainText('마지막 읽기');
+  await page.keyboard.press('Escape');
   await expect(page.getByTestId('top-bar-unreadable')).toHaveCount(1);
   const status = (await (await request.get('/api/v1/status')).json()) as {
     data: { unreadableLines: number };
@@ -130,14 +135,18 @@ test('switches the screen to English (AC1.7.1)', async ({ page }) => {
   // U14 (BR99.1): language and re-read are items of the [⚙ 설정] menu.
   await chooseSetting(page, 'top-bar-lang-en');
   await openSettings(page);
-  await expect(page.getByTestId('top-bar-reload')).toHaveText('Re-read');
+  // U21 (BR132.1): the item also carries the last-read secondary text now, so contains.
+  await expect(page.getByTestId('top-bar-reload')).toContainText('Re-read');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('top-bar-data-mode')).toHaveText('Data: Sample');
+  // U21 (BR132.2): the navigation starts collapsed at the 1280 default width; open it first.
+  await ensureNavigationOpen(page);
   await expect(page.getByTestId('shell-navigation')).toContainText('Settings');
   expect(await rows(page).allTextContents()).toEqual(names);
   await page.reload();
   await openSettings(page);
-  await expect(page.getByTestId('top-bar-reload')).toHaveText('Re-read');
+  // U21 (BR132.1): the item also carries the last-read secondary text now, so contains.
+  await expect(page.getByTestId('top-bar-reload')).toContainText('Re-read');
 });
 
 /** Presses Tab until the element with this test id has focus. */

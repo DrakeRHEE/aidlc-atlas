@@ -9,6 +9,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { E2E_PORT } from '../../../playwright.config.ts';
 import { axeViolations } from '../helpers/axe.ts';
+import { ensureNavigationOpen } from '../helpers/navigation.ts';
 // U14 (BR99.1): the theme is an item of the [⚙ 설정] menu.
 import { chooseSetting } from '../helpers/settings.ts';
 
@@ -51,6 +52,9 @@ const statusRow = (page: Page, label: string) =>
 test('opens the plugin screen and its tabs within 1 s (NFR1.55)', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
+  // U21 (BR132.2): the navigation starts collapsed at the 1280 default width; open it first
+  // (before the clock starts - the measured span stays "from the menu click").
+  await ensureNavigationOpen(page);
   const started = Date.now();
   await page.getByRole('link', { name: '플러그인', exact: true }).click();
   // U16 (BR128.1): the AI-DLC plugin cards are the default tab; the hand-kept catalog is on

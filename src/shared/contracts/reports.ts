@@ -15,8 +15,18 @@ export const REPORT_PRESETS = [
 ] as const;
 export type ReportPreset = (typeof REPORT_PRESETS)[number];
 
-/** BR68.1: the analytics kinds of this version (tool-links is not registered, BR69.1). */
-export const ANALYTICS_KINDS = ['bottleneck', 'quality', 'org-comparison', 'rule-spread'] as const;
+/**
+ * BR68.1: the analytics kinds of this version (tool-links is not registered, BR69.1).
+ * U21 (C39, BR131.3): plugin-spread appended at the end - value addition only (NFR7); it is
+ * not in PERIOD_ANALYTICS, so from/to are refused like rule-spread and org-comparison.
+ */
+export const ANALYTICS_KINDS = [
+  'bottleneck',
+  'quality',
+  'org-comparison',
+  'rule-spread',
+  'plugin-spread',
+] as const;
 export type AnalyticsKind = (typeof ANALYTICS_KINDS)[number];
 
 /** The analytics that take an optional period (the other two take none, BR61.3). */
@@ -177,11 +187,36 @@ export interface RuleSpreadAnalytics {
   readonly bySpace: readonly RuleSpaceCount[];
 }
 
+/**
+ * U21 (C39, BR131.1-BR131.2): one row per (organization, plugin) the organization actually
+ * uses, plus - for an organization whose judgeable count is 0 with unknown projects - one row
+ * per C34 column name (adopted 0, judgeable 0). The server never divides: the screen formats
+ * '3/4 (75%)' and '— (분모 0)' from the three integers.
+ */
+export interface PluginSpreadRow {
+  readonly orgKey: string;
+  /** U3 display name; never blank (an unlisted key gets the '조직 없음' fallback). */
+  readonly orgName: string;
+  /** Plugin name (the C34 column name). */
+  readonly plugin: string;
+  /** Projects of the organization whose enabled[] holds this plugin (FR10.1 numerator). */
+  readonly adopted: number;
+  /** Projects with unknown false (FR10.1 denominator); 0 -> the screen shows '—'. */
+  readonly judgeable: number;
+  /** Projects with unknown true, shown apart as '확인 불가 n'. */
+  readonly unknownCount: number;
+}
+
+export interface PluginSpreadAnalytics {
+  readonly rows: readonly PluginSpreadRow[];
+}
+
 export interface AnalyticsData {
   readonly bottleneck: BottleneckAnalytics;
   readonly quality: QualityAnalytics;
   readonly 'org-comparison': OrgComparisonAnalytics;
   readonly 'rule-spread': RuleSpreadAnalytics;
+  readonly 'plugin-spread': PluginSpreadAnalytics;
 }
 
 /** NFR2.44, NFR9.8: every field each U8 answer item carries, in contract order. */
@@ -241,6 +276,7 @@ export const REPORT_REQUIRED_FIELDS = {
   ],
   RuleGroup: ['text', 'spaces', 'spaceCount', 'firstLearnedAt', 'files'],
   RuleSpaceCount: ['spaceKey', 'label', 'learnedCount'],
+  PluginSpreadRow: ['orgKey', 'orgName', 'plugin', 'adopted', 'judgeable', 'unknownCount'],
 } as const satisfies {
   PeriodSummary: readonly (keyof PeriodSummary)[];
   ReportPeriodRange: readonly (keyof ReportPeriodRange)[];
@@ -251,6 +287,7 @@ export const REPORT_REQUIRED_FIELDS = {
   OrgComparisonRow: readonly (keyof OrgComparisonRow)[];
   RuleGroup: readonly (keyof RuleGroup)[];
   RuleSpaceCount: readonly (keyof RuleSpaceCount)[];
+  PluginSpreadRow: readonly (keyof PluginSpreadRow)[];
 };
 
 // Calendar helpers shared by the server (period.ts) and the screen (the presets). Pure: the

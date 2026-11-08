@@ -18,6 +18,10 @@
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
+  /* U21 (BR132.1, AC11.1.1): the start button stays on ONE line at 900px - it never wraps per
+     character and never shrinks below its own text. */
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .u7-top__control[aria-pressed='true'] {

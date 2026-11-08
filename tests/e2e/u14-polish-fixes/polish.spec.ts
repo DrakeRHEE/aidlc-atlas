@@ -10,6 +10,8 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import { E2E_PORT } from '../../../playwright.config.ts';
 import { axeViolations } from '../helpers/axe.ts';
 import { watchCsp } from '../helpers/csp.ts';
+import { ensureNavigationOpen } from '../helpers/navigation.ts';
+import { watchProblems } from '../helpers/problems.ts';
 import { openSettings, settingsButton } from '../helpers/settings.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
@@ -31,18 +33,8 @@ test.afterEach(async ({ request }) => {
   await theme(request, 'light');
 });
 
-/** Console errors, page errors and 4xx/5xx responses seen by the page from now on. */
-function watchProblems(page: Page): () => string[] {
-  const seen: string[] = [];
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') seen.push(`console: ${msg.text()} @ ${msg.location().url}`);
-  });
-  page.on('pageerror', (err) => seen.push(`pageerror: ${err.message}`));
-  page.on('response', (res) => {
-    if (res.status() >= 400) seen.push(`response ${res.status()}: ${res.url()}`);
-  });
-  return () => [...seen];
-}
+// U21 (BR133.1): watchProblems moved whole to tests/e2e/helpers/problems.ts so the U21 specs
+// extend the same watcher; this file keeps using it unchanged.
 
 /**
  * Milliseconds in the page from the next `trigger` event on the document (capture) until an
@@ -126,6 +118,8 @@ test.describe('first screen', () => {
 test('titles the intent detail and the menu screens (AC7.3.2, AC7.3.4)', async ({ page }) => {
   await page.goto(`/intents/${encodeURIComponent(COMPLETE_INTENT)}`);
   await expect(page).toHaveTitle('order-history-export · 인텐트 — AIDLC Atlas');
+  // U21 (BR132.2): the navigation starts collapsed at the 1280 default width; open it first.
+  await ensureNavigationOpen(page);
   await page.getByTestId('shell-navigation').getByRole('link', { name: '추적' }).click();
   await expect(page).toHaveTitle('추적 — AIDLC Atlas');
   await page.getByTestId('top-bar-app-name').click();
@@ -180,6 +174,7 @@ test('opens the filters within 100 ms and shows the progress within 1 s (AC8.1.2
 }) => {
   await page.goto('/');
   await expect(page.getByTestId('dashboard-summary-line')).toBeVisible({ timeout: 15_000 });
+  await ensureNavigationOpen(page);
   const started = Date.now();
   await page.getByTestId('shell-navigation').getByRole('link', { name: '인텐트' }).click();
   await expect(

@@ -14,6 +14,7 @@
 // summary is not cached (its periods vary). U3-U7 are reached through their doors only.
 import {
   dateInZone,
+  type AidlcAdoptionSummary,
   type AnalyticsData,
   type AnalyticsKind,
   type DecisionEvent,
@@ -43,6 +44,7 @@ import {
 import { analyzeQuality } from './calc/quality.ts';
 import { analyzeRuleSpread, type RuleSpace } from './calc/rule-spread.ts';
 import { summarizePeriod, type CostCents } from './calc/summary.ts';
+import { spreadRows } from './plugin-spread.ts';
 
 const MAX_ATTEMPTS = 5;
 /** NFR1.64: analytics answers kept (Map insertion order drops the oldest). */
@@ -83,6 +85,12 @@ export interface GovernanceDoor {
     readonly snapshot: { readonly snapshotId: string };
     readonly judgement: JudgementLines;
   }>;
+  /**
+   * U21 (C34): the per-project adoption summary of that snapshot. Retries inside like the
+   * other Governance methods, then throws the existing HttpError(409, READ_IN_PROGRESS),
+   * which U8 lets through as its own 409 answer.
+   */
+  aidlcAdoption(snapshotId: string): Promise<AidlcAdoptionSummary> | AidlcAdoptionSummary;
 }
 
 /** The part of U3's C11 DirectoryQuery U8 uses. */
@@ -261,22 +269,30 @@ export class ReportsAnalytics {
           intents: snapshot.intents.length,
         };
       }
-      const slot = kind === 'rule-spread' ? null : await this.options.decisions.view();
+      // rule-spread and plugin-spread need no decision slot (BR131.3): they skip that await.
+      const needsSlot = kind !== 'rule-spread' && kind !== 'plugin-spread';
+      const slot = needsSlot ? await this.options.decisions.view() : null;
       const governance = kind === 'org-comparison' ? await this.options.governance.view() : null;
+      // U21 (C34): the adoption summary, before listProjects() so the no-await region holds.
+      const adoption =
+        kind === 'plugin-spread' ? await this.options.governance.aidlcAdoption(id) : null;
       const projects = await this.options.directory.listProjects();
       // From here to the return there is no await.
       const snapshot = store.get();
       if (
         snapshot.snapshotId !== id ||
         (slot !== null && slot.snapshotId !== id) ||
-        (governance !== null && governance.snapshot.snapshotId !== id)
+        (governance !== null && governance.snapshot.snapshotId !== id) ||
+        (adoption !== null && adoption.snapshotId !== id)
       ) {
         continue;
       }
       const { orgs, orgOfProject } = organizationsOf(projects);
       const labels = new Map(projects.map((p) => [p.projectKey, p.label]));
       let data: AnalyticsData[AnalyticsKind];
-      if (kind === 'rule-spread') {
+      if (kind === 'plugin-spread') {
+        data = { rows: spreadRows(adoption!, new Map(projects.map((p) => [p.orgKey, p.orgName]))) };
+      } else if (kind === 'rule-spread') {
         data = analyzeRuleSpread(ruleSpacesOf(snapshot, labels));
       } else {
         const intents = this.intentsOf(snapshot, slot, orgOfProject);

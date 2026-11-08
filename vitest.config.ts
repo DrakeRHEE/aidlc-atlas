@@ -96,6 +96,10 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // its own tests import and call each file directly (gantt-rows.ts keeps its U11 owner).
   ['src/server/u4-decisions-time/timeline/plugin-attribution.ts', ['u17-gantt-plugin-stages']],
   ['src/web/u4-decisions-time/timeline/gantt-groups.ts', ['u17-gantt-plugin-stages']],
+  // U21 path target (nfr-design/logical-components.md): the plugin-spread fold, a new pure file
+  // outside calc/** (its owner list is unchanged). Owned by U21 only: its own tests import and
+  // call the file directly.
+  ['src/server/u8-reports-analytics/plugin-spread.ts', ['u21-polish-spread']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -161,6 +165,8 @@ export default defineConfig({
             'tests/u16-plugin-adoption/web/**/*.test.ts',
             'tests/u17-gantt-plugin-stages/server/**/*.test.ts',
             'tests/u17-gantt-plugin-stages/web/**/*.test.ts',
+            'tests/u21-polish-spread/server/**/*.test.ts',
+            'tests/u21-polish-spread/web/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -173,6 +179,7 @@ export default defineConfig({
             'tests/u15-plugin-records/server/memory/**',
             'tests/u15-plugin-records/server/perf/**',
             'tests/u16-plugin-adoption/server/perf/**',
+            'tests/u21-polish-spread/server/perf/**',
             // U16 (team.md "stabilise the measurement, never raise the limit"): the U9 scale
             // test reads 20,800 real files and timed out beside the busy server pool once the
             // suite grew (6.9 s against its unchanged 5 s limit, 4.2 s on its own). It joins
@@ -193,6 +200,7 @@ export default defineConfig({
           include: [
             'tests/u15-plugin-records/server/perf/**/*.test.ts',
             'tests/u16-plugin-adoption/server/perf/**/*.test.ts',
+            'tests/u21-polish-spread/server/perf/**/*.test.ts',
             'tests/u9-traceability/server/trace-scale.test.ts',
           ],
           sequence: { groupOrder: 1 },
@@ -259,6 +267,7 @@ export default defineConfig({
             'tests/u20-trace-chain/web/**/*.test.tsx',
             'tests/u16-plugin-adoption/web/**/*.test.tsx',
             'tests/u17-gantt-plugin-stages/web/**/*.test.tsx',
+            'tests/u21-polish-spread/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

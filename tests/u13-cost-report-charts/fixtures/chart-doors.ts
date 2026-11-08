@@ -124,6 +124,10 @@ export function chartSetup(
       async view() {
         return { snapshot: { snapshotId: idOf() }, judgement: EMPTY_JUDGEMENT };
       },
+      // U21 (C34): the GovernanceDoor gained aidlcAdoption; this stub answers an empty summary.
+      async aidlcAdoption(snapshotId: string) {
+        return { snapshotId, plugins: [], projects: [] };
+      },
     },
     directory,
     reportPeriod,

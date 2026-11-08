@@ -5,7 +5,12 @@
 // up. The snapshot is a real Snapshot (U3 builders); stage runs and points come from a U4
 // door double that builds each intent's timeline on first use (as IndexSlot.timeline does).
 // `scale` multiplies the intent and rule counts (2 = the 2N run of the linearity test).
-import type { DecisionEvent, RuleLine, StageRun } from '../../../src/shared/contracts/index.ts';
+import type {
+  AidlcAdoptionSummary,
+  DecisionEvent,
+  RuleLine,
+  StageRun,
+} from '../../../src/shared/contracts/index.ts';
 import type { IntentRecord } from '../../../src/server/record-reader/index.ts';
 import type { Snapshot } from '../../../src/server/snapshot/index.ts';
 import type { ProjectListing } from '../../../src/server/u3-hierarchy-people/directory.ts';
@@ -53,6 +58,12 @@ export interface SyntheticWorld {
   readonly cost: CostCents;
   timelineOf(intentKey: string): TimelineRead;
   readonly intents: number;
+  /**
+   * U21 (C34, NFR1.211): a deterministic adoption summary at the design limit - 2,000 x scale
+   * projects over 50 plugin columns, a fixed unknown share per organization (seed-based). An
+   * optional extra field: the earlier callers of this world ignore it.
+   */
+  readonly adoption?: Pick<AidlcAdoptionSummary, 'plugins' | 'projects'>;
 }
 
 function timelineFor(intentKey: string, index: number): TimelineRead {
@@ -199,5 +210,37 @@ export function syntheticWorld(scale = 1, seed = 20261104): SyntheticWorld {
     cost,
     intents: n,
     timelineOf: (key) => timelineFor(key, indexOf.get(key) ?? 0),
+    adoption: syntheticAdoption(scale, seed),
   };
+}
+
+/**
+ * U21 (C34, NFR1.211): a deterministic adoption summary - 2,000 x scale project entries over 50
+ * plugin columns, each organization keeping a fixed one-in-ten unknown share and the judged
+ * projects enabling a deterministic half of the columns. The fake governance door answers it
+ * as-is (no judgement computed), so the ANALYTICS_KINDS scale loop measures the fold only.
+ */
+export function syntheticAdoption(
+  scale = 1,
+  seed = 20261104,
+): Pick<AidlcAdoptionSummary, 'plugins' | 'projects'> {
+  const plugins = Array.from(
+    { length: 50 },
+    (_, i) => `synth-plugin-${String(i).padStart(2, '0')}`,
+  );
+  const random = makeRandom(seed + 7);
+  const projects: AidlcAdoptionSummary['projects'] = Array.from(
+    { length: 2_000 * scale },
+    (_, p) => {
+      const orgKey = `github.com/owner-${pad(p % DESIGN_LIMIT.orgs, 2)}`;
+      const unknown = p % 10 === Math.floor(random() * 10);
+      return {
+        projectKey: `${orgKey}/adopt-${pad(p, 4)}`,
+        orgKey,
+        unknown,
+        enabled: unknown ? [] : plugins.filter((_, i) => (i + Math.floor(p / 7)) % 2 === 0),
+      };
+    },
+  );
+  return { plugins, projects };
 }

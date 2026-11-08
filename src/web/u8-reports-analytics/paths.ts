@@ -5,12 +5,15 @@ import { REPORT_PRESETS, type ReportPreset } from '../../shared/contracts/index.
 
 export const REPORTS_PATH = '/reports';
 
+// U21 (BR131.4): the sixth value, plugin-spread, sits beside rule-spread; the tab survives a
+// reload because this list feeds readReportsLocation.
 export const REPORT_TABS = [
   'summary',
   'bottleneck',
   'quality',
   'org-comparison',
   'rule-spread',
+  'plugin-spread',
 ] as const;
 export type ReportTab = (typeof REPORT_TABS)[number];
 

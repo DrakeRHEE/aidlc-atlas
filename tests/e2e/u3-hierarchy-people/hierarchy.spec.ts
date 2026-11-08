@@ -7,6 +7,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { E2E_PORT } from '../../../playwright.config.ts';
 import { axeViolations } from '../helpers/axe.ts';
+import { ensureNavigationOpen } from '../helpers/navigation.ts';
 // U14 (BR99.1): the theme is an item of the [⚙ 설정] menu.
 import { chooseSetting } from '../helpers/settings.ts';
 
@@ -203,6 +204,8 @@ test('reaches every screen within three steps from the dashboard (AC2.7.3, BR23.
   await expect(page.getByTestId('intent-detail-header')).toContainText('checkout-redesign');
   // People: the menu (1).
   await from();
+  // U21 (BR132.2): the navigation starts collapsed at the 1280 default width; open it first.
+  await ensureNavigationOpen(page);
   await page.getByTestId('shell-navigation').getByRole('link', { name: '사람' }).click();
   await expect(page.getByTestId('people-page')).toBeVisible();
   // Organization assignments (U18): expand (1), the unassigned card (2).

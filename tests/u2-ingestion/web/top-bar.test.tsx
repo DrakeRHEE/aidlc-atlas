@@ -56,16 +56,27 @@ describe('U2 top bar', () => {
   it("shows the last read time as HH:MM in this computer's time zone (NFR8.2)", async () => {
     renderApp();
     const expected = formatTime('2026-11-01T03:04:00.000Z', 'ko');
+    // U21 (BR132.1): the line moved into the [⚙ 설정] menu as the [다시 읽기] item's secondary
+    // text; an item is in the DOM only while the menu is OPEN, so open it first. The wording
+    // and the fallback are unchanged; Cloudscape items take no data-testid, so the text inside
+    // the open menu is what is read (selector and procedure only, same content).
+    await userEvent.click(
+      within(await screen.findByTestId('top-bar-settings')).getByRole('button'),
+    );
     await waitFor(() =>
-      expect(screen.getByTestId('top-bar-last-read').textContent).toBe(`마지막 읽기 ${expected}`),
+      expect(screen.getByTestId('top-bar-reload').textContent).toContain(`마지막 읽기 ${expected}`),
     );
     expect(expected).toMatch(/^\d{2}:\d{2}$/);
   });
 
   it('hides the unreadable count at 0 and shows it otherwise', async () => {
     const { unmount } = renderApp();
+    // U21 (BR132.1): the last-read line is read inside the open settings menu (same content).
+    await userEvent.click(
+      within(await screen.findByTestId('top-bar-settings')).getByRole('button'),
+    );
     await waitFor(() =>
-      expect(screen.getByTestId('top-bar-last-read').textContent).toContain('마지막 읽기'),
+      expect(screen.getByTestId('top-bar-reload').textContent).toContain('마지막 읽기'),
     );
     expect(screen.queryByTestId('top-bar-unreadable')).toBeNull();
     unmount();

@@ -6,6 +6,7 @@
 // during a running tour, and axe (every impact, light AND dark, three explorer states).
 import { expect, test, type Page } from '@playwright/test';
 import { axeViolations } from '../helpers/axe.ts';
+import { ensureNavigationOpen } from '../helpers/navigation.ts';
 import { chooseSetting } from '../helpers/settings.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
@@ -65,12 +66,19 @@ test('opens the side panel on a wide screen with the project values and full-det
   await expect(page.getByTestId('project-space-table')).toBeVisible();
 });
 
-test('opens the bottom panel on a narrow screen (AC1.1.3)', async ({ page }) => {
+test('opens the panel beside the list on a 900px screen (AC1.1.3; placement moved by U21)', async ({
+  page,
+}) => {
+  // U21 (BR132.2, BR133.2): the sidebar starts collapsed at 900px, so the full width is the
+  // content's and Cloudscape no longer forces the split panel to the bottom - the panel now
+  // opens to the side (its box in the right half). The old bottom-placement assertion checked a
+  // layout that no longer exists at this width; the new one checks the new placement (the
+  // assertion count is unchanged, the reason is in the U21 code summary).
   await page.setViewportSize({ width: 900, height: 900 });
   await page.goto(PROJECT_URL);
   await expect(panel(page)).toBeVisible();
   const box = (await panel(page).boundingBox())!;
-  expect(box.y).toBeGreaterThan(450);
+  expect(box.x).toBeGreaterThan(450);
 });
 
 test('restores a keyed URL and follows back / forward; unknown keys degrade (AC1.2.1-AC1.2.3)', async ({
@@ -154,6 +162,8 @@ test('coexists with a running tour: user picks front the detail, the switch retu
   // Scene 1 moved to the dashboard; return to the explorer IN-APP (a reload would end the
   // tour - the running state is memory only, NFR5.191) and choose a target during the tour:
   // the detail fronts, with [시연 가이드로] (AC1.4.1).
+  // U21 (BR132.2): the navigation starts collapsed at the 1280 default width; open it first.
+  await ensureNavigationOpen(page);
   await page.getByTestId('shell-navigation').getByRole('link', { name: '조직 탐색' }).click();
   await expect(page.getByTestId('u7-guide-panel')).toBeVisible();
   await tree(page).getByText('demo-platform', { exact: true }).click();
@@ -205,6 +215,7 @@ test('has no axe findings of any impact: light and dark x three explorer states 
     // to scene 1 (the dashboard), so return to the explorer IN-APP and re-select.
     await page.getByTestId('u7-demo-start').click();
     await expect(page.getByTestId('u7-guide-panel')).toBeVisible();
+    await ensureNavigationOpen(page);
     await page.getByTestId('shell-navigation').getByRole('link', { name: '조직 탐색' }).click();
     await tree(page).getByText('demo-platform', { exact: true }).click();
     await expect(page.getByTestId('shell-panel-switch-button')).toBeVisible();

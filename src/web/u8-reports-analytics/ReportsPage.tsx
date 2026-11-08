@@ -18,6 +18,7 @@ import type {
   DefaultPeriod,
   FeaturedTargets,
   OrgComparisonAnalytics,
+  PluginSpreadAnalytics,
   QualityAnalytics,
   ReportMeta,
   RuleSpreadAnalytics,
@@ -42,6 +43,7 @@ import {
 import { PeriodPicker, presetDates, type PeriodChoice } from './PeriodPicker.tsx';
 import { QualityTab } from './QualityTab.tsx';
 import { RuleSpreadTab } from './RuleSpreadTab.tsx';
+import { SpreadTabBoundary } from './SpreadTabBoundary.tsx';
 import { SummarySkeleton, SummaryTab } from './SummaryTab.tsx';
 import { useReportRequest } from './use-report-request.ts';
 
@@ -159,8 +161,11 @@ function AnalyticsPanel<K extends AnalyticsKind>(props: TabProps & { kind: K }) 
       return <QualityTab data={answer.data as QualityAnalytics} />;
     case 'org-comparison':
       return <OrgComparisonTab data={answer.data as OrgComparisonAnalytics} />;
-    default:
+    case 'rule-spread':
       return <RuleSpreadTab data={answer.data as RuleSpreadAnalytics} />;
+    default:
+      // U21 (BR131.4, NFR10.211): the plugin-spread body is the lazy `plugin-spread` chunk.
+      return <SpreadTabBoundary data={answer.data as PluginSpreadAnalytics} />;
   }
 }
 
@@ -236,6 +241,10 @@ export function ReportsPage() {
     ),
     'rule-spread': (
       <AnalyticsPanel kind="rule-spread" location={location} period={null} onMeta={onMeta} />
+    ),
+    // U21 (BR131.4): current state, no period picker - the rule-spread way.
+    'plugin-spread': (
+      <AnalyticsPanel kind="plugin-spread" location={location} period={null} onMeta={onMeta} />
     ),
   };
   const sample =

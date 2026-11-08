@@ -19,6 +19,7 @@ const ko: MessageBundle = {
   'u8.tab.quality': '품질',
   'u8.tab.org-comparison': '조직 비교',
   'u8.tab.rule-spread': '규칙 확산',
+  'u8.tab.plugin-spread': '플러그인 확산',
 
   'u8.period.label': '기간',
   'u8.period.this-week': '이번 주',
@@ -127,6 +128,17 @@ const ko: MessageBundle = {
   'u8.rules.count': '학습 규칙',
   'u8.rules.empty': '학습된 규칙이 아직 없습니다',
 
+  // U21 plugin spread (BR131.2, BR131.4, C39).
+  'u8.spread.title': '조직별 AI-DLC 플러그인 채택률 (지금 상태)',
+  'u8.spread.org': '조직',
+  'u8.spread.plugin': '플러그인',
+  'u8.spread.rate': '채택률',
+  'u8.spread.unknownHeader': '확인 불가',
+  'u8.spread.unknown': '확인 불가 {count}',
+  'u8.spread.zero': '— (분모 0)',
+  'u8.spread.empty': '합성된 플러그인 없음',
+  'u8.spread.failed': '플러그인 확산 화면을 불러오지 못했습니다.',
+
   // U12 dashboard hero (BR89.3, BR89.4).
   'u8.hero.title': '핵심 지표',
   'u8.hero.period': '최근 8주 · {mode} · 서버 시간대 {timeZone}',
@@ -175,6 +187,7 @@ const en: MessageBundle = {
   'u8.tab.quality': 'Quality',
   'u8.tab.org-comparison': 'Organizations',
   'u8.tab.rule-spread': 'Rule spread',
+  'u8.tab.plugin-spread': 'Plugin spread',
 
   'u8.period.label': 'Period',
   'u8.period.this-week': 'This week',
@@ -283,6 +296,17 @@ const en: MessageBundle = {
   'u8.rules.space': 'Space',
   'u8.rules.count': 'Learned rules',
   'u8.rules.empty': 'No learned rules yet',
+
+  // U21 plugin spread (BR131.2, BR131.4, C39).
+  'u8.spread.title': 'AI-DLC plugin adoption per organization (current state)',
+  'u8.spread.org': 'Organization',
+  'u8.spread.plugin': 'Plugin',
+  'u8.spread.rate': 'Adoption rate',
+  'u8.spread.unknownHeader': 'Unknown',
+  'u8.spread.unknown': '{count} unknown',
+  'u8.spread.zero': '— (denominator 0)',
+  'u8.spread.empty': 'No composed plugins',
+  'u8.spread.failed': 'Could not load the plugin spread view.',
 
   // U12 dashboard hero (BR89.3, BR89.4).
   'u8.hero.title': 'Key numbers',

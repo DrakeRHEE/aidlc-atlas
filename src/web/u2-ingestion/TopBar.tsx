@@ -141,6 +141,9 @@ export function U2TopBar() {
       )}
       <SettingsMenu
         reading={status?.state === 'reading'}
+        lastReadText={
+          lastRead ? t('u2.top.lastRead', { time: lastRead }) : t('u2.top.lastRead.none')
+        }
         onLanguage={(code) => {
           setLang(code);
           void save({ language: code });
@@ -151,9 +154,6 @@ export function U2TopBar() {
         }}
         onReload={reload}
       />
-      <span className="u2-top__text u2-top__text--small" data-testid="top-bar-last-read">
-        {lastRead ? t('u2.top.lastRead', { time: lastRead }) : t('u2.top.lastRead.none')}
-      </span>
       {unreadable > 0 && (
         <span
           className="u2-top__text u2-top__text--small u2-top__text--warn"
@@ -171,13 +171,19 @@ export function U2TopBar() {
  * language (a checked item for the current one), the dark theme (one
  * checked item, the same two values and saving as the earlier toggle) and [다시 읽기]
  * (disabled with its reason while a read runs). The item ids are the earlier test ids
- * (Cloudscape puts them on the item's li). Choosing an item does what the earlier buttons did;
+ * (Cloudscape puts them on the item's li). U21 (BR132.1, NFR3.212): the last-read line moved
+ * here from the bar as the [다시 읽기] item's secondaryText - the wording and the fallback are
+ * unchanged ('마지막 읽기 …' / '아직 읽지 않음'); `description` is deprecated with no effect in
+ * the installed version, and `dataAttributes` reserves the testid key, so the moved tests read
+ * the text inside the OPEN menu. Choosing an item does what the earlier buttons did;
  * Cloudscape closes the menu and returns the focus to [⚙ 설정] (also on Esc). The menu opens
  * inside the top bar (no expandToViewport): opened over the viewport it would be drawn on
  * <body> outside every landmark (axe "region"); the top bar clips nothing, so it is not cut.
  */
 function SettingsMenu(props: {
   reading: boolean;
+  /** U21: the last-read line, drawn below the [다시 읽기] label (BR132.1). */
+  lastReadText: string;
   onLanguage: (code: 'ko' | 'en') => void;
   onTheme: (theme: 'light' | 'dark') => void;
   onReload: () => void;
@@ -221,6 +227,7 @@ function SettingsMenu(props: {
         {
           id: 'top-bar-reload',
           text: t('u2.top.reload'),
+          secondaryText: props.lastReadText,
           disabled: props.reading,
           ...(props.reading ? { disabledReason: t('u2.top.reloading') } : {}),
         },
