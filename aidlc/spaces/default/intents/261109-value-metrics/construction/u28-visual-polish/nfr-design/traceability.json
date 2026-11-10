@@ -1,0 +1,36 @@
+{
+  "stage": "nfr-design",
+  "unit": "u28-visual-polish",
+  "upstream_ids": [
+    "NFR1.281",
+    "NFR6.281",
+    "NFR2.281",
+    "NFR3.281",
+    "NFR3.282",
+    "NFR4.281",
+    "NFR5.281",
+    "NFR7.281",
+    "NFR7.282",
+    "NFR8.281",
+    "NFR9.281",
+    "NFR10.281",
+    "NFR10.241",
+    "NFR11.281"
+  ],
+  "coverage": [
+    { "id": "NFR1.281", "status": "OK", "target": "lazy empty-states chunk loaded once on the first empty state, today's text shown meanwhile; colour rule is a constant lookup (performance-design 1, 3)" },
+    { "id": "NFR6.281", "status": "OK", "target": "one error boundary per empty-state place keeps the fallback line and its action; neutral fallbacks for colours (performance-design 1, 3; logical-components 2)" },
+    { "id": "NFR2.281", "status": "OK", "target": "no new route, write or data; React text children only (security-design 1)" },
+    { "id": "NFR3.281", "status": "OK", "target": "e2e axe light and dark on cost, people, explorer and the eight places after the chunk arrives, route substitution and temp workspace (security-design 1, 2)" },
+    { "id": "NFR3.282", "status": "OK", "target": "agent-colors test - tokens colorChartsPaletteCategorical36, colorChartsYellow900, colorChartsPaletteCategorical32, colorChartsGreen1200, colorChartsPaletteCategorical34, colorChartsYellow500, colorChartsGreen700, colorChartsRed800 in order (NFR requirements Q2 A); (a) contrast 3:1; (b) DeltaE >= 10 against the nine models; (c) among themselves; (d) against every SEMANTIC_COLORS graphic value, no range filter; (e) no value equal to ALL_THEME_VALUES minus the agent rows, same mode and across modes; fixed CIE76 method in tests/u28-visual-polish/helpers/delta-e.ts with external-reference sample assertions (security-design 3)" },
+    { "id": "NFR4.281", "status": "OK", "target": "invented route substitutions and temporary workspace only (security-design 1)" },
+    { "id": "NFR5.281", "status": "OK", "target": "no write path; the temporary workspace is outside the repository (security-design 1)" },
+    { "id": "NFR7.281", "status": "OK", "target": "three meaning families locked by test, C25 and C43 unchanged, moved-test table with assertion counts kept (security-design 3, 4)" },
+    { "id": "NFR7.282", "status": "OK", "target": "meaning-colors static test - reference check plus value check with a two-entry allowlist by file and value (security-design 3)" },
+    { "id": "NFR8.281", "status": "OK", "target": "message-table key test - eleven places, ko/en pairs, no empty values, u1.shell.empty. prefix (security-design 5)" },
+    { "id": "NFR9.281", "status": "OK", "target": "empty-state-places.ts on PATH_TARGETS owned by u28 at 100% measured, donut-slices tests in the u13 folder, new include patterns (security-design 6)" },
+    { "id": "NFR10.281", "status": "OK", "target": "entry about +500B within the +600B share, empty-states path limit 4,096B, U25's unused 369B then the requester question (performance-design 4)" },
+    { "id": "NFR10.241", "status": "OK", "target": "U24 allocation of the remaining headroom - U28 takes at most +600B, U29's +200B untouched (performance-design 4)" },
+    { "id": "NFR11.281", "status": "OK", "target": "EmptyStateKit value re-export removed from visual-kit index.ts, empty-states on the check-bundle named chunk list, lazy part placed in app-shell (performance-design 2, security-design 7)" }
+  ]
+}

@@ -11,6 +11,7 @@
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
+- 2026-11-11T02:30:00Z — [unit u28-visual-polish] 첫 시도는 Step 2에서 멈췄다(범주 40 라이트 `#cc5f21` = 상태 Medium). 요청자 결정으로 NFR 요구부터 다시 열어 8색을 다시 골랐고(Q2 A), 계획을 다시 승인받아 다시 만들었다. 지연 빈 상태는 설계한 `React.lazy`+Suspense 대신 이펙트 `import()`+state 방식으로 바꿨다. Suspense가 화면 첫 렌더를 다시 돌려 U21 `shell-width` 시험("폭은 한 번만 읽는다")을 깨뜨렸기 때문이다. 설계 문서에도 주석을 달았다. 진입 묶음이 U28 몫(+600B)을 넘어 U25가 덜 쓴 369B를 썼다(709,213B/709,250B). 개발 중 `npx tsx`를 한 번 받아 쓰고 verify 로그를 기록 폴더에 임시로 썼다가 지운 것은 지침 밖이라 기록한다. 코드 리뷰 READY의 Minor 4건(재마운트 깜빡임 캐시, 언마운트 시험·실패 캐시 한계, 설계 문서 주석, 결정 찾기 설명 단언)은 판정 기록 전에 반영했다.
 - 2026-11-10T13:45:00Z — [unit u25-report-chips] 계획한 `delta-chip` 그룹만으로는 지연 분리가 성립하지 않았다(진입 708,821B, 몫 171B 초과) — visual-kit `index.ts`가 DeltaChip·deltaDisplay 값을 다시 내보내 번들러가 첫 화면 모듈로 봤다. 값 재내보내기를 빼고(타입만) 소비 화면이 `DeltaChip.tsx`를 직접 가져오게 해 해결, 계약 C43에 가져오기 경로 규칙 추가. 비교 마지막 주 입력 거르기 기준은 설계의 "비교 시점"이 아니라 "비교 마지막 주의 끝"(같은 캐시 키 동안 고정 — 캐시 맞음 답 = 새 계산 답)으로 고치고 설계 문서도 정정.
 - 2026-11-10T09:30:00Z — [unit u24-value-dashboard] 첫 실측 +4,019B로 몫 초과 → 요청자 결정(B안)으로 설정 섹션·절감 근거 문구를 지연 청크의 `part-messages.ts`로 옮기고 축약. 재시도 버튼 추가로 U18 대시보드 시험의 머리글 선택자를 이름으로 특정(단언 수 유지, 이유 code-summary).
 - 2026-11-10T01:30:00Z — (u23-value-server) 계획 대비 편차 4건을 code-summary에 기록: C41 400 코드는 닫힌 오류 열거 때문에 기존 `INVALID_INPUT` 재사용(계약 요약도 함께 갱신), 닫힌 스키마는 Fastify 기본 검사기의 removeAdditional·coerceTypes 때문에 라우트 명시 검사로, 진입 묶음 +306B(새 계약 상수), register.ts 없이 main.ts 직접 조립.

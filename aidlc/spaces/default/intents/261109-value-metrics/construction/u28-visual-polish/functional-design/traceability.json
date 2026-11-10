@@ -1,0 +1,21 @@
+{
+  "stage": "functional-design",
+  "unit": "u28-visual-polish",
+  "upstream_ids": ["AC9.1.1", "AC9.1.2", "AC9.2.1", "AC10.1.1", "AC10.1.2"],
+  "coverage": [
+    { "id": "AC9.1.1", "status": "OK", "target": "BR261.1, BR261.2" },
+    { "id": "AC9.1.2", "status": "OK", "target": "BR262.3" },
+    { "id": "AC9.2.1", "status": "OK", "target": "BR262.1, BR262.2" },
+    { "id": "AC10.1.1", "status": "OK", "target": "BR263.1, BR263.2" },
+    { "id": "AC10.1.2", "status": "OK", "target": "BR263.1" }
+  ],
+  "reverse": [
+    { "id": "BR261.3", "status": "N/A", "target": "Q1 A scope record - local colours of other meanings listed for the deferred backlog" },
+    { "id": "BR263.3", "status": "N/A", "target": "NFR10 bundle guard for the Q3 B places (cut order and requester question)" },
+    { "id": "BR263.4", "status": "N/A", "target": "NFR8 ko/en and NFR7 existing test ids and assertion counts" },
+    { "id": "BR105.1", "status": "N/A", "target": "cited rule of an earlier intent (U14 model colour shared by donut and bars) - not a rule of this unit" },
+    { "id": "BR80.1", "status": "N/A", "target": "cited rule of an earlier intent (U10 one range per graphic token) - not a rule of this unit" },
+    { "id": "BR80.3", "status": "N/A", "target": "cited rule of an earlier intent (U10 values equal the installed Cloudscape theme) - not a rule of this unit" },
+    { "id": "BR80.4", "status": "N/A", "target": "cited rule of an earlier intent (U10 contrast 4.5 text / 3.0 graphics) - not a rule of this unit" }
+  ]
+}

@@ -3,6 +3,7 @@
 
 ## Interpretations
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
+- 2026-11-10T15:00:00Z — [unit u28-visual-polish] 화면 훑기로 결정 종류·페이즈·플러그인 색은 이미 전 화면이 공용 변수로 그림을 확인 — 단위 정의의 "로컬 참조 치환"은 할 것이 없어 합격 시험 고정으로(Q1 A). 요청자는 빈 상태를 필수 3자리 + 자주 보는 표 8곳(Q3 B)으로 넓힘 — 묶음 몫 어림(약 1.2~1.5KB)이 몫을 넘어 빈 상태 부품·문구를 처음부터 지연 묶음 `empty-states`로(대체 문구 = 지금 문구). 검토 지적으로 에이전트 9색에 "모델 9색과 ΔE ≥ 20, 서로 ΔE ≥ 10" 기준을 더하고 토큰 구간 제한을 풂(21~30번 일부가 모델 색과 ΔE 3.7~5.8), 값 겹침 두 곳(그래프 사람 레인 `#c33d69` = 인셉션, 설정 스위치 `#2ea597` = 컨스트럭션)은 시험 허용 목록 + 범위 밖 목록으로.
 - 2026-11-10T01:45:00Z — [unit u26-trace-before] R-11 위임대로 요청자에게 묻지 않고 FD가 확정: "추적 기록" = 코드 생성 추적 파일(U20 not-yet과 같은 신호), 판정 = 완료+기록 있음+추적 기록 없음 → before-tracing, 값 이름 = `before-tracing`(배지 "Before tracing"과 동일 단어). 넓은 정의(모든 기록)는 실측 사례를 영원히 도입 전으로 만들 수 없어 AC6.2.1과 충돌하므로 기각.
 
 ## Deviations

@@ -1,0 +1,18 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u28-visual-polish",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.281" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.281" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.281, NFR3.282" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.281" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.281" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.281" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.281, NFR7.282" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.281" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.281" },
+    { "id": "NFR10", "status": "OK", "target": "NFR10.281" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.281" }
+  ]
+}
