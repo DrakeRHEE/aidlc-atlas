@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u26-trace-before",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.261, NFR1.262, NFR1.263" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.261, NFR2.262" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.261" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.261" },
+    { "id": "NFR5", "status": "N/A", "target": "이 단위는 쓰기가 전혀 없다 — 판정 확장과 화면 표시뿐이라 출처 폴더·앱 데이터 폴더 모두 건드리지 않는다" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.261, NFR6.262" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.261, NFR7.262" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.261" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.261" },
+    { "id": "NFR10", "status": "OK", "target": "NFR10.261" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.261" }
+  ],
+  "reverse": []
+}

@@ -3,6 +3,7 @@
 
 ## Interpretations
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
+- 2026-11-10T03:10:00Z — [unit u26-trace-before] 구현은 승인 규칙(BR241~243) 그대로. 검토 Minor 2건(전체 issues 파생의 통합 고정 시험, traceability 대상 보강)은 판정 기록 전에 반영. 실측(Step 10): 두 실측 사례 모두 코드 생성 추적 파일 보유 → traced 유지, 읽기 문제 0건 — R-11 요구 충돌로 요청자 판단 대기.
 - 2026-11-10T01:30:00Z — (u23-value-server) C44 접점은 `ValueMetrics.coreMetrics()`로 구현 — 히어로와 같은 창·같은 계산·같은 시간 상수. 보증 카드의 조직 범위 기간은 ① 8주(히어로와 동일), ②③④ 누적으로 확정하고 계약 상수 `ASSURANCE_ORG_PERIODS`에 명시(검토 R-04 대응).
 
 ## Deviations

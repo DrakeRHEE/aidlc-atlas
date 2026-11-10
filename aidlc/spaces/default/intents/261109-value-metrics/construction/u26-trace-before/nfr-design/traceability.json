@@ -1,0 +1,24 @@
+{
+  "stage": "nfr-design",
+  "unit": "u26-trace-before",
+  "upstream_ids": ["NFR1.261", "NFR1.262", "NFR1.263", "NFR2.261", "NFR2.262", "NFR3.261", "NFR4.261", "NFR6.201", "NFR6.261", "NFR6.262", "NFR7.261", "NFR7.262", "NFR8.261", "NFR9.261", "NFR10.261", "NFR11.261"],
+  "coverage": [
+    { "id": "NFR1.261", "status": "OK", "target": "performance-design.md 계산 경로 (전체 issues 1회 훑기, 새 읽기 없음)" },
+    { "id": "NFR1.262", "status": "OK", "target": "performance-design.md 측정 (기존 perf 스위트 녹색, 한도 불변)" },
+    { "id": "NFR1.263", "status": "OK", "target": "performance-design.md 캐시 (판정 입력 두 불리언 동승)" },
+    { "id": "NFR2.261", "status": "OK", "target": "security-design.md 공격 표면 (새 표면 0, React 글자 자식)" },
+    { "id": "NFR2.262", "status": "OK", "target": "observability-design.md (로그 불변, 열거 값·수만)" },
+    { "id": "NFR3.261", "status": "OK", "target": "security-design.md e2e 도입 전 행의 원천 (fixture 출처 + axe 라이트·다크)" },
+    { "id": "NFR4.261", "status": "OK", "target": "security-design.md 데이터 보호 (지어낸 fixture, 실측은 요약만)" },
+    { "id": "NFR6.201", "status": "N/A", "target": "U20의 기존 요구 id — 이 단위 요구가 아니라 원칙 인용" },
+    { "id": "NFR6.261", "status": "OK", "target": "reliability-design.md 판정의 전체성 (보수 방향 폴백 + 경계 입력 시험)" },
+    { "id": "NFR6.262", "status": "OK", "target": "reliability-design.md 소비자 폴백 (미지 값 주입 시험)" },
+    { "id": "NFR7.261", "status": "OK", "target": "reliability-design.md 호환 (네 경로 + 캐시 적중 uncertain=true 시험)" },
+    { "id": "NFR7.262", "status": "OK", "target": "reliability-design.md 호환 (정렬 불변)" },
+    { "id": "NFR8.261", "status": "OK", "target": "security-design.md 공격 표면 (messages 고정 문구 ko·en)" },
+    { "id": "NFR9.261", "status": "OK", "target": "security-design.md 품질 게이트 (파생은 trace-state.ts, 소유 u20 유지 + U20 시험 갱신)" },
+    { "id": "NFR10.261", "status": "OK", "target": "logical-components.md (새 파일·새 의존 0) + security-design.md 품질 게이트 (진입 묶음 실측을 code-summary에 기록)" },
+    { "id": "NFR11.261", "status": "OK", "target": "logical-components.md (판정·파생은 trace-state.ts 한 곳, record-reader 불변)" }
+  ],
+  "reverse": []
+}

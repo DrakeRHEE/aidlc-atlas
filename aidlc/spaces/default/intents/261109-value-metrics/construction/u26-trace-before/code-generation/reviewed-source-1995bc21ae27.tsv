@@ -1,0 +1,14 @@
+manifest	3eea058eef363016e85e73dc96e8d4bca38b54669186b369431e594a54be0b20	-
+	src/server/u9-traceability/index.ts	100644	656ce287b34b40ada4429d3b3ef949cb1662ca51ca21d509b51f3b44cd4302d2
+	src/server/u9-traceability/routes.ts	100644	b0e0f09d440205881908eba93c2563f66bd7fd4be2594725238c29ff2202cbe4
+	src/server/u9-traceability/trace-state.ts	100644	016a1219b6779d3336ff27d4841744e4bca032e762ee9f1e8ed59d2b61e45576
+	src/shared/contracts/trace.ts	100644	a63f4a0da71583d3a6f6d72f99cc9df6dededa7282d1abacfefb2e65c47019b7
+	src/web/u9-traceability/TraceListPage.tsx	100644	bfb70543c896ee7bbea058f5c50730f1f8dd82f90e840f754b5919ecad23ea3c
+	src/web/u9-traceability/messages.ts	100644	2dfa1afa119f1fb4cce28019276fed6dfb1994b455c6b77f77e4c45678ea3cd7
+	tests/e2e/u26-trace-before/before-tracing.spec.ts	100644	a294b38d589213fc2bba2baa087122dd3c8a1d9103df39b03d83a454cf5b7bc2
+	tests/u20-trace-chain/server/index-paths.test.ts	100644	f4bbaa9c60d07cf81be1ed912a8065f163cb015fc8c0e5bb203e516f5bfa3f6e
+	tests/u20-trace-chain/server/trace-state.test.ts	100644	a22ca9ba6916fc3dc066f2a8cf25b3fd406640e6cfe20d7a6d1c732e67f5f57a
+	tests/u26-trace-before/server/four-path-consistency.test.ts	100644	941742576805b6af951e02aa56016afb35b07fc0e43c28a6e208756d085d4f4e
+	tests/u26-trace-before/web/trace-list-row.test.tsx	100644	6831e02df66bcfe02ca42817dc243c960f10fd5992c4708c01d17e5d7d312bec
+	tests/u26-trace-before/web/unknown-fallback.test.tsx	100644	dadfdfb3dbe09f7a5c2b89e783537a3963c51bdf0f6dd0631cfb50a953ceca96
+	vitest.config.ts	100644	de6d908c94b45cec45b682204703515e3e914f7316df3550ba4a00826d070e5c

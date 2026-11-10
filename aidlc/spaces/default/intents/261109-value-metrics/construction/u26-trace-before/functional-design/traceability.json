@@ -1,0 +1,22 @@
+{
+  "stage": "functional-design",
+  "unit": "u26-trace-before",
+  "upstream_ids": ["AC6.1.1", "AC6.1.2", "AC6.1.3", "AC6.2.1", "AC6.3.1", "AC6.3.2", "AC6.3.3"],
+  "coverage": [
+    { "id": "AC6.1.1", "status": "OK", "target": "BR242.1" },
+    { "id": "AC6.1.2", "status": "OK", "target": "BR242.2" },
+    { "id": "AC6.1.3", "status": "OK", "target": "BR242.1" },
+    { "id": "AC6.2.1", "status": "OK", "target": "BR241.1, BR241.2" },
+    { "id": "AC6.3.1", "status": "OK", "target": "BR242.4" },
+    { "id": "AC6.3.2", "status": "OK", "target": "BR241.3, BR241.5" },
+    { "id": "AC6.3.3", "status": "OK", "target": "BR242.4, BR243.3" }
+  ],
+  "reverse": [
+    { "id": "BR241.4", "status": "N/A", "target": "C46 네 경로 일관성 — U20 원칙 유지" },
+    { "id": "BR242.3", "status": "N/A", "target": "목업 4절 검토 R-06 확정 (배지 문구 단독)" },
+    { "id": "BR243.1", "status": "N/A", "target": "C46 하위 호환 폴백 규칙" },
+    { "id": "BR243.2", "status": "N/A", "target": "단위 경계 규칙 (unit-of-work.md U26)" },
+    { "id": "BR241.5", "status": "N/A", "target": "읽기 경계 보강 — FR6.4 불변식 보호 (검토 R-01)" },
+    { "id": "BR243.4", "status": "N/A", "target": "C17 정렬 불변 결정 (검토 R-04, NFR7)" }
+  ]
+}
