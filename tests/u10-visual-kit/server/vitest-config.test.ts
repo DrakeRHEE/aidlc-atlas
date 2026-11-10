@@ -107,10 +107,12 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // (NFR9.231; all five measured at 100% in a U23-scoped run).
   // U27: thirty-nine -> forty-one, because U27 added feed-groups.ts and label-visibility.ts
   // (NFR9.271; both measured at 100% in a U27-scoped run).
-  it('applies all forty-one targets at 95% to a full run', () => {
+  // U24: forty-one -> forty-three, because U24 added lead-template.ts and insights-view.ts
+  // (NFR9.241; both measured at 100% in a U24-scoped run).
+  it('applies all forty-three targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(41);
+    expect(Object.keys(targets)).toHaveLength(43);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 
@@ -151,6 +153,22 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
     // Missing registrations would leave the unit's tests silently not run.
     expect(include('server')).toContain('tests/u27-feed-graph/web/**/*.test.ts');
     expect(include('web')).toContain('tests/u27-feed-graph/web/**/*.test.tsx');
+  });
+
+  it('applies only the two U24 targets to a U24-scoped run and includes the U24 folders (NFR9.241)', () => {
+    const U24_FILES = [
+      'src/web/u10-value-insights/lead-template.ts',
+      'src/web/u10-value-insights/insights-view.ts',
+    ];
+    const targets = pathTargets(scopedUnits(['run', 'tests/u24-value-dashboard', '--coverage']));
+    expect(Object.keys(targets)).toEqual(U24_FILES);
+    expect(U24_FILES.every((f) => targets[f]?.lines === 95)).toBe(true);
+    // The U23 server unit's scoped run does not apply the new U24 screen targets.
+    expect(U24_FILES.some((f) => pathTargets(['u23-value-server'])[f] !== undefined)).toBe(false);
+    expect(U24_FILES.some((f) => pathTargets(['u22-value-kit'])[f] !== undefined)).toBe(false);
+    // Missing registrations would leave the unit's tests silently not run.
+    expect(include('server')).toContain('tests/u24-value-dashboard/web/**/*.test.ts');
+    expect(include('web')).toContain('tests/u24-value-dashboard/web/**/*.test.tsx');
   });
 
   it('reads one- and two-digit unit folders from the arguments and includes the U10 folders', () => {

@@ -129,6 +129,25 @@ function isPluginSpreadModule(id: string): boolean {
   return id.split('\\').join('/').includes(PLUGIN_SPREAD_FOLDER);
 }
 
+/**
+ * U24 `value-insights` (NFR10.241, nfr-design/security-design.md "묶음"): the six value parts,
+ * reached only through the lazy places of src/web/u10-value-insights/boundary.tsx. Only these
+ * .tsx files decide; the places, the registration and the messages stay in the entry.
+ */
+const VALUE_INSIGHTS_FILES = [
+  '/src/web/u10-value-insights/LeadSentence.tsx',
+  '/src/web/u10-value-insights/GovernanceAssuranceCard.tsx',
+  '/src/web/u10-value-insights/SavingsCard.tsx',
+  '/src/web/u10-value-insights/LeverageLine.tsx',
+  '/src/web/u10-value-insights/ScaleRow.tsx',
+  '/src/web/u10-value-insights/BaselineSettingsSection.tsx',
+];
+
+function isValueInsightsModule(id: string): boolean {
+  const normalized = id.split('\\').join('/');
+  return VALUE_INSIGHTS_FILES.some((file) => normalized.endsWith(file));
+}
+
 // Web UI build (performance-design.md, security-design.md):
 // - assetsInlineLimit 0: the build generates no data: URIs; the CSP's only image exception
 //   (img-src data:) is for the U8 report export, whose pictures are made in the browser;
@@ -219,6 +238,15 @@ export default defineConfig({
               priority: -2,
               includeDependenciesRecursively: false,
               test: (id: string) => isPluginSpreadModule(id),
+            },
+            {
+              // U24 (NFR10.241): the six value parts, reached only through the lazy places'
+              // import(). Below '$initial' (priority -2) like the other lazy chunks, so modules
+              // the first screen loads stay in the entry.
+              name: 'value-insights',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isValueInsightsModule(id),
             },
             {
               // U9 (NFR10.31, NFR10.33): every module the first screen already loads (Rolldown's

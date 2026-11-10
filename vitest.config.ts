@@ -118,6 +118,12 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // and call each file directly, so a U27-scoped run covers both whole.
   ['src/web/u4-decisions-time/feed/feed-groups.ts', ['u27-feed-graph']],
   ['src/web/u4-decisions-time/graph/label-visibility.ts', ['u27-feed-graph']],
+  // U24 path targets (NFR9.241, nfr-design/security-design.md): the lead-sentence assembly and
+  // the card / line display calculation of the value screens, both new pure files. Owned by
+  // U24 only: its own tests import and call each file directly, so a U24-scoped run covers
+  // both whole.
+  ['src/web/u10-value-insights/lead-template.ts', ['u24-value-dashboard']],
+  ['src/web/u10-value-insights/insights-view.ts', ['u24-value-dashboard']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -191,6 +197,8 @@ export default defineConfig({
             'tests/u26-trace-before/server/**/*.test.ts',
             // U27: the pure feed-groups and label-visibility tests are plain .ts (no DOM).
             'tests/u27-feed-graph/web/**/*.test.ts',
+            // U24: the pure lead-template and insights-view tests are plain .ts (no DOM).
+            'tests/u24-value-dashboard/web/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -301,6 +309,7 @@ export default defineConfig({
             'tests/u22-value-kit/web/**/*.test.tsx',
             'tests/u26-trace-before/web/**/*.test.tsx',
             'tests/u27-feed-graph/web/**/*.test.tsx',
+            'tests/u24-value-dashboard/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

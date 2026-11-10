@@ -30,9 +30,11 @@ describe('app shell', () => {
     // intent detail and the decision search; U5 adds the cost screen; U6 the plugin and
     // document screens; U7 the demo guide (top bar, split panel, provider; no route); U8 the
     // report screen; U9 the trace tab, the summary line and the trace list (value only: one more
-    // registration file, same check).
+    // registration file, same check). U24 adds the value screens (u10-value-insights, no route),
+    // which the path sort puts right after u1 ('u1-' sorts before 'u10').
     expect(units.map((u) => u.unit)).toEqual([
       'u1-walking-skeleton',
+      'u10-value-insights',
       'u2-ingestion',
       'u3-hierarchy-people',
       'u4-decisions-time',

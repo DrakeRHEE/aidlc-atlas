@@ -389,6 +389,26 @@ const u10PureMessage =
 // unit screens. The web block's lists are repeated as the same constants (flat config replaces
 // an earlier block's list for the same file).
 const WEB_RESTRICTED_PATHS = [...asPaths(MARKDOWN_MODULES, markdownMessage), ...exportLibraryPaths];
+// U24 (nfr-design/security-design.md "품질 게이트", NFR11.241, ADR-002, BR228.2): the value
+// screens src/web/u10-value-insights/ reach the dashboard and the intent detail only through
+// registered places (C42), so no web file imports that folder - except the folder itself and
+// web-u2, which places the baseline settings section directly (the exception blocks below).
+const u10WebWhole = {
+  group: ['**/u10-value-insights', '**/u10-value-insights/**'],
+  message:
+    'Only web-u2 places a U10 value screen directly; the dashboard and the intent detail get ' +
+    'them through registered places (C42, ADR-002, NFR11.241).',
+};
+// U24 (NFR11.241): the value screens themselves import no other unit screen file - only the app
+// shell, VisualKit, the api client, the shared contracts and the U3 slot helpers.
+// Files inside unit folders only (gitignore rules: a file can be re-included only when its
+// folder itself is not excluded, so the folder form is left out for the slots.tsx exception).
+const u10ScreenBoundary = {
+  group: ['**/u[0-9]*-*/**', '!**/u10-value-insights/**', '!**/u3-hierarchy-people/slots.tsx'],
+  message:
+    'The U10 value screens import only the app shell, VisualKit, the api client, the shared ' +
+    'contracts and the U3 slot helpers (NFR11.241).',
+};
 const WEB_RESTRICTED_PATTERNS = [
   webServerImports,
   timeRulesInternals,
@@ -399,7 +419,10 @@ const WEB_RESTRICTED_PATTERNS = [
   u8Whole,
   u8ServerWhole,
   u10ServerWhole,
+  u10WebWhole,
 ];
+/** The web rules without the U24 folder ban: for that folder itself and for web-u2. */
+const WEB_PATTERNS_WITH_U10 = WEB_RESTRICTED_PATTERNS.filter((p) => p !== u10WebWhole);
 const visualKitMessage =
   'VisualKit reads only ../messages.ts and ../shell-context.tsx of the app shell: no router, ' +
   'registry, layout, data requests or unit screens (BR83.2, NFR11.1).';
@@ -1085,6 +1108,31 @@ export default tseslint.config(
           paths: WEB_RESTRICTED_PATHS,
           patterns: [...WEB_RESTRICTED_PATTERNS, u9ScreenBoundary],
         },
+      ],
+    },
+  },
+  {
+    // U24 value screens (NFR11.241): every web rule above again without the ban on this very
+    // folder, plus no other unit screen file (only the U3 slot helpers).
+    files: ['src/web/u10-value-insights/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: WEB_RESTRICTED_PATHS,
+          patterns: [...WEB_PATTERNS_WITH_U10, u10ScreenBoundary],
+        },
+      ],
+    },
+  },
+  {
+    // U24 (ADR-002, NFR11.241): web-u2 places the baseline settings section of the value
+    // screens directly (screen to screen is allowed there); every other web rule stays.
+    files: ['src/web/u2-ingestion/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { paths: WEB_RESTRICTED_PATHS, patterns: WEB_PATTERNS_WITH_U10 },
       ],
     },
   },

@@ -6,6 +6,9 @@
 // U16 (BR128.2, FR4.1): the add form's kind menu carries the plugin folder, with the
 // interaction-spec error wordings (empty path / outside the source root / no such folder), a
 // loading [추가] button and [취소]/Esc giving the focus back to it.
+// U24 (BR224, ADR-002): the "조직 기준선" section of the value screens, placed directly after
+// the existing sections (the screen-to-screen direction web-u2 is allowed). Its code loads
+// lazily through the U10 place; the existing sections are unchanged.
 import Alert from '@cloudscape-design/components/alert';
 import Badge from '@cloudscape-design/components/badge';
 import Box from '@cloudscape-design/components/box';
@@ -32,6 +35,7 @@ import { ApiClientError } from '../api/client.ts';
 import { useT, type Translate } from '../app-shell/messages.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
+import { BaselineSettingsPlace } from '../u10-value-insights/boundary.tsx';
 import { addSource, fetchSources, removeSource, saveSettings } from './api.ts';
 import { formatTime, setU2State, useU2State } from './store.ts';
 
@@ -383,6 +387,7 @@ export function SettingsPage() {
         <Container header={<Header variant="h2">{t('u2.settings.interval.title')}</Header>}>
           <IntervalForm />
         </Container>
+        <BaselineSettingsPlace />
       </SpaceBetween>
       <Modal
         visible={pending !== null}

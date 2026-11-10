@@ -30,6 +30,11 @@ export interface ShellLayoutProps {
   /** Extra navigation below the menu (for example the explorer tree). */
   readonly navigation?: ReactNode;
   readonly breadcrumbs?: readonly Crumb[];
+  /**
+   * U24 (BR225.2, FD review R-06): the content's maximum width in pixels, centred with side
+   * margins beyond it. Only the dashboard passes it (1440); without it the layout is as before.
+   */
+  readonly maxContentWidth?: number;
   readonly children: ReactNode;
 }
 
@@ -194,7 +199,12 @@ export function initialNavigationOpen(): boolean {
   }
 }
 
-export function ShellLayout({ navigation, breadcrumbs, children }: ShellLayoutProps) {
+export function ShellLayout({
+  navigation,
+  breadcrumbs,
+  maxContentWidth,
+  children,
+}: ShellLayoutProps) {
   const t = useT();
   const { registrations, statusMeta, status } = useShell();
   const splitPanelProps = useSplitPanelProps();
@@ -252,6 +262,7 @@ export function ShellLayout({ navigation, breadcrumbs, children }: ShellLayoutPr
       <AppLayout
         headerSelector="#atlas-top-bar"
         toolsHide
+        {...(maxContentWidth !== undefined ? { maxContentWidth } : {})}
         {...splitPanelProps}
         navigationOpen={navigationOpen}
         onNavigationChange={(e) => setNavigationOpen(e.detail.open)}

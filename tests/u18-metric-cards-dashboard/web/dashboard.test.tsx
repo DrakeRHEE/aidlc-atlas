@@ -38,8 +38,12 @@ const CARD_IDS = ['orgs', 'projects', 'spaces', 'intents', 'in-flight', 'unassig
 const before = (a: Element, b: Element): boolean =>
   (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 
+// U24: the section can hold another button (the scale-row place says so with a retry when its
+// request fails, as it does with these fakes), so the header is picked by its own name.
 const detailedHeader = () =>
-  within(screen.getByTestId('dashboard-detailed-numbers')).getByRole('button');
+  within(screen.getByTestId('dashboard-detailed-numbers')).getByRole('button', {
+    name: /자세한 숫자/,
+  });
 
 async function expand(user: ReturnType<typeof userEvent.setup>) {
   await user.click(detailedHeader());

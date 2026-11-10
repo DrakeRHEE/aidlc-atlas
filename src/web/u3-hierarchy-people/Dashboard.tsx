@@ -6,6 +6,11 @@
 // narrow screens), then the folded detailed numbers - the six earlier count cards and the
 // filled slot cards moved into DetailedNumbers.tsx, so cost and decision numbers appear
 // exactly once on the first screen.
+// U24 (BR225.1-BR225.3, C42): the lead sentence place (dashboard.lead) right under the title,
+// and the grid's right column is the dashboard.right-column card list followed by the same
+// organization table, moved there unchanged (FD review R-07). The content is at most 1440 px
+// wide (ShellLayout maxContentWidth, the dashboard only). Nothing of U18 is rebuilt - places
+// only move; the value parts come through registered slots (this folder never imports them).
 import ColumnLayout from '@cloudscape-design/components/column-layout';
 import Container from '@cloudscape-design/components/container';
 import Header from '@cloudscape-design/components/header';
@@ -24,9 +29,12 @@ import { fetchDashboard } from './api.ts';
 import { DetailedNumbers } from './DetailedNumbers.tsx';
 import { OnboardingCard } from './OnboardingCard.tsx';
 import { orgExplorerHref } from './paths.ts';
-import { NumberSlot } from './slots.tsx';
+import { ListSlot, NumberSlot } from './slots.tsx';
 import { SummaryLine } from './SummaryLine.tsx';
 import { useRequest } from './use-request.ts';
+
+/** U24 (BR225.2, mockup 0.4): the dashboard content's maximum width. */
+const DASHBOARD_MAX_WIDTH = 1440;
 
 /** U14: one skeleton per card place while the counts load. */
 const cardsOfLoading = ['orgs', 'projects', 'spaces', 'intents', 'in-flight', 'unassigned'];
@@ -86,9 +94,11 @@ function Onboarding({ data, empty }: { data: DashboardCounts; empty: boolean }) 
 }
 
 /**
- * U18 BR115.1 layout: title, the onboarding card when BR89.2 holds (above the metrics), the
- * hero numbers (slot dashboard.hero), the one-line count summary, recent decisions beside the
- * organization table (stacked on narrow screens), then the folded detailed numbers (BR116).
+ * U18 BR115.1 layout, rearranged by U24 (BR225.1): title, the lead sentence (slot
+ * dashboard.lead), the onboarding card when BR89.2 holds (above the metrics), the hero numbers
+ * (slot dashboard.hero), the one-line count summary, recent decisions beside the right column
+ * (the dashboard.right-column cards, then the organization table; stacked on narrow screens),
+ * then the folded detailed numbers (BR116).
  * With no records at all (BR19.3) the onboarding card replaces the earlier "no records" guide
  * and nothing else is drawn (no hero request). The page itself waits for /dashboard only; the
  * hero slot loads on its own (NFR1.24).
@@ -100,7 +110,10 @@ export function DashboardPage() {
   const data = request.stale?.data ?? null;
   const empty = data !== null && data.intentCount === 0 && data.projectCount === 0;
   return (
-    <ShellLayout breadcrumbs={[{ text: t('u3.crumb.dashboard'), href: '/' }]}>
+    <ShellLayout
+      breadcrumbs={[{ text: t('u3.crumb.dashboard'), href: '/' }]}
+      maxContentWidth={DASHBOARD_MAX_WIDTH}
+    >
       <div data-testid="dashboard" aria-busy={request.loading}>
         <SpaceBetween size="l">
           <Header variant="h1">{t('u3.dashboard.title')}</Header>
@@ -119,13 +132,21 @@ export function DashboardPage() {
             <Onboarding data={data} empty />
           ) : (
             <>
+              {/* U24 (BR225.1): the lead sentence first; it loads on its own (NFR1.241). */}
+              <NumberSlot id="dashboard.lead" />
               <Onboarding data={data} empty={false} />
               <NumberSlot id="dashboard.hero" />
               <SummaryLine data={data} />
-              {/* Side by side on wide screens, stacked below 900 px (BR115.1). */}
+              {/* Side by side on wide screens, stacked below 900 px (BR115.1), left first. */}
               <ColumnLayout columns={2} minColumnWidth={450}>
                 <NumberSlot id="dashboard.recentDecisions" />
-                <OrgTable orgs={data.orgs} />
+                {/* U24 (BR225.3): the registered cards in order, the organization table last. */}
+                <div data-testid="dashboard-right-column">
+                  <SpaceBetween size="l">
+                    <ListSlot id="dashboard.right-column" />
+                    <OrgTable orgs={data.orgs} />
+                  </SpaceBetween>
+                </div>
               </ColumnLayout>
               <DetailedNumbers data={data} />
             </>

@@ -253,12 +253,20 @@ export const PLUGIN_SPREAD_CHUNK = 'plugin-spread';
  * (which would add kilobytes at once) still fails the check.
  */
 export const PLUGIN_SPREAD_LIMIT_BYTES = 4_096;
+/** U24 (NFR10.241): the six value parts of the dashboard, summary tab and settings. */
+export const VALUE_INSIGHTS_CHUNK = 'value-insights';
+/**
+ * U24: the value-insights path limit - the 30 KB starting value of nfr-design/security-design.md
+ * (the explorer-panel level, design review R-04), to be tightened after measurement like U21.
+ */
+export const VALUE_INSIGHTS_LIMIT_BYTES = 30_720;
 export const CHART_CHUNKS = [
   { name: COST_CHARTS_CHUNK, limit: COST_CHARTS_LIMIT_BYTES },
   { name: REPORT_CHARTS_CHUNK, limit: REPORT_CHARTS_LIMIT_BYTES },
   { name: EXPLORER_PANEL_CHUNK, limit: EXPLORER_PANEL_LIMIT_BYTES },
   { name: GOVERNANCE_PLUGINS_CHUNK, limit: GOVERNANCE_PLUGINS_LIMIT_BYTES },
   { name: PLUGIN_SPREAD_CHUNK, limit: PLUGIN_SPREAD_LIMIT_BYTES },
+  { name: VALUE_INSIGHTS_CHUNK, limit: VALUE_INSIGHTS_LIMIT_BYTES },
 ];
 
 const gzipOf = (readFile, file) => gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;

@@ -38,6 +38,23 @@ export interface SlotProps {
 /** A slot filler; table-column slots may name their header's message key. */
 export type SlotComponent = ComponentType<SlotProps> & { readonly headerKey?: string };
 
+/**
+ * U24 (C42): one item of a card-list slot. C42's registration-item `render(ctx)` maps onto the
+ * existing SlotComponent (SlotProps.context carries the C42 SlotContext, e.g. intentKey); line
+ * and block slots keep the single `slots` map, only card-list slots take a list.
+ */
+export interface SlotListItem {
+  /** Vertical order key, lower first; equal orders keep the registration collection order. */
+  readonly order: number;
+  readonly component: SlotComponent;
+}
+
+/**
+ * U24 (C42, FD review R-03): block slots hold exactly one filler - a second registration of
+ * one of these ids is a collection error, not a silent "first one wins".
+ */
+export const BLOCK_SLOT_IDS: readonly string[] = ['dashboard.lead'];
+
 /** A notice for the shell's Flashbar (the screen reader alert region, NFR7.4). */
 export type ShellNotice = FlashbarProps.MessageDefinition;
 
@@ -85,6 +102,12 @@ export interface UnitRegistration {
    * (e.g. 'dashboard.card.cost'). A slot nobody fills is not shown (BR24.2).
    */
   readonly slots?: Readonly<Record<string, SlotComponent>>;
+  /**
+   * U24 (C42): items a unit puts into card-list slots, by slot id (e.g.
+   * 'dashboard.right-column'). Several units may add items; the slot owner draws them all in
+   * `order` (see slotListItems). A card-list slot nobody fills is not shown.
+   */
+  readonly slotLists?: Readonly<Record<string, readonly SlotListItem[]>>;
   /** U7 (BR59.1): the split panel content (see SplitPanelRegistration). */
   readonly splitPanel?: SplitPanelRegistration;
   /**
@@ -129,7 +152,32 @@ export function collectRegistrations(modules: Record<string, unknown>): UnitRegi
       owner.set(key, reg.unit);
     }
   }
+  checkBlockSlots(registrations);
   return registrations;
+}
+
+/** U24 (C42, FD review R-03): a block slot filled by two registrations fails the collection. */
+function checkBlockSlots(registrations: readonly UnitRegistration[]): void {
+  for (const id of BLOCK_SLOT_IDS) {
+    const fillers = registrations.filter((r) => r.slots?.[id] !== undefined).map((r) => r.unit);
+    if (fillers.length > 1)
+      throw new Error(`block slot ${id} is filled by ${fillers.join(' and ')}; only one may`);
+  }
+}
+
+/**
+ * U24 (C42): every item registered for a card-list slot, lower `order` first; items with the
+ * same order keep the collection order (registration order, then the order within a unit).
+ */
+export function slotListItems(
+  registrations: readonly UnitRegistration[],
+  id: string,
+): SlotListItem[] {
+  return registrations
+    .flatMap((r) => r.slotLists?.[id] ?? [])
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => a.item.order - b.item.order || a.index - b.index)
+    .map(({ item }) => item);
 }
 
 export function loadRegistrations(): UnitRegistration[] {

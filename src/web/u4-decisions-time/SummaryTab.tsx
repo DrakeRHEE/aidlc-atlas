@@ -5,6 +5,9 @@
 // server U4 rule) - then the slots intent.detail.traceSummary (U9) and intent.detail.version
 // (U6), drawn with the same { intentKey } context as before. Without audit entries the time
 // and decision numbers say "시간 정보 없음".
+// U24 (BR226.1, C42): right under those numbers the line place intent-summary.extra-line, drawn
+// with the same { intentKey } context (the value screens fill it with the leverage line; this
+// folder never imports them). The numbers above stay as they are.
 import ColumnLayout from '@cloudscape-design/components/column-layout';
 import Container from '@cloudscape-design/components/container';
 import SpaceBetween from '@cloudscape-design/components/space-between';
@@ -107,6 +110,7 @@ export function SummaryTab() {
   return (
     <SpaceBetween size="l">
       <SummaryNumbers />
+      <NumberSlot id="intent-summary.extra-line" context={context} />
       <NumberSlot id="intent.detail.traceSummary" context={context} />
       <NumberSlot id="intent.detail.version" context={context} />
     </SpaceBetween>

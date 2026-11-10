@@ -29,6 +29,8 @@ const PANEL = 'u1-walking-skeleton/ExplorerDetailPanel.tsx';
 const TABS = 'u6-governance/plugins-tabs/index.tsx';
 // U21 (NFR10.211): and the plugin-spread chunk of the report screen's fifth tab body.
 const SPREAD = 'u8-reports-analytics/spread/index.tsx';
+// U24 (NFR10.241): and the value-insights chunk of the six value parts.
+const VALUE = 'u10-value-insights/LeadSentence.tsx';
 
 /** A build shaped like the real one: each dynamic entry and its named chunk import each other. */
 function good(): {
@@ -41,7 +43,7 @@ function good(): {
         file: 'assets/index.js',
         isEntry: true,
         imports: ['_runtime.js'],
-        dynamicImports: [COST, REPORT, PANEL, TABS, SPREAD],
+        dynamicImports: [COST, REPORT, PANEL, TABS, SPREAD, VALUE],
         css: ['assets/index.css'],
       },
       '_runtime.js': { file: 'assets/runtime.js', name: 'rolldown-runtime' },
@@ -97,6 +99,16 @@ function good(): {
         name: 'plugin-spread',
         imports: ['_runtime.js', 'index.html', SPREAD],
       },
+      [VALUE]: {
+        file: 'assets/LeadSentence.js',
+        isDynamicEntry: true,
+        imports: ['_runtime.js', '_value-insights.js', 'index.html'],
+      },
+      '_value-insights.js': {
+        file: 'assets/value-insights.js',
+        name: 'value-insights',
+        imports: ['_runtime.js', 'index.html', VALUE],
+      },
     },
     files: {
       'assets/index.js': 'app code',
@@ -114,6 +126,8 @@ function good(): {
       'assets/governance-plugins.js': 'cards and tables',
       'assets/SpreadTab.js': 'spread tab body',
       'assets/plugin-spread.js': 'spread table',
+      'assets/LeadSentence.js': 'lead sentence',
+      'assets/value-insights.js': 'value cards',
     },
   };
 }
@@ -136,6 +150,7 @@ describe('U13 check:bundle chart chunks', () => {
     expect(result.lines[2]).toMatch(/^explorer-panel path: \d+ bytes gzip over 2 files/);
     expect(result.lines[3]).toMatch(/^governance-plugins path: \d+ bytes gzip over 2 files/);
     expect(result.lines[4]).toMatch(/^plugin-spread path: \d+ bytes gzip over 2 files/);
+    expect(result.lines[5]).toMatch(/^value-insights path: \d+ bytes gzip over 2 files/);
     expect(result.lines.join('\n')).not.toContain('assets/index.js');
   });
 
@@ -158,7 +173,7 @@ describe('U13 check:bundle chart chunks', () => {
       'an entry imports the cost-charts chunk statically; it must load only through import()',
     ]);
     const unreached = good();
-    unreached.manifest['index.html']!.dynamicImports = [COST, PANEL, TABS, SPREAD];
+    unreached.manifest['index.html']!.dynamicImports = [COST, PANEL, TABS, SPREAD, VALUE];
     expect(run(unreached).errors).toEqual([
       "the report-charts chunk is not loaded through an entry's import()",
     ]);

@@ -1,10 +1,11 @@
 // C13 number slots (BR24.2, NFR11.3): places on U3 screens that later units fill through
 // their own register.ts (`slots: { 'dashboard.card.cost': Component }`). A slot nobody fills
 // renders nothing - no empty card, no "0", no table column.
+import SpaceBetween from '@cloudscape-design/components/space-between';
 import type { TableProps } from '@cloudscape-design/components/table';
 import { createElement } from 'react';
 import { useT } from '../app-shell/messages.ts';
-import type { SlotComponent } from '../app-shell/registry.ts';
+import { slotListItems, type SlotComponent } from '../app-shell/registry.ts';
 import { useShell } from '../app-shell/shell-context.tsx';
 
 /** Slot ids of the C13 number-slots table, with the unit that fills each. */
@@ -39,6 +40,13 @@ export const SLOT_OWNERS = {
   // U12 (C26, BR89.2): the [시연 시작] button of the dashboard onboarding card (U3 cannot
   // import U7).
   'dashboard.onboarding.demo': 'u7-demo',
+  // U24 (C42, BR225.3, FD review R-01/R-04): the value-screen places, all filled by U10's
+  // screens (u10-value-insights). dashboard.lead is a block (one filler only), right-column a
+  // card list (ListSlot), the other two are lines like the C26 number slots.
+  'dashboard.lead': 'u10-value-insights',
+  'dashboard.right-column': 'u10-value-insights',
+  'intent-summary.extra-line': 'u10-value-insights',
+  'dashboard.detailed.scale-row': 'u10-value-insights',
 } as const;
 
 export type SlotId = keyof typeof SLOT_OWNERS;
@@ -67,6 +75,29 @@ export function NumberSlot(props: { id: SlotId; context?: Readonly<Record<string
   return (
     <div data-testid={`slot-${props.id}`}>
       {createElement(slot, { slotId: props.id, context: props.context ?? {} })}
+    </div>
+  );
+}
+
+/**
+ * U24 (C42): a card-list slot - every registered item in order (lower first, ties in the
+ * collection order), stacked with the layout's usual gap. A list nobody fills renders nothing.
+ */
+export function ListSlot(props: { id: SlotId; context?: Readonly<Record<string, string>> }) {
+  const { registrations } = useShell();
+  // Registrations are fixed for the app's life, so the items keep their identity and state.
+  const items = slotListItems(registrations, props.id);
+  if (items.length === 0) return null;
+  const context = props.context ?? {};
+  return (
+    <div data-testid={`slot-${props.id}`}>
+      <SpaceBetween size="l">
+        {items.map((item, index) => (
+          <div key={index} data-testid={`slot-${props.id}-item`}>
+            {createElement(item.component, { slotId: props.id, context })}
+          </div>
+        ))}
+      </SpaceBetween>
     </div>
   );
 }

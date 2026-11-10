@@ -7,9 +7,13 @@
 // '불러오지 못함' card, so the others and the count stay (NFR9.182). The section always starts
 // collapsed and the open state lives in this component's state only - no URL, no storage
 // (BR116.2, NFR5.181); ExpandableSection is controlled so that ownership is visible here.
+// U24 (BR226.2, FD review R-01/R-10): below the cards, the place dashboard.detailed.scale-row,
+// which the value screens fill with the output-scale row. It is a row, not a card: the heading
+// count stays the number of cards.
 import ColumnLayout from '@cloudscape-design/components/column-layout';
 import Container from '@cloudscape-design/components/container';
 import ExpandableSection from '@cloudscape-design/components/expandable-section';
+import SpaceBetween from '@cloudscape-design/components/space-between';
 import { useState } from 'react';
 import type { DashboardCounts } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
@@ -78,29 +82,32 @@ export function DetailedNumbers({ data }: { data: DashboardCounts }) {
         expanded={expanded}
         onChange={({ detail }) => setExpanded(detail.expanded)}
       >
-        <ColumnLayout columns={4} minColumnWidth={300}>
-          {cardsOf(data).map((card) => (
-            <Container key={card.id}>
-              {/* U14 (BR103.1): the shared card; the earlier test ids stay on the same parts. */}
-              <MetricCard
-                label={t(card.labelKey)}
-                value={card.value}
-                href={card.href}
-                onFollow={followHandler(card.href)}
-                testids={{
-                  root: `dashboard-card-${card.id}`,
-                  link: `dashboard-card-${card.id}-link`,
-                  value: `dashboard-card-${card.id}-value`,
-                }}
-              />
-            </Container>
-          ))}
-          {filled.map((id) => (
-            <Container key={id}>
-              <NumberSlot id={id} />
-            </Container>
-          ))}
-        </ColumnLayout>
+        <SpaceBetween size="l">
+          <ColumnLayout columns={4} minColumnWidth={300}>
+            {cardsOf(data).map((card) => (
+              <Container key={card.id}>
+                {/* U14 (BR103.1): the shared card; the earlier test ids stay on the same parts. */}
+                <MetricCard
+                  label={t(card.labelKey)}
+                  value={card.value}
+                  href={card.href}
+                  onFollow={followHandler(card.href)}
+                  testids={{
+                    root: `dashboard-card-${card.id}`,
+                    link: `dashboard-card-${card.id}-link`,
+                    value: `dashboard-card-${card.id}-value`,
+                  }}
+                />
+              </Container>
+            ))}
+            {filled.map((id) => (
+              <Container key={id}>
+                <NumberSlot id={id} />
+              </Container>
+            ))}
+          </ColumnLayout>
+          <NumberSlot id="dashboard.detailed.scale-row" />
+        </SpaceBetween>
       </ExpandableSection>
     </div>
   );
