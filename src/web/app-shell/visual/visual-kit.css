@@ -40,6 +40,37 @@
   white-space: nowrap;
 }
 
+/* U22 (BR201.2, BR201.5): the delta chip - a badge-shaped line of symbol + percent + words,
+   with the optional note icon outside the border. Colours come from the delta variables only
+   through the style prop (BR204.1); none appear here. */
+.atlas-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.atlas-delta__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border: 1px solid;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+/* U22 (BR202.1): the empty-state kit - title, one-line description, optional action. */
+.atlas-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 0;
+  text-align: center;
+}
+
 .atlas-number {
   font-variant-numeric: tabular-nums;
 }

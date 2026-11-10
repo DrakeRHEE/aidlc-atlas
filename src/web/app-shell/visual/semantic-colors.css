@@ -60,6 +60,12 @@
   --atlas-t-series-value: #0f141a;
   --atlas-g-plugin-stage: #bc4d01;
   --atlas-t-plugin-stage: #0f141a;
+  --atlas-g-delta-good: #67a353;
+  --atlas-t-delta-good: #00802f;
+  --atlas-g-delta-bad: #ba2e0f;
+  --atlas-t-delta-bad: #db0000;
+  --atlas-g-delta-neutral: #8c8c94;
+  --atlas-t-delta-neutral: #656871;
   --atlas-g-neutral: #8c8c94;
   --atlas-t-neutral: #656871;
   --atlas-g-model-1: #962249;
@@ -128,6 +134,12 @@ body.awsui-dark-mode {
   --atlas-t-series-value: #c6c6cd;
   --atlas-g-plugin-stage: #f27c36;
   --atlas-t-plugin-stage: #c6c6cd;
+  --atlas-g-delta-good: #69ae34;
+  --atlas-t-delta-good: #2bb534;
+  --atlas-g-delta-bad: #fe6e73;
+  --atlas-t-delta-bad: #ff7a7a;
+  --atlas-g-delta-neutral: #8c8c94;
+  --atlas-t-delta-neutral: #a4a4ad;
   --atlas-g-neutral: #8c8c94;
   --atlas-t-neutral: #a4a4ad;
   --atlas-g-model-1: #ffb0c8;

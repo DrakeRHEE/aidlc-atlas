@@ -34,8 +34,9 @@ const SHARED_TOKEN = 'colorChartsStatusNeutral';
 describe('semantic colour list (BR80.1, BR80.2)', () => {
   it('has one row for every SemanticMeaning with a ko and en name (BR80.1, AC3.2.1)', () => {
     expect(SEMANTIC_COLORS.map((c) => c.meaning)).toEqual([...SEMANTIC_MEANINGS]);
-    // U17 added plugin.stage (value only: 27 -> 28).
-    expect(new Set(SEMANTIC_COLORS.map((c) => c.meaning)).size).toBe(28);
+    // U17 added plugin.stage (value only: 27 -> 28). U22 added the three delta colours
+    // delta.good / delta.bad / delta.neutral (value only: 28 -> 31, BR204.1).
+    expect(new Set(SEMANTIC_COLORS.map((c) => c.meaning)).size).toBe(31);
     for (const c of SEMANTIC_COLORS) {
       expect(SHELL_MESSAGES.ko[c.labelKey]?.trim(), c.labelKey).toBeTruthy();
       expect(SHELL_MESSAGES.en[c.labelKey]?.trim(), c.labelKey).toBeTruthy();

@@ -36,6 +36,12 @@ export const SEMANTIC_MEANINGS = [
   // U17 (NFR3.173): the one plugin-stage colour of the gantt, its own range so it collides with
   // no phase, kind, series or model/agent token ("one range per graphic token").
   'plugin.stage',
+  // U22 (BR204.1, C43 cssVars): the three delta-chip colours - good / bad from the metric's
+  // good direction, never from the arithmetic direction, and neutral for none / new / no
+  // goodDirection (BR201.3).
+  'delta.good',
+  'delta.bad',
+  'delta.neutral',
   'neutral',
 ] as const;
 export type SemanticMeaning = (typeof SEMANTIC_MEANINGS)[number];
@@ -189,6 +195,12 @@ export const SEMANTIC_COLORS: readonly SemanticColorDefinition[] = [
   row('series.value', 'series', 'colorChartsPaletteCategorical6', 'colorTextBodyDefault', null),
   // U17 (BR130.4): the gantt's plugin rows - the hexagon always comes with the badge text.
   row('plugin.stage', 'plugin', 'colorChartsPaletteCategorical25', 'colorTextBodyDefault', '⬢'),
+  // U22 (BR201.3, BR204.1): the delta chip colours reuse the status tokens (same range), so
+  // "good" matches verdict.met / trace.linked green and "bad" the error red. The chip draws
+  // its own state symbol (▲▼—); these glyphs only name the colour in a legend.
+  row('delta.good', 'status', 'colorChartsStatusPositive', 'colorTextStatusSuccess', '✓'),
+  row('delta.bad', 'status', 'colorChartsStatusHigh', 'colorTextStatusError', '!'),
+  row('delta.neutral', 'status', 'colorChartsStatusNeutral', 'colorTextStatusInactive', '·'),
   row('neutral', 'neutral', 'colorChartsStatusNeutral', 'colorTextStatusInactive', null),
 ];
 

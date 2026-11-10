@@ -20,6 +20,17 @@ export {
   type AdoptionBadgeState,
 } from './AdoptionBadge.tsx';
 export { Avatar, initialOf, type AvatarProps } from './Avatar.tsx';
+// U22 (C43 additions, BR201-BR204): the delta chip, its pure display calculation, the
+// empty-state kit and the two new value formats (whole money, hours with days).
+export { DeltaChip, type DeltaChipProps } from './DeltaChip.tsx';
+export {
+  deltaDisplay,
+  type Delta,
+  type DeltaDisplay,
+  type DeltaMeaning,
+  type DeltaState,
+} from './delta-format.ts';
+export { EmptyStateKit, type EmptyStateAction, type EmptyStateKitProps } from './EmptyStateKit.tsx';
 export {
   DecisionKindBadge,
   type DecisionKindBadgeProps,
@@ -49,3 +60,4 @@ export { Skeleton, type SkeletonProps, type SkeletonShape } from './Skeleton.tsx
 export { Sparkline, type SparklineProps } from './Sparkline.tsx';
 export { StatusBadge, type StatusBadgeProps } from './StatusBadge.tsx';
 export { TraceGauge, type TraceGaugeProps } from './TraceGauge.tsx';
+export { hoursWithDays, moneyWhole } from './value-format.ts';

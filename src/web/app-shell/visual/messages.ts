@@ -33,6 +33,11 @@ const MEANINGS: Readonly<Record<SemanticMeaning, readonly [ko: string, en: strin
   'kind.autonomous': ['자동 승인', 'Automatic approval'],
   'series.value': ['값', 'Value'],
   'plugin.stage': ['플러그인 단계', 'Plugin stage'],
+  // U22 (BR201.3): the delta-chip colour meanings - good / bad by the metric's good
+  // direction, neutral for none / new / no good direction.
+  'delta.good': ['긍정 변화', 'Favorable change'],
+  'delta.bad': ['주의 변화', 'Unfavorable change'],
+  'delta.neutral': ['중립 변화', 'Neutral change'],
   neutral: ['기타', 'Other'],
 };
 
@@ -53,6 +58,19 @@ const PARTS: Readonly<Record<string, readonly [ko: string, en: string]>> = {
   'hero.error': ['불러오지 못함', 'Could not load'],
   'hero.noCost': ['비용 정보 없음', 'No cost information'],
   'avatar.unresolved': ['미확인', 'Unresolved'],
+  // U22 (NFR8.221, BR201.2, BR201.4): the delta-chip state words (read by screen readers
+  // beside the decorative ▲▼— symbols), the note-icon label, and the empty-state good-news
+  // words that accompany the decorative ✓ (BR202.2).
+  'delta.up': ['증가', 'Up'],
+  'delta.down': ['감소', 'Down'],
+  'delta.none': ['변화 없음', 'No change'],
+  'delta.new': ['신규', 'New'],
+  'delta.noteLabel': ['단서 보기', 'Show note'],
+  'empty.positive': ['좋은 소식', 'Good news'],
+  // U22 (NFR8.221): the hour texts of value-format.ts - with and without the day aside.
+  'format.hours': ['{hours}h', '{hours}h'],
+  'format.hoursDay': ['{hours}h ({days}일)', '{hours}h ({days} day)'],
+  'format.hoursDays': ['{hours}h ({days}일)', '{hours}h ({days} days)'],
 };
 
 function bundle(index: 0 | 1): Bundle {
