@@ -183,6 +183,7 @@ export default defineConfig({
             // U22: the pure delta-format and value-format tests are plain .ts (no DOM).
             'tests/u22-value-kit/web/**/*.test.ts',
             'tests/u23-value-server/server/**/*.test.ts',
+            'tests/u26-trace-before/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -291,6 +292,7 @@ export default defineConfig({
             'tests/u17-gantt-plugin-stages/web/**/*.test.tsx',
             'tests/u21-polish-spread/web/**/*.test.tsx',
             'tests/u22-value-kit/web/**/*.test.tsx',
+            'tests/u26-trace-before/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

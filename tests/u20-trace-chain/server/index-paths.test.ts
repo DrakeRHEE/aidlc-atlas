@@ -14,6 +14,7 @@ import {
 import {
   isCodeGenTraceabilityPath,
   decideTraceState,
+  deriveCodeGenReadUncertain,
 } from '../../../src/server/u9-traceability/trace-state.ts';
 import type { TraceListRow, TraceView } from '../../../src/shared/contracts/index.ts';
 import { linked, linkedFiles, empty } from '../../u9-traceability/fixtures/intents.ts';
@@ -94,7 +95,10 @@ describe('U20 four answer paths agree (NFR6.204)', () => {
   it('does not go stale on a reuse hit after a completion transition (NFR6.204)', async () => {
     // Only intents.json changes (status in-flight -> complete): the trace files and their
     // signature stay, so the next list build reuses the summaries - and the judgement still
-    // moves to traced, because completed is evaluated at answer time from the snapshot.
+    // moves on, because completed is evaluated at answer time from the snapshot.
+    // U26 (BR241.2, replacing U20 AC7.3.2 for this cell only): the intent has trace files but no
+    // code-generation file and its read is certain, so on completion it moves to before-tracing
+    // (it moved to traced before U26). The same four assertions check the same transition.
     expect(await stateOfList('261002-not-yet')).toBe('not-yet');
     const intents = [
       { dir: '261001-cg-inflight', status: 'in-flight' },
@@ -119,10 +123,10 @@ describe('U20 four answer paths agree (NFR6.204)', () => {
     server.store.set(await readWorkspace(ws.root, 'snap-paths-3'));
     const reused = server.u9.index.counts.reused;
     const listReads = server.u9.index.counts.listReads;
-    expect(await stateOfList('261002-not-yet')).toBe('traced');
+    expect(await stateOfList('261002-not-yet')).toBe('before-tracing');
     expect(server.u9.index.counts.reused).toBeGreaterThan(reused); // served by the reuse path
     expect(server.u9.index.counts.listReads).toBe(listReads); // no re-read of the files
-    expect(await stateOfDetail('261002-not-yet')).toBe('traced'); // C15 agrees (answer-time completed)
+    expect(await stateOfDetail('261002-not-yet')).toBe('before-tracing'); // C15 agrees (answer-time completed)
   }, 30_000);
 });
 
@@ -156,9 +160,20 @@ describe('U20 cap boundary at the readIntentTrace level (NFR1.205)', () => {
         isCodeGenTraceabilityPath(f.relativePath),
       );
       expect(hasCodeGenTraceability).toBe(false); // the cut file counts as absent
-      expect(decideTraceState({ completed: false, hasTrace: true, hasCodeGenTraceability })).toBe(
-        'not-yet',
+      // U26 (BR241.5): the judgement input gained codeGenReadUncertain - derived here from the
+      // same read's issues, as the index does; the in-flight answer is unchanged.
+      const codeGenReadUncertain = deriveCodeGenReadUncertain(
+        records.issues,
+        'aidlc/spaces/default/intents/261105-cap',
       );
+      expect(
+        decideTraceState({
+          completed: false,
+          hasTrace: true,
+          hasCodeGenTraceability,
+          codeGenReadUncertain,
+        }),
+      ).toBe('not-yet');
     } finally {
       capWs.cleanup();
     }

@@ -43,7 +43,11 @@ import {
   type TraceListRow,
 } from '../../shared/contracts/index.ts';
 import { buildChain, summarizeChain, type ChainSummary, type TraceChain } from './chain/index.ts';
-import { decideTraceState, isCodeGenTraceabilityPath } from './trace-state.ts';
+import {
+  decideTraceState,
+  deriveCodeGenReadUncertain,
+  isCodeGenTraceabilityPath,
+} from './trace-state.ts';
 
 export const MAX_ATTEMPTS = 5;
 export const DETAIL_CACHE_SIZE = 20;
@@ -99,6 +103,32 @@ export interface IntentTraceSummary {
   readonly brokenCount: number;
   /** U20 (BR123.1): any read files[].relativePath is a unit's code-generation traceability file. */
   readonly hasCodeGenTraceability: boolean;
+  /** U26 (BR241.5, NFR1.263): the same read's issues may hide a code-generation file. */
+  readonly codeGenReadUncertain: boolean;
+}
+
+/** U26: the two read-time judgement inputs every cache structure carries side by side. */
+interface CodeGenFlags {
+  readonly hasCodeGenTraceability: boolean;
+  readonly codeGenReadUncertain: boolean;
+}
+
+/**
+ * The read-time inputs of the judgement over one read (BR123.1, BR241.5; NFR1.261): computed
+ * once where the whole records are still at hand - the issue list is the full one, not the 200
+ * a C15 answer carries - and never again on a cache hit.
+ */
+function codeGenFlagsOf(
+  records: {
+    readonly files: readonly { readonly relativePath: string }[];
+    readonly issues: readonly unknown[];
+  },
+  intentDirRelative: string,
+): CodeGenFlags {
+  return {
+    hasCodeGenTraceability: records.files.some((f) => isCodeGenTraceabilityPath(f.relativePath)),
+    codeGenReadUncertain: deriveCodeGenReadUncertain(records.issues, intentDirRelative),
+  };
 }
 
 /** 409 after five snapshot changes in a row (the route logs trace-retry-exhausted). */
@@ -129,12 +159,16 @@ interface CachedChain {
   readonly chain: TraceChain;
   /** U20 (NFR6.204): carried beside the chain - chain/** types stay untouched (BR123.3). */
   readonly hasCodeGenTraceability: boolean;
+  /** U26 (NFR1.263): carried the same way, so an LRU hit answers what the read did. */
+  readonly codeGenReadUncertain: boolean;
 }
 
-/** U20: a chain answered with the boolean the judgement needs (completed stays answer-time). */
+/** U20: a chain answered with the booleans the judgement needs (completed stays answer-time). */
 export interface ChainWithCodeGen {
   readonly chain: TraceChain;
   readonly hasCodeGenTraceability: boolean;
+  /** U26 (BR241.5). */
+  readonly codeGenReadUncertain: boolean;
 }
 
 const ZERO_FR: FrGauge = {
@@ -160,15 +194,17 @@ const EMPTY_SUMMARY: IntentTraceSummary = {
   nfr: ZERO_NFR,
   brokenCount: 0,
   hasCodeGenTraceability: false,
+  codeGenReadUncertain: false,
 };
 
-const summaryOf = (chain: ChainSummary, hasCodeGenTraceability: boolean): IntentTraceSummary => ({
+const summaryOf = (chain: ChainSummary, flags: CodeGenFlags): IntentTraceSummary => ({
   hasTrace: chain.hasTrace,
   topFr: chain.gauges.topFr,
   subFr: chain.gauges.subFr,
   nfr: chain.gauges.nfr,
   brokenCount: chain.brokenCount,
-  hasCodeGenTraceability,
+  hasCodeGenTraceability: flags.hasCodeGenTraceability,
+  codeGenReadUncertain: flags.codeGenReadUncertain,
 });
 
 /** performance-design.md section 4: the reuse signature of an intent's trace records. */
@@ -326,10 +362,9 @@ export class TraceIndex {
     const records = await this.readRecords(slot, place);
     const read = this.now();
     // U20 (BR123.1, NFR1.201): judged over the files actually read, before the chain result
-    // drops the file list. O(files) path comparison once per read.
-    const hasCodeGenTraceability = records.files.some((f) =>
-      isCodeGenTraceabilityPath(f.relativePath),
-    );
+    // drops the file list. O(files) path comparison once per read. U26 (BR241.5, NFR1.261):
+    // the read uncertainty beside it, over the whole issue list (the chain keeps only 200).
+    const flags = codeGenFlagsOf(records, place.target.intentDirRelative);
     const chain = buildChain(records, place.checklist, place.target.intentDirRelative);
     const computed = this.now();
     this.counts.detailReads += 1;
@@ -347,7 +382,7 @@ export class TraceIndex {
     }
     return {
       chain,
-      hasCodeGenTraceability,
+      ...flags,
       signature: signatureOf(records.stats, place.checklist),
     };
   }
@@ -357,11 +392,10 @@ export class TraceIndex {
     const records = await this.readRecords(slot, place);
     this.counts.listReads += 1;
     // U20 (BR123.1): same read-time judgement as the detail path, so C15 and C17 agree.
-    const hasCodeGenTraceability = records.files.some((f) =>
-      isCodeGenTraceabilityPath(f.relativePath),
-    );
+    // U26 (BR241.5): the read uncertainty from the same whole issue list.
+    const flags = codeGenFlagsOf(records, place.target.intentDirRelative);
     return {
-      summary: summaryOf(summarizeChain(records, place.checklist), hasCodeGenTraceability),
+      summary: summaryOf(summarizeChain(records, place.checklist), flags),
       signature: signatureOf(records.stats, place.checklist),
     };
   }
@@ -389,7 +423,11 @@ export class TraceIndex {
     // Most recently used last.
     this.lru.delete(intentKey);
     this.lru.set(intentKey, hit);
-    return { chain: hit.chain, hasCodeGenTraceability: hit.hasCodeGenTraceability };
+    return {
+      chain: hit.chain,
+      hasCodeGenTraceability: hit.hasCodeGenTraceability,
+      codeGenReadUncertain: hit.codeGenReadUncertain,
+    };
   }
 
   /** One snapshot's chain of one intent (throws AbortError when the snapshot changes). */
@@ -413,22 +451,23 @@ export class TraceIndex {
             [],
             '',
           );
-        const hasCodeGenTraceability = result?.hasCodeGenTraceability ?? false;
+        // An unknown place reads nothing: an empty chain (none) with both flags false.
+        const flags: CodeGenFlags = {
+          hasCodeGenTraceability: result?.hasCodeGenTraceability ?? false,
+          codeGenReadUncertain: result?.codeGenReadUncertain ?? false,
+        };
         if (this.slot === slot && !slot.controller.signal.aborted) {
-          this.remember(intentKey, {
-            snapshotId: slot.snapshot.snapshotId,
-            chain,
-            hasCodeGenTraceability,
-          });
+          this.remember(intentKey, { snapshotId: slot.snapshot.snapshotId, chain, ...flags });
           if (result) {
+            // U26 (BR241.4): the detail -> list cross path carries the uncertainty too.
             this.reuse.set(intentKey, {
               signature: result.signature,
-              summary: summaryOf(chain, hasCodeGenTraceability),
+              summary: summaryOf(chain, flags),
             });
           }
         }
         slot.reading.delete(intentKey);
-        return { chain, hasCodeGenTraceability };
+        return { chain, ...flags };
       },
       (err: unknown) => {
         slot.reading.delete(intentKey);
@@ -440,9 +479,7 @@ export class TraceIndex {
   }
 
   /** C15 / C16: the current snapshot's chain of one intent (404 for an unknown intent). */
-  async view(
-    intentKey: string,
-  ): Promise<{ chain: TraceChain; hasCodeGenTraceability: boolean; snapshot: Snapshot }> {
+  async view(intentKey: string): Promise<ChainWithCodeGen & { snapshot: Snapshot }> {
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
       const snapshot = this.options.store.get();
       if (!lookupKey(snapshot.index.intentByKey, intentKey)) throw new HttpError(404, 'NOT_FOUND');
@@ -463,7 +500,8 @@ export class TraceIndex {
 
   private async summarize(slot: Slot, intentKey: string): Promise<IntentTraceSummary> {
     const hit = this.cached(slot, intentKey);
-    if (hit) return summaryOf(hit.chain, hit.hasCodeGenTraceability);
+    // U26 (BR241.4): the list's LRU-hit path carries the cached uncertainty.
+    if (hit) return summaryOf(hit.chain, hit);
     const place = this.placeOf(slot, intentKey);
     if (!place) return EMPTY_SUMMARY;
     const signal = slot.controller.signal;
@@ -534,10 +572,12 @@ export class TraceIndex {
       };
       // U20 (BR123.2, C38): always filled; completed is this snapshot's judgement (the same
       // toStatusGroup the row itself carries), so the C17 row and the C15 answer agree.
+      // U26 (BR241.2): the stored read uncertainty is passed on, never recomputed here.
       const traceState = decideTraceState({
         completed: base.completed,
         hasTrace: summary.hasTrace,
         hasCodeGenTraceability: summary.hasCodeGenTraceability,
+        codeGenReadUncertain: summary.codeGenReadUncertain,
       });
       return summary.hasTrace
         ? {

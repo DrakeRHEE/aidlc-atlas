@@ -12,6 +12,13 @@
 // columns say "아직 추적 전" and the broken column is empty; the expanded area shows the waiting
 // message instead of the gauges and no broken count; the tree nodes are unchanged. Expansion is
 // screen state only - no address, no storage (NFR5.201).
+// U26 (BR242.1-BR242.4, BR243.1-BR243.2; C46): a before-tracing row leads with a neutral text
+// badge "도입 전" in front of the intent name (the name and the badge are the row's main marks);
+// the three ratio cells show the plain "n/m" in secondary text with no progress bar, and the
+// broken cell shows the count in secondary text (shown, not hidden - FR6.3). No other wording.
+// Only the known value changes the row: any other value (traced, not-yet, none, or one this
+// screen does not know) draws exactly as before, and the expanded detail is unchanged.
+import Badge from '@cloudscape-design/components/badge';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
@@ -56,6 +63,16 @@ function columns(
     row.traceState === 'not-yet' ? (
       <Box color="text-body-secondary">{t('u9.state.notYet')}</Box>
     ) : null;
+  // BR242.2: before-tracing ratio cells - the plain ratio in secondary text, never a bar.
+  const beforeRatio = (
+    row: TraceListRow,
+    g: { numerator: number; denominator: number } | undefined,
+  ) =>
+    row.traceState === 'before-tracing' ? (
+      <Box color="text-body-secondary" data-testid="u26-before-ratio">
+        {ratio(t, g)}
+      </Box>
+    ) : null;
   return [
     {
       id: 'toggle',
@@ -87,6 +104,12 @@ function columns(
       isRowHeader: true,
       cell: (row) => (
         <SpaceBetween direction="horizontal" size="xs">
+          {/* BR242.1: the badge leads, in front of the name; BR242.3: the badge text only. */}
+          {row.traceState === 'before-tracing' && (
+            <span data-testid="u26-before-badge">
+              <Badge color="grey">{t('u9.state.beforeTracing')}</Badge>
+            </span>
+          )}
           <Link
             href={traceTabHref(row.intentKey)}
             onFollow={(event) => {
@@ -110,18 +133,18 @@ function columns(
     {
       id: 'topFr',
       header: t('u9.list.col.topFr'),
-      cell: (row) => none(row) ?? notYet(row) ?? ratio(t, row.topFr),
+      cell: (row) => none(row) ?? notYet(row) ?? beforeRatio(row, row.topFr) ?? ratio(t, row.topFr),
     },
     {
       id: 'subFr',
       header: t('u9.list.col.subFr'),
-      cell: (row) => none(row) ?? notYet(row) ?? ratio(t, row.subFr),
+      cell: (row) => none(row) ?? notYet(row) ?? beforeRatio(row, row.subFr) ?? ratio(t, row.subFr),
     },
     {
       id: 'nfr',
       header: t('u9.list.col.nfr'),
       cell: (row) => {
-        const empty = none(row) ?? notYet(row);
+        const empty = none(row) ?? notYet(row) ?? beforeRatio(row, row.nfrMet);
         if (empty || !row.nfrMet) return empty;
         const { numerator, denominator } = row.nfrMet;
         const value = denominator === 0 ? 0 : Math.round((numerator / denominator) * 100);
@@ -137,8 +160,19 @@ function columns(
     {
       id: 'broken',
       header: t('u9.list.col.broken'),
-      // BR124.4: the broken column shows nothing while not-yet.
-      cell: (row) => none(row) ?? (row.traceState === 'not-yet' ? '' : String(row.brokenCount)),
+      // BR124.4: the broken column shows nothing while not-yet. U26 BR242.2: before-tracing
+      // shows the count in plain secondary text (no emphasis, no badge).
+      cell: (row) =>
+        none(row) ??
+        (row.traceState === 'not-yet' ? (
+          ''
+        ) : row.traceState === 'before-tracing' ? (
+          <Box color="text-body-secondary" data-testid="u26-before-broken">
+            {String(row.brokenCount)}
+          </Box>
+        ) : (
+          String(row.brokenCount)
+        )),
     },
   ];
 }

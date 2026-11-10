@@ -51,8 +51,12 @@ export type TraceReadReason = (typeof TRACE_READ_REASONS)[number];
 
 export type TraceFileKind = 'code' | 'test' | 'other';
 
-/** C38 TraceState (U20, FR7.3): the one derived judgement over values the index already holds. */
-export const TRACE_STATES = ['traced', 'not-yet', 'none'] as const;
+/**
+ * C38 TraceState (U20, FR7.3): the one derived judgement over values the index already holds.
+ * C46 (U26, FR6.2): `before-tracing` is an added enum value - a completed intent with trace
+ * records but no unit code-generation traceability file. The existing values keep their meaning.
+ */
+export const TRACE_STATES = ['traced', 'not-yet', 'none', 'before-tracing'] as const;
 export type TraceState = (typeof TRACE_STATES)[number];
 
 /** The three end groups of the roots (BR91.5, BR91.10). */

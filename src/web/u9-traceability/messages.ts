@@ -96,6 +96,8 @@ const ko: MessageBundle = {
 
   'u9.state.notYet': '아직 추적 전',
   'u9.state.notYet.detail': '아직 추적 전 — 코드 생성이 시작되면 사슬이 채워집니다',
+  // U26 (BR242.3, NFR8.261): the before-tracing list badge - the badge text only.
+  'u9.state.beforeTracing': '도입 전',
 
   'u9.list.title': '추적',
   'u9.list.description':
@@ -215,6 +217,7 @@ const en: MessageBundle = {
 
   'u9.state.notYet': 'Not yet traced',
   'u9.state.notYet.detail': 'Not yet traced — the chain fills in once code generation starts',
+  'u9.state.beforeTracing': 'Before tracing',
 
   'u9.list.title': 'Trace',
   'u9.list.description':

@@ -148,7 +148,9 @@ export const u9Routes: FastifyPluginAsync<U9RouteOptions> = async (app, options)
     async (req, reply) => {
       noStore(reply);
       return run(req, NO_NAMES, async () => {
-        const { chain, hasCodeGenTraceability, snapshot } = await index.view(req.params.intentKey);
+        const { chain, hasCodeGenTraceability, codeGenReadUncertain, snapshot } = await index.view(
+          req.params.intentKey,
+        );
         // U20 (BR123.2, NFR6.204): completed is evaluated at answer time from this snapshot's
         // intent status - the same toStatusGroup judgement the list rows use - so the C15
         // answer and the C17 row of one snapshot always agree. view() 404s on an unknown key.
@@ -163,10 +165,12 @@ export const u9Routes: FastifyPluginAsync<U9RouteOptions> = async (app, options)
           readIssuesTruncated: chain.readIssueCount > chain.readIssues.length,
           unknownValueCount: chain.unknownValueCount,
           roots: chain.roots.map((r) => nodeView(r, true)),
+          // U26 (BR241.2, BR241.4): the read uncertainty stored at read time, not recomputed.
           traceState: decideTraceState({
             completed: toStatusGroup(status) === 'complete',
             hasTrace: chain.hasTrace,
             hasCodeGenTraceability,
+            codeGenReadUncertain,
           }),
         };
         return { data, meta: metaOf(snapshot) };
