@@ -132,6 +132,10 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   ['src/server/u8-reports-analytics/value-metrics/good-direction.ts', ['u25-report-chips']],
   ['src/web/u8-reports-analytics/hero-chips.ts', ['u25-report-chips']],
   ['src/web/u8-reports-analytics/trend-view.ts', ['u25-report-chips']],
+  // U28 path target (NFR9.281, nfr-design/security-design.md section 6): the empty-state place
+  // table, a new pure file of the lazy `empty-states` chunk. Owned by U28 only: its own tests
+  // import and call the file directly, so a U28-scoped run covers it whole.
+  ['src/web/app-shell/empty-states/empty-state-places.ts', ['u28-visual-polish']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -211,6 +215,10 @@ export default defineConfig({
             // the 16-week hero timings run in the perf group (excluded below).
             'tests/u25-report-chips/server/**/*.test.ts',
             'tests/u25-report-chips/web/**/*.test.ts',
+            // U28: the colour, place-table, message-table and bundle tests and the pure
+            // share-colour test are plain .ts (no DOM).
+            'tests/u28-visual-polish/server/**/*.test.ts',
+            'tests/u28-visual-polish/web/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -327,6 +335,7 @@ export default defineConfig({
             'tests/u27-feed-graph/web/**/*.test.tsx',
             'tests/u24-value-dashboard/web/**/*.test.tsx',
             'tests/u25-report-chips/web/**/*.test.tsx',
+            'tests/u28-visual-polish/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

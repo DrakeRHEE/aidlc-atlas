@@ -267,6 +267,13 @@ export const DELTA_CHIP_CHUNK = 'delta-chip';
  * section 4 (the plugin-spread level), to be tightened after measurement like U21.
  */
 export const DELTA_CHIP_LIMIT_BYTES = 4_096;
+/** U28 (NFR10.281, NFR11.281): the empty-state kit with the eleven places' table and wordings. */
+export const EMPTY_STATES_CHUNK = 'empty-states';
+/**
+ * U28: the empty-states path limit - the 4 KB starting value of nfr-design/performance-design.md
+ * section 2 (the delta-chip level), to be tightened after measurement like U21.
+ */
+export const EMPTY_STATES_LIMIT_BYTES = 4_096;
 export const CHART_CHUNKS = [
   { name: COST_CHARTS_CHUNK, limit: COST_CHARTS_LIMIT_BYTES },
   { name: REPORT_CHARTS_CHUNK, limit: REPORT_CHARTS_LIMIT_BYTES },
@@ -275,6 +282,7 @@ export const CHART_CHUNKS = [
   { name: PLUGIN_SPREAD_CHUNK, limit: PLUGIN_SPREAD_LIMIT_BYTES },
   { name: VALUE_INSIGHTS_CHUNK, limit: VALUE_INSIGHTS_LIMIT_BYTES },
   { name: DELTA_CHIP_CHUNK, limit: DELTA_CHIP_LIMIT_BYTES },
+  { name: EMPTY_STATES_CHUNK, limit: EMPTY_STATES_LIMIT_BYTES },
 ];
 
 const gzipOf = (readFile, file) => gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;

@@ -5,6 +5,7 @@ import Header from '@cloudscape-design/components/header';
 import Link from '@cloudscape-design/components/link';
 import Table from '@cloudscape-design/components/table';
 import { UNASSIGNED_ORG_KEY, type CostRow } from '../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
 import { followHandler } from '../app-shell/router.ts';
 import { EstimateAmount } from './EstimateAmount.tsx';
@@ -26,7 +27,14 @@ export function CostTable(props: CostTableProps) {
         header={<Header variant="h2">{t('u5.table.title')}</Header>}
         items={[...props.rows]}
         trackBy="key"
-        empty={t('u5.table.empty')}
+        // U28 (BR263.2): today's wording is the kit's title, plus one line of description.
+        empty={
+          <LazyEmptyState
+            place="cost.table"
+            fallback={t('u5.table.empty')}
+            testId="u5-table-empty"
+          />
+        }
         columnDefinitions={[
           {
             id: 'name',

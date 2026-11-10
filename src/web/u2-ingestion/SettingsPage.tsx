@@ -32,6 +32,7 @@ import {
   type Source,
 } from '../../shared/contracts/index.ts';
 import { ApiClientError } from '../api/client.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../app-shell/messages.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
@@ -65,7 +66,14 @@ function SourceTable(props: { sources: readonly Source[]; onRemove: (s: Source) 
         variant="embedded"
         items={[...props.sources]}
         trackBy="sourceId"
-        empty={<Box textAlign="center">{t('u2.settings.sources.empty')}</Box>}
+        // U28 (BR263.2): today's wording is the kit's title, plus one line of description.
+        empty={
+          <LazyEmptyState
+            place="settings.sources"
+            fallback={t('u2.settings.sources.empty')}
+            testId="settings-sources-empty"
+          />
+        }
         columnDefinitions={[
           {
             id: 'kind',

@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SHELL_MESSAGES } from '../../../src/web/app-shell/messages.ts';
 import {
+  AGENT_COLORS,
   ALL_THEME_VALUES,
   MODEL_AGENT_COLORS,
   modelAgentColor,
@@ -53,6 +54,8 @@ describe('semantic colour list (BR80.1, BR80.2)', () => {
       ranges.set(token, (ranges.get(token) ?? new Set()).add(range));
     for (const c of SEMANTIC_COLORS) add(c.graphic.sourceToken, c.range);
     for (const m of MODEL_AGENT_COLORS) add(m.sourceToken, 'model-agent');
+    // U28 (BR262.3): the agent range joins the same "one token, one range" rule.
+    for (const a of AGENT_COLORS) add(a.sourceToken, 'agent');
     const shared = [...ranges].filter(([, set]) => set.size > 1).map(([token]) => token);
     expect(shared).toEqual([SHARED_TOKEN]);
     // The one allowed share: N/A and cannot-judge (status), neutral, and the autonomous border.
@@ -67,15 +70,29 @@ describe('semantic colour list (BR80.1, BR80.2)', () => {
   // U17 (NFR3.173): the plugin colour must collide with no phase, kind, series or model/agent
   // value, in light and in dark. The range check above forbids a shared TOKEN; this forbids a
   // shared VALUE, which a second token with the same hex would otherwise slip through.
-  it('gives the plugin range a value no phase or model/agent row uses (NFR3.173)', () => {
+  // U28 (BR262.3, security-design.md section 3): widened from the plugin range alone to the
+  // plugin AND agent ranges, each compared with every other graphic value and the nine model
+  // colours in the same mode. Not generalised to every range: the model-4 dark value already
+  // equals the status-medium dark value, an existing overlap this unit leaves out of scope.
+  it('gives the plugin and agent ranges values no other graphic row uses (NFR3.173, BR262.3)', () => {
     const plugin = SEMANTIC_COLORS.filter((c) => c.range === 'plugin');
     expect(plugin.map((c) => c.meaning)).toEqual(['plugin.stage']);
-    const others = [
-      ...SEMANTIC_COLORS.filter((c) => c.range !== 'plugin').map((c) => c.graphic),
-      ...MODEL_AGENT_COLORS,
+    expect(AGENT_COLORS).toHaveLength(8);
+    const checked = [
+      { range: 'plugin', values: plugin.map((c) => c.graphic) },
+      { range: 'agent', values: AGENT_COLORS },
     ];
-    for (const theme of THEMES) {
-      expect(others.map((v) => v[theme])).not.toContain(plugin[0]!.graphic[theme]);
+    for (const { range, values } of checked) {
+      const own = new Set(values.map((v) => v.cssVar));
+      const others = [
+        ...SEMANTIC_COLORS.map((c) => c.graphic),
+        ...MODEL_AGENT_COLORS,
+        ...AGENT_COLORS,
+      ].filter((v) => !own.has(v.cssVar));
+      for (const theme of THEMES) {
+        const otherValues = others.map((v) => v[theme]);
+        for (const v of values) expect(otherValues, `${range} ${theme}`).not.toContain(v[theme]);
+      }
     }
   });
 
@@ -167,7 +184,8 @@ describe('contrast in light and dark (BR80.4, NFR3.1, AC3.2.2)', () => {
         const behind = onBadge ? c.graphic[theme] : BACKGROUND[theme];
         need(`${theme} ${c.text.cssVar}`, contrastRatio(c.text[theme], behind), 4.5);
       }
-      for (const m of MODEL_AGENT_COLORS)
+      // U28 (BR262.3): the agent colours are held to the same graphic 3:1.
+      for (const m of [...MODEL_AGENT_COLORS, ...AGENT_COLORS])
         need(`${theme} ${m.cssVar}`, contrastRatio(m[theme], BACKGROUND[theme]), 3);
     }
     expect(failures).toEqual([]);

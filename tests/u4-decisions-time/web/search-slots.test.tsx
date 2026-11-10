@@ -72,8 +72,14 @@ describe('decision search', () => {
 
   it("says '조건에 맞는 의사결정이 없습니다' for an empty result", async () => {
     renderApp('/decisions?q=nothing');
-    expect((await screen.findByTestId('u4-search-empty')).textContent).toBe(
+    // U28 (BR263.2): the place now draws the empty-state kit once its lazy chunk is in; today's
+    // wording is the kit's title (a one-line description is added), so the title is checked.
+    const empty = await screen.findByTestId('u4-search-empty');
+    expect((await within(empty).findByTestId('empty-state-title')).textContent).toBe(
       '조건에 맞는 의사결정이 없습니다',
+    );
+    expect(within(empty).getByTestId('empty-state-description').textContent).toBe(
+      '검색어나 기간을 바꿔 보세요',
     );
   });
 

@@ -111,10 +111,11 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // (NFR9.241; both measured at 100% in a U24-scoped run).
   // U25: forty-three -> forty-seven, because U25 added hero-delta.ts, good-direction.ts,
   // hero-chips.ts and trend-view.ts (NFR9.251; all four measured at 100% in a U25-scoped run).
-  it('applies all forty-seven targets at 95% to a full run', () => {
+  // U28: forty-seven -> forty-eight, because U28 added empty-state-places.ts (NFR9.281).
+  it('applies all forty-eight targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(47);
+    expect(Object.keys(targets)).toHaveLength(48);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 
@@ -194,6 +195,19 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
     expect(include('web')).toContain('tests/u25-report-chips/web/**/*.test.tsx');
     expect(include('perf')).toContain('tests/u25-report-chips/server/perf/**/*.test.ts');
     expect(exclude('server')).toContain('tests/u25-report-chips/server/perf/**');
+  });
+
+  it('applies only the U28 target to a U28-scoped run and includes the U28 folders (NFR9.281)', () => {
+    const U28_FILE = 'src/web/app-shell/empty-states/empty-state-places.ts';
+    const targets = pathTargets(scopedUnits(['run', 'tests/u28-visual-polish', '--coverage']));
+    expect(Object.keys(targets)).toEqual([U28_FILE]);
+    expect(targets[U28_FILE]).toEqual({ lines: 95 });
+    // The owner of the donut path U28 touches keeps its own target set without U28's file.
+    expect(pathTargets(['u13-cost-report-charts'])[U28_FILE]).toBeUndefined();
+    // Missing registrations would leave the unit's tests silently not run.
+    expect(include('server')).toContain('tests/u28-visual-polish/server/**/*.test.ts');
+    expect(include('server')).toContain('tests/u28-visual-polish/web/**/*.test.ts');
+    expect(include('web')).toContain('tests/u28-visual-polish/web/**/*.test.tsx');
   });
 
   it('reads one- and two-digit unit folders from the arguments and includes the U10 folders', () => {

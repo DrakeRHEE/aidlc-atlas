@@ -26,6 +26,7 @@ import {
   type PersonSummary,
 } from '../../shared/contracts/index.ts';
 import { ApiClientError } from '../api/client.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
 import { navigate, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
@@ -227,7 +228,8 @@ function PeopleTable(props: {
         trackBy="personId"
         items={[...props.people]}
         header={<Header counter={`(${props.page.total})`}>{t('u3.people.list')}</Header>}
-        empty={<Box textAlign="center">—</Box>}
+        // U28 (BR263.2): the people list's "-" becomes the empty-state kit (title of its own).
+        empty={<LazyEmptyState place="people.list" fallback="—" testId="people-list-empty" />}
         columnDefinitions={[
           {
             id: 'name',
@@ -302,10 +304,13 @@ function UnresolvedTable(props: {
         trackBy="cloneId"
         items={[...props.clones]}
         header={<Header counter={`(${props.page.total})`}>{t('u3.people.unresolved')}</Header>}
+        // U28 (BR263.1): no clone left to link is good news - the kit's ✓ tone.
         empty={
-          <Box textAlign="center" data-testid="people-unresolved-empty">
-            {t('u3.people.unresolvedEmpty')}
-          </Box>
+          <LazyEmptyState
+            place="people.unresolved"
+            fallback={t('u3.people.unresolvedEmpty')}
+            testId="people-unresolved-empty"
+          />
         }
         columnDefinitions={[
           { id: 'project', header: t('u3.people.column.project'), cell: (c) => c.projectName },
@@ -514,7 +519,12 @@ export function PeoplePage() {
               <Container header={<Header variant="h2">{t('u3.people.suggestions')}</Header>}>
                 <div data-testid="people-suggestions">
                   {view.data.mergeSuggestions.length === 0 ? (
-                    <Box>{t('u3.people.suggestionsEmpty')}</Box>
+                    // U28 (BR263.1): the merge suggestions' empty state.
+                    <LazyEmptyState
+                      place="people.suggestions"
+                      fallback={t('u3.people.suggestionsEmpty')}
+                      testId="people-suggestions-empty"
+                    />
                   ) : (
                     <SpaceBetween size="s">
                       {view.data.mergeSuggestions.map((s) => (

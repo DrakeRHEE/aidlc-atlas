@@ -78,7 +78,9 @@ describe('intent list filters', () => {
     renderApp(`/intents?orgKey=${encodeURIComponent('github.com/nobody')}`);
     const empty = await screen.findByTestId('u3-intent-empty');
     expect(empty.textContent).toContain('조건에 맞는 인텐트가 없습니다');
-    await user.click(within(empty).getByTestId('u3-intent-clear'));
+    // U28 (BR263.4): [Clear filters] moved into the empty-state kit as its action button
+    // (`empty-state-action`); `u3-intent-clear` stays only on the line shown before the kit loads.
+    await user.click(await within(empty).findByTestId('empty-state-action'));
     await waitFor(() => expect(window.location.search).toBe(''));
     await waitFor(() => expect(names()).toHaveLength(6));
   });

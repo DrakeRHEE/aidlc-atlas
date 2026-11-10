@@ -7,10 +7,13 @@ import PieChart, { type PieChartProps } from '@cloudscape-design/components/pie-
 import type { ShareRow } from '../../../shared/contracts/index.ts';
 import { useT, type Translate } from '../../app-shell/messages.ts';
 import { shareName, usdText } from '../format.ts';
+import type { ShareSide } from '../share-colors.ts';
 import { donutSlices, usdOfCents as formatUsd, type DonutModel } from './donut-slices.ts';
 
 export interface CostShareDonutProps {
   readonly titleKey: string;
+  /** U28 (BR262.1, BR262.2): models use the model colours, agents the agent colours. */
+  readonly side: ShareSide;
   readonly rows: readonly ShareRow[];
   readonly totalUsd: string;
   readonly testId: string;
@@ -35,7 +38,7 @@ export function donutDiffText(t: Translate, model: DonutModel): string | null {
 
 export function CostShareDonut(props: CostShareDonutProps) {
   const t = useT();
-  const model = donutSlices(props.rows, props.totalUsd);
+  const model = donutSlices(props.rows, props.totalUsd, props.side);
   const title = t(props.titleKey);
   const total = usdText(props.totalUsd);
   const data: Segment[] = model.slices.map((s) => ({

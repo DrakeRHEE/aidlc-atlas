@@ -10,6 +10,7 @@ import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import Link from '@cloudscape-design/components/link';
 import SpaceBetween from '@cloudscape-design/components/space-between';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
 import { followHandler } from '../app-shell/router.ts';
 import { useSplitPanel } from '../app-shell/shell-context.tsx';
@@ -192,7 +193,14 @@ export default function ExplorerDetailPanel() {
     if (pending) {
       return <Skeleton shape="card" busyLabel={t('u1.panel.loading')} />;
     }
-    return <Box data-testid="explorer-detail-panel-empty">{t('u1.panel.noSelection')}</Box>;
+    // U28 (BR263.1): the same first-screen empty state as the explorer page.
+    return (
+      <LazyEmptyState
+        place="explorer.first"
+        fallback={t('u1.panel.noSelection')}
+        testId="explorer-detail-panel-empty"
+      />
+    );
   }
   return (
     <div data-testid="explorer-detail-panel">

@@ -46,8 +46,12 @@ export const SEMANTIC_MEANINGS = [
 ] as const;
 export type SemanticMeaning = (typeof SEMANTIC_MEANINGS)[number];
 
+/**
+ * 'model-agent' keeps its C25 name but now means the model colours only; the agent cost colours
+ * have their own range 'agent' (U28, BR262.1 / BR262.3).
+ */
 export type ColorRange =
-  'phase' | 'status' | 'kind' | 'series' | 'model-agent' | 'plugin' | 'neutral';
+  'phase' | 'status' | 'kind' | 'series' | 'model-agent' | 'agent' | 'plugin' | 'neutral';
 
 /** One CSS variable with its light and dark value and the token they were copied from. */
 export interface ThemeColorValue {
@@ -108,6 +112,18 @@ const TOKENS = {
   // series and the nine model/agent colours), so the plugin range starts at 25, which no other
   // row uses and which holds 5.00:1 in light and 6.23:1 in dark.
   colorChartsPaletteCategorical25: ['#bc4d01', '#f27c36'],
+  // U28 (NFR3.282, NFR requirements Q2 A): the eight agent cost colours, categorical and named
+  // chart palette tokens no other row uses. Graphic contrast 3:1 on both backgrounds, CIE76
+  // delta E >= 10 against the model colours, each other and every SEMANTIC_COLORS row, and no
+  // value shared with any other variable (tests/u28-visual-polish/server/agent-colors.test.ts).
+  colorChartsPaletteCategorical36: ['#5978e3', '#6384f5'],
+  colorChartsYellow900: ['#5d4503', '#f1cf65'],
+  colorChartsPaletteCategorical32: ['#da7596', '#c64a70'],
+  colorChartsGreen1200: ['#0d4000', '#e4f7d5'],
+  colorChartsPaletteCategorical34: ['#a783e1', '#8d59de'],
+  colorChartsYellow500: ['#8a6b05', '#c59600'],
+  colorChartsGreen700: ['#176702', '#8fca61'],
+  colorChartsRed800: ['#972709', '#ffb3b0'],
   colorChartsStatusPositive: ['#67a353', '#69ae34'],
   colorChartsStatusHigh: ['#ba2e0f', '#fe6e73'],
   colorChartsStatusLow: ['#b2911c', '#dfb52c'],
@@ -204,7 +220,10 @@ export const SEMANTIC_COLORS: readonly SemanticColorDefinition[] = [
   row('neutral', 'neutral', 'colorChartsStatusNeutral', 'colorTextStatusInactive', null),
 ];
 
-/** BR80.6: the nine model/agent colours, categorical 7-10 then 16-20, in order. */
+/**
+ * BR80.6: the nine model colours, categorical 7-10 then 16-20, in order. The name keeps "agent"
+ * for C25 compatibility; since U28 the agent side uses AGENT_COLORS instead (BR262.1).
+ */
 export const MODEL_AGENT_COLORS: readonly ThemeColorValue[] = (
   [
     'colorChartsPaletteCategorical7',
@@ -219,10 +238,25 @@ export const MODEL_AGENT_COLORS: readonly ThemeColorValue[] = (
   ] as const
 ).map((token, i) => themeValue(`--atlas-g-model-${i + 1}`, token));
 
+/** U28 (BR262.1, NFR3.282): the eight agent cost colours, --atlas-g-agent-1..8, in this order. */
+export const AGENT_COLORS: readonly ThemeColorValue[] = (
+  [
+    'colorChartsPaletteCategorical36',
+    'colorChartsYellow900',
+    'colorChartsPaletteCategorical32',
+    'colorChartsGreen1200',
+    'colorChartsPaletteCategorical34',
+    'colorChartsYellow500',
+    'colorChartsGreen700',
+    'colorChartsRed800',
+  ] as const
+).map((token, i) => themeValue(`--atlas-g-agent-${i + 1}`, token));
+
 /** Every variable semantic-colors.css defines, in file order. */
 export const ALL_THEME_VALUES: readonly ThemeColorValue[] = [
   ...SEMANTIC_COLORS.flatMap((c) => [c.graphic, c.text]),
   ...MODEL_AGENT_COLORS,
+  ...AGENT_COLORS,
 ];
 
 /** Message key of the text drawn for a meaning that is not in the list (C15 rule). */
@@ -249,8 +283,21 @@ export function semanticColor(meaning: SemanticMeaning): SemanticColor {
   };
 }
 
-/** C25 modelAgentColor(index) (BR80.6): index 0-8 -> the nine colours, 9 and later -> neutral. */
-export function modelAgentColor(index: number): string {
-  const value = Number.isInteger(index) && index >= 0 ? MODEL_AGENT_COLORS[index] : undefined;
+/** Index 0..length-1 of a palette -> that colour, anything else -> the neutral colour. */
+function paletteColor(palette: readonly ThemeColorValue[], index: number): string {
+  const value = Number.isInteger(index) && index >= 0 ? palette[index] : undefined;
   return value ? ref(value) : ref(NEUTRAL.graphic);
+}
+
+/**
+ * C25 modelAgentColor(index) (BR80.6): index 0-8 -> the nine model colours, 9 and later ->
+ * neutral. Models only since U28; agents use agentColor.
+ */
+export function modelAgentColor(index: number): string {
+  return paletteColor(MODEL_AGENT_COLORS, index);
+}
+
+/** U28 agentColor(index) (BR262.1): index 0-7 -> the eight agent colours, 8 and later -> neutral. */
+export function agentColor(index: number): string {
+  return paletteColor(AGENT_COLORS, index);
 }

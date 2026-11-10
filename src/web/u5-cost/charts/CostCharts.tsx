@@ -72,12 +72,14 @@ export function CostCharts({ summary, level, scopeKey, period }: CostChartsProps
               <ColumnLayout columns={2}>
                 <CostShareDonut
                   titleKey="u5.share.byModel"
+                  side="model"
                   rows={summary.byModel}
                   totalUsd={summary.totalUsd}
                   testId="u5-chart-model"
                 />
                 <CostShareDonut
                   titleKey="u5.share.byAgent"
+                  side="agent"
                   rows={summary.byAgent}
                   totalUsd={summary.totalUsd}
                   testId="u5-chart-agent"

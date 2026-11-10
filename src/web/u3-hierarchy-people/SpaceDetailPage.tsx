@@ -9,6 +9,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
 import { useCallback } from 'react';
 import { PAGE_SIZE, UNASSIGNED_ORG_KEY } from '../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
 import { followHandler, navigate, routeParam, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout, type Crumb } from '../app-shell/ShellLayout.tsx';
@@ -92,10 +93,13 @@ export function SpaceDetailPage() {
                 loading={request.loading && request.value === null && space.intents.length === 0}
                 loadingText={t('u3.loading')}
                 header={<Header counter={`(${meta.total})`}>{t('u3.space.intents')}</Header>}
+                // U28 (BR263.2): today's wording is the kit's title, plus one line of description.
                 empty={
-                  <Box textAlign="center" data-testid="space-empty">
-                    {t('u3.space.empty')}
-                  </Box>
+                  <LazyEmptyState
+                    place="space.intents"
+                    fallback={t('u3.space.empty')}
+                    testId="space-empty"
+                  />
                 }
                 pagination={
                   meta.total > PAGE_SIZE ? (

@@ -24,10 +24,18 @@ const ROWS = [
 const bars = () =>
   screen.getAllByTestId('u5-share-bar').map((b) => (b as HTMLElement).style.backgroundColor);
 
+// U28 (BR262.1, BR262.2): ShareBars takes its side; the model-side expectations are unchanged,
+// and the agent table's bars take the agent colours (--atlas-g-agent-*), not the model ones.
 describe('U14 share bar colours (AC7.2.1)', () => {
   it('gives each priced bar the colour of the same row in the donut', () => {
     renderInShell(
-      <ShareBars titleKey="u5.share.model" rows={ROWS} diffUsd="0.00" testId="u5-share-model" />,
+      <ShareBars
+        titleKey="u5.share.model"
+        side="model"
+        rows={ROWS}
+        diffUsd="0.00"
+        testId="u5-share-model"
+      />,
     );
     const slices = donutSlices(ROWS, '200.00').slices.filter((s) => !s.isOther);
     expect(bars().slice(0, 9)).toEqual(slices.map((s) => s.color));
@@ -36,7 +44,13 @@ describe('U14 share bar colours (AC7.2.1)', () => {
 
   it('draws the tenth priced row and later, and unpriced rows, in the neutral colour', () => {
     renderInShell(
-      <ShareBars titleKey="u5.share.model" rows={ROWS} diffUsd="0.00" testId="u5-share-model" />,
+      <ShareBars
+        titleKey="u5.share.model"
+        side="model"
+        rows={ROWS}
+        diffUsd="0.00"
+        testId="u5-share-model"
+      />,
     );
     expect(bars().slice(9)).toEqual([
       'var(--atlas-g-neutral)',
@@ -50,12 +64,14 @@ describe('U14 share bar colours (AC7.2.1)', () => {
     renderInShell(
       <ShareBars
         titleKey="u5.share.agent"
+        side="agent"
         rows={ROWS.slice(0, 2)}
         diffUsd="0.00"
         testId="u5-share-agent"
       />,
     );
     expect(screen.getByTestId('u5-share-agent')).toBeTruthy();
+    expect(bars()).toEqual(['var(--atlas-g-agent-1)', 'var(--atlas-g-agent-2)']);
     expect(screen.getAllByTestId('u5-share-name').map((n) => n.textContent)).toEqual([
       'model-1',
       'model-2',

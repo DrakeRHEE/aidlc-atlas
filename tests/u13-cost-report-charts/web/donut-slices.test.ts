@@ -3,7 +3,11 @@
 // slices and the total, and the edges (nine rows or fewer, no rows).
 import { describe, expect, it } from 'vitest';
 import type { ShareRow } from '../../../src/shared/contracts/index.ts';
-import { modelAgentColor, semanticColor } from '../../../src/web/app-shell/visual/index.ts';
+import {
+  agentColor,
+  modelAgentColor,
+  semanticColor,
+} from '../../../src/web/app-shell/visual/index.ts';
 import { centsOf, donutSlices, usdOfCents } from '../../../src/web/u5-cost/charts/donut-slices.ts';
 
 const row = (name: string, usd: string | null, percent: number | null): ShareRow => ({
@@ -83,5 +87,37 @@ describe('U13 donutSlices (BR95.2)', () => {
     // A priced sum of 0 gives the other slice a 0 share.
     const zeros = Array.from({ length: 10 }, (_, i) => row(`z-${i}`, '0.00', 0));
     expect(donutSlices(zeros, '0.00').slices.at(-1)!.percent).toBe(0);
+  });
+});
+
+// U28 (BR262.1, BR262.2; NFR9.281 owner rule: the code added to donut-slices.ts is tested in
+// its owner's folder). The agent side names eight slices with the agent colours; the model
+// side is unchanged.
+describe('U28 donutSlices agent side (BR262.1, BR262.2)', () => {
+  it('colours the first eight agent slices with the agent colours, all different from the model side', () => {
+    const agent = donutSlices(TWELVE, '78.00', 'agent');
+    expect(agent.slices.slice(0, 8).map((s) => s.color)).toEqual(
+      Array.from({ length: 8 }, (_, i) => agentColor(i)),
+    );
+    const modelColours = new Set(donutSlices(TWELVE, '78.00', 'model').slices.map((s) => s.color));
+    const agentNamed = agent.slices.filter((s) => !s.isOther).map((s) => s.color);
+    expect(agentNamed.filter((c) => modelColours.has(c))).toEqual([]);
+  });
+
+  it('makes the ninth agent row and later one neutral other slice', () => {
+    const agent = donutSlices(TWELVE, '78.00', 'agent');
+    expect(agent.slices).toHaveLength(9);
+    // Rows 9-12 are 4.00 + 3.00 + 2.00 + 1.00 = 10.00 of 78.00 -> 12.8%.
+    expect(agent.slices[8]).toMatchObject({ name: '', isOther: true, cents: 1000, percent: 12.8 });
+    expect(agent.slices[8]!.color).toBe(semanticColor('neutral').graphic);
+    expect(agent.unknownRows).toBe(1);
+    expect(donutSlices(TWELVE.slice(0, 8), '68.00', 'agent').slices.some((s) => s.isOther)).toBe(
+      false,
+    );
+  });
+
+  it('keeps the model side exactly as without a side', () => {
+    expect(donutSlices(TWELVE, '78.00', 'model')).toEqual(donutSlices(TWELVE, '78.00'));
+    expect(donutSlices(TWELVE, '78.00', 'model').slices).toHaveLength(10);
   });
 });

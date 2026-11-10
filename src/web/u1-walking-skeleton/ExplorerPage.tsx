@@ -11,6 +11,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import Spinner from '@cloudscape-design/components/spinner';
 import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
 import { UNASSIGNED_ORG_KEY } from '../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
 import { useLocationState } from '../app-shell/router.ts';
 import { useSplitPanel } from '../app-shell/shell-context.tsx';
@@ -222,7 +223,12 @@ export function ExplorerPage() {
                   <Box data-testid="explorer-not-found">{t('u1.panel.notFound')}</Box>
                 )}
                 {verification.kind === 'none' && (
-                  <Box data-testid="explorer-no-selection">{t('u1.panel.noSelection')}</Box>
+                  // U28 (BR263.1): the explorer's first screen draws the empty-state kit.
+                  <LazyEmptyState
+                    place="explorer.first"
+                    fallback={t('u1.panel.noSelection')}
+                    testId="explorer-no-selection"
+                  />
                 )}
                 <IntentList
                   scope={scope}

@@ -6,13 +6,20 @@
 // rounded shares) - plus what the donut cannot show: unpriced rows and the cents between the
 // slices and the total (the rounding differences and partly unpriced stages).
 import type { ShareRow } from '../../../shared/contracts/index.ts';
-import { modelAgentColor, semanticColor } from '../../app-shell/visual/index.ts';
-import { NAMED_SHARE_COLORS } from '../share-colors.ts';
+// U28 (BR262.1, BR262.2): the side picks the palette and the named count - models 9 with the
+// model colours, agents 8 with the agent colours - the same rule and count as the share bars.
+import { semanticColor } from '../../app-shell/visual/index.ts';
+import {
+  NAMED_COLORS_BY_SIDE,
+  NAMED_SHARE_COLORS,
+  sideColor,
+  type ShareSide,
+} from '../share-colors.ts';
 
 /**
- * The slices of the first nine rows; the rest becomes one other slice. U14 (BR105.1): the
- * same count as the share bars' colour rule (share-colors.ts), so a model has one colour in
- * the donut and in the bars.
+ * The slices of the first nine model rows; the rest becomes one other slice. U14 (BR105.1):
+ * the same count as the share bars' colour rule (share-colors.ts), so a model has one colour in
+ * the donut and in the bars. U28: the agent side names eight (NAMED_COLORS_BY_SIDE.agent).
  */
 export const NAMED_SLICE_COUNT = NAMED_SHARE_COLORS;
 
@@ -53,8 +60,13 @@ export function usdOfCents(cents: number): string {
   return `${sign}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, '0')}`;
 }
 
-/** BR95.2: the donut of one share table. */
-export function donutSlices(rows: readonly ShareRow[], totalUsd: string): DonutModel {
+/** BR95.2: the donut of one share table (default: the model side, as before U28). */
+export function donutSlices(
+  rows: readonly ShareRow[],
+  totalUsd: string,
+  side: ShareSide = 'model',
+): DonutModel {
+  const named = NAMED_COLORS_BY_SIDE[side];
   const totalCents = centsOf(totalUsd) ?? 0;
   const priced: Array<{ row: ShareRow; cents: number }> = [];
   let unknownRows = 0;
@@ -64,14 +76,14 @@ export function donutSlices(rows: readonly ShareRow[], totalUsd: string): DonutM
     else priced.push({ row, cents });
   }
   const pricedSum = priced.reduce((n, p) => n + p.cents, 0);
-  const slices: DonutSlice[] = priced.slice(0, NAMED_SLICE_COUNT).map((p, i) => ({
+  const slices: DonutSlice[] = priced.slice(0, named).map((p, i) => ({
     name: p.row.name,
     cents: p.cents,
     percent: p.row.percent ?? 0,
-    color: modelAgentColor(i),
+    color: sideColor(side, i),
     isOther: false,
   }));
-  const rest = priced.slice(NAMED_SLICE_COUNT);
+  const rest = priced.slice(named);
   if (rest.length > 0) {
     const cents = rest.reduce((n, p) => n + p.cents, 0);
     slices.push({

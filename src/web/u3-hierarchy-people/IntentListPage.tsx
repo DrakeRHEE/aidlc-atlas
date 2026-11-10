@@ -26,6 +26,7 @@ import {
   type IntentStatusFilter,
   type IntentSummary,
 } from '../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
 import { navigate, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
@@ -302,14 +303,18 @@ export function IntentListPage() {
                   </SpaceBetween>
                 </Box>
               ) : (
-                <Box textAlign="center" data-testid="u3-intent-empty">
-                  <SpaceBetween size="s">
-                    <span>{t('u3.intents.empty')}</span>
-                    <Button onClick={() => navigate(INTENTS_PATH)} data-testid="u3-intent-clear">
-                      {t('u3.filter.clear')}
-                    </Button>
-                  </SpaceBetween>
-                </Box>
+                // U28 (BR263.2, BR263.4): the empty-state kit; [Clear filters] becomes its
+                // action (`empty-state-action`) and keeps `u3-intent-clear` on the fallback line.
+                <LazyEmptyState
+                  place="intents.list"
+                  fallback={t('u3.intents.empty')}
+                  action={{
+                    label: t('u3.filter.clear'),
+                    onClick: () => navigate(INTENTS_PATH),
+                    fallbackTestId: 'u3-intent-clear',
+                  }}
+                  testId="u3-intent-empty"
+                />
               )
             }
             pagination={

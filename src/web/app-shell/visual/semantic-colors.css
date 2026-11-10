@@ -77,6 +77,14 @@
   --atlas-g-model-7: #003e38;
   --atlas-g-model-8: #9469d6;
   --atlas-g-model-9: #602400;
+  --atlas-g-agent-1: #5978e3;
+  --atlas-g-agent-2: #5d4503;
+  --atlas-g-agent-3: #da7596;
+  --atlas-g-agent-4: #0d4000;
+  --atlas-g-agent-5: #a783e1;
+  --atlas-g-agent-6: #8a6b05;
+  --atlas-g-agent-7: #176702;
+  --atlas-g-agent-8: #972709;
 }
 
 body.awsui-dark-mode {
@@ -151,4 +159,12 @@ body.awsui-dark-mode {
   --atlas-g-model-7: #d7f7f0;
   --atlas-g-model-8: #a173ea;
   --atlas-g-model-9: #ffede2;
+  --atlas-g-agent-1: #6384f5;
+  --atlas-g-agent-2: #f1cf65;
+  --atlas-g-agent-3: #c64a70;
+  --atlas-g-agent-4: #e4f7d5;
+  --atlas-g-agent-5: #8d59de;
+  --atlas-g-agent-6: #c59600;
+  --atlas-g-agent-7: #8fca61;
+  --atlas-g-agent-8: #ffb3b0;
 }

@@ -36,9 +36,10 @@ test('keeps the tree in a body pane with a menu-only sidebar and a no-selection 
   // The tree is inside the body pane, not inside the sidebar navigation.
   await expect(page.getByTestId('explorer-tree-pane').getByTestId('explorer-tree')).toBeVisible();
   await expect(page.getByTestId('shell-navigation').getByTestId('explorer-tree')).toHaveCount(0);
-  // No selection: the panel is closed and one guide line sits above the list.
+  // No selection: the panel is closed and the guide sits above the list - since U28 (BR263.1)
+  // the empty-state kit ("pick an organization" + one line) once its lazy chunk is in.
   await expect(panel(page)).toHaveCount(0);
-  await expect(page.getByTestId('explorer-no-selection')).toBeVisible();
+  await expect(page.getByTestId('explorer-no-selection').getByTestId('empty-state')).toBeVisible();
 });
 
 test('opens the side panel on a wide screen with the project values and full-detail link (AC1.1.2, AC1.1.5, AC1.1.4)', async ({
@@ -203,8 +204,10 @@ test('has no axe findings of any impact: light and dark x three explorer states 
       await chooseSetting(page, 'top-bar-theme');
       await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
     }
-    // State 1: no selection (panel closed, guide line).
-    await expect(page.getByTestId('explorer-no-selection')).toBeVisible();
+    // State 1: no selection (panel closed, guide - the U28 empty-state kit, measured once drawn).
+    await expect(
+      page.getByTestId('explorer-no-selection').getByTestId('empty-state'),
+    ).toBeVisible();
     findings.push(...(await axeViolations(page, `${theme} no-selection`)));
     // State 2: selected (the detail panel open, project level).
     await tree(page).getByText('demo-platform', { exact: true }).click();

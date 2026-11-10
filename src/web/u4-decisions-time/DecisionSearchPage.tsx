@@ -2,7 +2,6 @@
 // project, team, stage, kind, dates) kept in the address query, results newest first 20 per
 // page, and a result opens the intent detail with that event open (?event=, BR32.2). Record
 // text is text only; the answer shows its first 120 characters.
-import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
 import Container from '@cloudscape-design/components/container';
@@ -22,6 +21,7 @@ import {
   DECISION_PAGE_SIZE,
   type DecisionHit,
 } from '../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
 import { followHandler, navigate, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
@@ -225,7 +225,14 @@ export function DecisionSearchPage() {
               header={
                 <Header counter={`(${total})`}>{t('u4.search.total', { count: total })}</Header>
               }
-              empty={<Box data-testid="u4-search-empty">{t('u4.search.empty')}</Box>}
+              // U28 (BR263.2): today's wording is the kit's title, plus one line of description.
+              empty={
+                <LazyEmptyState
+                  place="decisions.search"
+                  fallback={t('u4.search.empty')}
+                  testId="u4-search-empty"
+                />
+              }
               pagination={
                 <Pagination
                   ariaLabels={paginationLabels(t)}

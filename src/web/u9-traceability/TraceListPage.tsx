@@ -31,6 +31,7 @@ import Spinner from '@cloudscape-design/components/spinner';
 import Table, { type TableProps } from '@cloudscape-design/components/table';
 import { useCallback, useEffect, useState } from 'react';
 import type { Envelope, TraceListRow, TraceView } from '../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../app-shell/messages.ts';
 import { navigate } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
@@ -353,7 +354,14 @@ export function TraceListPage() {
                 items={shown}
                 loading={list.phase === 'loading'}
                 loadingText={t('u9.loading')}
-                empty={<Box>{t('u9.list.empty')}</Box>}
+                // U28 (BR263.2): today's wording is the kit's title, plus one line of description.
+                empty={
+                  <LazyEmptyState
+                    place="trace.list"
+                    fallback={t('u9.list.empty')}
+                    testId="u9-list-empty"
+                  />
+                }
                 ariaLabels={{ tableLabel: t('u9.list.table') }}
                 columnDefinitions={columns(t, expansion?.key ?? null, toggle)}
                 onRowClick={({ detail }) => toggle(detail.item.intentKey)}

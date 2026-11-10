@@ -113,7 +113,9 @@ describe('project and team details', () => {
     const s = space('github.com/acme/api', 'empty', 0);
     fake.spaces[s.spaceKey] = { ...s, orgName: 'acme', intents: [] };
     renderApp(`/spaces/${encodeURIComponent(s.spaceKey)}`);
-    expect((await screen.findByTestId('space-empty')).textContent).toBe(
+    // U28 (BR263.2): the empty-state kit, with today's wording as its title.
+    const empty = await screen.findByTestId('space-empty');
+    expect((await within(empty).findByTestId('empty-state-title')).textContent).toBe(
       '이 팀에는 아직 인텐트가 없습니다',
     );
     renderApp(`/spaces/${encodeURIComponent('nope/x')}`);

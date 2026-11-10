@@ -198,12 +198,14 @@ function Body(props: {
           />
           <ShareBars
             titleKey="u5.share.byModel"
+            side="model"
             rows={data.byModel}
             diffUsd={data.roundingDiffUsd}
             testId="u5-share-model"
           />
           <ShareBars
             titleKey="u5.share.byAgent"
+            side="agent"
             rows={data.byAgent}
             diffUsd={data.agentRoundingDiffUsd}
             testId="u5-share-agent"

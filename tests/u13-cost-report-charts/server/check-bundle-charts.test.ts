@@ -33,6 +33,8 @@ const SPREAD = 'u8-reports-analytics/spread/index.tsx';
 const VALUE = 'u10-value-insights/LeadSentence.tsx';
 // U25 (NFR10.251): and the delta-chip chunk of the hero chip (shared by the report charts).
 const CHIP = 'u8-reports-analytics/HeroDeltaChip.tsx';
+// U28 (NFR10.281): and the empty-states chunk of the empty-state kit and its wordings.
+const EMPTY = 'app-shell/empty-states/EmptyStates.tsx';
 
 /** A build shaped like the real one: each dynamic entry and its named chunk import each other. */
 function good(): {
@@ -45,7 +47,7 @@ function good(): {
         file: 'assets/index.js',
         isEntry: true,
         imports: ['_runtime.js'],
-        dynamicImports: [COST, REPORT, PANEL, TABS, SPREAD, VALUE, CHIP],
+        dynamicImports: [COST, REPORT, PANEL, TABS, SPREAD, VALUE, CHIP, EMPTY],
         css: ['assets/index.css'],
       },
       '_runtime.js': { file: 'assets/runtime.js', name: 'rolldown-runtime' },
@@ -121,6 +123,16 @@ function good(): {
         name: 'delta-chip',
         imports: ['_runtime.js', 'index.html', CHIP],
       },
+      [EMPTY]: {
+        file: 'assets/EmptyStates.js',
+        isDynamicEntry: true,
+        imports: ['_runtime.js', '_empty-states.js', 'index.html'],
+      },
+      '_empty-states.js': {
+        file: 'assets/empty-states.js',
+        name: 'empty-states',
+        imports: ['_runtime.js', 'index.html', EMPTY],
+      },
     },
     files: {
       'assets/index.js': 'app code',
@@ -142,6 +154,8 @@ function good(): {
       'assets/value-insights.js': 'value cards',
       'assets/HeroDeltaChip.js': 'hero chip',
       'assets/delta-chip.js': 'delta chip',
+      'assets/EmptyStates.js': 'empty states',
+      'assets/empty-states.js': 'empty-state kit',
     },
   };
 }
@@ -166,6 +180,7 @@ describe('U13 check:bundle chart chunks', () => {
     expect(result.lines[4]).toMatch(/^plugin-spread path: \d+ bytes gzip over 2 files/);
     expect(result.lines[5]).toMatch(/^value-insights path: \d+ bytes gzip over 2 files/);
     expect(result.lines[6]).toMatch(/^delta-chip path: \d+ bytes gzip over 2 files/);
+    expect(result.lines[7]).toMatch(/^empty-states path: \d+ bytes gzip over 2 files/);
     expect(result.lines.join('\n')).not.toContain('assets/index.js');
   });
 
@@ -188,7 +203,15 @@ describe('U13 check:bundle chart chunks', () => {
       'an entry imports the cost-charts chunk statically; it must load only through import()',
     ]);
     const unreached = good();
-    unreached.manifest['index.html']!.dynamicImports = [COST, PANEL, TABS, SPREAD, VALUE, CHIP];
+    unreached.manifest['index.html']!.dynamicImports = [
+      COST,
+      PANEL,
+      TABS,
+      SPREAD,
+      VALUE,
+      CHIP,
+      EMPTY,
+    ];
     expect(run(unreached).errors).toEqual([
       "the report-charts chunk is not loaded through an entry's import()",
     ]);

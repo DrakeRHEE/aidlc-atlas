@@ -167,6 +167,24 @@ function isDeltaChipModule(id: string): boolean {
   return DELTA_CHIP_FILES.some((file) => normalized.endsWith(file));
 }
 
+/**
+ * U28 `empty-states` (NFR10.281, NFR11.281, performance-design.md section 2): the U22
+ * EmptyStateKit with the eleven places' table and wordings, reached only through
+ * LazyEmptyState's import(). Nothing in the entry imports EmptyStateKit statically (the
+ * visual-kit index re-exports its types only).
+ */
+const EMPTY_STATES_FILES = [
+  '/src/web/app-shell/empty-states/EmptyStates.tsx',
+  '/src/web/app-shell/empty-states/empty-state-places.ts',
+  '/src/web/app-shell/empty-states/empty-state-messages.ts',
+  '/src/web/app-shell/visual/EmptyStateKit.tsx',
+];
+
+function isEmptyStatesModule(id: string): boolean {
+  const normalized = id.split('\\').join('/');
+  return EMPTY_STATES_FILES.some((file) => normalized.endsWith(file));
+}
+
 // Web UI build (performance-design.md, security-design.md):
 // - assetsInlineLimit 0: the build generates no data: URIs; the CSP's only image exception
 //   (img-src data:) is for the U8 report export, whose pictures are made in the browser;
@@ -275,6 +293,15 @@ export default defineConfig({
               priority: -2,
               includeDependenciesRecursively: false,
               test: (id: string) => isDeltaChipModule(id),
+            },
+            {
+              // U28 (NFR10.281): the empty-state kit and its wordings, reached only through
+              // LazyEmptyState's import(). Below '$initial' (priority -2) like the other lazy
+              // chunks, so modules the first screen loads stay in the entry.
+              name: 'empty-states',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isEmptyStatesModule(id),
             },
             {
               // U9 (NFR10.31, NFR10.33): every module the first screen already loads (Rolldown's

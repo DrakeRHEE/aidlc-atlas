@@ -33,6 +33,7 @@ import {
   type DecisionKind,
 } from '../../../shared/contracts/index.ts';
 import { isHumanDecision } from '../../../shared/time-rules/index.ts';
+import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../../app-shell/messages.ts';
 import { RelativeTime } from '../../app-shell/visual/index.ts';
 import { DecisionKind as KindBadge, DecisionPerson } from '../DecisionKind.tsx';
@@ -321,7 +322,12 @@ export function DecisionFeed() {
             </Alert>
           )}
           {rows.length === 0 ? (
-            <Box data-testid="u4-feed-empty">{t('u4.feed.empty')}</Box>
+            // U28 (BR263.2): today's wording is the kit's title, plus one line of description.
+            <LazyEmptyState
+              place="decisions.feed"
+              fallback={t('u4.feed.empty')}
+              testId="u4-feed-empty"
+            />
           ) : (
             <div>
               {rows.slice(0, shown).map((line) => {

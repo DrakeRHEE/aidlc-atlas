@@ -10,10 +10,12 @@ import type { ShareRow } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
 import { EstimateAmount } from './EstimateAmount.tsx';
 import { diffText, shareName } from './format.ts';
-import { shareColors } from './share-colors.ts';
+import { shareColors, type ShareSide } from './share-colors.ts';
 
 export interface ShareBarsProps {
   readonly titleKey: string;
+  /** U28 (BR262.2): which palette the bars use - the same side as the matching donut. */
+  readonly side: ShareSide;
   readonly rows: readonly ShareRow[];
   readonly diffUsd: string;
   readonly testId: string;
@@ -24,8 +26,8 @@ const clampPercent = (percent: number | null): number =>
 
 export function ShareBars(props: ShareBarsProps) {
   const t = useT();
-  // U14 (BR105.1): each bar in the donut's model/agent colour (share-colors.ts).
-  const palette = shareColors(props.rows);
+  // U14 (BR105.1): each bar in the donut's colour (share-colors.ts); U28: of its own side.
+  const palette = shareColors(props.rows, props.side);
   const colours = new Map(props.rows.map((r, i) => [r, palette[i]]));
   const diff = diffText(t, props.diffUsd, props.rows);
   return (

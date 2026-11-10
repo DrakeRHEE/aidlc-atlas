@@ -2,6 +2,8 @@
 // Other units import only this file (NFR11.2). VisualKit reads only the app shell's messages
 // and context and never fetches data (BR83.2, NFR2.2; ESLint).
 export {
+  // U28 (BR262.1): the agent cost colours; modelAgentColor now means the model side only.
+  agentColor,
   modelAgentColor,
   SEMANTIC_COLORS,
   SEMANTIC_MEANINGS,
@@ -28,7 +30,9 @@ export { Avatar, initialOf, type AvatarProps } from './Avatar.tsx';
 // the `delta-chip` chunk could not take them. Their types are still re-exported.
 export type { DeltaChipProps } from './DeltaChip.tsx';
 export type { Delta, DeltaDisplay, DeltaMeaning, DeltaState } from './delta-format.ts';
-export { EmptyStateKit, type EmptyStateAction, type EmptyStateKitProps } from './EmptyStateKit.tsx';
+// U28 (NFR11.281, performance-design.md section 2): EmptyStateKit is imported from its own file
+// by the lazy `empty-states` chunk only, so only its types are re-exported here (the U25 way).
+export type { EmptyStateAction, EmptyStateKitProps } from './EmptyStateKit.tsx';
 export {
   DecisionKindBadge,
   type DecisionKindBadgeProps,
