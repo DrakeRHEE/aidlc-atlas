@@ -72,6 +72,14 @@ const graphPoints = () =>
     .reduce((n, c) => n + Number(c.getAttribute('data-count')), 0);
 
 const feedRows = () => screen.getAllByTestId('u4-feed-row');
+/** U27 (BR251.4): opens every folded feed group; returns how many were opened. */
+const openGroups = () => {
+  const closed = screen
+    .queryAllByTestId('u4-feed-group-toggle')
+    .filter((b) => b.getAttribute('aria-expanded') === 'false');
+  for (const toggle of closed) fireEvent.click(toggle);
+  return closed.length;
+};
 const openRow = async (pred: (text: string) => boolean) => {
   const target = feedRows().find((r) => pred(r.textContent ?? ''))!;
   fireEvent.click(within(target).getAllByRole('button')[0]!);
@@ -144,6 +152,9 @@ describe('intent detail', () => {
 
   it('shows a recorded <script> answer as text only (AC2.10.3, NFR2.25)', async () => {
     await openDetail({ [CLONE_KIM]: fixture('per-question-summary.md') }, '?tab=decisions');
+    // U27 (BR251.1): the answers to Q1-Q3 are one person's run in one stage, so they fold into
+    // one group line now; the group is opened before its row (same checks as before).
+    expect(openGroups()).toBeGreaterThan(0);
     const scripted = await openRow((text) => text.includes('Q3 How many'));
     expect(scripted.textContent).toContain('<script>alert(1)</script>');
     expect(scripted.querySelector('script')).toBeNull();

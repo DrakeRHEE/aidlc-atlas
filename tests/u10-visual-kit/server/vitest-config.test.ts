@@ -24,6 +24,8 @@
 // U23: thirty-nine targets in a full run (U23 added its five pure value calculations), and its
 // test folder is registered in the server, perf and memory projects - a path target alone does
 // not run a test (nfr-design review R-05).
+// U27: forty-one targets in a full run (U27 added its two pure files, feed-groups.ts and
+// label-visibility.ts), and its test folder is registered in the server and web projects.
 import { describe, expect, it } from 'vitest';
 import config, { pathTargets, PATH_TARGETS, scopedUnits } from '../../../vitest.config.ts';
 
@@ -103,10 +105,12 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // (NFR9.221; both measured at 95%+ in a U22-scoped run).
   // U23: thirty-four -> thirty-nine, because U23 added its five pure value calculations
   // (NFR9.231; all five measured at 100% in a U23-scoped run).
-  it('applies all thirty-nine targets at 95% to a full run', () => {
+  // U27: thirty-nine -> forty-one, because U27 added feed-groups.ts and label-visibility.ts
+  // (NFR9.271; both measured at 100% in a U27-scoped run).
+  it('applies all forty-one targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(39);
+    expect(Object.keys(targets)).toHaveLength(41);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 
@@ -131,6 +135,22 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
     expect(include('memory')).toContain('tests/u23-value-server/server/memory/**/*.test.ts');
     expect(exclude('server')).toContain('tests/u23-value-server/server/perf/**');
     expect(exclude('server')).toContain('tests/u23-value-server/server/memory/**');
+  });
+
+  it('applies only the two U27 targets to a U27-scoped run and includes the U27 folders (NFR9.271)', () => {
+    const U27_FILES = [
+      'src/web/u4-decisions-time/feed/feed-groups.ts',
+      'src/web/u4-decisions-time/graph/label-visibility.ts',
+    ];
+    const targets = pathTargets(scopedUnits(['run', 'tests/u27-feed-graph', '--coverage']));
+    expect(Object.keys(targets)).toEqual(U27_FILES);
+    expect(U27_FILES.every((f) => targets[f]?.lines === 95)).toBe(true);
+    // A U4- or U11-scoped run does not apply the new U27 targets.
+    expect(U27_FILES.some((f) => pathTargets(['u4-decisions-time'])[f] !== undefined)).toBe(false);
+    expect(U27_FILES.some((f) => pathTargets(['u11-intent-detail'])[f] !== undefined)).toBe(false);
+    // Missing registrations would leave the unit's tests silently not run.
+    expect(include('server')).toContain('tests/u27-feed-graph/web/**/*.test.ts');
+    expect(include('web')).toContain('tests/u27-feed-graph/web/**/*.test.tsx');
   });
 
   it('reads one- and two-digit unit folders from the arguments and includes the U10 folders', () => {

@@ -223,6 +223,12 @@ test('moves between graph points with Tab and opens one with Enter (NFR7.9, AC2.
   await page.goto(detailUrl(DEMO_INTENT, '?tab=decisions&focus=first-A'));
   await expect(page.getByTestId('u4-graph-point').first()).toBeVisible();
   await tabTo(page, 'u4-graph-svg');
+  // U27 (BR252.4): the drawing's first Tab stop is now the stage-label group; one Tab more
+  // reaches the point area, which works as before.
+  expect(await page.evaluate(() => document.activeElement?.getAttribute('data-testid'))).toBe(
+    'u4-graph-boundary',
+  );
+  await page.keyboard.press('Tab');
   await focusPoint(page);
   const label = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? '');
   expect(label).toMatch(/intent-capture/);

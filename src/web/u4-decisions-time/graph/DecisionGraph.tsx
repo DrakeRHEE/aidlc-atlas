@@ -11,6 +11,12 @@
 // focus goes to the "표시:" range text; the range is announced in a live region (BR86.5).
 // ?focus=first-A opens the range of BR86.4 every time the tab is drawn. [View as table] lists
 // every point of the visible range (BR86.6). All record text is drawn as text, never markup.
+// U27 (BR252.1-BR252.4, NFR1.272, NFR3.271): the stage labels are the whole names; a label that
+// would cross the last shown one is hidden (label-visibility.ts, worked out outside applyRange
+// from the layout and the language) and only its dotted line and a clear hit area stay. The
+// label layer is one more Tab stop (role group): ←→ move between all labels (roving tabindex),
+// hover or focus opens the name as a tooltip, Esc closes it. A range change closes the tooltip
+// and a roving label that left the range falls back to the first one in it.
 import Box from '@cloudscape-design/components/box';
 import Container from '@cloudscape-design/components/container';
 import Header from '@cloudscape-design/components/header';
@@ -38,6 +44,7 @@ import {
 import { GraphMinimap } from './GraphMinimap.tsx';
 import { GREY, LaneActions, laneColor, PointDetail, pointLetter, Shape } from './GraphParts.tsx';
 import { GraphToolbar } from './GraphToolbar.tsx';
+import { LABEL_FONT_SIZE, LABEL_OFFSET, labelVisibility, labelWidth } from './label-visibility.ts';
 import {
   applyRange,
   layoutFull,
@@ -63,20 +70,13 @@ import {
 export { PERSON_COLORS } from './GraphParts.tsx';
 
 const WIDTH = 1000;
-/** Average width of one character of the 12-unit boundary names, in drawing units. */
-const BOUNDARY_CHAR = 6.6;
+const LABEL_TIP_ID = 'u4-graph-label-tip';
 
 function laneName(t: Translate, lane: Lane): string {
   if (lane.kind === 'others') return t('u4.graph.others', { count: lane.personKeys.length });
   if (lane.kind === 'unresolved') return t('u4.unresolved');
   if (lane.kind === 'agent') return t('u4.agent');
   return lane.sample ? personWithBasis(t, lane.sample) : lane.key;
-}
-
-/** BR86.3: a boundary name cut with '…' to the room before the next boundary. */
-export function boundaryText(name: string, room: number): string {
-  const fits = Math.max(1, Math.floor((room - 6) / BOUNDARY_CHAR));
-  return name.length <= fits ? name : `${name.slice(0, Math.max(1, fits - 1))}…`;
 }
 
 /** The mark that holds the roving tab stop: the focused event's mark, else the nearest. */
@@ -125,6 +125,10 @@ export function DecisionGraph() {
   const [chosen, setChosen] = useState<Range | null>(null);
   const [focusEventId, setFocusEventId] = useState<string | null>(null);
   const [announce, setAnnounce] = useState('');
+  /** U27: the boundary instants of the roving label and of the open label tooltip. */
+  const [labelAt, setLabelAt] = useState<number | null>(null);
+  const [tip, setTip] = useState<number | null>(null);
+  const labelRefs = useRef(new Map<number, SVGGElement>());
   const markRefs = useRef(new Map<string, SVGGElement>());
   const headRef = useRef<HTMLSpanElement>(null);
   const pending = useRef<PendingFocus>(null);
@@ -164,6 +168,18 @@ export function DecisionGraph() {
   );
   const range = full && initial ? (chosen ? fit(chosen, full.range) : initial) : null;
   const layout = useMemo(() => (full && range ? applyRange(full, range) : null), [full, range]);
+  // U27 (NFR1.272): outside applyRange, again when the layout or the language changes.
+  const labels = useMemo(() => {
+    const boundaries = layout?.boundaries ?? [];
+    const names = boundaries.map((b) => stageText(t, b.stage, b.unit));
+    return {
+      names,
+      visible: labelVisibility(
+        boundaries.map((b) => b.x),
+        names,
+      ),
+    };
+  }, [layout, t]);
   const where = useMemo(
     () => new Map(full?.points.map((p) => [p.event.eventId, { lane: p.lane, t: p.t }]) ?? []),
     [full],
@@ -202,6 +218,7 @@ export function DecisionGraph() {
     pending.current = then;
     setChosen(next);
     setPage(1);
+    setTip(null);
   };
   const actions = {
     zoomOut: (then: PendingFocus = null) => go(zoomOut(range, whole), then),
@@ -269,6 +286,56 @@ export function DecisionGraph() {
     onKeyDown: (e: KeyboardEvent<SVGGElement>) => onMarkKey(e, m),
     onFocus: () => setFocusEventId(m.members[0]!.event.eventId),
     style: { cursor: 'pointer' },
+  });
+
+  // U27 (BR252.4): the roving label, or the first label when it left the range.
+  const boundaries = layout.boundaries;
+  const labelIndex = Math.max(
+    0,
+    boundaries.findIndex((b) => b.t === labelAt),
+  );
+  const tipIndex = boundaries.findIndex((b) => b.t === tip);
+  const tipX = tipIndex >= 0 ? boundaries[tipIndex]!.x / layout.width : 0;
+  const tipEnd = tipX > 0.55;
+  const onLabelKey = (event: KeyboardEvent<SVGGElement>, i: number) => {
+    const key = event.key;
+    if (key === 'Escape') {
+      setTip(null);
+      return;
+    }
+    if (key === 'Enter' || key === ' ') {
+      event.preventDefault();
+      setTip(boundaries[i]!.t);
+      return;
+    }
+    // The zoom shortcuts are not handled here: the label group takes ←→, Esc and Tab only.
+    const step = key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : 0;
+    if (step === 0) return;
+    event.preventDefault();
+    const next = boundaries[Math.min(boundaries.length - 1, Math.max(0, i + step))]!;
+    labelRefs.current.get(next.t)?.focus();
+  };
+  const labelProps = (t0: number, i: number) => ({
+    tabIndex: i === labelIndex ? 0 : -1,
+    ref: (el: SVGGElement | null) => {
+      if (el) labelRefs.current.set(t0, el);
+      else labelRefs.current.delete(t0);
+    },
+    onKeyDown: (e: KeyboardEvent<SVGGElement>) => onLabelKey(e, i),
+    onFocus: () => {
+      setLabelAt(t0);
+      setTip(t0);
+    },
+    onBlur: () => setTip((now) => (now === t0 ? null : now)),
+    onMouseEnter: () => setTip(t0),
+    // Review R-01: leaving a hovered label gives the tooltip back to the label that holds the
+    // keyboard focus, if any (BR252.3), instead of closing it.
+    onMouseLeave: () =>
+      setTip((now) => {
+        if (now !== t0) return now;
+        for (const [at, el] of labelRefs.current) if (el === document.activeElement) return at;
+        return null;
+      }),
   });
 
   const empty = full.points.length === 0;
@@ -371,170 +438,208 @@ export function DecisionGraph() {
                 />
               </div>
             ) : (
-              <svg
-                role="group"
-                aria-label={t('u4.graph.areaLabel')}
-                viewBox={`0 0 ${layout.width} ${layout.height}`}
-                width="100%"
-                data-testid="u4-graph-svg"
-                style={{ color: 'inherit', fontFamily: 'inherit' }}
-              >
-                {layout.boundaries.map((b) => {
-                  const name = stageText(t, b.stage, b.unit);
-                  return (
-                    <g
-                      key={`b-${b.t}`}
-                      role="img"
-                      aria-label={t('u4.graph.boundary', { stage: name })}
-                      data-testid="u4-graph-boundary"
-                    >
-                      <title>{name}</title>
-                      <line
-                        x1={b.x}
-                        x2={b.x}
-                        y1={20}
-                        y2={layout.height - 4}
-                        stroke="var(--atlas-g-neutral)"
-                        strokeDasharray="3 3"
-                      />
-                      <text x={b.x + 3} y={16} fontSize={12} fill="currentColor">
-                        {boundaryText(name, b.room)}
-                      </text>
-                    </g>
-                  );
-                })}
-                {layout.ticks.map((tick) => (
-                  <text
-                    key={tick.iso}
-                    x={tick.x}
-                    y={34}
-                    fontSize={10}
-                    fill="currentColor"
-                    textAnchor="middle"
-                    aria-hidden="true"
-                  >
-                    {localDateTime(tick.iso, lang)}
-                  </text>
-                ))}
-                {layout.lanes.map((lane) => (
-                  <g key={lane.key} data-testid="u4-graph-lane" data-lane-kind={lane.kind}>
+              <div className="u4-graph-canvas">
+                <svg
+                  role="group"
+                  aria-label={t('u4.graph.areaLabel')}
+                  viewBox={`0 0 ${layout.width} ${layout.height}`}
+                  width="100%"
+                  data-testid="u4-graph-svg"
+                  style={{ color: 'inherit', fontFamily: 'inherit' }}
+                >
+                  {boundaries.map((b) => (
                     <line
-                      x1={LABEL_WIDTH}
-                      x2={layout.width}
-                      y1={lane.y}
-                      y2={lane.y}
-                      stroke="currentColor"
-                      opacity={0.15}
+                      key={`bl-${b.t}`}
+                      x1={b.x}
+                      x2={b.x}
+                      y1={20}
+                      y2={layout.height - 4}
+                      stroke="var(--atlas-g-neutral)"
+                      strokeDasharray="3 3"
+                      aria-hidden="true"
                     />
-                    <text x={8} y={lane.y - 4} fontSize={12} fill="currentColor">
-                      {laneName(t, lane)}
-                    </text>
+                  ))}
+                  {boundaries.length > 0 && (
+                    <g role="group" aria-label={t('u4.graph.labels')} data-testid="u4-graph-labels">
+                      {boundaries.map((b, i) => {
+                        const name = labels.names[i]!;
+                        const visible = labels.visible[i]!;
+                        return (
+                          <g
+                            key={`b-${b.t}`}
+                            role="button"
+                            aria-label={name}
+                            aria-describedby={tipIndex === i ? LABEL_TIP_ID : undefined}
+                            data-testid="u4-graph-boundary"
+                            data-visible={visible ? 'true' : 'false'}
+                            {...labelProps(b.t, i)}
+                          >
+                            <rect
+                              x={visible ? b.x : b.x - 4}
+                              y={4}
+                              width={visible ? LABEL_OFFSET + labelWidth(name) : 8}
+                              height={16}
+                              fill="transparent"
+                            />
+                            {visible && (
+                              <text
+                                x={b.x + LABEL_OFFSET}
+                                y={16}
+                                fontSize={LABEL_FONT_SIZE}
+                                fill="currentColor"
+                              >
+                                {name}
+                              </text>
+                            )}
+                          </g>
+                        );
+                      })}
+                    </g>
+                  )}
+                  {layout.ticks.map((tick) => (
                     <text
-                      x={8}
-                      y={lane.y + 12}
+                      key={tick.iso}
+                      x={tick.x}
+                      y={34}
                       fontSize={10}
                       fill="currentColor"
-                      data-testid="u4-graph-lane-summary"
+                      textAnchor="middle"
+                      aria-hidden="true"
                     >
-                      {lane.kind === 'ai' || lane.kind === 'agent'
-                        ? ''
-                        : elapsedText(t, lane.workHours + lane.waitHours, lane.waitHours)}
+                      {localDateTime(tick.iso, lang)}
                     </text>
-                  </g>
-                ))}
-                {layout.segments.map((s, i) => (
-                  <line
-                    key={`seg-${i}`}
-                    data-testid={`u4-graph-segment-${s.type}`}
-                    x1={s.x1}
-                    x2={Math.max(s.x1 + 1, s.x2)}
-                    y1={layout.lanes[s.lane]!.y}
-                    y2={layout.lanes[s.lane]!.y}
-                    stroke={laneColor(layout.lanes[s.lane])}
-                    strokeWidth={4}
-                    strokeDasharray={s.type === 'wait' ? '6 4' : undefined}
-                    aria-hidden="true"
-                  />
-                ))}
-                {layout.links.map((link, i) => (
-                  <line
-                    key={`link-${i}`}
-                    data-testid="u4-graph-link"
-                    x1={link.x1}
-                    y1={link.y1}
-                    x2={link.x2}
-                    y2={link.y2}
-                    stroke={GREY}
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                  />
-                ))}
-                {layout.marks.map((m) => {
-                  const color = laneColor(layout.lanes[m.lane]);
-                  if (m.kind === 'cluster') {
-                    const span = rangeText([m.start, m.end]);
+                  ))}
+                  {layout.lanes.map((lane) => (
+                    <g key={lane.key} data-testid="u4-graph-lane" data-lane-kind={lane.kind}>
+                      <line
+                        x1={LABEL_WIDTH}
+                        x2={layout.width}
+                        y1={lane.y}
+                        y2={lane.y}
+                        stroke="currentColor"
+                        opacity={0.15}
+                      />
+                      <text x={8} y={lane.y - 4} fontSize={12} fill="currentColor">
+                        {laneName(t, lane)}
+                      </text>
+                      <text
+                        x={8}
+                        y={lane.y + 12}
+                        fontSize={10}
+                        fill="currentColor"
+                        data-testid="u4-graph-lane-summary"
+                      >
+                        {lane.kind === 'ai' || lane.kind === 'agent'
+                          ? ''
+                          : elapsedText(t, lane.workHours + lane.waitHours, lane.waitHours)}
+                      </text>
+                    </g>
+                  ))}
+                  {layout.segments.map((s, i) => (
+                    <line
+                      key={`seg-${i}`}
+                      data-testid={`u4-graph-segment-${s.type}`}
+                      x1={s.x1}
+                      x2={Math.max(s.x1 + 1, s.x2)}
+                      y1={layout.lanes[s.lane]!.y}
+                      y2={layout.lanes[s.lane]!.y}
+                      stroke={laneColor(layout.lanes[s.lane])}
+                      strokeWidth={4}
+                      strokeDasharray={s.type === 'wait' ? '6 4' : undefined}
+                      aria-hidden="true"
+                    />
+                  ))}
+                  {layout.links.map((link, i) => (
+                    <line
+                      key={`link-${i}`}
+                      data-testid="u4-graph-link"
+                      x1={link.x1}
+                      y1={link.y1}
+                      x2={link.x2}
+                      y2={link.y2}
+                      stroke={GREY}
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                  ))}
+                  {layout.marks.map((m) => {
+                    const color = laneColor(layout.lanes[m.lane]);
+                    if (m.kind === 'cluster') {
+                      const span = rangeText([m.start, m.end]);
+                      return (
+                        <g
+                          key={m.id}
+                          role="button"
+                          aria-label={t('u4.graph.clusterLabel', {
+                            count: m.members.length,
+                            ...span,
+                          })}
+                          data-testid="u4-graph-cluster"
+                          data-count={m.members.length}
+                          onClick={() => go(clusterRange(m.start, m.end, whole), 'head')}
+                          {...markProps(m)}
+                        >
+                          <circle
+                            cx={m.x}
+                            cy={m.y}
+                            r={13}
+                            fill={color}
+                            stroke="#ffffff"
+                            strokeWidth={2}
+                          />
+                          <text
+                            x={m.x}
+                            y={m.y + 4}
+                            fontSize={m.members.length > 99 ? 9 : 11}
+                            textAnchor="middle"
+                            fill="#ffffff"
+                            aria-hidden="true"
+                          >
+                            {m.members.length}
+                          </text>
+                        </g>
+                      );
+                    }
+                    const p = m.members[0]!;
                     return (
                       <g
                         key={m.id}
                         role="button"
-                        aria-label={t('u4.graph.clusterLabel', {
-                          count: m.members.length,
-                          ...span,
-                        })}
-                        data-testid="u4-graph-cluster"
-                        data-count={m.members.length}
-                        onClick={() => go(clusterRange(m.start, m.end, whole), 'head')}
+                        aria-label={labelOf(p)}
+                        aria-expanded={openId === p.event.eventId}
+                        data-testid="u4-graph-point"
+                        data-letter={p.event.letter ?? ''}
+                        data-shape={p.shape}
+                        onClick={() => setOpenId(p.event.eventId)}
                         {...markProps(m)}
                       >
-                        <circle
-                          cx={m.x}
-                          cy={m.y}
-                          r={13}
-                          fill={color}
-                          stroke="#ffffff"
-                          strokeWidth={2}
-                        />
+                        <Shape point={p} color={color} />
                         <text
-                          x={m.x}
-                          y={m.y + 4}
-                          fontSize={m.members.length > 99 ? 9 : 11}
+                          x={p.x}
+                          y={p.y + 3}
+                          fontSize={p.event.letter === 'D' ? 7 : 9}
                           textAnchor="middle"
-                          fill="#ffffff"
+                          fill={p.event.subkind === 'autonomous' ? '#000716' : '#ffffff'}
                           aria-hidden="true"
                         >
-                          {m.members.length}
+                          {pointLetter(p.event)}
                         </text>
                       </g>
                     );
-                  }
-                  const p = m.members[0]!;
-                  return (
-                    <g
-                      key={m.id}
-                      role="button"
-                      aria-label={labelOf(p)}
-                      aria-expanded={openId === p.event.eventId}
-                      data-testid="u4-graph-point"
-                      data-letter={p.event.letter ?? ''}
-                      data-shape={p.shape}
-                      onClick={() => setOpenId(p.event.eventId)}
-                      {...markProps(m)}
-                    >
-                      <Shape point={p} color={color} />
-                      <text
-                        x={p.x}
-                        y={p.y + 3}
-                        fontSize={p.event.letter === 'D' ? 7 : 9}
-                        textAnchor="middle"
-                        fill={p.event.subkind === 'autonomous' ? '#000716' : '#ffffff'}
-                        aria-hidden="true"
-                      >
-                        {pointLetter(p.event)}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
+                  })}
+                </svg>
+                {tipIndex >= 0 && (
+                  <span
+                    id={LABEL_TIP_ID}
+                    role="tooltip"
+                    className={`u4-gantt-tooltip${tipEnd ? ' u4-gantt-tooltip-end' : ''}`}
+                    style={tipEnd ? undefined : { left: `${tipX * 100}%` }}
+                    data-testid="u4-graph-label-tooltip"
+                  >
+                    {labels.names[tipIndex]}
+                  </span>
+                )}
+              </div>
             )}
             <GraphMinimap
               whole={whole}

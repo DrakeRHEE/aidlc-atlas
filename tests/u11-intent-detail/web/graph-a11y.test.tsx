@@ -1,7 +1,8 @@
 // U11 graph names and keyboard (BR86.3, BR86.5, BR86.6, NFR2.12, NFR3.13, NFR3.14; AC4.1.2,
 // AC4.2.1, AC4.2.4): point and cluster names, one roving Tab stop moved by the arrows across
 // lanes, the detail closing back to its point, record markup drawn as text, and stage boundary
-// names cut with '…' that keep the whole name in title and aria-label.
+// names - U27: a crowded one hidden instead of cut with '…', its whole name kept in the button
+// name (the native title retired).
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DecisionEvent } from '../../../src/shared/contracts/index.ts';
@@ -111,7 +112,12 @@ describe('graph names and keyboard (BR86.5)', () => {
     expect(document.querySelector('[data-testid="u4-graph"] img')).toBeNull();
   });
 
-  it("draws a stage boundary per run start, cutting a crowded name with '…' and keeping it whole in title (AC4.2.1)", async () => {
+  // U27 (BR252.1-BR252.3, FD review R-05): a crowded name is no longer cut with '…' - it is
+  // hidden (its line and hit area stay) and shown whole as a tooltip; the native <title> and
+  // role=img are retired, so the hit area is a button named by the whole stage name. The same
+  // facts (one boundary per run start, the crowded name, the whole name kept) are checked on
+  // the new structure, with one assertion more than before.
+  it('draws a stage boundary per run start, hiding a crowded name and keeping it whole in the name (AC4.2.1)', async () => {
     const long = 'requirements-analysis-with-a-very-long-stage-name';
     await renderGraph({
       runs: [
@@ -123,11 +129,13 @@ describe('graph names and keyboard (BR86.5)', () => {
     const boundaries = screen.getAllByTestId('u4-graph-boundary');
     expect(boundaries).toHaveLength(3);
     const second = boundaries[1]!;
-    const shown = within(second).getByText(
+    const shown = within(boundaries[0]!).getByText(
       (_, el) => el?.tagName.toLowerCase() === 'text',
     ).textContent;
-    expect(shown?.endsWith('…')).toBe(true);
-    expect(second.querySelector('title')?.textContent).toBe(long);
-    expect(second.getAttribute('aria-label')).toBe(`단계 시작: ${long}`);
+    expect(shown).toBe('intent-capture');
+    expect(second.getAttribute('data-visible')).toBe('false');
+    expect(second.querySelector('title')).toBeNull();
+    expect(second.getAttribute('aria-label')).toBe(long);
+    expect(second.getAttribute('role')).toBe('button');
   });
 });

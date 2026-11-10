@@ -104,6 +104,20 @@
   outline-offset: 2px;
 }
 
+/* U27 (BR252.3): the graph stage-label tooltip is placed over the drawing. */
+.u4-graph-canvas {
+  position: relative;
+}
+
+/* U27 (BR251.4): a feed group line reuses the fold toggle; its rows sit indented under it. */
+.u4-feed-group {
+  padding: 6px 0;
+}
+
+.u4-feed-group-rows {
+  padding-left: 20px;
+}
+
 .u4-gantt-axis-gap,
 .u4-gantt-axis {
   height: 24px;

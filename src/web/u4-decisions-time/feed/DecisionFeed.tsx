@@ -10,6 +10,10 @@
 // U14 (BR102.1, BR104.1, BR101.2): the row header shows the kind badge, the person's avatar
 // and the relative time (no focusable element inside the expand button); the opened row
 // starts with the absolute time.
+// U27 (BR251.1-BR251.5, NFR1.271): consecutive alike events (kind, stage, unit, person) fold
+// into one FeedGroupRow, worked out once per event list from feed-groups.ts - never again when
+// a filter changes. The filters show or hide whole lines (a group when one member passes), the
+// pages count shown lines, and a ?event= target inside a group opens that group and its row.
 import Alert from '@cloudscape-design/components/alert';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
@@ -34,6 +38,8 @@ import { RelativeTime } from '../../app-shell/visual/index.ts';
 import { DecisionKind as KindBadge, DecisionPerson } from '../DecisionKind.tsx';
 import { inSelection, useDetail } from '../detail-context.tsx';
 import { localDateTime, MultilineText, personName, stageText, visualLang } from '../format.ts';
+import { buildFeedLines, lineIndexOf, lineShown } from './feed-groups.ts';
+import { FeedGroupRow } from './FeedGroupRow.tsx';
 
 const FEED_KINDS: readonly DecisionKind[] = [
   'answer',
@@ -194,25 +200,50 @@ export function DecisionFeed() {
   const scope: FeedScope =
     chosenScope ?? (targetEvent && !isHumanDecision(targetEvent) ? 'all' : 'human');
 
-  const rows = useMemo(() => {
-    if (!detail) return [];
-    return detail.events.filter(
-      (e) =>
-        e.kind !== 'question' &&
-        e.kind !== 'awaiting-approval' &&
-        (scope === 'all' || isHumanDecision(e)) &&
-        (target !== null || inSelection(detail.selection, e.stage, e.unit)) &&
-        (kind === ALL || e.kind === kind) &&
-        (person === ALL || e.personKey === person),
-    );
-  }, [detail, kind, person, target, scope]);
-  const targetIndex = target === null ? -1 : rows.findIndex((e) => e.eventId === target);
+  // U27 (NFR1.271): the lines depend on the event list only, so a filter never regroups them.
+  const events = detail?.events;
+  const lines = useMemo(() => buildFeedLines(events), [events]);
+  const selection = detail?.selection;
+  const rows = useMemo(
+    () =>
+      lines.filter((line) =>
+        lineShown(
+          line,
+          (e) =>
+            (scope === 'all' || isHumanDecision(e)) &&
+            (target !== null || !selection || inSelection(selection, e.stage, e.unit)) &&
+            (kind === ALL || e.kind === kind) &&
+            (person === ALL || e.personKey === person),
+        ),
+      ),
+    [lines, selection, kind, person, target, scope],
+  );
+  // BR251.5: the target's place is the shown line that holds it.
+  const targetIndex = lineIndexOf(rows, target);
   // The ?event= row is always among the rows shown (BR30.3).
   const shown =
     targetIndex >= 0
       ? Math.max(limit, Math.ceil((targetIndex + 1) / FEED_PAGE_SIZE) * FEED_PAGE_SIZE)
       : limit;
   const isOpen = (id: string): boolean => toggled.get(id) ?? id === target;
+  const toggle = (id: string, open: boolean) =>
+    setToggled((current) => new Map(current).set(id, open));
+  const row = (e: DecisionEvent) => (
+    <div
+      key={e.eventId}
+      id={feedRowId(e.eventId)}
+      data-testid="u4-feed-row"
+      data-event-id={e.eventId}
+    >
+      <ExpandableSection
+        headerText={<RowHeader event={e} />}
+        expanded={isOpen(e.eventId)}
+        onChange={({ detail: d }) => toggle(e.eventId, d.expanded)}
+      >
+        <EventBody event={e} />
+      </ExpandableSection>
+    </div>
+  );
 
   useEffect(() => {
     if (target === null || targetIndex < 0) return undefined;
@@ -293,24 +324,25 @@ export function DecisionFeed() {
             <Box data-testid="u4-feed-empty">{t('u4.feed.empty')}</Box>
           ) : (
             <div>
-              {rows.slice(0, shown).map((e) => (
-                <div
-                  key={e.eventId}
-                  id={feedRowId(e.eventId)}
-                  data-testid="u4-feed-row"
-                  data-event-id={e.eventId}
-                >
-                  <ExpandableSection
-                    headerText={<RowHeader event={e} />}
-                    expanded={isOpen(e.eventId)}
-                    onChange={({ detail: d }) =>
-                      setToggled((current) => new Map(current).set(e.eventId, d.expanded))
-                    }
+              {rows.slice(0, shown).map((line) => {
+                if (line.type === 'single') return row(line.event);
+                // BR251.4: the group's open state is kept under its first eventId; a group that
+                // holds the ?event= target starts open.
+                const id = `group:${line.key}`;
+                const open =
+                  toggled.get(id) ??
+                  (target !== null && line.events.some((e) => e.eventId === target));
+                return (
+                  <FeedGroupRow
+                    key={id}
+                    group={line}
+                    expanded={open}
+                    onToggle={() => toggle(id, !open)}
                   >
-                    <EventBody event={e} />
-                  </ExpandableSection>
-                </div>
-              ))}
+                    {line.events.map(row)}
+                  </FeedGroupRow>
+                );
+              })}
               {rows.length > shown && (
                 <Button onClick={() => setLimit(shown + FEED_PAGE_SIZE)} data-testid="u4-feed-more">
                   {t('u4.feed.more')}

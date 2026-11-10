@@ -113,6 +113,11 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   ['src/server/u10-value-insights/savings.ts', ['u23-value-server']],
   ['src/server/u10-value-insights/lead.ts', ['u23-value-server']],
   ['src/server/u10-value-insights/assurance.ts', ['u23-value-server']],
+  // U27 path targets (NFR9.271, nfr-design/security-design.md): the feed run grouping and the
+  // graph stage-label visibility, both new pure files. Owned by U27 only: its own tests import
+  // and call each file directly, so a U27-scoped run covers both whole.
+  ['src/web/u4-decisions-time/feed/feed-groups.ts', ['u27-feed-graph']],
+  ['src/web/u4-decisions-time/graph/label-visibility.ts', ['u27-feed-graph']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -184,6 +189,8 @@ export default defineConfig({
             'tests/u22-value-kit/web/**/*.test.ts',
             'tests/u23-value-server/server/**/*.test.ts',
             'tests/u26-trace-before/server/**/*.test.ts',
+            // U27: the pure feed-groups and label-visibility tests are plain .ts (no DOM).
+            'tests/u27-feed-graph/web/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -293,6 +300,7 @@ export default defineConfig({
             'tests/u21-polish-spread/web/**/*.test.tsx',
             'tests/u22-value-kit/web/**/*.test.tsx',
             'tests/u26-trace-before/web/**/*.test.tsx',
+            'tests/u27-feed-graph/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

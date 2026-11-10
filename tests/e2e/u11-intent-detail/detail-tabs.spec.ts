@@ -124,6 +124,16 @@ async function tabToTabList(page: Page, key = 'Tab', max = 150): Promise<void> {
   throw new Error('could not reach the detail tabs');
 }
 
+/**
+ * U27 (BR252.4): Tab into the drawing, whose first stop is now the stage-label group (one Tab
+ * stop of its own), then one Tab more to the point area - the same point area as before.
+ */
+async function tabToMarks(page: Page): Promise<void> {
+  await tabTo(page, 'u4-graph-svg');
+  expect(await activeTestId(page)).toBe('u4-graph-boundary');
+  await page.keyboard.press('Tab');
+}
+
 /** Moves right inside the graph (roving) until a point - not a cluster - has the focus. */
 async function focusPoint(page: Page, max = 40): Promise<void> {
   for (let i = 0; i < max; i += 1) {
@@ -205,11 +215,11 @@ test('works the tabs, the Gantt and the graph with the keyboard only (NFR3.12)',
   await tabTo(page, 'u4-graph-reset');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('u4-graph-range')).toContainText('(전체)');
-  await tabTo(page, 'u4-graph-svg');
+  await tabToMarks(page);
   if ((await activeTestId(page)) === 'u4-graph-cluster') {
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('u4-graph-range')).toBeFocused();
-    await tabTo(page, 'u4-graph-svg');
+    await tabToMarks(page);
   }
   await focusPoint(page);
   const point = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
