@@ -5,10 +5,12 @@
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
 - 2026-11-10T03:10:00Z — [unit u26-trace-before] 구현은 승인 규칙(BR241~243) 그대로. 검토 Minor 2건(전체 issues 파생의 통합 고정 시험, traceability 대상 보강)은 판정 기록 전에 반영. 실측(Step 10): 두 실측 사례 모두 코드 생성 추적 파일 보유 → traced 유지, 읽기 문제 0건 — R-11 요구 충돌로 요청자 판단 대기.
 - 2026-11-10T04:55:00Z — [unit u27-feed-graph] 승인 규칙(BR251~253) 그대로 구현. 검토 Minor 3건(포커스-호버 툴팁 복원 수정+시험, room 잔재·라틴 슬러그 측정 범위 기록) 판정 전 반영. 진입 묶음 +1,227B(몫 +1,500B 안, 여유 4,663B).
+- 2026-11-10T09:30:00Z — [unit u24-value-dashboard] 승인 규칙(BR221~228) 그대로 구현 — 부품 6개 지연 분리 + 오류 경계, C42 자리 4개(scale-row는 C42 확장으로 기록). 검토 Minor 3건(basis 라벨 두 출처 판정·죽은 매개변수 제거, 요청 실패 재시도 버튼, axe 측정 시점 표현) 판정 전 반영, 남은 묶음 여유 2,187B는 U25 +1,200B·U28 +600B·U29 +200B로 NFR10.241에 배분. 진입 묶음 707,450B(+2,485B, 몫 +2,500B 안), value-insights 청크 7,310B.
 - 2026-11-10T01:30:00Z — (u23-value-server) C44 접점은 `ValueMetrics.coreMetrics()`로 구현 — 히어로와 같은 창·같은 계산·같은 시간 상수. 보증 카드의 조직 범위 기간은 ① 8주(히어로와 동일), ②③④ 누적으로 확정하고 계약 상수 `ASSURANCE_ORG_PERIODS`에 명시(검토 R-04 대응).
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
+- 2026-11-10T09:30:00Z — [unit u24-value-dashboard] 첫 실측 +4,019B로 몫 초과 → 요청자 결정(B안)으로 설정 섹션·절감 근거 문구를 지연 청크의 `part-messages.ts`로 옮기고 축약. 재시도 버튼 추가로 U18 대시보드 시험의 머리글 선택자를 이름으로 특정(단언 수 유지, 이유 code-summary).
 - 2026-11-10T01:30:00Z — (u23-value-server) 계획 대비 편차 4건을 code-summary에 기록: C41 400 코드는 닫힌 오류 열거 때문에 기존 `INVALID_INPUT` 재사용(계약 요약도 함께 갱신), 닫힌 스키마는 Fastify 기본 검사기의 removeAdditional·coerceTypes 때문에 라우트 명시 검사로, 진입 묶음 +306B(새 계약 상수), register.ts 없이 main.ts 직접 조립.
 - 2026-11-10T01:30:00Z — (u23-value-server) 검토 Major 1건으로 캐시 키를 `snapshotId | mappingVersion | baseline updatedAt | mode | weekStart(조직)/intentKey(인텐트)`로 확장 — 히어로 캐시 키와 정합. BR217.1 문구와 C40 설명도 함께 수정. 히어로-U23 일치 시험 3개 추가.
 
@@ -18,4 +20,5 @@
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
 - 2026-11-10T01:30:00Z — (u23-value-server) 같은 주 안에서 새 기록 없이 진행 중 실행의 경과 시간만 늘면 U23 지렛대·리드가 히어로보다 조금 늦게 따라간다(키에 시각을 넣으면 캐시 적중이 사라져 NFR1.234와 충돌). 요청자와 정할 일로 code-summary에 기록.
+- 2026-11-10T09:30:00Z — [unit u24-value-dashboard] 검토 Major: U23 `savingsOf`가 절감 0 이하일 때 basis를 보내지 않아 BR223.1의 "근거 펼침 유지"가 실제 응답에선 닿지 않는다(화면은 basis가 오면 그린다). 서버를 고칠지 규칙을 고칠지 요청자 판단으로 code-summary에 기록.
 - 2026-11-10T01:30:00Z — (u23-value-server) 읽을 수 없는(EACCES 등) 기준선 파일: 실제 모드는 unset, 샘플 모드는 기본값으로 답하게 구현(손상 파일 처리와 정합). 실제 모드도 통일이 필요하면 요청자 확인.

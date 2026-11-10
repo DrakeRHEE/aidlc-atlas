@@ -1,0 +1,20 @@
+{
+  "stage": "nfr-design",
+  "unit": "u24-value-dashboard",
+  "upstream_ids": ["NFR1.24", "NFR1.241", "NFR1.242", "NFR2.241", "NFR3.241", "NFR4.241", "NFR6.241", "NFR7.241", "NFR8.241", "NFR9.241", "NFR10.241", "NFR11.241"],
+  "coverage": [
+    { "id": "NFR1.24", "status": "N/A", "target": "U12의 기존 요구 id — 히어로 자리 독립 로드 원칙의 인용" },
+    { "id": "NFR1.241", "status": "OK", "target": "performance-design.md 첫 표시 (측정 대상 불변·스켈레톤·lazy)" },
+    { "id": "NFR1.242", "status": "OK", "target": "performance-design.md 요청·캐시 (수명·무효화·실패 비보관·시험 3)" },
+    { "id": "NFR2.241", "status": "OK", "target": "security-design.md 공격 표면" },
+    { "id": "NFR3.241", "status": "OK", "target": "security-design.md 접근성 (route 치환·임시 작업 공간)" },
+    { "id": "NFR4.241", "status": "OK", "target": "logical-components.md 시험 행 (지어낸 값·기존 fixture)" },
+    { "id": "NFR6.241", "status": "OK", "target": "performance-design.md 견고성 (insights-view 경계 입력)" },
+    { "id": "NFR7.241", "status": "OK", "target": "security-design.md 품질 게이트 (기존 시험 이동·머리글 count 불변)" },
+    { "id": "NFR8.241", "status": "OK", "target": "logical-components.md register 행 (u10.value. ko·en)" },
+    { "id": "NFR9.241", "status": "OK", "target": "security-design.md 품질 게이트 (순수 2파일·include 등재)" },
+    { "id": "NFR10.241", "status": "OK", "target": "security-design.md 품질 게이트 (lazy 분리 구성·value-insights 그룹·멈춤 조건)" },
+    { "id": "NFR11.241", "status": "OK", "target": "security-design.md 품질 게이트 (ESLint 규칙 모양)" }
+  ],
+  "reverse": []
+}

@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u24-value-dashboard",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.241, NFR1.242" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.241" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.241" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.241" },
+    { "id": "NFR5", "status": "N/A", "target": "이 단위 자체의 쓰기 없음 — 기준선 저장은 U23의 PUT 호출(앱 데이터 폴더만, U23의 NFR5.231이 소유)" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.241" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.241" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.241" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.241" },
+    { "id": "NFR10", "status": "OK", "target": "NFR10.241" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.241" }
+  ],
+  "reverse": []
+}
