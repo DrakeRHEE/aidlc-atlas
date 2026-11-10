@@ -142,6 +142,10 @@ const ko: MessageBundle = {
   // U12 dashboard hero (BR89.3, BR89.4).
   'u8.hero.title': '핵심 지표',
   'u8.hero.period': '최근 8주 · {mode} · 서버 시간대 {timeZone}',
+  'u8.hero.periodWithDelta': '최근 8주 · 변화는 직전 8주 대비 · {mode} · 서버 시간대 {timeZone}',
+  'u8.hero.leverage.long': '사람 {n}h → {d}h · ×{m}',
+  'u8.hero.leverage.short': '사람 {n}h → ×{m}',
+  'u8.hero.leverage.sr': '사람 {n}시간으로 {d}시간 분량 진행, {m}배',
   'u8.hero.mode.demo': '샘플 데이터',
   'u8.hero.mode.real': '실제 데이터',
   'u8.hero.label.human-share': '사람 차례',
@@ -311,6 +315,11 @@ const en: MessageBundle = {
   // U12 dashboard hero (BR89.3, BR89.4).
   'u8.hero.title': 'Key numbers',
   'u8.hero.period': 'Last 8 weeks · {mode} · server time zone {timeZone}',
+  'u8.hero.periodWithDelta':
+    'Last 8 weeks · changes vs the prior 8 weeks · {mode} · server time zone {timeZone}',
+  'u8.hero.leverage.long': 'Human {n} h → {d} h · ×{m}',
+  'u8.hero.leverage.short': 'Human {n} h → ×{m}',
+  'u8.hero.leverage.sr': '{n} hours of people moved {d} hours of work, {m} times',
   'u8.hero.mode.demo': 'sample data',
   'u8.hero.mode.real': 'real data',
   'u8.hero.label.human-share': 'Waiting on people',

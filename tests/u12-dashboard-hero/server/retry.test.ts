@@ -41,7 +41,8 @@ describe('U12 hero one-snapshot read (BR88.7)', () => {
       costIdOf: () => (costMismatches-- > 0 ? 'hero-other' : 'hero-1'),
     });
     expect((await once.metrics.hero()).snapshot.snapshotId).toBe('hero-1');
-    expect(once.doors.calls.cost).toBe(2);
+    // U25 (BR231.6): two U5 answers per attempt (current and comparison window), two attempts.
+    expect(once.doors.calls.cost).toBe(4);
     const always = heroSetup({ decisionsIdOf: () => 'hero-other' });
     await expect(always.metrics.hero()).rejects.toBeInstanceOf(HeroRetryError);
     expect(always.doors.calls.decisions).toBe(5);

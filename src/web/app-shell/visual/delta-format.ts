@@ -8,6 +8,10 @@
 // goodDirection, none and new are neutral; state equal to goodDirection is good; a mismatch
 // is bad. Colours are named as semantic meanings only (BR204.1 - the var() references come
 // from colors.ts).
+// U25 (BR235.4): with unit 'pp' the pct is in percentage points - the absolute value is rounded
+// half-up to one decimal, the state's sign goes in front ("+2.3", a rounded 0 stays "+0.0" as
+// U22's "0%") and the chip puts it into the u10.visual.delta.ppValue template ("+2.3%p" /
+// "+2.3 pp"). A missing or unknown unit reads as 'pct': the integer rule above, unchanged.
 import type { SemanticMeaning } from './colors.ts';
 
 /** C43: the server-judged delta states; new = no valid previous-period denominator. */
@@ -22,7 +26,12 @@ export interface Delta {
   readonly goodDirection?: 'up' | 'down';
   /** The screen resolves this to the noteText prop; the chip never reads it. */
   readonly noteKey?: string;
+  /** U25: 'pp' = percentage points; absent, 'pct' or unknown = a relative percent. */
+  readonly unit?: 'pct' | 'pp';
 }
+
+/** U25 (BR235.4): the message template of a percentage-point figure ("{value}%p"). */
+export const PP_VALUE_KEY = 'u10.visual.delta.ppValue';
 
 /** The three delta colour meanings (BR204.1). */
 export type DeltaMeaning = 'delta.good' | 'delta.bad' | 'delta.neutral';
@@ -31,8 +40,13 @@ export type DeltaMeaning = 'delta.good' | 'delta.bad' | 'delta.neutral';
 export interface DeltaDisplay {
   /** The decorative state symbol (aria-hidden; the words carry the meaning, BR201.4). */
   readonly symbol: '▲' | '▼' | '—';
-  /** '+12%' / '-52%', or null when the state has no percent (none / new / missing / NaN). */
+  /**
+   * '+12%' / '-52%', or null when the state has no percent (none / new / missing / NaN). U25:
+   * for unit 'pp' the signed one-decimal figure ('+2.3'), to be put into pctTemplateKey.
+   */
   readonly pctText: string | null;
+  /** U25: the message template the figure goes into ({value}); null = pctText as it is. */
+  readonly pctTemplateKey: string | null;
   /** Message key of the state words ('u10.visual.delta.up' ...). */
   readonly stateKey: string;
   /** none / new and a missing percent show the words; beside a percent they are SR-only. */
@@ -48,12 +62,17 @@ const SYMBOLS: Readonly<Record<DeltaState, '▲' | '▼' | '—'>> = {
   new: '—',
 };
 
-/** BR201.2 percent text: absolute value, half-up integer rounding, sign from the state. */
-function pctText(state: DeltaState, pct: number | undefined): string | null {
+/**
+ * BR201.2 percent text: absolute value, half-up integer rounding, sign from the state. U25
+ * (BR235.4): percentage points round half-up to one decimal and carry no '%' (the template adds
+ * the unit).
+ */
+function pctText(state: DeltaState, pct: number | undefined, points: boolean): string | null {
   if (state !== 'up' && state !== 'down') return null; // none / new ignore pct
   if (typeof pct !== 'number' || !Number.isFinite(pct)) return null; // omit, never throw
-  const rounded = Math.round(Math.abs(pct));
-  return `${state === 'up' ? '+' : '-'}${rounded}%`;
+  const sign = state === 'up' ? '+' : '-';
+  if (points) return `${sign}${(Math.round(Math.abs(pct) * 10) / 10).toFixed(1)}`;
+  return `${sign}${Math.round(Math.abs(pct))}%`;
 }
 
 /** BR201.3: colour by good/bad, not by direction; missing goodDirection is neutral. */
@@ -64,10 +83,12 @@ function meaning(state: DeltaState, goodDirection: 'up' | 'down' | undefined): D
 
 /** The full display of one server-judged Delta (the NFR6.221 input-to-display table). */
 export function deltaDisplay(delta: Delta): DeltaDisplay {
-  const pct = pctText(delta.state, delta.pct);
+  const points = delta.unit === 'pp';
+  const pct = pctText(delta.state, delta.pct, points);
   return {
     symbol: SYMBOLS[delta.state],
     pctText: pct,
+    pctTemplateKey: points && pct !== null ? PP_VALUE_KEY : null,
     stateKey: `u10.visual.delta.${delta.state}`,
     stateTextVisible: pct === null,
     meaning: meaning(delta.state, delta.goodDirection),

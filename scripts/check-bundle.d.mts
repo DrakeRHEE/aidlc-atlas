@@ -32,6 +32,9 @@ export const EXPLORER_PANEL_LIMIT_BYTES: number;
 // U24 (NFR10.241): the value-insights chunk of the six value parts.
 export const VALUE_INSIGHTS_CHUNK: string;
 export const VALUE_INSIGHTS_LIMIT_BYTES: number;
+// U25 (NFR10.251): the delta-chip chunk of DeltaChip, delta-format and HeroDeltaChip.
+export const DELTA_CHIP_CHUNK: string;
+export const DELTA_CHIP_LIMIT_BYTES: number;
 export const CHART_CHUNKS: readonly { readonly name: string; readonly limit: number }[];
 export function lazyPathGzipBytes(
   manifest: Manifest,

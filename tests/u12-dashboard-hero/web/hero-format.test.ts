@@ -44,13 +44,20 @@ describe('U12 hero display texts (BR89.3)', () => {
     expect(props(automationRate()).secondary).toBe('승인 8건 중 3건 자동 진행');
   });
 
-  it('AC2.1.6: writes the cost after a dollar sign, "$0.00" included, as an estimate', () => {
+  // U25 (BR234.5, AC10.2.1): the card's big number drops the cents ("$141.74" -> "$141",
+  // "$0.00" -> "$0"); the weeks table below keeps them ("$31.74" in the table test).
+  it('AC2.1.6: writes the cost after a dollar sign, "$0" included, as an estimate', () => {
     const p = props(cost());
-    expect([p.value, p.secondary, p.label]).toEqual(['$141.74', '8주 합계', '비용 (추정)']);
+    expect([p.value, p.secondary, p.label]).toEqual(['$141', '8주 합계', '비용 (추정)']);
     expect(p.status).toBeUndefined();
     const zero = props(cost({ value: '0.00', points: Array(8).fill('0.00') }));
-    expect(zero.value).toBe('$0.00');
+    expect(zero.value).toBe('$0');
     expect(zero.points).toEqual(Array(8).fill(0));
+    // U25: grouping and the truncation toward zero of visual-kit moneyWhole; a text that is not
+    // a cents amount keeps the earlier "$<text>" form.
+    expect(props(cost({ value: '123456.99' })).value).toBe('$123,456');
+    expect(props(cost({ value: '-2.50' })).value).toBe('-$2');
+    expect(props(cost({ value: '12' })).value).toBe('$12');
   });
 
   it('AC2.1.4, AC2.1.9: gives "—" and each reason; no cost ever is the no-cost state', () => {

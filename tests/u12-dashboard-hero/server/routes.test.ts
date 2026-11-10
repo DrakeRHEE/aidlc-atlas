@@ -48,7 +48,12 @@ describe('U12 GET /metrics/hero', () => {
     for (const w of data.weeks) expect(Object.keys(w)).toEqual(HERO_REQUIRED_FIELDS.HeroWeek);
     expect(data.metrics.map((m) => m.kind)).toEqual([...HERO_METRIC_KINDS]);
     for (const m of data.metrics) {
-      const extra = m.kind === 'cost' ? ['isEstimate'] : [];
+      // U25 (C19 extension, BR231.5): a metric with a value also carries the optional delta,
+      // after the required fields (the required list itself is unchanged).
+      const extra = [
+        ...(m.kind === 'cost' ? ['isEstimate'] : []),
+        ...(m.value !== null ? ['delta'] : []),
+      ];
       expect(Object.keys(m)).toEqual([...HERO_REQUIRED_FIELDS.HeroMetric, ...extra]);
       expect(m.points).toHaveLength(8);
     }

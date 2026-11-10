@@ -122,6 +122,27 @@ describe('DeltaChip (BR201.2, BR201.4)', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 
+  // U25 (BR235.4, NFR8.251): the percentage-point figure in its message template, in this owner
+  // folder (team.md owner rule).
+  it('draws a percentage-point change as "+2.3%p" in Korean, words SR-only (U25)', () => {
+    renderIn(<DeltaChip delta={{ state: 'up', pct: 2.34, unit: 'pp', goodDirection: 'down' }} />);
+    expect(screen.getByTestId('delta-chip-pct').textContent).toBe('+2.3%p');
+    expect(screen.getByTestId('delta-chip-state').className).toContain('atlas-visually-hidden');
+    expect(screen.getByTestId('delta-chip-body').getAttribute('data-meaning')).toBe('delta.bad');
+  });
+
+  it('draws a percentage-point change as "-1.0 pp" in English; a plain pct is unchanged (U25)', () => {
+    const { unmount } = renderIn(
+      <DeltaChip delta={{ state: 'down', pct: -1, unit: 'pp' }} periodLabel="prior week" />,
+      'en',
+    );
+    expect(screen.getByTestId('delta-chip-pct').textContent).toBe('-1.0 pp');
+    expect(screen.getByTestId('delta-chip-period').textContent).toBe('(prior week)');
+    unmount();
+    renderIn(<DeltaChip delta={{ state: 'down', pct: -1, unit: 'pct' }} />, 'en');
+    expect(screen.getByTestId('delta-chip-pct').textContent).toBe('-1%');
+  });
+
   it('reads the state words and the note label in English too (NFR8.221)', () => {
     renderIn(<DeltaChip delta={{ state: 'up', pct: 5 }} noteText="note" />, 'en');
     expect(screen.getByTestId('delta-chip-state').textContent).toBe('Up');

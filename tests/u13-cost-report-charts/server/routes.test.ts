@@ -95,7 +95,12 @@ describe('U13 GET /reports/trend and /reports/activity (C22, C23)', () => {
     };
     expect(Object.keys(data)).toEqual(CHART_REQUIRED_FIELDS.ReportTrend);
     expect(data.deltas).toHaveLength(6);
-    expect(Object.keys(data.deltas[0]!)).toEqual(CHART_REQUIRED_FIELDS.PeriodDelta);
+    // U25 (C47, BR232.1): the first delta (completedIntents) also carries the optional
+    // goodDirection after the required fields (the required list itself is unchanged).
+    expect(Object.keys(data.deltas[0]!)).toEqual([
+      ...CHART_REQUIRED_FIELDS.PeriodDelta,
+      'goodDirection',
+    ]);
     expect(data.weekly).toHaveLength(8);
     expect(Object.keys(data.weekly[0]!)).toEqual(CHART_REQUIRED_FIELDS.TrendWeek);
     expect(Object.keys(data.weekly[0]!.metrics)).toHaveLength(6);

@@ -64,6 +64,12 @@ export interface PeriodDelta {
   readonly change: number | null;
   /** previous is 0 and current is above 0 (cost compared in cents). */
   readonly isNew: boolean;
+  /**
+   * U25 (C47, BR232.1): the good direction of a metric whose good and bad are clear (completed
+   * up, wait and cost down); absent for the rest, which the screen draws neutral. Optional:
+   * CHART_REQUIRED_FIELDS is unchanged.
+   */
+  readonly goodDirection?: 'up' | 'down';
 }
 
 /** C22 weekly[]: one of the eight weeks. */

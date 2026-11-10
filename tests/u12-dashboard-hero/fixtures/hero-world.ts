@@ -18,7 +18,9 @@ import { event, HOUR, NOW, run, TZ } from './hero-doors.ts';
 import { seeded } from '../../u5-cost/fixtures/synth-cost.ts';
 
 const DAY = 24 * HOUR;
-const WINDOW_MS = 8 * 7 * DAY;
+/** The default spread: the eight hero weeks. */
+const DEFAULT_WEEKS = 8;
+const WEEK_MS = 7 * DAY;
 const RUNS_PER_INTENT = 20;
 const EVENTS_PER_INTENT = 50;
 const STAGES = ['intent-capture', 'requirements-analysis', 'user-stories', 'code-generation'];
@@ -54,8 +56,8 @@ function personOf(rand: () => number, n: number): Person {
   };
 }
 
-function runOf(rand: () => number, intentKey: string, i: number): StageRun {
-  const start = NOW - WINDOW_MS + Math.floor(rand() * (WINDOW_MS - 2 * HOUR));
+function runOf(rand: () => number, intentKey: string, i: number, windowMs: number): StageRun {
+  const start = NOW - windowMs + Math.floor(rand() * (windowMs - 2 * HOUR));
   const kind = rand();
   const long = kind < 0.05;
   const open = kind >= 0.05 && kind < 0.07;
@@ -181,8 +183,14 @@ function eventsOf(rand: () => number, r: StageRun, n: number, count: number): De
   return out;
 }
 
-/** The made-up world of `intents` intents (default 2,000), the same for the same seed. */
-export function heroWorld(intents = 2_000, seed = 12): HeroWorld {
+/**
+ * The made-up world of `intents` intents (default 2,000), the same for the same seed, spread
+ * over the `weeks` weeks before NOW (default 8 - every earlier call is unchanged). U25
+ * (performance-design.md section 2): 16 spreads the same design size over the current and the
+ * comparison window, so both are filled.
+ */
+export function heroWorld(intents = 2_000, seed = 12, weeks = DEFAULT_WEEKS): HeroWorld {
+  const windowMs = weeks * WEEK_MS;
   const rand = seeded(seed);
   const runs: StageRun[] = [];
   const events: DecisionEvent[] = [];
@@ -192,7 +200,7 @@ export function heroWorld(intents = 2_000, seed = 12): HeroWorld {
     const intentKey = `github.com/demo-scale/p${n % 40}/default/26${String(n).padStart(4, '0')}-hero`;
     intentKeys.push(intentKey);
     const own: StageRun[] = [];
-    for (let i = 0; i < RUNS_PER_INTENT; i += 1) own.push(runOf(rand, intentKey, i));
+    for (let i = 0; i < RUNS_PER_INTENT; i += 1) own.push(runOf(rand, intentKey, i, windowMs));
     runs.push(...own);
     // 50 events over 20 runs: 3 for the first half, 2 for the second.
     const extra = EVENTS_PER_INTENT - 2 * RUNS_PER_INTENT;

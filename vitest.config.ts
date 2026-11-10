@@ -124,6 +124,14 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // both whole.
   ['src/web/u10-value-insights/lead-template.ts', ['u24-value-dashboard']],
   ['src/web/u10-value-insights/insights-view.ts', ['u24-value-dashboard']],
+  // U25 path targets (NFR9.251, nfr-design/security-design.md section 7): the hero delta
+  // judgement and the good-direction tables on the server, the hero chip / leverage texts and
+  // the report change decision table on the screen - four new pure files. Owned by U25 only:
+  // its own tests import and call each file directly, so a U25-scoped run covers all four whole.
+  ['src/server/u8-reports-analytics/value-metrics/hero-delta.ts', ['u25-report-chips']],
+  ['src/server/u8-reports-analytics/value-metrics/good-direction.ts', ['u25-report-chips']],
+  ['src/web/u8-reports-analytics/hero-chips.ts', ['u25-report-chips']],
+  ['src/web/u8-reports-analytics/trend-view.ts', ['u25-report-chips']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -199,6 +207,10 @@ export default defineConfig({
             'tests/u27-feed-graph/web/**/*.test.ts',
             // U24: the pure lead-template and insights-view tests are plain .ts (no DOM).
             'tests/u24-value-dashboard/web/**/*.test.ts',
+            // U25: server tests and the pure hero-chips / trend-view tests (plain .ts, no DOM);
+            // the 16-week hero timings run in the perf group (excluded below).
+            'tests/u25-report-chips/server/**/*.test.ts',
+            'tests/u25-report-chips/web/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -216,6 +228,9 @@ export default defineConfig({
             // group and its cache memory measurement in the memory project (--expose-gc).
             'tests/u23-value-server/server/perf/**',
             'tests/u23-value-server/server/memory/**',
+            // U25 (NFR1.251, performance-design.md section 2): the 16-week hero timings run in
+            // the perf group, away from the busy server pool (U23 precedent).
+            'tests/u25-report-chips/server/perf/**',
             // U16 (team.md "stabilise the measurement, never raise the limit"): the U9 scale
             // test reads 20,800 real files and timed out beside the busy server pool once the
             // suite grew (6.9 s against its unchanged 5 s limit, 4.2 s on its own). It joins
@@ -238,6 +253,7 @@ export default defineConfig({
             'tests/u16-plugin-adoption/server/perf/**/*.test.ts',
             'tests/u21-polish-spread/server/perf/**/*.test.ts',
             'tests/u23-value-server/server/perf/**/*.test.ts',
+            'tests/u25-report-chips/server/perf/**/*.test.ts',
             'tests/u9-traceability/server/trace-scale.test.ts',
           ],
           sequence: { groupOrder: 1 },
@@ -310,6 +326,7 @@ export default defineConfig({
             'tests/u26-trace-before/web/**/*.test.tsx',
             'tests/u27-feed-graph/web/**/*.test.tsx',
             'tests/u24-value-dashboard/web/**/*.test.tsx',
+            'tests/u25-report-chips/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

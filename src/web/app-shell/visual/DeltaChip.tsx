@@ -7,6 +7,7 @@
 // an info-icon Cloudscape Popover with Cloudscape's own focus handling - Enter/Space open,
 // Esc closes, focus stays on the trigger (BR201.5, AC5.1.2, NFR3.222). Every string renders
 // as React text children only (NFR2.221).
+// U25 (BR235.4): a percentage-point figure goes into its message template ("+2.3%p" / "+2.3 pp").
 import Button from '@cloudscape-design/components/button';
 import Popover from '@cloudscape-design/components/popover';
 import { useT } from '../messages.ts';
@@ -39,7 +40,9 @@ export function DeltaChip(props: DeltaChipProps) {
         <span aria-hidden="true">{display.symbol}</span>
         {display.pctText !== null && (
           <span className="atlas-number" data-testid="delta-chip-pct">
-            {display.pctText}
+            {display.pctTemplateKey === null
+              ? display.pctText
+              : t(display.pctTemplateKey, { value: display.pctText })}
           </span>
         )}
         <span

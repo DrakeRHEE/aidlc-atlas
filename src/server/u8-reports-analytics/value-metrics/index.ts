@@ -13,6 +13,14 @@
 // clock, the U8 period rules and the AuditTimeSlot shared with ReportsAnalytics; scope() gains
 // auditTimes. Their answers are kept per (snapshotId, from, to[, humanOnly]), the latest 8 of
 // each kind, only for periods that ended before today; the hero cache is untouched.
+// U25 (C19 extension, C47; BR231.1-BR231.6, BR232.1; performance-design.md section 1): hero()
+// also computes the same eight weeks moved 56 days back (comparisonInstant, the server time
+// zone's wall clock) with the same week and metric functions, and puts a delta on each metric.
+// The comparison window's cost is a second U5 weekly() answer inside the same snapshot check;
+// the cache entry gains that window's seven finished weeks and the inputs of its last week,
+// which - like the current last week - is computed again on every request up to the
+// comparison instant. The cache key is unchanged. trend() puts the good directions on its
+// deltas before the answer is cached.
 import {
   dateInZone,
   HERO_WEEK_COUNT,
@@ -42,6 +50,8 @@ import {
   type ReportLogger,
 } from '../index.ts';
 import { auditActivity, humanActivity } from './activity.ts';
+import { withGoodDirections } from './good-direction.ts';
+import { beforeInstant, comparisonInstant, withHeroDeltas } from './hero-delta.ts';
 import { buildTrend, previousRange, trendWeeks, type TrendCost, type TrendSpan } from './trend.ts';
 import {
   ALL_WEEKS,
@@ -195,6 +205,31 @@ interface HeroCacheEntry {
   readonly pastWeeks: WeekCounts;
   readonly pastCents: readonly number[];
   readonly lastWeek: LastWeekInputs;
+  /** U25: weeks 0-6 of the comparison window (56 days back; week 7 cells are 0). */
+  readonly prevPastWeeks: WeekCounts;
+  readonly prevPastCents: readonly number[];
+  /**
+   * U25: the inputs that reach the comparison window's last week, cut to what started or
+   * happened before that week's end (the current window's first week start) - fixed for one
+   * cache key, while the comparison instant inside that week moves with now.
+   */
+  readonly prevLastWeek: LastWeekInputs;
+}
+
+/** U25: the comparison window of one request (BR231.1). */
+interface ComparisonWindow {
+  /** The comparison instant (the end of its last week for this request). */
+  readonly at: number;
+  readonly weeks: readonly HeroWeekWindow[];
+  readonly lastDay: string;
+}
+
+type CostAnswer = Awaited<ReturnType<HeroCostDoor['weekly']>>;
+
+/** U25: the two U5 weekly() answers of one request - current window, comparison window. */
+interface HeroCosts {
+  readonly current: CostAnswer;
+  readonly previous: CostAnswer;
 }
 
 const sumCells = (cells: readonly number[]): number => cells.reduce((n, v) => n + v, 0);
@@ -287,24 +322,37 @@ export class ValueMetrics {
     if (weeks.length !== HERO_WEEK_COUNT) throw new Error('hero weeks: the clock gave no instant');
     const thisWeek = (weeks[HERO_WEEK_COUNT - 1] as HeroWeekWindow).weekStart;
     const allStarts = weeks.map((w) => w.weekStart);
+    const prev = this.comparisonWindow(now, (weeks[0] as HeroWeekWindow).startMs);
+    const prevLastStart = (prev.weeks[HERO_WEEK_COUNT - 1] as HeroWeekWindow).weekStart;
+    const prevStarts = prev.weeks.map((w) => w.weekStart);
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
       const id = store.get().snapshotId;
       const slot = await decisions.view();
       const key = cacheKey(slot.snapshotId, slot.mappingVersion, thisWeek);
       // Held for this request: an entry of the same key holds the same values.
       const entry = this.cache?.key === key ? this.cache : null;
-      const costAnswer = await cost.weekly(entry ? [thisWeek] : allStarts, lastDay);
+      // BR231.6: the comparison window's cost is a second answer of the same snapshot check.
+      const [costAnswer, prevCostAnswer] = await Promise.all([
+        cost.weekly(entry ? [thisWeek] : allStarts, lastDay),
+        cost.weekly(entry ? [prevLastStart] : prevStarts, prev.lastDay),
+      ]);
       // From here to the return there is no await.
       const snapshot = store.get();
-      if (snapshot.snapshotId !== id || slot.snapshotId !== id || costAnswer.snapshotId !== id) {
+      if (
+        snapshot.snapshotId !== id ||
+        slot.snapshotId !== id ||
+        costAnswer.snapshotId !== id ||
+        prevCostAnswer.snapshotId !== id
+      ) {
         continue;
       }
       const started = performance.now();
       const runs = slot.scopeRuns();
       const events = slot.scopeEvents();
+      const costs: HeroCosts = { current: costAnswer, previous: prevCostAnswer };
       const data = entry
-        ? this.fromCache(entry, weeks, now, costAnswer)
-        : this.computeAll(key, id, { runs, events }, weeks, now, costAnswer);
+        ? this.fromCache(entry, weeks, now, prev, costs)
+        : this.computeAll(key, id, { runs, events }, { weeks, now, prev }, costs);
       return {
         data,
         snapshot,
@@ -366,30 +414,65 @@ export class ValueMetrics {
     throw new HeroRetryError();
   }
 
+  /**
+   * U25 (BR231.1): the comparison window of `now` - the hero weeks at the comparison instant
+   * (the same wall-clock time 56 days back, never past the current window's start - 1 ms).
+   * hero() has checked that `now` gave eight weeks, so the comparison instant is a number and
+   * gives eight weeks too.
+   */
+  private comparisonWindow(now: number, firstWeekStartMs: number): ComparisonWindow {
+    const at = comparisonInstant(now, this.options.timeZone, firstWeekStartMs);
+    return { at, ...heroWeeks(at, this.options.timeZone) };
+  }
+
   private fromCache(
     entry: HeroCacheEntry,
     weeks: readonly HeroWeekWindow[],
     now: number,
-    costAnswer: Awaited<ReturnType<HeroCostDoor['weekly']>>,
+    prev: ComparisonWindow,
+    costs: HeroCosts,
   ): HeroMetricsData {
     const last = computeWeeks(entry.lastWeek, weeks, now, LAST_WEEK);
     const counts = withWeeks(entry.pastWeeks, last, LAST_WEEK);
-    const cents = [...entry.pastCents, costAnswer.weeks[0]?.usdCents ?? 0];
-    return toHeroMetrics(counts, { hasCostEver: costAnswer.hasCostEver, cents }, weeks);
+    const cents = [...entry.pastCents, costs.current.weeks[0]?.usdCents ?? 0];
+    const current = toHeroMetrics(counts, { hasCostEver: costs.current.hasCostEver, cents }, weeks);
+    // BR231.6: the comparison window's last week moves with the instant - computed again.
+    const prevLast = computeWeeks(entry.prevLastWeek, prev.weeks, prev.at, LAST_WEEK);
+    const prevCounts = withWeeks(entry.prevPastWeeks, prevLast, LAST_WEEK);
+    const prevCents = [...entry.prevPastCents, costs.previous.weeks[0]?.usdCents ?? 0];
+    const previous = toHeroMetrics(
+      prevCounts,
+      { hasCostEver: costs.previous.hasCostEver, cents: prevCents },
+      prev.weeks,
+    );
+    return withHeroDeltas(current, previous);
   }
 
   private computeAll(
     key: string,
     snapshotId: string,
     scope: { runs: readonly StageRun[]; events: readonly DecisionEvent[] },
-    weeks: readonly HeroWeekWindow[],
-    now: number,
-    costAnswer: Awaited<ReturnType<HeroCostDoor['weekly']>>,
+    windows: {
+      readonly weeks: readonly HeroWeekWindow[];
+      readonly now: number;
+      readonly prev: ComparisonWindow;
+    },
+    costs: HeroCosts,
   ): HeroMetricsData {
+    const { weeks, now, prev } = windows;
     const inputs = { runs: scope.runs, runEvents: groupByRun(scope.events), events: scope.events };
     const counts = computeWeeks(inputs, weeks, now, ALL_WEEKS);
-    const cents = weeks.map((_, i) => costAnswer.weeks[i]?.usdCents ?? 0);
-    const data = toHeroMetrics(counts, { hasCostEver: costAnswer.hasCostEver, cents }, weeks);
+    const cents = weeks.map((_, i) => costs.current.weeks[i]?.usdCents ?? 0);
+    const current = toHeroMetrics(counts, { hasCostEver: costs.current.hasCostEver, cents }, weeks);
+    const prevCounts = computeWeeks(inputs, prev.weeks, prev.at, ALL_WEEKS);
+    const prevCents = prev.weeks.map((_, i) => costs.previous.weeks[i]?.usdCents ?? 0);
+    const previous = toHeroMetrics(
+      prevCounts,
+      { hasCostEver: costs.previous.hasCostEver, cents: prevCents },
+      prev.weeks,
+    );
+    // The comparison window ends where the current one starts (comparisonInstant's bound).
+    const prevEnd = (weeks[0] as HeroWeekWindow).startMs;
     const entry: HeroCacheEntry = {
       key,
       snapshotId,
@@ -397,11 +480,14 @@ export class ValueMetrics {
       pastWeeks: withWeeks(counts, emptyCounts(), LAST_WEEK),
       pastCents: cents.slice(0, HERO_WEEK_COUNT - 1),
       lastWeek: lastWeekInputs(inputs, weeks, now),
+      prevPastWeeks: withWeeks(prevCounts, emptyCounts(), LAST_WEEK),
+      prevPastCents: prevCents.slice(0, HERO_WEEK_COUNT - 1),
+      prevLastWeek: beforeInstant(lastWeekInputs(inputs, prev.weeks, prev.at), prevEnd),
     };
     this.builds += 1;
     // reliability-design.md 2: built whole first; an older snapshot's entry never goes in.
     if (this.options.store.get().snapshotId === entry.snapshotId) this.cache = entry;
-    return data;
+    return withHeroDeltas(current, previous);
   }
 
   private chartDoors(): ChartDoors {
@@ -512,14 +598,17 @@ export class ValueMetrics {
       // Every answer was checked above (none null, all of snapshot id).
       const costOf = (c: (typeof costs)[number] | undefined): TrendCost =>
         (c as NonNullable<typeof c>).summary;
-      const data = buildTrend({
-        intents,
-        orgs,
-        now,
-        current: { ...current, cost: costOf(currentCost) },
-        previous: previous ? { ...previous, cost: costOf(previousCost) } : null,
-        weeks: weeks.map((w, i) => ({ ...w, cost: costOf(weekCosts[i]) })),
-      });
+      // U25 (C47, BR232.1): the good directions go on before the answer is cached.
+      const data = withGoodDirections(
+        buildTrend({
+          intents,
+          orgs,
+          now,
+          current: { ...current, cost: costOf(currentCost) },
+          previous: previous ? { ...previous, cost: costOf(previousCost) } : null,
+          weeks: weeks.map((w, i) => ({ ...w, cost: costOf(weekCosts[i]) })),
+        }),
+      );
       this.chartBuilds += 1;
       if (cacheable) this.rememberChart('trend', id, key, data);
       return { data, snapshot, cached: false, intents: intents.length };

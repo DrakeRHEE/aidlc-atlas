@@ -2,6 +2,8 @@
 // pure functions from the C19 answer to the VisualKit HeroMetricCard props and the weeks
 // table. Answer enums become message keys through fixed tables only (an unknown value is
 // "알 수 없음"); answer texts are never used as keys or attribute names.
+// U25 (BR234.5; AC10.2.1, AC10.2.2): the cost card's big number drops the cents (visual-kit
+// moneyWhole, "$2,976"); the weeks table keeps the cents ("$2976.16") as before.
 import {
   HERO_METRIC_KINDS,
   HERO_WEEK_COUNT,
@@ -13,7 +15,7 @@ import {
 } from '../../shared/contracts/index.ts';
 import type { Translate } from '../app-shell/messages.ts';
 import type { Lang } from '../app-shell/registry.ts';
-import type { HeroMetricCardProps } from '../app-shell/visual/index.ts';
+import { moneyWhole, type HeroMetricCardProps } from '../app-shell/visual/index.ts';
 
 const LABEL: Readonly<Record<HeroMetricKind, string>> = {
   'human-share': 'u8.hero.label.human-share',
@@ -81,6 +83,23 @@ function valueText(kind: HeroMetricKind, value: number | string | null, lang: La
   return rate === null ? null : percentText(rate, lang);
 }
 
+/**
+ * BR234.5: the cost card's big number without cents ("12.34" -> "$12"); a text that is not a
+ * cents amount keeps the earlier "$<text>" form.
+ */
+export function wholeUsdText(usd: string): string {
+  const match = /^(-?)(\d+)\.(\d{2})$/.exec(usd);
+  if (!match) return usdText(usd);
+  const cents = Number(match[2]) * 100 + Number(match[3]);
+  return moneyWhole(match[1] === '-' ? -cents : cents, 'USD');
+}
+
+/** The big number of a card: as valueText, but the cost without cents (BR234.5). */
+function cardValueText(kind: HeroMetricKind, value: number | string | null, lang: Lang) {
+  if (kind === 'cost' && typeof value === 'string') return wholeUsdText(value);
+  return valueText(kind, value, lang);
+}
+
 /** The reason text of an empty metric; an unknown reason value is "알 수 없음". */
 function reasonText(reason: unknown, t: Translate): string {
   const key =
@@ -105,7 +124,7 @@ export function heroCardProps(
   lang: Lang,
 ): HeroMetricCardProps {
   const kind = metric.kind;
-  const value = valueText(kind, metric.value, lang);
+  const value = cardValueText(kind, metric.value, lang);
   const noCost = kind === 'cost' && metric.value === null && metric.emptyReason === 'no-cost-ever';
   const empty = value === null;
   return {

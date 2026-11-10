@@ -256,6 +256,30 @@
   min-height: 16px;
 }
 
+/* U25 (BR235.1, BR235.2, NFR3.252): the value-aside slot - after the number on the same line,
+   6 px before it, never wrapped (the value Box holding it does not wrap either). No colour here:
+   the chip's colours stay the DeltaChip's own (BR235.3). The slot takes the number's own 36 px
+   line from the top, so the chip sits centred on the number's line and the value line keeps its
+   height (measured: hero card 132 px with and without the chip). */
+.atlas-metric :has(> .atlas-metric__aside) {
+  white-space: nowrap;
+}
+
+.atlas-metric__aside {
+  display: inline-block;
+  margin-inline-start: 6px;
+  vertical-align: top;
+  line-height: 36px;
+}
+
+/* A chip inside a card keeps its own 12 px figures: the card's 28 -> 24 -> 20 px value steps
+   are for the card's number, not the chip's percent (which also carries .atlas-number). */
+.atlas-metric .atlas-delta .atlas-number {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
 /* U14 (BR101.2): the focusable relative time and its tooltip, drawn next to the cell with
    position: fixed (no portal, so it stays inside the page's landmarks). */
 .atlas-time {

@@ -99,7 +99,9 @@ test('draws the report change lines and the heatmap within 1 s of opening the sc
   await expect(page.getByTestId('u8-trend-spark')).toHaveCount(6);
   await expect(heatCells(page)).toHaveCount(168);
   expect(Date.now() - started).toBeLessThan(SCREEN_MS);
-  await expect(page.getByTestId('u8-trend-text').first()).toContainText('직전 31일 대비');
+  // U25 (BR233.3; code-summary.md): the period words moved from the change line into the chip
+  // ("(직전 31일)") in the card's secondary line; the value row is the current value.
+  await expect(page.getByTestId('u8-trend-change').first()).toContainText('(직전 31일)');
   const changed = Date.now();
   await page.goto(EMPTY_REPORT_URL);
   await expect(page.getByTestId('u8-heatmap-empty')).toHaveText('이 기간에는 활동이 없습니다');

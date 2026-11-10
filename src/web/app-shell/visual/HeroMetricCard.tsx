@@ -15,9 +15,13 @@
 // MetricCard (no own value drawing; the dead .atlas-hero__value CSS is removed), so the hero
 // cards take the same sizes and the same 28 -> 24 -> 20 px value steps. The seven states and
 // the earlier test ids are unchanged.
+// U25 (BR234.1, BR235.2; security-design.md section 2): `valueAside` is passed to MetricCard's
+// value line (the hero delta chip) in the states that show a value - default, partial-gap and
+// zero-cost - and `secondary` widens from a string to a ReactNode (a string is still taken as
+// before) so the human-share line can carry a visible short form and its screen-reader sentence.
 import Box from '@cloudscape-design/components/box';
 import Container from '@cloudscape-design/components/container';
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useT } from '../messages.ts';
 import { MetricCard } from './MetricCard.tsx';
 import { Skeleton } from './Skeleton.tsx';
@@ -31,7 +35,9 @@ export interface HeroMetricCardProps {
   readonly label: string;
   /** Display text of the number; null = '—'. */
   readonly value: string | null;
-  readonly secondary: string;
+  readonly secondary: ReactNode;
+  /** U25: drawn after the number on the value line when the card shows a value. */
+  readonly valueAside?: ReactNode;
   /** The one-line meaning under the card. */
   readonly meaning: string;
   /** 8 weeks, oldest first; null = no point that week. */
@@ -91,6 +97,9 @@ function Body(props: HeroMetricCardProps & { state: HeroMetricState; labelId: st
           label={label}
           value={props.value ?? '—'}
           secondary={props.secondary}
+          {...(props.state !== 'empty' && props.valueAside !== undefined
+            ? { valueAside: props.valueAside }
+            : {})}
           testids={HERO_IDS}
         >
           {props.state !== 'empty' && (

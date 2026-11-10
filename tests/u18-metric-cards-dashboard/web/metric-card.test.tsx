@@ -100,6 +100,70 @@ describe('U18 MetricCard structure (BR118.1)', () => {
   });
 });
 
+// U25 (BR235.2, NFR3.252): the value-aside slot. Its tests live in this owner folder so the
+// U18-scoped run keeps MetricCard.tsx at its path target on its own (team.md owner rule).
+describe('U25 MetricCard valueAside (BR235.2)', () => {
+  it('draws the same DOM as before without the slot (undefined, null or false)', () => {
+    const props = { label: '조직', value: 4, secondary: '샘플' } as const;
+    const { container: plain, unmount } = renderIn(<MetricCard {...props} />);
+    const before = plain.innerHTML;
+    unmount();
+    for (const aside of [undefined, null, false]) {
+      const { container, unmount: done } = renderIn(<MetricCard {...props} valueAside={aside} />);
+      expect(container.innerHTML).toBe(before);
+      expect(container.querySelector('.atlas-metric__aside')).toBeNull();
+      done();
+    }
+  });
+
+  it('puts the slot inside the value Box right after .atlas-number, on the nowrap line', () => {
+    renderIn(
+      <MetricCard
+        label="사람 차례"
+        value="27.7%"
+        valueAside={<span data-testid="chip">▲ +2.3%p</span>}
+        secondary="보조"
+        testids={{ value: 'card-value', secondary: 'card-secondary' }}
+      />,
+    );
+    const value = screen.getByTestId('card-value');
+    const number = value.querySelector('.atlas-number')!;
+    const aside = screen.getByTestId('metric-value-aside');
+    expect(number.parentElement).toBe(value);
+    expect(aside.parentElement).toBe(value);
+    expect(number.nextElementSibling).toBe(aside);
+    expect(within(aside).getByTestId('chip').textContent).toBe('▲ +2.3%p');
+    // The number text itself is unchanged (the chip is outside .atlas-number).
+    expect(number.textContent).toBe('27.7%');
+    expect(rule('.atlas-metric__aside')).toContain('margin-inline-start: 6px');
+    expect(rule('.atlas-metric :has(> .atlas-metric__aside)')).toContain('white-space: nowrap');
+  });
+
+  it('keeps the secondary line as the value Box next sibling, and the hero card passes the slot', () => {
+    const { unmount } = renderIn(
+      <MetricCard
+        label="x"
+        value="1"
+        valueAside="aside"
+        secondary="보조"
+        testids={{ value: 'card-value', secondary: 'card-secondary' }}
+      />,
+    );
+    expect(screen.getByTestId('card-value').nextElementSibling).toBe(
+      screen.getByTestId('card-secondary'),
+    );
+    unmount();
+    const hero = renderIn(<HeroMetricCard {...HERO} valueAside={<b>chip</b>} />);
+    expect(screen.getByTestId('metric-value-aside').textContent).toBe('chip');
+    hero.unmount();
+    // An empty hero card (no value, no points) shows no slot even when given one.
+    renderIn(
+      <HeroMetricCard {...HERO} value={null} points={[null, null]} valueAside={<b>chip</b>} />,
+    );
+    expect(screen.queryByTestId('metric-value-aside')).toBeNull();
+  });
+});
+
 describe('U18 HeroMetricCard on the frame (BR118.2)', () => {
   it('draws label, value and secondary through the MetricCard skeleton with sparkline below', () => {
     renderIn(<HeroMetricCard {...HERO} />);

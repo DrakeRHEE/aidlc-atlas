@@ -260,6 +260,13 @@ export const VALUE_INSIGHTS_CHUNK = 'value-insights';
  * (the explorer-panel level, design review R-04), to be tightened after measurement like U21.
  */
 export const VALUE_INSIGHTS_LIMIT_BYTES = 30_720;
+/** U25 (NFR10.251): the delta chip (DeltaChip, delta-format, the hero's HeroDeltaChip). */
+export const DELTA_CHIP_CHUNK = 'delta-chip';
+/**
+ * U25: the delta-chip path limit - the 4 KB starting value of nfr-design/performance-design.md
+ * section 4 (the plugin-spread level), to be tightened after measurement like U21.
+ */
+export const DELTA_CHIP_LIMIT_BYTES = 4_096;
 export const CHART_CHUNKS = [
   { name: COST_CHARTS_CHUNK, limit: COST_CHARTS_LIMIT_BYTES },
   { name: REPORT_CHARTS_CHUNK, limit: REPORT_CHARTS_LIMIT_BYTES },
@@ -267,6 +274,7 @@ export const CHART_CHUNKS = [
   { name: GOVERNANCE_PLUGINS_CHUNK, limit: GOVERNANCE_PLUGINS_LIMIT_BYTES },
   { name: PLUGIN_SPREAD_CHUNK, limit: PLUGIN_SPREAD_LIMIT_BYTES },
   { name: VALUE_INSIGHTS_CHUNK, limit: VALUE_INSIGHTS_LIMIT_BYTES },
+  { name: DELTA_CHIP_CHUNK, limit: DELTA_CHIP_LIMIT_BYTES },
 ];
 
 const gzipOf = (readFile, file) => gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;

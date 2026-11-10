@@ -157,7 +157,10 @@ describe('U18 card replacements (BR118.3)', () => {
     expect(failed.closest('.atlas-metric')).not.toBeNull();
   });
 
-  it('report trend line: the change text is the value row with sparkline and note below', () => {
+  // U25 (BR233.1, BR233.2; code-summary.md): the value row is now the current value ("12") and
+  // the change moved to the secondary line as a chip with the period label inside
+  // ("▲ +20% (직전 31일)"); the frame checks are unchanged and one chip check is added.
+  it('report trend line: the current value is the value row with the change chip, sparkline and note below', () => {
     const weekly = Array.from({ length: 8 }, (_, i) => ({
       weekStart: `2026-09-${String(7 + i).padStart(2, '0')}`,
       partial: i === 7,
@@ -182,15 +185,16 @@ describe('U18 card replacements (BR118.3)', () => {
             isNew: false,
           }}
           weekly={weekly}
-          prefix="직전 31일 대비"
+          periodLabel="직전 31일"
           facts={{ previousHasData: true, costHasUnpriced: false }}
           thisWeekStart="2026-11-02"
         />
       </ChartMessages>,
     );
     const text = screen.getByTestId('u8-trend-text');
-    expect(text.textContent).toBe('직전 31일 대비 ▲ 2개 (+20%)');
+    expect(text.textContent).toBe('12');
     expect(inFrame(text)).toBe(true);
+    expect(screen.getByTestId('delta-chip-body').textContent).toBe('▲+20%증가(직전 31일)');
     const spark = screen.getByTestId('u8-trend-spark');
     expect(spark.closest('.atlas-metric')).not.toBeNull();
     expect(spark.closest('.atlas-number')).toBeNull();

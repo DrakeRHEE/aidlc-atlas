@@ -4,23 +4,45 @@
 // One request (/metrics/hero), again only when the snapshot dataVersion changes or after
 // [다시 시도]. While it reloads the last values stay (aria-busy); a failed reload drops them
 // for the error state so old numbers never look new (review R-05). No automatic retry.
+// U25 (BR234.1-BR234.6; performance-design.md section 4; security-design.md sections 2-3): each
+// card with a value and a valid delta shows a short DeltaChip right after its number, loaded
+// lazily (`delta-chip` chunk) inside Suspense with no fallback and an error boundary that drops
+// only the chip; the period line says "변화는 직전 8주 대비" when a chip is shown; the
+// human-share card's secondary line is the leverage short form (aria-hidden) with the same
+// numbers as a screen-reader sentence, or the earlier line when the leverage cannot be said.
+// Everything comes from the same /metrics/hero answer - no new request.
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
 import ExpandableSection from '@cloudscape-design/components/expandable-section';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Component,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   HERO_METRIC_KINDS,
+  type Delta,
+  type HeroMetric,
   type HeroMetricKind,
   type HeroMetricsData,
+  type HeroWeek,
 } from '../../shared/contracts/index.ts';
+import type { Translate } from '../app-shell/messages.ts';
+import type { Lang } from '../app-shell/registry.ts';
 import { useT } from '../app-shell/messages.ts';
 import type { SlotProps } from '../app-shell/registry.ts';
 import { useShell } from '../app-shell/shell-context.tsx';
 import { HeroMetricCard, type HeroMetricCardProps } from '../app-shell/visual/index.ts';
 import { fetchHeroMetrics, type ReportEnvelope } from './api.ts';
+import { heroChipDelta, heroPeriodKey, leverageTexts } from './hero-chips.ts';
 import {
   heroCardProps,
   heroLabel,
@@ -28,6 +50,72 @@ import {
   isHeroData,
   knownMetrics,
 } from './hero-format.ts';
+
+/** U25: the lazy chip chunk (a fixed import() path; tests replace the module). */
+const loadHeroChip = () => import('./HeroDeltaChip.tsx');
+type LazyChip = ReturnType<typeof lazy<(typeof import('./HeroDeltaChip.tsx'))['default']>>;
+
+/**
+ * U25 (performance-design.md section 4): when the chip chunk or a chip fails, only that chip
+ * goes - the card, its number and the period line stay. No retry button (the chip is extra
+ * information); the next visit loads it again. The error name only is logged, never content.
+ */
+class ChipBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+
+  static getDerivedStateFromError(): { failed: boolean } {
+    return { failed: true };
+  }
+
+  override componentDidCatch(error: unknown): void {
+    console.warn('u25-hero-chip-failed', error instanceof Error ? error.name : 'unknown');
+  }
+
+  override render(): ReactNode {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/** BR234.2: the leverage short form for the eye and the same numbers as a sentence. */
+function leverageLine(metric: HeroMetric, t: Translate, lang: Lang): ReactNode | null {
+  const texts = leverageTexts(metric, t, lang);
+  if (texts === null) return null;
+  return (
+    <span data-testid="hero-leverage">
+      <span aria-hidden="true" data-testid="hero-leverage-visible">
+        {texts.visible}
+      </span>
+      <span className="atlas-visually-hidden">{texts.spoken}</span>
+    </span>
+  );
+}
+
+/** U25: the card props of one metric - the U12 props plus the chip and the leverage line. */
+function cardOf(
+  metric: HeroMetric,
+  weeks: readonly HeroWeek[],
+  chip: { delta: Delta | null; Chip: LazyChip },
+  text: { t: Translate; lang: Lang },
+): HeroMetricCardProps {
+  const base = heroCardProps(metric, weeks, text.t, text.lang);
+  const leverage = base.value === null ? null : leverageLine(metric, text.t, text.lang);
+  const { Chip, delta } = chip;
+  return {
+    ...base,
+    ...(leverage !== null ? { secondary: leverage } : {}),
+    ...(delta !== null
+      ? {
+          valueAside: (
+            <ChipBoundary>
+              <Suspense fallback={null}>
+                <Chip delta={delta} />
+              </Suspense>
+            </ChipBoundary>
+          ),
+        }
+      : {}),
+  };
+}
 
 /**
  * The heading's DOM id. The U3 onboarding card moves the focus here after [닫기]; U3 cannot
@@ -152,9 +240,15 @@ export function HeroSlot(_props: SlotProps) {
   const t = useT();
   const { lang } = useShell();
   const hero = useHeroLoad();
+  // U25: one lazy chip component per mount (React.lazy keeps a failed import).
+  const [Chip] = useState(() => lazy(loadHeroChip));
   const hasData = hero.phase === 'ready' || hero.phase === 'refreshing';
+  const metrics = hasData ? knownMetrics(hero.answer.data) : [];
+  const chips = metrics.map(heroChipDelta);
   const cards: HeroMetricCardProps[] = hasData
-    ? knownMetrics(hero.answer.data).map((m) => heroCardProps(m, hero.answer.data.weeks, t, lang))
+    ? metrics.map((m, i) =>
+        cardOf(m, hero.answer.data.weeks, { delta: chips[i] ?? null, Chip }, { t, lang }),
+      )
     : placeholderCards(t, hero.phase === 'error' ? 'error' : 'loading');
   return (
     <section
@@ -170,7 +264,7 @@ export function HeroSlot(_props: SlotProps) {
           </h2>
           {hasData && (
             <Box color="text-body-secondary" data-testid="hero-period">
-              {t('u8.hero.period', {
+              {t(heroPeriodKey(chips), {
                 mode: t(`u8.hero.mode.${hero.answer.meta.dataMode === 'real' ? 'real' : 'demo'}`),
                 timeZone: hero.answer.meta.timeZone,
               })}

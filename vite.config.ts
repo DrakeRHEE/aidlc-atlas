@@ -81,6 +81,9 @@ const REPORT_CHART_FILES = [
   '/src/web/u8-reports-analytics/trend-format.ts',
   '/src/web/u8-reports-analytics/chart-request.ts',
   '/src/web/u8-reports-analytics/chart-messages.ts',
+  // U25 (performance-design.md section 4): the report change view and its words.
+  '/src/web/u8-reports-analytics/trend-view.ts',
+  '/src/web/u8-reports-analytics/ChangeWords.tsx',
 ];
 
 function isReportChartModule(id: string): boolean {
@@ -146,6 +149,22 @@ const VALUE_INSIGHTS_FILES = [
 function isValueInsightsModule(id: string): boolean {
   const normalized = id.split('\\').join('/');
   return VALUE_INSIGHTS_FILES.some((file) => normalized.endsWith(file));
+}
+
+/**
+ * U25 `delta-chip` (NFR10.251, performance-design.md section 4): the U22 chip and its display
+ * calculation with the hero's chip part, reached only through HeroSlot's import() (and shared
+ * by the lazy report-charts chunk). Nothing in the entry imports DeltaChip statically.
+ */
+const DELTA_CHIP_FILES = [
+  '/src/web/app-shell/visual/DeltaChip.tsx',
+  '/src/web/app-shell/visual/delta-format.ts',
+  '/src/web/u8-reports-analytics/HeroDeltaChip.tsx',
+];
+
+function isDeltaChipModule(id: string): boolean {
+  const normalized = id.split('\\').join('/');
+  return DELTA_CHIP_FILES.some((file) => normalized.endsWith(file));
 }
 
 // Web UI build (performance-design.md, security-design.md):
@@ -247,6 +266,15 @@ export default defineConfig({
               priority: -2,
               includeDependenciesRecursively: false,
               test: (id: string) => isValueInsightsModule(id),
+            },
+            {
+              // U25 (NFR10.251): the delta chip, reached only through HeroSlot's import() and
+              // the report-charts chunk. Below '$initial' (priority -2) like the other lazy
+              // chunks, so modules the first screen loads stay in the entry.
+              name: 'delta-chip',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isDeltaChipModule(id),
             },
             {
               // U9 (NFR10.31, NFR10.33): every module the first screen already loads (Rolldown's

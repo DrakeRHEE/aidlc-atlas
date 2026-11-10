@@ -2,6 +2,9 @@
 // `report-charts` chunk, not in the first-screen bundle (BR98.1: the entry grew more than 3 KB
 // with them in the U8 registration); ChartMessages adds them to the shell catalog for the chart
 // components only. Keys start with 'u8.' like the U8 registration's own.
+// U25 (NFR8.251): the chip period labels and the cost-note icon name are added; the lead words,
+// the new / same words and the difference units of the old change line (prefixWeek, prefixDays,
+// new, same, count, decisions) are gone with the line (no reference is left).
 import { createElement, useContext, useMemo, type ReactNode } from 'react';
 import { CatalogContext } from '../app-shell/messages.ts';
 import type { Lang, MessageBundle } from '../app-shell/registry.ts';
@@ -9,15 +12,12 @@ import { useShell } from '../app-shell/shell-context.tsx';
 
 const ko: MessageBundle = {
   'u8.trend.title': '직전 기간 대비',
-  'u8.trend.prefixWeek': '전주 대비',
-  'u8.trend.prefixDays': '직전 {n}일 대비',
-  'u8.trend.new': '새로 생김',
-  'u8.trend.same': '변화 없음',
   'u8.trend.noData': '직전 자료 없음',
   'u8.trend.none': '—',
   'u8.trend.unpriced': '(일부 금액 모름)',
-  'u8.trend.count': '{n}개',
-  'u8.trend.decisions': '{n}건',
+  'u8.trend.period.week': '전주',
+  'u8.trend.period.days': '직전 {n}일',
+  'u8.trend.noteLabel': '비용 단서 보기',
   'u8.trend.week': '{month}월 {day}일 주',
   'u8.trend.thisWeek': '이번 주, 진행 중',
   'u8.trend.cutWeek': '기간 끝에서 잘린 주',
@@ -48,15 +48,12 @@ const ko: MessageBundle = {
 
 const en: MessageBundle = {
   'u8.trend.title': 'Against the previous period',
-  'u8.trend.prefixWeek': 'vs. the week before',
-  'u8.trend.prefixDays': 'vs. the previous {n} days',
-  'u8.trend.new': 'New',
-  'u8.trend.same': 'No change',
   'u8.trend.noData': 'No earlier data',
   'u8.trend.none': '—',
   'u8.trend.unpriced': '(some amounts unknown)',
-  'u8.trend.count': '{n}',
-  'u8.trend.decisions': '{n}',
+  'u8.trend.period.week': 'prior week',
+  'u8.trend.period.days': 'prior {n} days',
+  'u8.trend.noteLabel': 'Show the cost note',
   'u8.trend.week': 'Week of {month}/{day}',
   'u8.trend.thisWeek': 'this week, in progress',
   'u8.trend.cutWeek': 'cut at the period end',

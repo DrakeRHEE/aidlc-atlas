@@ -10,6 +10,10 @@
 // (visual-kit.css; no measuring hook, no size observer, no resize listener - NFR1.183). The
 // wrapper carries no test id: `testids.root` stays on the inner `.atlas-metric`, so every
 // earlier selector keeps working.
+// U25 (BR235.2, NFR3.252): one optional `valueAside` slot drawn inside the value Box right after
+// the `.atlas-number` text, on the same line (no wrap, 6 px before it - visual-kit.css). The
+// value Box's next sibling stays the secondary line, and without the slot the drawing is
+// exactly as before.
 import Box from '@cloudscape-design/components/box';
 import Link, { type LinkProps } from '@cloudscape-design/components/link';
 import type { ReactNode } from 'react';
@@ -30,6 +34,8 @@ export interface MetricCardProps {
   readonly secondary?: ReactNode;
   /** U18 (C37): unit text drawn at 0.6 em beside the value (text child only). */
   readonly unit?: string;
+  /** U25 (BR235.2): content after the number on the same value line (e.g. a delta chip). */
+  readonly valueAside?: ReactNode;
   /** The label becomes a link to this address. */
   readonly href?: string;
   /** In-app navigation of the label link (the caller's router). */
@@ -43,6 +49,8 @@ export function MetricCard(props: MetricCardProps) {
   const ids = props.testids ?? {};
   const hasSecondary =
     props.secondary !== undefined && props.secondary !== null && props.secondary !== '';
+  const hasAside =
+    props.valueAside !== undefined && props.valueAside !== null && props.valueAside !== false;
   return (
     <div className="atlas-metric-box">
       <div className="atlas-metric" data-testid={ids.root}>
@@ -67,6 +75,11 @@ export function MetricCard(props: MetricCardProps) {
                 <span className="atlas-metric__unit"> {props.unit}</span>
               )}
             </span>
+            {hasAside && (
+              <span className="atlas-metric__aside" data-testid="metric-value-aside">
+                {props.valueAside}
+              </span>
+            )}
           </Box>{' '}
           {hasSecondary ? (
             <Box

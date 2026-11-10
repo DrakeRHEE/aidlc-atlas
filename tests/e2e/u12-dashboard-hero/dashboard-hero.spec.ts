@@ -145,7 +145,11 @@ test('shows the four hero cards with eight weekly values and their meaning on th
   await expect(cards).toHaveCount(4);
   for (const [i, label] of LABELS.entries()) await expect(cards.nth(i)).toContainText(label);
   await expect(page.getByTestId('hero-metric-meaning')).toHaveCount(4);
-  await expect(page.getByTestId('hero-period')).toContainText('최근 8주 · 샘플 데이터');
+  // U25 (BR234.6; code-summary.md): the sample answer carries a delta per metric, so the
+  // period line names the comparison before the mode.
+  await expect(page.getByTestId('hero-period')).toContainText(
+    '최근 8주 · 변화는 직전 8주 대비 · 샘플 데이터',
+  );
   // Every drawn sparkline names eight weeks, the last one "이번 주 진행 중" or "마지막 주".
   const labels = await page
     .getByTestId('sparkline')

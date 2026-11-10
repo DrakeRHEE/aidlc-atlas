@@ -21,7 +21,15 @@ export interface Delta {
   readonly goodDirection?: GoodDirection;
   /** Message key of a longer note (popover); never a recorded text. */
   readonly noteKey?: string;
+  /**
+   * U25 (BR235.4): the unit of pct. 'pp' = percentage points (the hero rate cards); absent or
+   * 'pct' = a relative percentage. U23 answers and the report adapter never set it.
+   */
+  readonly unit?: DeltaUnit;
 }
+
+/** U25 (BR235.4): the unit of Delta.pct. */
+export type DeltaUnit = 'pct' | 'pp';
 
 /** C40 Ratio: met of total (the FR gauges of the scale bundle). */
 export interface Ratio {

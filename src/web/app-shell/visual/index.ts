@@ -22,14 +22,12 @@ export {
 export { Avatar, initialOf, type AvatarProps } from './Avatar.tsx';
 // U22 (C43 additions, BR201-BR204): the delta chip, its pure display calculation, the
 // empty-state kit and the two new value formats (whole money, hours with days).
-export { DeltaChip, type DeltaChipProps } from './DeltaChip.tsx';
-export {
-  deltaDisplay,
-  type Delta,
-  type DeltaDisplay,
-  type DeltaMeaning,
-  type DeltaState,
-} from './delta-format.ts';
+// U25 (NFR10.251, performance-design.md section 4): DeltaChip and deltaDisplay are imported from
+// their own files (DeltaChip.tsx, delta-format.ts), not through this index - a value re-export
+// here makes the bundler keep both in the first-screen bundle once a lazy chunk uses them, so
+// the `delta-chip` chunk could not take them. Their types are still re-exported.
+export type { DeltaChipProps } from './DeltaChip.tsx';
+export type { Delta, DeltaDisplay, DeltaMeaning, DeltaState } from './delta-format.ts';
 export { EmptyStateKit, type EmptyStateAction, type EmptyStateKitProps } from './EmptyStateKit.tsx';
 export {
   DecisionKindBadge,

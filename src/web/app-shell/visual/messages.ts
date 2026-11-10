@@ -66,6 +66,8 @@ const PARTS: Readonly<Record<string, readonly [ko: string, en: string]>> = {
   'delta.none': ['변화 없음', 'No change'],
   'delta.new': ['신규', 'New'],
   'delta.noteLabel': ['단서 보기', 'Show note'],
+  // U25 (BR235.4, NFR8.251): the percentage-point figure of a chip ("+2.3%p" / "+2.3 pp").
+  'delta.ppValue': ['{value}%p', '{value} pp'],
   'empty.positive': ['좋은 소식', 'Good news'],
   // U22 (NFR8.221): the hour texts of value-format.ts - with and without the day aside.
   'format.hours': ['{hours}h', '{hours}h'],

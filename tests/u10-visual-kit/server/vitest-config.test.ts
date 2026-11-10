@@ -109,10 +109,12 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // (NFR9.271; both measured at 100% in a U27-scoped run).
   // U24: forty-one -> forty-three, because U24 added lead-template.ts and insights-view.ts
   // (NFR9.241; both measured at 100% in a U24-scoped run).
-  it('applies all forty-three targets at 95% to a full run', () => {
+  // U25: forty-three -> forty-seven, because U25 added hero-delta.ts, good-direction.ts,
+  // hero-chips.ts and trend-view.ts (NFR9.251; all four measured at 100% in a U25-scoped run).
+  it('applies all forty-seven targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(43);
+    expect(Object.keys(targets)).toHaveLength(47);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 
@@ -169,6 +171,29 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
     // Missing registrations would leave the unit's tests silently not run.
     expect(include('server')).toContain('tests/u24-value-dashboard/web/**/*.test.ts');
     expect(include('web')).toContain('tests/u24-value-dashboard/web/**/*.test.tsx');
+  });
+
+  it('applies only the four U25 targets to a U25-scoped run and includes the U25 folders (NFR9.251)', () => {
+    const U25_FILES = [
+      'src/server/u8-reports-analytics/value-metrics/hero-delta.ts',
+      'src/server/u8-reports-analytics/value-metrics/good-direction.ts',
+      'src/web/u8-reports-analytics/hero-chips.ts',
+      'src/web/u8-reports-analytics/trend-view.ts',
+    ];
+    const targets = pathTargets(scopedUnits(['run', 'tests/u25-report-chips', '--coverage']));
+    expect(Object.keys(targets)).toEqual(U25_FILES);
+    expect(U25_FILES.every((f) => targets[f]?.lines === 95)).toBe(true);
+    // The owners of the paths U25 touches keep their own targets; theirs do not gain U25's.
+    expect(U25_FILES.some((f) => pathTargets(['u12-dashboard-hero'])[f] !== undefined)).toBe(false);
+    expect(U25_FILES.some((f) => pathTargets(['u13-cost-report-charts'])[f] !== undefined)).toBe(
+      false,
+    );
+    // Missing registrations would leave the unit's tests silently not run.
+    expect(include('server')).toContain('tests/u25-report-chips/server/**/*.test.ts');
+    expect(include('server')).toContain('tests/u25-report-chips/web/**/*.test.ts');
+    expect(include('web')).toContain('tests/u25-report-chips/web/**/*.test.tsx');
+    expect(include('perf')).toContain('tests/u25-report-chips/server/perf/**/*.test.ts');
+    expect(exclude('server')).toContain('tests/u25-report-chips/server/perf/**');
   });
 
   it('reads one- and two-digit unit folders from the arguments and includes the U10 folders', () => {

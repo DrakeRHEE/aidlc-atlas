@@ -3,15 +3,16 @@
 // "직전 자료 없음", "—", the cost with "(일부 금액 모름)" - its "전주 대비" / "직전 n일 대비"
 // lead, and the eight-week sparkline's points and accessible name with week names. A sign is
 // always written next to the arrow, so nothing relies on colour.
+// U25 (BR233.2, BR233.5): the change line moved to trend-view.ts (the current value, a delta chip
+// or the earlier words, the chip's period label); deltaText, deltaPrefix and amountText - the
+// difference amounts and the "전주 대비" lead - are gone. The rest is unchanged.
 import {
   TREND_METRICS,
   type DateRange,
-  type PeriodDelta,
   type TrendMetric,
   type TrendWeek,
 } from '../../shared/contracts/index.ts';
 import type { Translate } from '../app-shell/messages.ts';
-import { hoursText } from './format.ts';
 
 const DAY_MS = 86_400_000;
 
@@ -39,18 +40,6 @@ export const daysOf = (range: DateRange): number =>
 export const isWholeWeek = (range: DateRange): boolean =>
   new Date(dayMs(range.from)).getUTCDay() === 1 && daysOf(range) === 7;
 
-/** BR96.3: "전주 대비" for a Monday-Sunday week after another one, else "직전 n일 대비". */
-export function deltaPrefix(
-  t: Translate,
-  period: DateRange,
-  previousPeriod: DateRange | null,
-): string {
-  if (previousPeriod !== null && isWholeWeek(period) && isWholeWeek(previousPeriod)) {
-    return t('u8.trend.prefixWeek');
-  }
-  return t('u8.trend.prefixDays', { n: daysOf(period) });
-}
-
 /** '12.34' -> 1234; numbers as they are; null stays null. */
 export function numberOf(metric: TrendMetric, value: number | string | null): number | null {
   if (value === null) return null;
@@ -59,43 +48,10 @@ export function numberOf(metric: TrendMetric, value: number | string | null): nu
   return Number(whole) * 100 + Number(fraction.padEnd(2, '0').slice(0, 2));
 }
 
-/** A difference in the number's own unit (cost in cents): "2개", "1.5시간", "$0.01", "3건". */
-export function amountText(t: Translate, metric: TrendMetric, amount: number): string {
-  switch (metric) {
-    case 'elapsedHours':
-    case 'waitHours':
-      return hoursText(t, amount);
-    case 'costUsd':
-      return `$${(amount / 100).toFixed(2)}`;
-    case 'decisionCount':
-      return t('u8.trend.decisions', { n: amount });
-    default:
-      return t('u8.trend.count', { n: amount });
-  }
-}
-
+/** The two answer facts the change view reads (trend-view.ts). */
 export interface DeltaFacts {
   readonly previousHasData: boolean;
   readonly costHasUnpriced: boolean;
-}
-
-/** BR96.3: the change line of one number. */
-export function deltaText(t: Translate, delta: PeriodDelta, facts: DeltaFacts): string {
-  const unpriced =
-    delta.metric === 'costUsd' && facts.costHasUnpriced ? ` ${t('u8.trend.unpriced')}` : '';
-  const current = numberOf(delta.metric, delta.current);
-  const previous = numberOf(delta.metric, delta.previous);
-  if (current === null) return t('u8.trend.none');
-  if (!facts.previousHasData) return `${t('u8.trend.noData')}${unpriced}`;
-  if (previous === null) return t('u8.trend.none');
-  if (delta.isNew) return `${t('u8.trend.new')}${unpriced}`;
-  if (current === previous) return `${t('u8.trend.same')}${unpriced}`;
-  const arrow = current > previous ? '▲' : '▼';
-  const percent =
-    delta.change === null
-      ? ''
-      : ` (${delta.change >= 0 ? '+' : '-'}${Math.round(Math.abs(delta.change) * 100)}%)`;
-  return `${arrow} ${amountText(t, delta.metric, Math.abs(current - previous))}${percent}${unpriced}`;
 }
 
 /** The eight points of one number (the cost as dollars); null where a week has no value. */

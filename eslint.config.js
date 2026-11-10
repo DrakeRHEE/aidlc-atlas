@@ -818,11 +818,15 @@ export default tseslint.config(
     // calculations never read the clock either; value-metrics/index.ts reads it once and
     // passes now.
     // U13 (security-design.md section 4): trend.ts and activity.ts are pure the same way.
+    // U25 (logical-components.md section 1): the new pure hero-delta.ts and good-direction.ts
+    // join the same list (hero() passes now; no new rule).
     files: [
       'src/server/u8-reports-analytics/value-metrics/weeks.ts',
       'src/server/u8-reports-analytics/value-metrics/metrics.ts',
       'src/server/u8-reports-analytics/value-metrics/trend.ts',
       'src/server/u8-reports-analytics/value-metrics/activity.ts',
+      'src/server/u8-reports-analytics/value-metrics/hero-delta.ts',
+      'src/server/u8-reports-analytics/value-metrics/good-direction.ts',
     ],
     rules: { 'no-restricted-syntax': ['error', ...u8Syntax, ...u8ClockSelectors] },
   },

@@ -36,8 +36,10 @@ describe('U12 hero cache (BR88.6)', () => {
     expect([first.cached, second.cached]).toEqual([false, true]);
     expect(second.data).toEqual(first.data);
     expect(metrics.builds).toBe(1);
-    // The cached request asks U5 for the current week only.
-    expect(doors.calls.weekly.map((w) => w.length)).toEqual([8, 1]);
+    // The cached request asks U5 for the current week only. U25 (BR231.6): each request also
+    // asks for the comparison window (56 days back) right after - all eight weeks first, then
+    // only its last week - so the calls are current 8, comparison 8, current 1, comparison 1.
+    expect(doors.calls.weekly.map((w) => w.length)).toEqual([8, 8, 1, 1]);
   });
 
   it('brings the open run and a later-written decision into the last week as now passes', async () => {

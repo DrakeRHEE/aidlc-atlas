@@ -3,6 +3,8 @@
 // under each of the six numbers - and the activity heatmap below. A failed trend leaves every
 // line at "—" with [다시 시도]; the heatmap has its own request and states. Loaded by
 // LazyReportCharts with React.lazy; the summary table above is unchanged.
+// U25 (BR233.1-BR233.3): each card shows the current value with a delta chip (or the earlier
+// words) under it; the chips' period label ("전주" / "직전 n일") is computed here once.
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
@@ -22,7 +24,8 @@ import { ChartMessages } from './chart-messages.ts';
 import { useChartRequest } from './chart-request.ts';
 import { ActivityHeatmap } from './heatmap/ActivityHeatmap.tsx';
 import { TrendLine } from './TrendLine.tsx';
-import { deltaPrefix, isTrendMetric } from './trend-format.ts';
+import { isTrendMetric } from './trend-format.ts';
+import { trendPeriodLabel } from './trend-view.ts';
 
 export interface ReportChartsProps {
   readonly period: DateRange;
@@ -51,7 +54,8 @@ export function ReportCharts({ period, timeZone }: ReportChartsProps) {
   // The instant the charts opened (as the cost screen's presets do).
   const [openedAt] = useState(() => Date.now());
   const thisWeekStart = mondayOf(dateInZone(openedAt, timeZone));
-  const prefix = data ? deltaPrefix(t, data.period, data.previousPeriod) : '';
+  // U25 (BR233.3): the chips' period label, computed once for the six cards.
+  const periodLabel = data ? trendPeriodLabel(t, data.period, data.previousPeriod) : '';
   const deltas = new Map(
     (data?.deltas ?? []).filter((d) => isTrendMetric(d.metric)).map((d) => [d.metric, d]),
   );
@@ -78,7 +82,7 @@ export function ReportCharts({ period, timeZone }: ReportChartsProps) {
                   metric={metric}
                   delta={deltas.get(metric) ?? null}
                   weekly={data?.weekly ?? []}
-                  prefix={prefix}
+                  periodLabel={periodLabel}
                   facts={{
                     previousHasData: data?.previousHasData ?? false,
                     costHasUnpriced: data?.costHasUnpriced ?? false,

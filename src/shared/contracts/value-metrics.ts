@@ -1,6 +1,10 @@
 // C19 dashboard hero numbers (GET /api/v1/metrics/hero, U12; entities.md HeroMetric,
 // HeroMetrics, MetricWeek). Numbers, dates and enum texts only: there is no place for a
 // person's name (NFR2.22). Shared by the server and the web UI; no runtime dependencies.
+// U25 (C19 extension, BR231.5): one optional field, HeroMetric.delta, shaped as the C40 Delta.
+// Only that type is imported (value-insights.ts imports no other contract file, so no cycle);
+// HERO_REQUIRED_FIELDS is unchanged.
+import type { Delta } from './value-insights.ts';
 
 /** The four hero numbers, in the order the dashboard shows them (BR89.3). */
 export const HERO_METRIC_KINDS = ['human-share', 'cost', 'trace-rate', 'automation-rate'] as const;
@@ -40,6 +44,11 @@ export interface HeroMetric {
   readonly emptyReason: HeroEmptyReason | null;
   /** Cost only: always true. */
   readonly isEstimate?: boolean;
+  /**
+   * U25 (BR231.1-BR231.4): the change against the same 8 weeks moved 56 days back. Rates in
+   * percentage points (unit 'pp'), cost as a relative percentage. Absent when value is null.
+   */
+  readonly delta?: Delta;
 }
 
 /** data of GET /metrics/hero. */

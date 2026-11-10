@@ -51,10 +51,15 @@ describe('U13 report charts', () => {
       'costUsd',
       'decisionCount',
     ]);
+    // U25 (BR233.1, BR233.2; code-summary.md): the value row is the current value and the change
+    // is a chip in the secondary line with the period label inside it - the rise, the new
+    // number and the equal values are still checked, on the chip (the difference "2개" is gone).
     const texts = screen.getAllByTestId('u8-trend-text').map((e) => e.textContent);
-    expect(texts[0]).toBe('직전 31일 대비 ▲ 2개 (+20%)');
-    expect(texts[1]).toBe('직전 31일 대비 새로 생김');
-    expect(texts[3]).toBe('직전 31일 대비 변화 없음');
+    expect(texts[0]).toBe('12');
+    const changes = screen.getAllByTestId('u8-trend-change').map((e) => e.textContent);
+    expect(changes[0]).toBe('▲+20%증가(직전 31일)');
+    expect(changes[1]).toBe('—신규(직전 31일)');
+    expect(changes[3]).toBe('—변화 없음(직전 31일)');
     const label = screen.getAllByTestId('u8-trend-spark')[0]!.getAttribute('aria-label')!;
     expect(label.startsWith('완료 인텐트, 최근 8주: 9월 7일 주 0, 9월 14일 주 1')).toBe(true);
     expect(label.split(', ').length).toBeGreaterThanOrEqual(8);

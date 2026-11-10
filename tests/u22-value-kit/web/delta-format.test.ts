@@ -67,6 +67,50 @@ describe('deltaDisplay percent text (BR201.2, NFR6.221 table)', () => {
   });
 });
 
+// U25 (BR235.4): the percentage-point rows. They live in this owner folder so the U22-scoped
+// run keeps delta-format.ts at its path target on its own (team.md owner rule).
+describe('deltaDisplay percentage points (U25 BR235.4)', () => {
+  it('shows up in points with one decimal, the sign from the state and the ppValue template', () => {
+    const d = display({ state: 'up', pct: 2.34, unit: 'pp' });
+    expect(d.pctText).toBe('+2.3');
+    expect(d.pctTemplateKey).toBe('u10.visual.delta.ppValue');
+    expect(d.symbol).toBe('▲');
+    expect(d.stateTextVisible).toBe(false);
+  });
+
+  it('shows down in points from either input sign', () => {
+    expect(display({ state: 'down', pct: -1, unit: 'pp' }).pctText).toBe('-1.0');
+    expect(display({ state: 'down', pct: 12.3, unit: 'pp' }).pctText).toBe('-12.3');
+  });
+
+  it('keeps a rounded zero as "+0.0" (as U22 keeps "+0%")', () => {
+    expect(display({ state: 'up', pct: 0.04, unit: 'pp' }).pctText).toBe('+0.0');
+    expect(display({ state: 'down', pct: -0.049, unit: 'pp' }).pctText).toBe('-0.0');
+  });
+
+  it('rounds half-up at the one-decimal boundary on the absolute value', () => {
+    expect(display({ state: 'up', pct: 2.25, unit: 'pp' }).pctText).toBe('+2.3');
+    expect(display({ state: 'down', pct: -2.25, unit: 'pp' }).pctText).toBe('-2.3');
+    expect(display({ state: 'up', pct: 2.249, unit: 'pp' }).pctText).toBe('+2.2');
+  });
+
+  it('reads a missing, pct or unknown unit as a relative percent with no template', () => {
+    expect(display({ state: 'up', pct: 2.34 }).pctTemplateKey).toBeNull();
+    expect(display({ state: 'up', pct: 2.34, unit: 'pct' }).pctText).toBe('+2%');
+    const unknown = display({ state: 'up', pct: 2.34, unit: 'bp' as Delta['unit'] });
+    expect(unknown.pctText).toBe('+2%');
+    expect(unknown.pctTemplateKey).toBeNull();
+  });
+
+  it('omits a NaN point figure and its template without throwing, words visible', () => {
+    const d = display({ state: 'up', pct: Number.NaN, unit: 'pp' });
+    expect(d.pctText).toBeNull();
+    expect(d.pctTemplateKey).toBeNull();
+    expect(d.stateTextVisible).toBe(true);
+    expect(display({ state: 'none', pct: 3, unit: 'pp' }).pctTemplateKey).toBeNull();
+  });
+});
+
 describe('deltaDisplay colour mapping (BR201.3, AC5.2.1)', () => {
   it('is neutral without a goodDirection, whatever the state', () => {
     expect(display({ state: 'up', pct: 12 }).meaning).toBe('delta.neutral');
