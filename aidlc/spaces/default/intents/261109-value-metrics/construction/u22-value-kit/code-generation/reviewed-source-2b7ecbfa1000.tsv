@@ -1,0 +1,17 @@
+manifest	e06835d32624ab2163733c07a78f43cf750325dfdf53e80b5a4c331cef3b78cb	-
+	src/web/app-shell/visual/DeltaChip.tsx	100644	6d2d1b9ecb21cf31a7127630a50b385cf45f72d08fabf0118cac69fbf7aacef5
+	src/web/app-shell/visual/EmptyStateKit.tsx	100644	2de87c072586b9a88a85c4c974acad57fd1c69727598db27f685e96d9d484c83
+	src/web/app-shell/visual/colors.ts	100644	8cc7975aa3367da8309f9342c6cd9af1b22593ac5c19e63caa4ade0df6b42104
+	src/web/app-shell/visual/delta-format.ts	100644	0f7ce9220f6f0d0f366f41b270d8f24f9c73bb5ed8b64c04730a2769648324e5
+	src/web/app-shell/visual/index.ts	100644	9cb40b411d9427baa90af920e374af8e0124bfa435df1980afb022bef3bb3b9a
+	src/web/app-shell/visual/messages.ts	100644	9dfbfcc5e1c1e20ff661e1a6f765ebacf1fc50fd5a33941184d9108888a401c1
+	src/web/app-shell/visual/semantic-colors.css	100644	822304a1d9f242215a20a8aadc88b16211628828535ada81fbebda23c32d4a5d
+	src/web/app-shell/visual/value-format.ts	100644	107e790440587051d18a2df2d85cb60b22bcf564cfe4c355fb9b73ed5966b16f
+	src/web/app-shell/visual/visual-kit.css	100644	41f467bd508d876d71f355d9bf44294b54601c9579f6087a4163505e2373cd3b
+	tests/u10-visual-kit/server/semantic-colors.test.ts	100644	7c1ffe4b7a93a785520c037812ac0db7f7c3ad3f27b1bb5254dc3b3cde2ed678
+	tests/u10-visual-kit/server/vitest-config.test.ts	100644	4311a5f47155dea18b024f677d5a8a34ffdc1b36cc6f577630687381a8e146ae
+	tests/u22-value-kit/web/DeltaChip.test.tsx	100644	9cb6f8d8c5c63fe90ab3d4b888794aac5ee3232781d581aec7f1909c48a84296
+	tests/u22-value-kit/web/EmptyStateKit.test.tsx	100644	96f929312504e873ca9ac5f39bd23cf7fbf8fd45e72fce07fcbaf3d2a29b3bb7
+	tests/u22-value-kit/web/delta-format.test.ts	100644	24670f949b20b293b20fddd8702d0bb8c7498c3ac1f51a64eeffb8bbad33b85a
+	tests/u22-value-kit/web/value-format.test.ts	100644	747160e258c15fc0135f01e526930e59c02c127f4c90dec0024f34428c132501
+	vitest.config.ts	100644	fb3bf415745b78c16754cd4e601821a08dff0c3d2cd13dd8ff4fa5c7fde81347

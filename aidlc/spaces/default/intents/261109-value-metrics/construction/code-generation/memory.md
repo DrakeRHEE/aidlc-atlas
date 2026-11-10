@@ -1,0 +1,19 @@
+<!-- INVARIANT: examples are single-line HTML comments so a fresh template parses to total=0 (MEMORY_EMPTY). Do NOT un-comment or split across lines. t100 guards this. -->
+> This file is kept up to date automatically while the stage runs. Add observations at the review step, not by editing here directly.
+
+## Interpretations
+<!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
+- 2026-11-10T01:30:00Z — (u23-value-server) C44 접점은 `ValueMetrics.coreMetrics()`로 구현 — 히어로와 같은 창·같은 계산·같은 시간 상수. 보증 카드의 조직 범위 기간은 ① 8주(히어로와 동일), ②③④ 누적으로 확정하고 계약 상수 `ASSURANCE_ORG_PERIODS`에 명시(검토 R-04 대응).
+
+## Deviations
+<!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
+- 2026-11-10T01:30:00Z — (u23-value-server) 계획 대비 편차 4건을 code-summary에 기록: C41 400 코드는 닫힌 오류 열거 때문에 기존 `INVALID_INPUT` 재사용(계약 요약도 함께 갱신), 닫힌 스키마는 Fastify 기본 검사기의 removeAdditional·coerceTypes 때문에 라우트 명시 검사로, 진입 묶음 +306B(새 계약 상수), register.ts 없이 main.ts 직접 조립.
+- 2026-11-10T01:30:00Z — (u23-value-server) 검토 Major 1건으로 캐시 키를 `snapshotId | mappingVersion | baseline updatedAt | mode | weekStart(조직)/intentKey(인텐트)`로 확장 — 히어로 캐시 키와 정합. BR217.1 문구와 C40 설명도 함께 수정. 히어로-U23 일치 시험 3개 추가.
+
+## Tradeoffs
+<!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
+
+## Open questions
+<!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
+- 2026-11-10T01:30:00Z — (u23-value-server) 같은 주 안에서 새 기록 없이 진행 중 실행의 경과 시간만 늘면 U23 지렛대·리드가 히어로보다 조금 늦게 따라간다(키에 시각을 넣으면 캐시 적중이 사라져 NFR1.234와 충돌). 요청자와 정할 일로 code-summary에 기록.
+- 2026-11-10T01:30:00Z — (u23-value-server) 읽을 수 없는(EACCES 등) 기준선 파일: 실제 모드는 unset, 샘플 모드는 기본값으로 답하게 구현(손상 파일 처리와 정합). 실제 모드도 통일이 필요하면 요청자 확인.

@@ -1,6 +1,6 @@
 # 의존 관계 — AIDLC Atlas
 
-> 기준: 커밋 `b4c9bec7905b79d70bd2d6aab6a88e6a4e7414b8`. 외부 패키지 목록과 버전은 `technology-stack.md`에 한 번만 적고, 여기서는 어디서 무엇을 쓰는지와 내부 의존 방향을 적는다.
+> 기준: 커밋 `431132612904fb096babcba007cd110281d1d578`, 2026-11-09 차분 갱신(U15~U21). **런타임 외부 의존은 무변경**(`package.json` 그대로). 외부 패키지 목록과 버전은 `technology-stack.md`에 한 번만 적고, 여기서는 어디서 무엇을 쓰는지와 내부 의존 방향을 적는다.
 
 ## 외부 의존: 어디서 쓰는가
 
@@ -20,7 +20,7 @@
 
 | 대상 | 방향 | 위치 |
 |---|---|---|
-| 기록 출처 폴더(샘플 `demo/workspaces/*`, 이 저장소 자신, 등록한 로컬 폴더) | 읽기 | record-reader |
+| 기록 출처 폴더(샘플 `demo/workspaces/*`, 이 저장소 자신, 등록한 로컬 폴더, U15 플러그인 폴더 — 샘플 `demo/plugins/`) | 읽기 | record-reader |
 | Git 호스팅(https만, 토큰은 환경 변수, 같은 출처로만) | 받기(clone/fetch) | source-registry/git |
 | `~/.claude/plugins/installed_plugins.json` | 읽기(로컬 출처일 때) | record-reader `extras.ts` |
 | 앱 데이터 폴더(저장소 밖) | 읽기·쓰기 | app-settings, source-registry/git |
@@ -65,27 +65,32 @@ flowchart TB
 
 | 가져오는 단위 | app-shell | api | 다른 단위 |
 |---|---|---|---|
-| u1-walking-skeleton | 15 | 1 | u3(1: `ProgressCell`) |
+| u1-walking-skeleton | 22 | 2 | u3(2: `ProgressCell`, 자리 재사용) |
 | u2-ingestion | 11 | 3 | — |
-| u3-hierarchy-people | 45 | 5 | u1(5: `scope.ts` 등), u2(2: `store.ts`) |
-| u4-decisions-time | 38 | 3 | u1(1: `IntentDetailHeader`), u3(6: `slots`, `use-request`, `paths` 등) |
-| u5-cost | 34 | 5 | u3(3) |
-| u6-governance | 26 | 3 | u3(4: `use-request` 등) |
-| u7-demo | 16 | 2 | u3·u4·u5·u6 각 1(`paths.ts`) |
-| u8-reports-analytics | 40 | 5 | — |
-| u9-traceability | 17 | 2 | — |
+| u3-hierarchy-people | 50 | 5 | u1(6: `scope.ts` 등), u2(2: `store.ts`) |
+| u4-decisions-time | 39 | 1 | u1(1: `IntentDetailHeader`), u3(6: `slots`, `use-request`, `paths` 등) |
+| u5-cost | 34 | 2 | u3(3) |
+| u6-governance | 35 | 2 | u3(6: `use-request` 등) |
+| u7-demo | 15 | 2 | u3·u4·u5·u6 각 1(`paths.ts`) |
+| u8-reports-analytics | 42 | 4 | — |
+| u9-traceability | 19 | 2 | — |
 
-글 설명: 화면 쪽에는 서버처럼 번호 순서 규칙이 없고, U1 ↔ U3가 서로 가져온다(U1 `IntentDetailHeader` → U3 `ProgressCell`, U3 → U1 `scope.ts`). ESLint가 막는 것은 U4 → U5·U6·U9 화면, U9 → 다른 단위 화면, U8 → U5 화면, VisualKit → 앱 틀의 messages·shell-context 밖, 그리고 `src/server` 전체다. 공유는 `src/shared`만.
+(2026-11-09 재측정: 상대 가져오기 `from '…'` 수. U15~U21로 U1·U3·U6·U8이 늘었다.)
+
+글 설명: 화면 쪽에는 서버처럼 번호 순서 규칙이 없고, U1 ↔ U3가 서로 가져온다(U1 `IntentDetailHeader` → U3 `ProgressCell`, U3 → U1 `scope.ts`). ESLint가 막는 것은 U4 → U5·U6·U9 화면, U9 → 다른 단위 화면, U8 → U5 화면, VisualKit → 앱 틀의 messages·shell-context 밖, VisualKit 밖의 `awsui-value-large` 리터럴(U18), 그리고 `src/server` 전체다. 공유는 `src/shared`만.
 
 ## 공유 모듈 의존
 
 - `src/shared/contracts/` ← 서버 전부와 화면 전부. 실행 의존 없음.
 - `src/shared/time-rules/` ← 서버 U4·U8(`value-metrics` 포함), 화면 U4(간트·그래프)·U8. `index.ts`로만.
 
-## 이번 인텐트가 닿는 의존 경로
+## 이번 인텐트(261109-value-metrics)가 닿는 의존 경로
 
-- **플러그인 채택 근거**: 기록 파일 → record-reader `extras.ts`(`readHarnessFields`) → `shared/contracts/records.ts` `HarnessRecord` → snapshot `workspaces[].harnesses` → server-u6 `rules/representative.ts`·`rules/status.ts` → `/plugin-status` → web-u6 `StatusTab`. U8 조직 비교도 U6 `view()`를 쓴다.
-- **카탈로그**: 앱 데이터 구역 `catalog`/`catalog-demo` + `demo/plugin-catalog.json` → server-u6 `catalog/store.ts` → `/catalog` → web-u6 `CatalogTab`.
-- **간트 행**: 상태 파일 체크리스트(record-reader `state.ts`) + 감사 기록 → server-u4 `timeline/runs.ts` → `/intents/:key/stages` → web-u4 `gantt-rows.ts` → `GanttTimeline.tsx`.
-- **분할 패널**: app-shell `registry.ts`(`SplitPanelRegistration`) ← web-u7 `register.ts`. `ShellLayout.tsx`가 첫 등록만 그린다.
-- **추적 사슬**: 추적 파일 → record-reader `trace.ts` → server-u9 `chain/` → `/intents/:key/trace` → web-u9 `TraceTab`·`TraceTree`.
+가치 파생 지표의 원천은 전부 기존 경로다. 새 지표는 아래 문(door)들을 조합하면 된다.
+
+- **시간(경과·대기·사람 차례)**: 감사 기록 → record-reader `audit.ts` → server-u4 `timeline/`(StageRun 대기 구간) → `shared/time-rules`(C12) → `/decisions/totals`·`/intents/:key/stages`. U8 `value-metrics/`가 이미 이 값으로 핵심 지표(사람 비중·자동화율)를 만든다.
+- **비용**: STAGE_COMPLETED 비용 필드 → server-u5 `ledger/` → `/cost/*`, U5 문(`summary`·`weekly`·`daily`·`intentCosts`) ← U7·U8.
+- **의사결정·지적 처리**: server-u4 `DecisionIndex`(`timeline/dispositions.ts`) → `/decisions/*`, U4 문 ← U7·U8.
+- **추적 사슬·상태**: 추적 파일 → record-reader `trace.ts` → server-u9 `chain/` + `trace-state.ts`(U20 `traceState`) → `/intents/:key/trace`·`/trace/intents` → web-u9.
+- **거버넌스·플러그인 채택**: snapshot(`pluginFolders`, `HarnessRecord` 플러그인 필드) → server-u6 `rules/`·`adoption/judge.ts` → U6 문 `view()`·`aidlcAdoption`(C34) ← U8(`calc/org-comparison.ts`, `plugin-spread.ts`). U8은 U6 파일을 직접 가져오지 않고 `main.ts`가 넘긴 구조 형식으로 받는다(점선 규칙 유지).
+- **플러그인 단계 귀속**: stage-graph 플러그인 노드 → server-u4 `timeline/plugin-attribution.ts`(C35) → `/intents/:key/stages` → web-u4 `gantt-groups.ts`·`GanttTimeline.tsx`.

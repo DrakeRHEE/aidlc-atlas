@@ -22,5 +22,13 @@
     "scope": "classic",
     "status": "complete",
     "request": "8e520b2d"
+  },
+  {
+    "uuid": "01a1bdf8-8155-7203-89de-ca7ff31ff86c",
+    "slug": "value-metrics",
+    "dirName": "261109-value-metrics",
+    "scope": "classic",
+    "status": "in-flight",
+    "request": "8b2067ce"
   }
 ]

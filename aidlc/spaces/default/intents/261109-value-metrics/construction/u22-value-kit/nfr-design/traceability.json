@@ -1,0 +1,18 @@
+{
+  "stage": "nfr-design",
+  "unit": "u22-value-kit",
+  "upstream_ids": ["NFR2.221", "NFR2.222", "NFR3.221", "NFR3.222", "NFR6.221", "NFR7.221", "NFR8.221", "NFR9.221", "NFR10.221", "NFR11.221"],
+  "coverage": [
+    { "id": "NFR2.221", "status": "OK", "target": "security-design.md 렌더 주입 방어 (글자 자식 단방향 설계)" },
+    { "id": "NFR2.222", "status": "OK", "target": "security-design.md 무부작용 경계 (순수 구조 + 기존 ESLint)" },
+    { "id": "NFR3.221", "status": "OK", "target": "security-design.md 접근성 설계 (aria-hidden 기호·색 변수·U24/U25 axe)" },
+    { "id": "NFR3.222", "status": "OK", "target": "security-design.md 접근성 설계 (Cloudscape Popover 내장 포커스)" },
+    { "id": "NFR6.221", "status": "OK", "target": "security-design.md 견고성 설계 + logical-components.md delta-format.ts (분기 한 함수 집약)" },
+    { "id": "NFR7.221", "status": "OK", "target": "logical-components.md (기존 파일 불변 — 신설 파일로만 추가)" },
+    { "id": "NFR8.221", "status": "OK", "target": "logical-components.md messages 구획 + security-design.md (로케일 인자)" },
+    { "id": "NFR9.221", "status": "OK", "target": "logical-components.md (delta-format.ts·value-format.ts PATH_TARGETS 등재)" },
+    { "id": "NFR10.221", "status": "OK", "target": "security-design.md 품질 게이트 연결 (실측·잔여 여유 기록)" },
+    { "id": "NFR11.221", "status": "OK", "target": "logical-components.md (visual-kit 한 곳 구획)" }
+  ],
+  "reverse": []
+}

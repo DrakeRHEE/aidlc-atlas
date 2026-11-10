@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u22-value-kit",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11"],
+  "coverage": [
+    { "id": "NFR1", "status": "N/A", "target": "표시 전용 순수 부품 — 성능 목표는 소비 화면 단위(u24·u25)가 소유" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.221, NFR2.222" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.221, NFR3.222" },
+    { "id": "NFR4", "status": "N/A", "target": "이 단위는 데이터·샘플 값을 만들지 않음" },
+    { "id": "NFR5", "status": "N/A", "target": "쓰기 경로 없음 — 저장·출처 접근 없는 부품" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.221" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.221" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.221" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.221" },
+    { "id": "NFR10", "status": "OK", "target": "NFR10.221" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.221" }
+  ],
+  "reverse": []
+}

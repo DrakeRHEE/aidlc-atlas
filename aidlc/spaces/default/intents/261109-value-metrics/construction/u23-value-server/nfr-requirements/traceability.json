@@ -1,0 +1,75 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u23-value-server",
+  "upstream_ids": [
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4",
+    "NFR5",
+    "NFR6",
+    "NFR7",
+    "NFR8",
+    "NFR9",
+    "NFR10",
+    "NFR11"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1",
+      "status": "OK",
+      "target": "NFR1.231, NFR1.232, NFR1.233, NFR1.234, NFR1.235, NFR1.236, NFR1.237, NFR1.238, NFR1.239, NFR1.240, NFR1.241"
+    },
+    {
+      "id": "NFR2",
+      "status": "OK",
+      "target": "NFR2.231, NFR2.232, NFR2.233, NFR2.234, NFR2.235, NFR2.236"
+    },
+    {
+      "id": "NFR3",
+      "status": "N/A",
+      "target": "접근성은 화면 요구 — 이 단위는 API만 내고 화면이 없다 (u24·u25가 소유)"
+    },
+    {
+      "id": "NFR4",
+      "status": "OK",
+      "target": "NFR4.231"
+    },
+    {
+      "id": "NFR5",
+      "status": "OK",
+      "target": "NFR5.231, NFR5.232"
+    },
+    {
+      "id": "NFR6",
+      "status": "OK",
+      "target": "NFR6.231, NFR6.232, NFR6.233, NFR6.234, NFR6.235, NFR6.236, NFR6.237, NFR6.238"
+    },
+    {
+      "id": "NFR7",
+      "status": "OK",
+      "target": "NFR7.231, NFR7.232"
+    },
+    {
+      "id": "NFR8",
+      "status": "N/A",
+      "target": "ko·en 문구는 화면 — 서버는 원 값과 열거 코드만 준다(BR214.2·C40) (u24가 소유)"
+    },
+    {
+      "id": "NFR9",
+      "status": "OK",
+      "target": "NFR9.231"
+    },
+    {
+      "id": "NFR10",
+      "status": "OK",
+      "target": "NFR10.231"
+    },
+    {
+      "id": "NFR11",
+      "status": "OK",
+      "target": "NFR11.231"
+    }
+  ],
+  "reverse": []
+}

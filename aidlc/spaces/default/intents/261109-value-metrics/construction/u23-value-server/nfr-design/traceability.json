@@ -1,0 +1,207 @@
+{
+  "stage": "nfr-design",
+  "unit": "u23-value-server",
+  "upstream_ids": [
+    "NFR1.231",
+    "NFR1.232",
+    "NFR1.233",
+    "NFR1.234",
+    "NFR1.235",
+    "NFR1.236",
+    "NFR1.241",
+    "NFR1.237",
+    "NFR2.231",
+    "NFR2.232",
+    "NFR2.233",
+    "NFR2.234",
+    "NFR4.231",
+    "NFR5.231",
+    "NFR5.232",
+    "NFR9.231",
+    "NFR10.231",
+    "NFR11.231",
+    "NFR1.238",
+    "NFR1.239",
+    "NFR1.240",
+    "NFR6.231",
+    "NFR6.232",
+    "NFR6.233",
+    "NFR6.234",
+    "NFR6.235",
+    "NFR6.236",
+    "NFR7.231",
+    "NFR7.232",
+    "NFR2.235",
+    "NFR2.236",
+    "NFR6.237",
+    "NFR6.238"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.231",
+      "status": "OK",
+      "target": "performance-design.md 캐시 설계 (슬롯·키·cache-aside)"
+    },
+    {
+      "id": "NFR1.232",
+      "status": "OK",
+      "target": "performance-design.md 측정 설계 (cold 정의: 두 슬롯 모두 빈 상태)"
+    },
+    {
+      "id": "NFR1.233",
+      "status": "OK",
+      "target": "performance-design.md 측정 설계 (기준선 경로 측정 — 실제 임시 폴더, CI x2)"
+    },
+    {
+      "id": "NFR1.234",
+      "status": "OK",
+      "target": "performance-design.md 캐시 설계 (3성분 키 적중)"
+    },
+    {
+      "id": "NFR1.235",
+      "status": "OK",
+      "target": "performance-design.md 계산 경로 (문 1회 호출·기준선 읽기 예외)"
+    },
+    {
+      "id": "NFR1.236",
+      "status": "OK",
+      "target": "scalability-design.md 메모리 상한 (조직 1 + LRU 20)"
+    },
+    {
+      "id": "NFR1.241",
+      "status": "OK",
+      "target": "performance-design.md 측정 설계 (응답 바이트 단언)"
+    },
+    {
+      "id": "NFR1.237",
+      "status": "OK",
+      "target": "reliability-design.md 기존 동작 보존"
+    },
+    {
+      "id": "NFR2.231",
+      "status": "OK",
+      "target": "security-design.md 경계 방어 (기존 라우트 플러그인 + PUT 추가 검사)"
+    },
+    {
+      "id": "NFR2.232",
+      "status": "OK",
+      "target": "security-design.md 입력 검증 (닫힌 스키마·단일 지점)"
+    },
+    {
+      "id": "NFR2.233",
+      "status": "OK",
+      "target": "security-design.md 데이터 노출 (타입으로 자리 제거)"
+    },
+    {
+      "id": "NFR2.234",
+      "status": "OK",
+      "target": "security-design.md 쓰기 범위 (기존 쓰기 경로 통과)"
+    },
+    {
+      "id": "NFR4.231",
+      "status": "OK",
+      "target": "security-design.md 데이터 노출 (샘플 기본값 상수)"
+    },
+    {
+      "id": "NFR5.231",
+      "status": "OK",
+      "target": "security-design.md 쓰기 범위 (구역 둘만)"
+    },
+    {
+      "id": "NFR5.232",
+      "status": "OK",
+      "target": "security-design.md 경계 방어 (라우트마다 no-store 헤더) + 쓰기 범위 (GET은 원시 읽기)"
+    },
+    {
+      "id": "NFR9.231",
+      "status": "OK",
+      "target": "logical-components.md (순수 5파일 PATH_TARGETS 100%)"
+    },
+    {
+      "id": "NFR10.231",
+      "status": "OK",
+      "target": "security-design.md 품질 게이트 (의존 0)"
+    },
+    {
+      "id": "NFR11.231",
+      "status": "OK",
+      "target": "logical-components.md + security-design.md 품질 게이트 (ESLint 앞 번호 문)"
+    },
+    {
+      "id": "NFR1.238",
+      "status": "OK",
+      "target": "scalability-design.md 규모 시험 (기존 fixture 재사용)"
+    },
+    {
+      "id": "NFR1.239",
+      "status": "OK",
+      "target": "scalability-design.md 선형 계산 (단일 순회 누적기)"
+    },
+    {
+      "id": "NFR1.240",
+      "status": "OK",
+      "target": "scalability-design.md 메모리 상한 (LRU 20 교체)"
+    },
+    {
+      "id": "NFR6.231",
+      "status": "OK",
+      "target": "reliability-design.md 부분 실패 설계 (성립 플래그 표)"
+    },
+    {
+      "id": "NFR6.232",
+      "status": "OK",
+      "target": "reliability-design.md 부분 실패 설계 (절감 상태)"
+    },
+    {
+      "id": "NFR6.233",
+      "status": "OK",
+      "target": "reliability-design.md 오류 분류 (409)"
+    },
+    {
+      "id": "NFR6.234",
+      "status": "OK",
+      "target": "reliability-design.md 쓰기 안전 (원자 쓰기 재사용)"
+    },
+    {
+      "id": "NFR6.235",
+      "status": "OK",
+      "target": "reliability-design.md 부분 실패 설계 (문 값 없음 행)"
+    },
+    {
+      "id": "NFR6.236",
+      "status": "OK",
+      "target": "reliability-design.md 오류 분류 (404)"
+    },
+    {
+      "id": "NFR7.231",
+      "status": "OK",
+      "target": "reliability-design.md 기존 동작 보존 (새 계약 파일)"
+    },
+    {
+      "id": "NFR7.232",
+      "status": "OK",
+      "target": "reliability-design.md 기존 동작 보존 (시연 e2e)"
+    },
+    {
+      "id": "NFR2.235",
+      "status": "OK",
+      "target": "observability-design.md 로그 (기존 미들웨어만)"
+    },
+    {
+      "id": "NFR2.236",
+      "status": "OK",
+      "target": "observability-design.md 로그 (사유 코드만)"
+    },
+    {
+      "id": "NFR6.237",
+      "status": "OK",
+      "target": "observability-design.md 오류 구분"
+    },
+    {
+      "id": "NFR6.238",
+      "status": "OK",
+      "target": "observability-design.md 응답 메타"
+    }
+  ],
+  "reverse": []
+}

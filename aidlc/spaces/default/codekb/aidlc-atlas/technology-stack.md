@@ -1,6 +1,6 @@
 # 기술 스택 — AIDLC Atlas
 
-> 기준: 커밋 `b4c9bec7905b79d70bd2d6aab6a88e6a4e7414b8`. 버전은 `package.json`의 범위와, 설치된 `node_modules/<pkg>/package.json`의 `version` 값(주요 패키지만 확인)이다.
+> 기준: 커밋 `431132612904fb096babcba007cd110281d1d578`, 2026-11-09 확인. **U15~U21 동안 `package.json`은 한 줄도 바뀌지 않았다**(`git diff b4c9bec..HEAD -- package.json` 비어 있음) — 실행·개발 의존, 명령, 환경 변수 모두 2026-11-07 내용 그대로 유효하다. 버전은 `package.json`의 범위와, 설치된 `node_modules/<pkg>/package.json`의 `version` 값(주요 패키지만 확인)이다.
 
 ## 언어와 실행 환경
 

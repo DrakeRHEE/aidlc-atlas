@@ -1,0 +1,333 @@
+{
+  "stage": "code-generation",
+  "unit": "u23-value-server",
+  "upstream_ids": [
+    "AC1.1.1",
+    "AC1.1.2",
+    "AC1.1.3",
+    "AC1.2.1",
+    "AC1.2.2",
+    "AC1.2.3",
+    "AC2.1.1",
+    "AC2.1.2",
+    "AC2.1.3",
+    "AC2.1.4",
+    "AC2.2.1",
+    "AC2.2.2",
+    "AC2.2.3",
+    "AC2.2.4",
+    "AC2.3.1",
+    "AC2.3.2",
+    "AC2.3.3",
+    "AC3.1.1",
+    "AC3.1.2",
+    "AC3.1.3",
+    "AC3.1.4",
+    "AC3.2.1",
+    "AC3.2.2",
+    "AC3.2.3",
+    "AC3.2.4",
+    "AC3.2.5",
+    "AC3.3.1",
+    "AC4.1.1",
+    "AC4.1.2",
+    "AC4.1.3",
+    "AC5.2.1",
+    "AC5.2.2",
+    "AC12.1.1",
+    "AC12.1.2",
+    "BR211.1",
+    "BR211.2",
+    "BR211.3",
+    "BR212.1",
+    "BR212.2",
+    "BR212.3",
+    "BR213.1",
+    "BR213.2",
+    "BR213.3",
+    "BR213.4",
+    "BR213.5",
+    "BR213.6",
+    "BR213.7",
+    "BR213.8",
+    "BR213.9",
+    "BR214.1",
+    "BR214.2",
+    "BR214.3",
+    "BR214.4",
+    "BR214.5",
+    "BR215.1",
+    "BR215.2",
+    "BR215.3",
+    "BR215.4",
+    "BR215.5",
+    "BR215.6",
+    "BR216.1",
+    "BR216.2",
+    "BR216.3",
+    "BR217.1",
+    "BR217.2",
+    "BR217.3",
+    "BR217.4",
+    "BR217.5",
+    "NFR1.231",
+    "NFR1.232",
+    "NFR1.233",
+    "NFR1.234",
+    "NFR1.235",
+    "NFR1.236",
+    "NFR1.237",
+    "NFR1.238",
+    "NFR1.239",
+    "NFR1.240",
+    "NFR1.241",
+    "NFR2.231",
+    "NFR2.232",
+    "NFR2.233",
+    "NFR2.234",
+    "NFR2.235",
+    "NFR2.236",
+    "NFR4.231",
+    "NFR5.231",
+    "NFR5.232",
+    "NFR6.231",
+    "NFR6.232",
+    "NFR6.233",
+    "NFR6.234",
+    "NFR6.235",
+    "NFR6.236",
+    "NFR6.237",
+    "NFR6.238",
+    "NFR7.231",
+    "NFR7.232",
+    "NFR9.231",
+    "NFR10.231",
+    "NFR11.231",
+    "C40",
+    "C41",
+    "C44"
+  ],
+  "coverage": [
+    { "id": "AC1.1.1", "status": "OK", "target": "tests/u23-value-server/server/leverage.test.ts" },
+    { "id": "AC1.1.2", "status": "OK", "target": "tests/u23-value-server/server/leverage.test.ts" },
+    { "id": "AC1.1.3", "status": "OK", "target": "src/shared/contracts/value-metrics.ts" },
+    { "id": "AC1.2.1", "status": "OK", "target": "tests/u23-value-server/server/scale.test.ts" },
+    { "id": "AC1.2.2", "status": "OK", "target": "tests/u23-value-server/server/scale.test.ts" },
+    { "id": "AC1.2.3", "status": "OK", "target": "tests/u23-value-server/server/scale.test.ts" },
+    {
+      "id": "AC2.1.1",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/baseline-store.test.ts"
+    },
+    {
+      "id": "AC2.1.2",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/baseline-store.test.ts"
+    },
+    {
+      "id": "AC2.1.3",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/baseline-store.test.ts"
+    },
+    { "id": "AC2.1.4", "status": "OK", "target": "tests/u23-value-server/server/savings.test.ts" },
+    { "id": "AC2.2.1", "status": "OK", "target": "tests/u23-value-server/server/savings.test.ts" },
+    { "id": "AC2.2.2", "status": "OK", "target": "tests/u23-value-server/server/savings.test.ts" },
+    {
+      "id": "AC2.2.3",
+      "status": "N/A",
+      "target": "설정 화면에서 절감 카드로 가는 경로는 화면 배치 — u24-value-dashboard 몫 (설계 단계와 같은 사유)"
+    },
+    { "id": "AC2.2.4", "status": "OK", "target": "tests/u23-value-server/server/savings.test.ts" },
+    {
+      "id": "AC2.3.1",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/baseline-store.test.ts"
+    },
+    {
+      "id": "AC2.3.2",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/baseline-store.test.ts"
+    },
+    {
+      "id": "AC2.3.3",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/baseline-store.test.ts"
+    },
+    { "id": "AC3.1.1", "status": "OK", "target": "tests/u23-value-server/server/lead.test.ts" },
+    { "id": "AC3.1.2", "status": "OK", "target": "tests/u23-value-server/server/lead.test.ts" },
+    {
+      "id": "AC3.1.3",
+      "status": "N/A",
+      "target": "ko·en 문장 조립과 강조는 화면 — u24-value-dashboard 몫 (서버는 원 값만)"
+    },
+    { "id": "AC3.1.4", "status": "OK", "target": "src/server/u10-value-insights/index.ts" },
+    { "id": "AC3.2.1", "status": "OK", "target": "tests/u23-value-server/server/lead.test.ts" },
+    { "id": "AC3.2.2", "status": "OK", "target": "tests/u23-value-server/server/lead.test.ts" },
+    { "id": "AC3.2.3", "status": "OK", "target": "tests/u23-value-server/server/lead.test.ts" },
+    { "id": "AC3.2.4", "status": "OK", "target": "tests/u23-value-server/server/lead.test.ts" },
+    { "id": "AC3.2.5", "status": "OK", "target": "tests/u23-value-server/server/lead.test.ts" },
+    {
+      "id": "AC3.3.1",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/baseline-store.test.ts"
+    },
+    { "id": "AC4.1.1", "status": "OK", "target": "tests/u23-value-server/server/assurance.test.ts" },
+    { "id": "AC4.1.2", "status": "OK", "target": "tests/u23-value-server/server/assurance.test.ts" },
+    { "id": "AC4.1.3", "status": "OK", "target": "tests/u23-value-server/server/assurance.test.ts" },
+    {
+      "id": "AC5.2.1",
+      "status": "N/A",
+      "target": "칩 색 표기는 visual-kit 부품 — u22-value-kit이 구현; 이 단위는 goodDirection만 제공"
+    },
+    { "id": "AC5.2.2", "status": "OK", "target": "tests/u23-value-server/server/leverage.test.ts" },
+    {
+      "id": "AC12.1.1",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/baseline-store.test.ts"
+    },
+    {
+      "id": "AC12.1.2",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/baseline-store.test.ts"
+    },
+    { "id": "BR211.1", "status": "OK", "target": "src/server/u10-value-insights/leverage.ts" },
+    {
+      "id": "BR211.2",
+      "status": "OK",
+      "target": "src/server/u8-reports-analytics/value-metrics/index.ts"
+    },
+    { "id": "BR211.3", "status": "OK", "target": "src/shared/contracts/value-metrics.ts" },
+    { "id": "BR212.1", "status": "OK", "target": "src/server/u10-value-insights/scale.ts" },
+    { "id": "BR212.2", "status": "OK", "target": "src/server/u10-value-insights/scale.ts" },
+    { "id": "BR212.3", "status": "OK", "target": "src/server/u10-value-insights/scale.ts" },
+    { "id": "BR213.1", "status": "OK", "target": "src/server/u10-value-insights/savings.ts" },
+    { "id": "BR213.2", "status": "OK", "target": "src/server/u10-value-insights/savings.ts" },
+    { "id": "BR213.3", "status": "OK", "target": "src/server/u10-value-insights/savings.ts" },
+    { "id": "BR213.4", "status": "OK", "target": "src/server/u10-value-insights/baseline-store.ts" },
+    { "id": "BR213.5", "status": "OK", "target": "src/server/u10-value-insights/baseline-store.ts" },
+    { "id": "BR213.6", "status": "OK", "target": "src/server/u10-value-insights/baseline-store.ts" },
+    { "id": "BR213.7", "status": "OK", "target": "src/server/u10-value-insights/savings.ts" },
+    { "id": "BR213.8", "status": "OK", "target": "src/server/u10-value-insights/savings.ts" },
+    { "id": "BR213.9", "status": "OK", "target": "src/server/u10-value-insights/savings.ts" },
+    { "id": "BR214.1", "status": "OK", "target": "src/server/u10-value-insights/index.ts" },
+    { "id": "BR214.2", "status": "OK", "target": "src/server/u10-value-insights/lead.ts" },
+    { "id": "BR214.3", "status": "OK", "target": "src/server/u10-value-insights/lead.ts" },
+    { "id": "BR214.4", "status": "OK", "target": "src/server/u10-value-insights/lead.ts" },
+    { "id": "BR214.5", "status": "OK", "target": "src/server/u10-value-insights/lead.ts" },
+    {
+      "id": "BR215.1",
+      "status": "OK",
+      "target": "src/server/u8-reports-analytics/value-metrics/index.ts"
+    },
+    { "id": "BR215.2", "status": "OK", "target": "src/server/u10-value-insights/assurance.ts" },
+    { "id": "BR215.3", "status": "OK", "target": "src/server/u10-value-insights/assurance.ts" },
+    { "id": "BR215.4", "status": "OK", "target": "src/server/u10-value-insights/index.ts" },
+    { "id": "BR215.5", "status": "OK", "target": "src/server/u10-value-insights/assurance.ts" },
+    { "id": "BR215.6", "status": "OK", "target": "src/server/u10-value-insights/assurance.ts" },
+    { "id": "BR216.1", "status": "OK", "target": "src/server/u10-value-insights/leverage.ts" },
+    { "id": "BR216.2", "status": "OK", "target": "src/server/u10-value-insights/leverage.ts" },
+    { "id": "BR216.3", "status": "OK", "target": "src/server/u10-value-insights/leverage.ts" },
+    {
+      "id": "BR217.1",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/hero-consistency.test.ts"
+    },
+    { "id": "BR217.2", "status": "OK", "target": "src/server/u10-value-insights/index.ts" },
+    { "id": "BR217.3", "status": "OK", "target": "src/shared/contracts/value-insights.ts" },
+    { "id": "BR217.4", "status": "OK", "target": "src/shared/contracts/index.ts" },
+    { "id": "BR217.5", "status": "OK", "target": "src/server/u10-value-insights/index.ts" },
+    {
+      "id": "NFR1.231",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/perf/value-insights.perf.test.ts"
+    },
+    {
+      "id": "NFR1.232",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/perf/value-insights.perf.test.ts"
+    },
+    {
+      "id": "NFR1.233",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/perf/value-insights.perf.test.ts"
+    },
+    { "id": "NFR1.234", "status": "OK", "target": "tests/u23-value-server/server/routes.test.ts" },
+    { "id": "NFR1.235", "status": "OK", "target": "tests/u23-value-server/server/routes.test.ts" },
+    {
+      "id": "NFR1.236",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/memory/value-insights.memory.test.ts"
+    },
+    {
+      "id": "NFR1.237",
+      "status": "OK",
+      "target": "tests/u12-dashboard-hero/server/contracts.test.ts"
+    },
+    {
+      "id": "NFR1.238",
+      "status": "OK",
+      "target": "tests/u23-value-server/fixtures/insights-world.ts"
+    },
+    { "id": "NFR1.239", "status": "OK", "target": "src/server/u10-value-insights/index.ts" },
+    {
+      "id": "NFR1.240",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/memory/value-insights.memory.test.ts"
+    },
+    {
+      "id": "NFR1.241",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/perf/value-insights.perf.test.ts"
+    },
+    { "id": "NFR2.231", "status": "OK", "target": "tests/u23-value-server/server/routes.test.ts" },
+    { "id": "NFR2.232", "status": "OK", "target": "tests/u23-value-server/server/routes.test.ts" },
+    { "id": "NFR2.233", "status": "OK", "target": "tests/u23-value-server/server/routes.test.ts" },
+    { "id": "NFR2.234", "status": "OK", "target": "src/server/u10-value-insights/baseline-store.ts" },
+    { "id": "NFR2.235", "status": "OK", "target": "tests/u23-value-server/server/routes.test.ts" },
+    { "id": "NFR2.236", "status": "OK", "target": "tests/u23-value-server/server/routes.test.ts" },
+    {
+      "id": "NFR4.231",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/baseline-store.test.ts"
+    },
+    {
+      "id": "NFR5.231",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/baseline-store.test.ts"
+    },
+    { "id": "NFR5.232", "status": "OK", "target": "tests/u23-value-server/server/routes.test.ts" },
+    { "id": "NFR6.231", "status": "OK", "target": "tests/u23-value-server/server/routes.test.ts" },
+    { "id": "NFR6.232", "status": "OK", "target": "tests/u23-value-server/server/savings.test.ts" },
+    { "id": "NFR6.233", "status": "OK", "target": "tests/u23-value-server/server/routes.test.ts" },
+    {
+      "id": "NFR6.234",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/baseline-store.test.ts"
+    },
+    { "id": "NFR6.235", "status": "OK", "target": "tests/u23-value-server/server/routes.test.ts" },
+    { "id": "NFR6.236", "status": "OK", "target": "tests/u23-value-server/server/routes.test.ts" },
+    { "id": "NFR6.237", "status": "OK", "target": "tests/u23-value-server/server/routes.test.ts" },
+    { "id": "NFR6.238", "status": "OK", "target": "tests/u23-value-server/server/routes.test.ts" },
+    { "id": "NFR7.231", "status": "OK", "target": "src/shared/contracts/value-insights.ts" },
+    { "id": "NFR7.232", "status": "OK", "target": "tests/e2e/u7-demo/demo.spec.ts" },
+    {
+      "id": "NFR9.231",
+      "status": "OK",
+      "target": "tests/u10-visual-kit/server/vitest-config.test.ts"
+    },
+    {
+      "id": "NFR10.231",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261109-value-metrics/construction/u23-value-server/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR11.231",
+      "status": "OK",
+      "target": "tests/u23-value-server/server/lint-boundaries.test.ts"
+    },
+    { "id": "C40", "status": "OK", "target": "src/shared/contracts/value-insights.ts" },
+    { "id": "C41", "status": "OK", "target": "src/server/u10-value-insights/routes.ts" },
+    { "id": "C44", "status": "OK", "target": "src/server/u8-reports-analytics/index.ts" }
+  ],
+  "reverse": []
+}

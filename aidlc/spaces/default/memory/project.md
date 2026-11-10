@@ -70,3 +70,4 @@ None. (affirmed 2026-10-31)
 
 <!-- Project-specific corrections from human feedback. -->
 <!-- Format: NEVER/ALWAYS [behavior] (learned [date]) -->
+- 선택지를 제시할 때 추천하는 이유를 자세히 적는다 — 어떤 제약·선례·트레이드오프 때문에 그 안을 추천하는지 한두 문장으로 함께 보인다 (요청자 지시, domain-design Q1) (learned 2026-11-09) <!-- cid:261109-value-metrics:domain-design:e8a8f6b6630c2fba673247c93869924cd8eed26e22f19892384f1dcf44c77693 -->

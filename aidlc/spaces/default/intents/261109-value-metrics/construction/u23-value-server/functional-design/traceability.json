@@ -1,0 +1,284 @@
+{
+  "stage": "functional-design",
+  "unit": "u23-value-server",
+  "upstream_ids": [
+    "AC1.1.1",
+    "AC1.1.2",
+    "AC1.1.3",
+    "AC1.2.1",
+    "AC1.2.2",
+    "AC1.2.3",
+    "AC2.1.1",
+    "AC2.1.2",
+    "AC2.1.3",
+    "AC2.1.4",
+    "AC2.2.1",
+    "AC2.2.2",
+    "AC2.2.3",
+    "AC2.2.4",
+    "AC2.3.1",
+    "AC2.3.2",
+    "AC2.3.3",
+    "AC3.1.1",
+    "AC3.1.2",
+    "AC3.1.3",
+    "AC3.1.4",
+    "AC3.2.1",
+    "AC3.2.2",
+    "AC3.2.3",
+    "AC3.2.4",
+    "AC3.2.5",
+    "AC3.3.1",
+    "AC4.1.1",
+    "AC4.1.2",
+    "AC4.1.3",
+    "AC5.2.1",
+    "AC5.2.2",
+    "AC12.1.1",
+    "AC12.1.2"
+  ],
+  "coverage": [
+    {
+      "id": "AC1.1.1",
+      "status": "OK",
+      "target": "BR211.1"
+    },
+    {
+      "id": "AC1.1.2",
+      "status": "OK",
+      "target": "BR211.1"
+    },
+    {
+      "id": "AC1.1.3",
+      "status": "OK",
+      "target": "BR211.3"
+    },
+    {
+      "id": "AC1.2.1",
+      "status": "OK",
+      "target": "BR212.1"
+    },
+    {
+      "id": "AC1.2.2",
+      "status": "OK",
+      "target": "BR212.1"
+    },
+    {
+      "id": "AC1.2.3",
+      "status": "OK",
+      "target": "BR212.2"
+    },
+    {
+      "id": "AC2.1.1",
+      "status": "OK",
+      "target": "BR213.4"
+    },
+    {
+      "id": "AC2.1.2",
+      "status": "OK",
+      "target": "BR213.4"
+    },
+    {
+      "id": "AC2.1.3",
+      "status": "OK",
+      "target": "BR213.4"
+    },
+    {
+      "id": "AC2.1.4",
+      "status": "OK",
+      "target": "BR213.3"
+    },
+    {
+      "id": "AC2.2.1",
+      "status": "OK",
+      "target": "BR213.1"
+    },
+    {
+      "id": "AC2.2.2",
+      "status": "OK",
+      "target": "BR213.2"
+    },
+    {
+      "id": "AC2.2.3",
+      "status": "N/A",
+      "target": "설정 화면에서 절감 카드로 가는 경로는 화면 배치 — u24-value-dashboard 몫"
+    },
+    {
+      "id": "AC2.2.4",
+      "status": "OK",
+      "target": "BR213.1"
+    },
+    {
+      "id": "AC2.3.1",
+      "status": "OK",
+      "target": "BR213.5"
+    },
+    {
+      "id": "AC2.3.2",
+      "status": "OK",
+      "target": "BR213.6"
+    },
+    {
+      "id": "AC2.3.3",
+      "status": "OK",
+      "target": "BR213.5"
+    },
+    {
+      "id": "AC3.1.1",
+      "status": "OK",
+      "target": "BR214.2"
+    },
+    {
+      "id": "AC3.1.2",
+      "status": "OK",
+      "target": "BR214.2"
+    },
+    {
+      "id": "AC3.1.3",
+      "status": "N/A",
+      "target": "ko·en 문장 조립과 강조는 화면 — u24-value-dashboard 몫 (서버는 원 값만)"
+    },
+    {
+      "id": "AC3.1.4",
+      "status": "OK",
+      "target": "BR214.1"
+    },
+    {
+      "id": "AC3.2.1",
+      "status": "OK",
+      "target": "BR214.3"
+    },
+    {
+      "id": "AC3.2.2",
+      "status": "OK",
+      "target": "BR214.4"
+    },
+    {
+      "id": "AC3.2.3",
+      "status": "OK",
+      "target": "BR214.2"
+    },
+    {
+      "id": "AC3.2.4",
+      "status": "OK",
+      "target": "BR214.2"
+    },
+    {
+      "id": "AC3.2.5",
+      "status": "OK",
+      "target": "BR214.5"
+    },
+    {
+      "id": "AC3.3.1",
+      "status": "OK",
+      "target": "BR213.6"
+    },
+    {
+      "id": "AC4.1.1",
+      "status": "OK",
+      "target": "BR215.1"
+    },
+    {
+      "id": "AC4.1.2",
+      "status": "OK",
+      "target": "BR215.2"
+    },
+    {
+      "id": "AC4.1.3",
+      "status": "OK",
+      "target": "BR215.5"
+    },
+    {
+      "id": "AC5.2.1",
+      "status": "N/A",
+      "target": "칩 색 표기는 visual-kit 부품 — u22-value-kit이 구현(BR201.3); 이 단위는 goodDirection을 제공"
+    },
+    {
+      "id": "AC5.2.2",
+      "status": "OK",
+      "target": "BR216.1"
+    },
+    {
+      "id": "AC12.1.1",
+      "status": "OK",
+      "target": "BR213.6"
+    },
+    {
+      "id": "AC12.1.2",
+      "status": "OK",
+      "target": "BR213.6"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "BR211.2",
+      "status": "N/A",
+      "target": "FR1.4의 설계 제약(기존 지표와 같은 원천) — 특정 AC가 아니라 두 숫자의 정합 보장"
+    },
+    {
+      "id": "BR212.3",
+      "status": "N/A",
+      "target": "FR11.1·계약 C45의 선택 필드 규칙 — U29 채택 시에만 값이 존재"
+    },
+    {
+      "id": "BR213.7",
+      "status": "N/A",
+      "target": "AC2.2.1의 계산 근거 요구를 서버 측 basis 항목으로 구체화한 규칙"
+    },
+    {
+      "id": "BR215.3",
+      "status": "N/A",
+      "target": "FR4.3 ③의 집계 수식 — AC4.1.2가 ②를 대표로 들었고 ③은 같은 규칙 묶음"
+    },
+    {
+      "id": "BR215.4",
+      "status": "N/A",
+      "target": "FR4.3 ④·ADR-006의 경계 제약(추적 단일 원천)"
+    },
+    {
+      "id": "BR217.1",
+      "status": "N/A",
+      "target": "ADR-001의 캐시 키 결정 — 도메인 설계 검토 R-04"
+    },
+    {
+      "id": "BR217.2",
+      "status": "N/A",
+      "target": "NFR6·기존 U8 일관성 규칙"
+    },
+    {
+      "id": "BR217.3",
+      "status": "N/A",
+      "target": "NFR2 보안 제약(개인정보·원문 금지)"
+    },
+    {
+      "id": "BR217.4",
+      "status": "N/A",
+      "target": "NFR7 호환 제약(선택 필드만 추가)"
+    },
+    {
+      "id": "BR213.8",
+      "status": "N/A",
+      "target": "검토 R-01의 범위 통일 귀결 — 응답이 누적 기준임을 밝히는 규칙"
+    },
+    {
+      "id": "BR213.9",
+      "status": "N/A",
+      "target": "검토 R-04의 단위 변환 제약 — KRW가 통화 불일치로 먼저 끝남을 명시"
+    },
+    {
+      "id": "BR216.2",
+      "status": "N/A",
+      "target": "계약 C40이 U23으로 넘긴 열린 항목(히어로 델타 비교 기간)의 확정"
+    },
+    {
+      "id": "BR216.3",
+      "status": "N/A",
+      "target": "계약 C40 Delta enum의 상태 판정 — AC5.1.3(u22의 표기)의 서버 측 대응"
+    },
+    {
+      "id": "BR217.5",
+      "status": "N/A",
+      "target": "계약 C40의 인텐트 범위·404 규칙 — 검토 R-06"
+    }
+  ]
+}

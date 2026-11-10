@@ -1,0 +1,201 @@
+{
+  "stage": "code-generation",
+  "unit": "u22-value-kit",
+  "upstream_ids": [
+    "AC5.1.1",
+    "AC5.1.2",
+    "AC5.1.3",
+    "AC5.2.1",
+    "AC5.2.2",
+    "AC10.1.1",
+    "AC10.1.2",
+    "AC10.2.1",
+    "AC10.2.2",
+    "AC10.3.1",
+    "AC10.3.2",
+    "BR201.1",
+    "BR201.2",
+    "BR201.3",
+    "BR201.4",
+    "BR201.5",
+    "BR202.1",
+    "BR202.2",
+    "BR203.1",
+    "BR203.2",
+    "BR203.3",
+    "BR204.1",
+    "NFR2.221",
+    "NFR2.222",
+    "NFR3.221",
+    "NFR3.222",
+    "NFR6.221",
+    "NFR7.221",
+    "NFR8.221",
+    "NFR9.221",
+    "NFR10.221",
+    "NFR11.221"
+  ],
+  "coverage": [
+    {
+      "id": "AC5.1.1",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/DeltaChip.test.tsx"
+    },
+    {
+      "id": "AC5.1.2",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/DeltaChip.test.tsx"
+    },
+    {
+      "id": "AC5.1.3",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/delta-format.test.ts"
+    },
+    {
+      "id": "AC5.2.1",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/delta-format.test.ts"
+    },
+    {
+      "id": "AC5.2.2",
+      "status": "N/A",
+      "target": "goodDirection 메타데이터의 소유 위치는 서버 지표 정의(C47)와 소비 화면 어댑터 몫 — U23·U25에서 구현. 이 단위의 칩은 Delta.goodDirection prop을 받기만 한다 (설계 단계와 같은 사유)"
+    },
+    {
+      "id": "AC10.1.1",
+      "status": "N/A",
+      "target": "빈 상태의 화면 적용 3곳(미확인 클론·묶을 만한 사람·조직 탐색 첫 화면)은 U28 몫 — 이 단위는 규격 부품(EmptyStateKit)만 낸다 (설계 단계와 같은 사유)"
+    },
+    {
+      "id": "AC10.1.2",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/EmptyStateKit.test.tsx"
+    },
+    {
+      "id": "AC10.2.1",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/value-format.test.ts"
+    },
+    {
+      "id": "AC10.2.2",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/value-format.ts"
+    },
+    {
+      "id": "AC10.3.1",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/value-format.test.ts"
+    },
+    {
+      "id": "AC10.3.2",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/value-format.ts"
+    },
+    {
+      "id": "BR201.1",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/delta-format.ts"
+    },
+    {
+      "id": "BR201.2",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/delta-format.test.ts"
+    },
+    {
+      "id": "BR201.3",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/delta-format.test.ts"
+    },
+    {
+      "id": "BR201.4",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/DeltaChip.test.tsx"
+    },
+    {
+      "id": "BR201.5",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/DeltaChip.test.tsx"
+    },
+    {
+      "id": "BR202.1",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/EmptyStateKit.test.tsx"
+    },
+    {
+      "id": "BR202.2",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/EmptyStateKit.test.tsx"
+    },
+    {
+      "id": "BR203.1",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/value-format.test.ts"
+    },
+    {
+      "id": "BR203.2",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/value-format.test.ts"
+    },
+    {
+      "id": "BR203.3",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/value-format.ts"
+    },
+    {
+      "id": "BR204.1",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/colors.ts"
+    },
+    {
+      "id": "NFR2.221",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/DeltaChip.test.tsx"
+    },
+    {
+      "id": "NFR2.222",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/DeltaChip.tsx"
+    },
+    {
+      "id": "NFR3.221",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/DeltaChip.test.tsx"
+    },
+    {
+      "id": "NFR3.222",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/DeltaChip.test.tsx"
+    },
+    {
+      "id": "NFR6.221",
+      "status": "OK",
+      "target": "tests/u22-value-kit/web/delta-format.test.ts"
+    },
+    {
+      "id": "NFR7.221",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/index.ts"
+    },
+    {
+      "id": "NFR8.221",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/messages.ts"
+    },
+    {
+      "id": "NFR9.221",
+      "status": "OK",
+      "target": "vitest.config.ts"
+    },
+    {
+      "id": "NFR10.221",
+      "status": "OK",
+      "target": "aidlc/spaces/default/intents/261109-value-metrics/construction/u22-value-kit/code-generation/code-summary.md"
+    },
+    {
+      "id": "NFR11.221",
+      "status": "OK",
+      "target": "src/web/app-shell/visual/index.ts"
+    }
+  ],
+  "reverse": []
+}

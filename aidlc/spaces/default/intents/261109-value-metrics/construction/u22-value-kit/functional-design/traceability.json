@@ -1,0 +1,29 @@
+{
+  "stage": "functional-design",
+  "unit": "u22-value-kit",
+  "upstream_ids": [
+    "AC5.1.1", "AC5.1.2", "AC5.1.3",
+    "AC5.2.1", "AC5.2.2",
+    "AC10.1.1", "AC10.1.2",
+    "AC10.2.1", "AC10.2.2",
+    "AC10.3.1", "AC10.3.2"
+  ],
+  "coverage": [
+    { "id": "AC5.1.1", "status": "OK", "target": "BR201.2" },
+    { "id": "AC5.1.2", "status": "OK", "target": "BR201.5" },
+    { "id": "AC5.1.3", "status": "OK", "target": "BR201.2" },
+    { "id": "AC5.2.1", "status": "OK", "target": "BR201.3" },
+    { "id": "AC5.2.2", "status": "N/A", "target": "delivered by u23-value-server (goodDirection 메타데이터는 서버 응답 소유 — 계약 Q2 A)" },
+    { "id": "AC10.1.1", "status": "N/A", "target": "delivered by u28-visual-polish (화면 적용 3곳; 규격 부품 자체는 BR202.1)" },
+    { "id": "AC10.1.2", "status": "OK", "target": "BR202.2" },
+    { "id": "AC10.2.1", "status": "OK", "target": "BR203.1" },
+    { "id": "AC10.2.2", "status": "OK", "target": "BR203.3" },
+    { "id": "AC10.3.1", "status": "OK", "target": "BR203.2" },
+    { "id": "AC10.3.2", "status": "OK", "target": "BR203.3" }
+  ],
+  "reverse": [
+    { "id": "BR201.1", "status": "N/A", "target": "계약 C43의 구조 제약(판정은 서버 한 곳) — 특정 AC가 아니라 FR5.1 전체의 설계 원칙" },
+    { "id": "BR201.4", "status": "N/A", "target": "NFR3 접근성 제약(색·기호만으로 뜻 전달 금지)" },
+    { "id": "BR204.1", "status": "N/A", "target": "FR9.1 색 통일의 구현 제약 — 합격 기준 소유는 u28" }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "stage": "code-generation",
+  "unit": "u22-value-kit",
+  "version": 1,
+  "writes": [
+    { "path": "src/web/app-shell/visual/delta-format.ts" },
+    { "path": "src/web/app-shell/visual/value-format.ts" },
+    { "path": "src/web/app-shell/visual/DeltaChip.tsx" },
+    { "path": "src/web/app-shell/visual/EmptyStateKit.tsx" },
+    { "path": "src/web/app-shell/visual/colors.ts" },
+    { "path": "src/web/app-shell/visual/semantic-colors.css" },
+    { "path": "src/web/app-shell/visual/messages.ts" },
+    { "path": "src/web/app-shell/visual/visual-kit.css" },
+    { "path": "src/web/app-shell/visual/index.ts" },
+    { "path": "tests/u22-value-kit/web/delta-format.test.ts" },
+    { "path": "tests/u22-value-kit/web/value-format.test.ts" },
+    { "path": "tests/u22-value-kit/web/DeltaChip.test.tsx" },
+    { "path": "tests/u22-value-kit/web/EmptyStateKit.test.tsx" },
+    { "path": "tests/u10-visual-kit/server/semantic-colors.test.ts" },
+    { "path": "tests/u10-visual-kit/server/vitest-config.test.ts" },
+    { "path": "vitest.config.ts" }
+  ]
+}
