@@ -22,7 +22,7 @@ import {
   type ReportTrend,
   type StageRun,
 } from '../../../shared/contracts/index.ts';
-import { weekStartsOf, type WeekWindow } from '../../../shared/time-rules/index.ts';
+import { MS_PER_HOUR, weekStartsOf, type WeekWindow } from '../../../shared/time-rules/index.ts';
 import { HttpError } from '../../http/errors.ts';
 import type { Snapshot, SnapshotStore } from '../../snapshot/index.ts';
 import { AuditTimeSlot, intentsOf, organizationsOf, type TimelineSource } from '../calc/inputs.ts';
@@ -36,6 +36,8 @@ import {
 import {
   ReportInputError,
   ReportRetryError,
+  type CoreMetrics,
+  type CoreMetricWindow,
   type DirectoryDoor,
   type ReportLogger,
 } from '../index.ts';
@@ -195,6 +197,19 @@ interface HeroCacheEntry {
   readonly lastWeek: LastWeekInputs;
 }
 
+const sumCells = (cells: readonly number[]): number => cells.reduce((n, v) => n + v, 0);
+
+/**
+ * U23 (C44): the hero week cells of one window as the core numbers. The hours use the hero's
+ * own MS_PER_HOUR conversion and are not rounded (BR211.2).
+ */
+const windowOf = (counts: WeekCounts): CoreMetricWindow => ({
+  humanHours: sumCells(counts.waitMs) / MS_PER_HOUR,
+  totalHours: sumCells(counts.elapsedMs) / MS_PER_HOUR,
+  traced: sumCells(counts.traced),
+  human: sumCells(counts.human),
+});
+
 const cacheKey = (snapshotId: string, mappingVersion: number, weekStart: string): string =>
   `${snapshotId}|${mappingVersion}|${weekStart}`;
 
@@ -298,6 +313,54 @@ export class ValueMetrics {
         intents: snapshot.intents.length,
         runs: runs.length,
         events: events.length,
+      };
+    }
+    throw new HeroRetryError();
+  }
+
+  /**
+   * U23 (C44, BR211.2, BR215.1, BR216.2): the core numbers of the current 8-week window and of
+   * the 8 weeks before it. The request order is hero()'s - read the id, await the U4 view,
+   * compare, then compute synchronously - and the computation is metrics.ts over the hero's own
+   * week windows, so nothing new judges or converts anything. Five mismatches: 409.
+   * The hero cache is neither read nor written here (this answer spans two windows).
+   */
+  /** U23 (C44): the week component of the hero cache key at `now` (see CoreMetricsDoor). */
+  currentWeekStart(now: number): string {
+    const { weeks } = heroWeeks(now, this.options.timeZone);
+    return weeks.length === HERO_WEEK_COUNT
+      ? (weeks[HERO_WEEK_COUNT - 1] as HeroWeekWindow).weekStart
+      : '';
+  }
+
+  async coreMetrics(now: number = this.now()): Promise<CoreMetrics> {
+    const { store, decisions, timeZone } = this.options;
+    const { weeks, lastDay } = heroWeeks(now, timeZone);
+    if (weeks.length !== HERO_WEEK_COUNT) {
+      throw new Error('core metrics: the clock gave no instant');
+    }
+    const first = (weeks[0] as HeroWeekWindow).startMs;
+    // The window before the current one: the same eight-week length, ending one millisecond
+    // before the current window starts, so the two never overlap (BR216.2).
+    const earlier = heroWeeks(first - 1, timeZone);
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+      const id = store.get().snapshotId;
+      const slot = await decisions.view();
+      // From here to the return there is no await.
+      if (store.get().snapshotId !== id || slot.snapshotId !== id) continue;
+      const events = slot.scopeEvents();
+      const inputs = { runs: slot.scopeRuns(), runEvents: groupByRun(events), events };
+      const current = computeWeeks(inputs, weeks, now, ALL_WEEKS);
+      const previous =
+        earlier.weeks.length === HERO_WEEK_COUNT
+          ? computeWeeks(inputs, earlier.weeks, first - 1, ALL_WEEKS)
+          : emptyCounts();
+      return {
+        snapshotId: id,
+        from: (weeks[0] as HeroWeekWindow).weekStart,
+        to: lastDay,
+        current: windowOf(current),
+        previous: windowOf(previous),
       };
     }
     throw new HeroRetryError();

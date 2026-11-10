@@ -100,6 +100,19 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // outside calc/** (its owner list is unchanged). Owned by U21 only: its own tests import and
   // call the file directly.
   ['src/server/u8-reports-analytics/plugin-spread.ts', ['u21-polish-spread']],
+  // U22 path targets (NFR9.221, nfr-design/logical-components.md): the delta display
+  // calculation and the two new value formats, both new pure visual-kit files. Owned by U22
+  // only: its own tests import and call each file directly.
+  ['src/web/app-shell/visual/delta-format.ts', ['u22-value-kit']],
+  ['src/web/app-shell/visual/value-format.ts', ['u22-value-kit']],
+  // U23 path targets (NFR9.231, nfr-design/logical-components.md): the five pure value
+  // calculations of the derived metrics. Owned by U23 only: its own tests import and call each
+  // file directly, so a U23-scoped run covers all five whole.
+  ['src/server/u10-value-insights/leverage.ts', ['u23-value-server']],
+  ['src/server/u10-value-insights/scale.ts', ['u23-value-server']],
+  ['src/server/u10-value-insights/savings.ts', ['u23-value-server']],
+  ['src/server/u10-value-insights/lead.ts', ['u23-value-server']],
+  ['src/server/u10-value-insights/assurance.ts', ['u23-value-server']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -167,6 +180,9 @@ export default defineConfig({
             'tests/u17-gantt-plugin-stages/web/**/*.test.ts',
             'tests/u21-polish-spread/server/**/*.test.ts',
             'tests/u21-polish-spread/web/**/*.test.ts',
+            // U22: the pure delta-format and value-format tests are plain .ts (no DOM).
+            'tests/u22-value-kit/web/**/*.test.ts',
+            'tests/u23-value-server/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -180,6 +196,10 @@ export default defineConfig({
             'tests/u15-plugin-records/server/perf/**',
             'tests/u16-plugin-adoption/server/perf/**',
             'tests/u21-polish-spread/server/perf/**',
+            // U23 (NFR1.231-NFR1.241, NFR1.236): the value-insights timings run in the perf
+            // group and its cache memory measurement in the memory project (--expose-gc).
+            'tests/u23-value-server/server/perf/**',
+            'tests/u23-value-server/server/memory/**',
             // U16 (team.md "stabilise the measurement, never raise the limit"): the U9 scale
             // test reads 20,800 real files and timed out beside the busy server pool once the
             // suite grew (6.9 s against its unchanged 5 s limit, 4.2 s on its own). It joins
@@ -201,6 +221,7 @@ export default defineConfig({
             'tests/u15-plugin-records/server/perf/**/*.test.ts',
             'tests/u16-plugin-adoption/server/perf/**/*.test.ts',
             'tests/u21-polish-spread/server/perf/**/*.test.ts',
+            'tests/u23-value-server/server/perf/**/*.test.ts',
             'tests/u9-traceability/server/trace-scale.test.ts',
           ],
           sequence: { groupOrder: 1 },
@@ -233,6 +254,7 @@ export default defineConfig({
             'tests/u6-governance/server/memory/**/*.test.ts',
             'tests/u9-traceability/server/memory/**/*.test.ts',
             'tests/u15-plugin-records/server/memory/**/*.test.ts',
+            'tests/u23-value-server/server/memory/**/*.test.ts',
           ],
           pool: 'forks',
           execArgv: ['--expose-gc'],
@@ -268,6 +290,7 @@ export default defineConfig({
             'tests/u16-plugin-adoption/web/**/*.test.tsx',
             'tests/u17-gantt-plugin-stages/web/**/*.test.tsx',
             'tests/u21-polish-spread/web/**/*.test.tsx',
+            'tests/u22-value-kit/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

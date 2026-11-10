@@ -34,6 +34,8 @@ import { loadReportPeriod } from './u7-demo/index.ts';
 import { createU7 } from './u7-demo/register.ts';
 import { createU8 } from './u8-reports-analytics/register.ts';
 import { createU9 } from './u9-traceability/register.ts';
+import { BaselineStore, ValueInsights } from './u10-value-insights/index.ts';
+import { u10Routes } from './u10-value-insights/routes.ts';
 
 export interface StartOptions {
   readonly env: NodeJS.ProcessEnv;
@@ -159,6 +161,29 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
     logger,
     ...(options.readOptions?.fsFor ? { fsFor: options.readOptions.fsFor } : {}),
   });
+  // U23 (nfr-design/logical-components.md): U8 is created before the derived value metrics and
+  // kept in a variable, because U23 reads the hero's own core-metric function through it (C44).
+  // The creation order is unchanged: U8 still comes first.
+  const u8 = createU8({
+    store: manager,
+    decisions: u4.runtime.index,
+    cost: u5.ledger,
+    governance: u6.governance,
+    directory: u3.directory,
+    reportPeriod: loadReportPeriod(appRoot, logger),
+    timeZone: u5.ledger.timeZone,
+    logger,
+  });
+  const u10 = new ValueInsights({
+    store: manager,
+    decisions: u4.runtime.index,
+    cost: u5.ledger,
+    directory: u3.directory,
+    core: u8.hero,
+    trace: u9.index,
+    baseline: new BaselineStore({ settings, logger }),
+    logger,
+  });
   const app = await createApp({
     port: config.port,
     logger,
@@ -176,17 +201,9 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
       u6.routes,
       createU7({ store: manager, decisions: u4.runtime.index, cost: u5.ledger, logger, appRoot })
         .routes,
-      createU8({
-        store: manager,
-        decisions: u4.runtime.index,
-        cost: u5.ledger,
-        governance: u6.governance,
-        directory: u3.directory,
-        reportPeriod: loadReportPeriod(appRoot, logger),
-        timeZone: u5.ledger.timeZone,
-        logger,
-      }).routes,
+      u8.routes,
       u9.routes,
+      { plugin: u10Routes, options: { insights: u10, logger } },
     ],
   });
   try {

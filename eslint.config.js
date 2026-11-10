@@ -47,6 +47,12 @@
 //             file system. src/web/u9-traceability/ imports no other unit screen file.
 //   NFR9.52  - (U14) src/web/app-shell/title.ts and src/web/u3-hierarchy-people/list-model.ts
 //             import no React, React DOM or Cloudscape (they are tested in node).
+//   NFR11.231 - (U23) src/server/u10-value-insights/ reaches the earlier units only through
+//             their doors (U3 directory.ts, U4, U5, U8 and U9 index.ts; no U6 or U7 file at
+//             all), reads records through nothing, imports no process, write-capable fs or
+//             network module and builds no RegExp at run time; its five pure calculation files
+//             never read the clock (index.ts passes now). U1-U9 and the web UI import no U23
+//             server file (main.ts registers it).
 // Flat config replaces (does not merge) a rule set by an earlier block for the same file,
 // so each server block below repeats the full restriction list it needs.
 import tseslint from 'typescript-eslint';
@@ -336,6 +342,48 @@ const u8Syntax = [
   ...dynamicLoadSelectors([...FS_MODULES, ...NET_MODULES], u8ReadOnlyMessage),
   ...runtimeRegExpSelectors,
 ];
+// U23 (nfr-design/security-design.md "품질 게이트", NFR11.231): the derived value metrics read
+// the snapshot and the earlier units' doors only - U3 directory.ts and the index.ts of U4, U5,
+// U8 and U9 - and write nothing of their own (the baseline goes through the U2 section window).
+// Three directions, as the existing unit rules do it: this folder -> earlier doors only,
+// earlier units -> no file of this folder (no cycle), and the web UI -> no file of this folder.
+const u10ReadOnlyMessage =
+  "U23 reads the snapshot and the earlier units' doors only: no process, no file writes and " +
+  'no network (NFR5.231).';
+const u8Internals = {
+  group: [
+    '**/u8-reports-analytics/**',
+    '!**/u8-reports-analytics/index.ts',
+    '!**/u8-reports-analytics/index.js',
+  ],
+  message: 'U23 uses only src/server/u8-reports-analytics/index.ts (C44, NFR11.231).',
+};
+const u9Internals = {
+  group: ['**/u9-traceability/**', '!**/u9-traceability/index.ts', '!**/u9-traceability/index.js'],
+  message: 'U23 uses only src/server/u9-traceability/index.ts (C44, NFR11.231).',
+};
+const u10Whole = {
+  // U1-U9 are below U23 in the unit order: no file of it at all, index.ts included (no cycle).
+  group: ['**/u10-value-insights', '**/u10-value-insights/**'],
+  message: 'U1-U9 never import U23 (the units depend on earlier units only, NFR11.231).',
+};
+const u10ServerWhole = {
+  group: ['**/server/u10-value-insights', '**/server/u10-value-insights/**'],
+  message: 'The web UI never imports the U23 server (NFR11.231).',
+};
+const u10Globals = ['fetch', 'XMLHttpRequest', 'WebSocket'].map((name) => ({
+  name,
+  message: u10ReadOnlyMessage,
+}));
+const u10Syntax = [
+  ...dynamicLoadSelectors(PROCESS_MODULES, processMessage),
+  ...dynamicLoadSelectors([...FS_MODULES, ...NET_MODULES], u10ReadOnlyMessage),
+  ...runtimeRegExpSelectors,
+];
+const u10PureMessage =
+  'The U23 value calculations are pure: no clock and no file system; ' +
+  'src/server/u10-value-insights/index.ts passes now (NFR11.231).';
+
 // U10 (nfr-design/security-design.md section 2, BR83.2, NFR2.2, NFR11.1): VisualKit reads only
 // the app shell's messages and context; no router, registry, layout, data requests or other
 // unit screens. The web block's lists are repeated as the same constants (flat config replaces
@@ -350,6 +398,7 @@ const WEB_RESTRICTED_PATTERNS = [
   u7Whole,
   u8Whole,
   u8ServerWhole,
+  u10ServerWhole,
 ];
 const visualKitMessage =
   'VisualKit reads only ../messages.ts and ../shell-context.tsx of the app shell: no router, ' +
@@ -527,6 +576,7 @@ export default tseslint.config(
             u6Whole,
             u7Whole,
             u8Whole,
+            u10Whole,
           ],
         },
       ],
@@ -560,6 +610,7 @@ export default tseslint.config(
             timeRulesInternals,
             u5Internals,
             u6Internals,
+            u10Whole,
           ],
         },
       ],
@@ -584,6 +635,7 @@ export default tseslint.config(
             u6Whole,
             u7Whole,
             u8Whole,
+            u10Whole,
           ],
         },
       ],
@@ -617,6 +669,7 @@ export default tseslint.config(
             u6Whole,
             u7Whole,
             u8Whole,
+            u10Whole,
           ],
         },
       ],
@@ -652,6 +705,7 @@ export default tseslint.config(
             u5Internals,
             u7Whole,
             u8Whole,
+            u10Whole,
           ],
         },
       ],
@@ -690,6 +744,7 @@ export default tseslint.config(
             u5Internals,
             u6Internals,
             u8Whole,
+            u10Whole,
           ],
         },
       ],
@@ -722,6 +777,7 @@ export default tseslint.config(
             u5Internals,
             u6Internals,
             u8U7Door,
+            u10Whole,
           ],
         },
       ],
@@ -768,6 +824,7 @@ export default tseslint.config(
             u3Internals,
             timeRulesInternals,
             u9OtherUnits,
+            u10Whole,
           ],
         },
       ],
@@ -793,10 +850,59 @@ export default tseslint.config(
             u3Internals,
             timeRulesInternals,
             u9OtherUnits,
+            u10Whole,
           ],
         },
       ],
       'no-restricted-syntax': ['error', ...u9Syntax, ...clockSelectorsWith(u9ChainMessage)],
+    },
+  },
+  {
+    // U23 server (NFR5.231, NFR11.231): the generic restrictions again (flat config replaces
+    // the list), plus the earlier units through their doors only - U3 directory.ts, U4, U5, U8
+    // and U9 index.ts, and no U6 or U7 file at all - no record reader, no file system or
+    // network module, no fetch / XMLHttpRequest / WebSocket, no dynamic fs or network load and
+    // no RegExp built at run time. The baseline is written through the U2 section window.
+    files: ['src/server/u10-value-insights/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            ...serverPaths(),
+            ...fsWriteRestrictions(),
+            ...asPaths(FS_MODULES, u10ReadOnlyMessage),
+            ...asPaths(NET_MODULES, u10ReadOnlyMessage),
+          ],
+          patterns: [
+            recordReaderInternals,
+            movedOrgDirectory,
+            u3Internals,
+            timeRulesInternals,
+            u4Internals,
+            u5Internals,
+            u6Whole,
+            u7Whole,
+            u8Internals,
+            u9Internals,
+          ],
+        },
+      ],
+      'no-restricted-globals': ['error', ...u10Globals],
+      'no-restricted-syntax': ['error', ...u10Syntax],
+    },
+  },
+  {
+    // U23 value calculations: the same list plus no clock (index.ts passes now, NFR11.231).
+    files: [
+      'src/server/u10-value-insights/leverage.ts',
+      'src/server/u10-value-insights/scale.ts',
+      'src/server/u10-value-insights/savings.ts',
+      'src/server/u10-value-insights/lead.ts',
+      'src/server/u10-value-insights/assurance.ts',
+    ],
+    rules: {
+      'no-restricted-syntax': ['error', ...u10Syntax, ...clockSelectorsWith(u10PureMessage)],
     },
   },
   {

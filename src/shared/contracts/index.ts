@@ -13,4 +13,5 @@ export * from './reports.ts';
 export * from './sources.ts';
 export * from './status-group.ts';
 export * from './trace.ts';
+export * from './value-insights.ts';
 export * from './value-metrics.ts';

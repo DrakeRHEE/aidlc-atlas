@@ -21,6 +21,9 @@
 // (the pure grouping test has no DOM) and web for its .test.tsx screen tests.
 // U21: thirty-two targets in a full run (U21 added the plugin-spread fold, outside calc/**),
 // and its test folders are included the same way (server, web and a perf group entry).
+// U23: thirty-nine targets in a full run (U23 added its five pure value calculations), and its
+// test folder is registered in the server, perf and memory projects - a path target alone does
+// not run a test (nfr-design review R-05).
 import { describe, expect, it } from 'vitest';
 import config, { pathTargets, PATH_TARGETS, scopedUnits } from '../../../vitest.config.ts';
 
@@ -96,11 +99,38 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // (nfr-design/logical-components.md; both measured at 95%+ in a U17-scoped run).
   // U21: thirty-one -> thirty-two, because U21 added plugin-spread.ts (outside calc/**, so the
   // U8 owner list is unchanged; measured at 95%+ in a U21-scoped run).
-  it('applies all thirty-two targets at 95% to a full run', () => {
+  // U22: thirty-two -> thirty-four, because U22 added delta-format.ts and value-format.ts
+  // (NFR9.221; both measured at 95%+ in a U22-scoped run).
+  // U23: thirty-four -> thirty-nine, because U23 added its five pure value calculations
+  // (NFR9.231; all five measured at 100% in a U23-scoped run).
+  it('applies all thirty-nine targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(32);
+    expect(Object.keys(targets)).toHaveLength(39);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
+  });
+
+  it('applies only the five U23 targets to a U23-scoped run and includes the U23 folders (NFR9.231)', () => {
+    const U23_FILES = [
+      'src/server/u10-value-insights/leverage.ts',
+      'src/server/u10-value-insights/scale.ts',
+      'src/server/u10-value-insights/savings.ts',
+      'src/server/u10-value-insights/lead.ts',
+      'src/server/u10-value-insights/assurance.ts',
+    ];
+    const targets = pathTargets(scopedUnits(['run', 'tests/u23-value-server', '--coverage']));
+    expect(Object.keys(targets)).toEqual(U23_FILES);
+    expect(U23_FILES.every((f) => targets[f]?.lines === 95)).toBe(true);
+    // No other unit's scoped run applies the new U23 targets.
+    expect(U23_FILES.some((f) => pathTargets(['u8-reports-analytics'])[f] !== undefined)).toBe(
+      false,
+    );
+    // Missing registrations would leave the whole unit's tests silently not run (R-05).
+    expect(include('server')).toContain('tests/u23-value-server/server/**/*.test.ts');
+    expect(include('perf')).toContain('tests/u23-value-server/server/perf/**/*.test.ts');
+    expect(include('memory')).toContain('tests/u23-value-server/server/memory/**/*.test.ts');
+    expect(exclude('server')).toContain('tests/u23-value-server/server/perf/**');
+    expect(exclude('server')).toContain('tests/u23-value-server/server/memory/**');
   });
 
   it('reads one- and two-digit unit folders from the arguments and includes the U10 folders', () => {

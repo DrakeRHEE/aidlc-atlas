@@ -31,7 +31,8 @@ export type { Parse, RecoveredSection, SectionStore, WriteOps } from './sections
 /**
  * C10 section owners (contract-summary.md C10): one owner unit per section; a unit never writes
  * another unit's section. U6 added `catalog-demo` (BR44.2), the demo-mode catalog laid over
- * the repository's demo/plugin-catalog.json.
+ * the repository's demo/plugin-catalog.json. U23 added `baseline` and `baseline-demo`
+ * (BR213.5): the organization baseline of each data mode, physically separate files.
  */
 export const SECTION_OWNERS: Readonly<Record<string, string>> = {
   settings: 'u2-ingestion',
@@ -42,6 +43,8 @@ export const SECTION_OWNERS: Readonly<Record<string, string>> = {
   'people-mapping-demo': 'u3-hierarchy-people',
   catalog: 'u6-governance',
   'catalog-demo': 'u6-governance',
+  baseline: 'u10-value-insights',
+  'baseline-demo': 'u10-value-insights',
 };
 
 /** The saved part of a registered source (entities.md SourceRegistration). */

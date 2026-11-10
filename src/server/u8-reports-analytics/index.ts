@@ -98,6 +98,46 @@ export interface DirectoryDoor {
   listProjects(): Promise<ProjectListing[]>;
 }
 
+/**
+ * U23 (C44): one 8-week window of the hero's own core numbers - the human-share hours and the
+ * decision-trace counts - as value-metrics/metrics.ts counted them.
+ */
+export interface CoreMetricWindow {
+  /** The hero human-share numerator and denominator, in hours (BR211.2). */
+  readonly humanHours: number;
+  readonly totalHours: number;
+  /** The hero trace-rate numerator and denominator (BR215.1). */
+  readonly traced: number;
+  readonly human: number;
+}
+
+/**
+ * U23 (C44, BR211.2, BR215.1, BR216.2): what the derived value metrics read from U8 - the
+ * current 8-week window and the 8 weeks before it, from the same functions, the same week
+ * windows and the same hour conversion the hero answer uses, so the two screens can never show
+ * numbers that disagree. The hero answer, its cache and the U8 routes are untouched.
+ */
+export interface CoreMetrics {
+  readonly snapshotId: string;
+  /** The current window's dates in the server time zone (its first Monday to today). */
+  readonly from: string;
+  readonly to: string;
+  readonly current: CoreMetricWindow;
+  /** The 8 weeks before the current window, the same length and not overlapping. */
+  readonly previous: CoreMetricWindow;
+}
+
+/** U23 (C44): the U8 door of the derived value metrics (ValueMetrics has this shape). */
+export interface CoreMetricsDoor {
+  coreMetrics(now?: number): Promise<CoreMetrics>;
+  /**
+   * The Monday (YYYY-MM-DD, server time zone) of the hero's current week at `now` - the week
+   * component of the hero cache key, so a reader can key its own cache the same way. '' when
+   * `now` is not an instant. Synchronous: no snapshot is read.
+   */
+  currentWeekStart(now: number): string;
+}
+
 export interface ReportsOptions {
   readonly store: SnapshotStore;
   readonly decisions: DecisionsDoor;
