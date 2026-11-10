@@ -1,0 +1,20 @@
+{
+  "stage": "nfr-design",
+  "unit": "u27-feed-graph",
+  "upstream_ids": ["NFR1.271", "NFR1.272", "NFR1.273", "NFR2.271", "NFR3.271", "NFR4.271", "NFR6.271", "NFR7.271", "NFR8.271", "NFR9.271", "NFR10.271", "NFR11.271"],
+  "coverage": [
+    { "id": "NFR1.271", "status": "OK", "target": "performance-design.md 묶음 계산 (useMemo 의존 = 이벤트 목록뿐)" },
+    { "id": "NFR1.272", "status": "OK", "target": "performance-design.md 라벨 가시성 계산 (applyRange 밖 호출)" },
+    { "id": "NFR1.273", "status": "OK", "target": "performance-design.md (graph-perf 한도 불변)" },
+    { "id": "NFR2.271", "status": "OK", "target": "security-design.md 공격 표면 (React 글자 자식만)" },
+    { "id": "NFR3.271", "status": "OK", "target": "security-design.md 접근성 구조 (button 히트 영역·getBBox 검사 조건)" },
+    { "id": "NFR4.271", "status": "OK", "target": "logical-components.md 시험 행 (시험 데이터는 전부 지어낸 값 — 기존 데모·fixture 재사용)" },
+    { "id": "NFR6.271", "status": "OK", "target": "performance-design.md 견고성 (경계 입력 시험)" },
+    { "id": "NFR7.271", "status": "OK", "target": "security-design.md 품질 게이트 (기존 시험 이동·시연 장면 e2e)" },
+    { "id": "NFR8.271", "status": "OK", "target": "logical-components.md messages 행 (ko·en)" },
+    { "id": "NFR9.271", "status": "OK", "target": "security-design.md 품질 게이트 (순수 2파일 100% 소유 u27)" },
+    { "id": "NFR10.271", "status": "OK", "target": "security-design.md 품질 게이트 (+1,500B 몫·지연 로드 대안)" },
+    { "id": "NFR11.271", "status": "OK", "target": "logical-components.md DecisionGraph 행 (--atlas-g-* 공용 변수만·web-u4 안 확장만)" }
+  ],
+  "reverse": []
+}

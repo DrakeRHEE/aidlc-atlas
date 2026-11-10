@@ -1,0 +1,16 @@
+{
+  "stage": "functional-design",
+  "unit": "u27-feed-graph",
+  "upstream_ids": ["AC8.1.1", "AC8.1.2", "AC8.2.1", "AC8.2.2", "AC8.2.3", "AC8.2.4"],
+  "coverage": [
+    { "id": "AC8.1.1", "status": "OK", "target": "BR252.1" },
+    { "id": "AC8.1.2", "status": "OK", "target": "BR252.3, BR252.4" },
+    { "id": "AC8.2.1", "status": "OK", "target": "BR251.1, BR251.4" },
+    { "id": "AC8.2.2", "status": "OK", "target": "BR251.2" },
+    { "id": "AC8.2.3", "status": "OK", "target": "BR251.3, BR251.4, BR251.5, BR253.2" },
+    { "id": "AC8.2.4", "status": "OK", "target": "BR253.1" }
+  ],
+  "reverse": [
+    { "id": "BR252.2", "status": "N/A", "target": "questions 가정 2 — 숨김 규칙이 비교차를 보장해 room 잘림 은퇴" }
+  ]
+}

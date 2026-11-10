@@ -1,0 +1,26 @@
+{
+  "stage": "code-generation",
+  "unit": "u27-feed-graph",
+  "version": 1,
+  "writes": [
+    { "path": "src/web/u4-decisions-time/feed/feed-groups.ts" },
+    { "path": "src/web/u4-decisions-time/feed/FeedGroupRow.tsx" },
+    { "path": "src/web/u4-decisions-time/feed/DecisionFeed.tsx" },
+    { "path": "src/web/u4-decisions-time/graph/label-visibility.ts" },
+    { "path": "src/web/u4-decisions-time/graph/DecisionGraph.tsx" },
+    { "path": "src/web/u4-decisions-time/messages.ts" },
+    { "path": "src/web/u4-decisions-time/u4.css" },
+    { "path": "vitest.config.ts" },
+    { "path": "tests/u10-visual-kit/server/vitest-config.test.ts" },
+    { "path": "tests/u11-intent-detail/web/graph-a11y.test.tsx" },
+    { "path": "tests/u4-decisions-time/web/detail.test.tsx" },
+    { "path": "tests/e2e/u4-decisions-time/decisions.spec.ts" },
+    { "path": "tests/e2e/u11-intent-detail/detail-tabs.spec.ts" },
+    { "path": "tests/u27-feed-graph/web/feed-groups.test.ts" },
+    { "path": "tests/u27-feed-graph/web/label-visibility.test.ts" },
+    { "path": "tests/u27-feed-graph/web/feed-group-row.test.tsx" },
+    { "path": "tests/u27-feed-graph/web/decision-feed-groups.test.tsx" },
+    { "path": "tests/u27-feed-graph/web/graph-labels.test.tsx" },
+    { "path": "tests/e2e/u27-feed-graph/feed-graph.spec.ts" }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u27-feed-graph",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.271, NFR1.272, NFR1.273" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.271" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.271" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.271" },
+    { "id": "NFR5", "status": "N/A", "target": "이 단위는 쓰기가 전혀 없다 — 화면 재배치뿐이라 출처 폴더·앱 데이터 폴더 모두 건드리지 않는다" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.271" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.271" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.271" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.271" },
+    { "id": "NFR10", "status": "OK", "target": "NFR10.271" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.271" }
+  ],
+  "reverse": []
+}
