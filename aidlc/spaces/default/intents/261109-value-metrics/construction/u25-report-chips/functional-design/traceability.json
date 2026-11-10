@@ -1,0 +1,46 @@
+{
+  "stage": "functional-design",
+  "unit": "u25-report-chips",
+  "upstream_ids": [
+    "AC1.1.1",
+    "AC1.1.2",
+    "AC1.1.3",
+    "AC1.3.1",
+    "AC1.3.2",
+    "AC5.3.1",
+    "AC5.3.2",
+    "AC10.2.1",
+    "AC10.2.2"
+  ],
+  "coverage": [
+    { "id": "AC1.1.1", "status": "OK", "target": "BR234.2" },
+    { "id": "AC1.1.2", "status": "OK", "target": "BR234.3" },
+    { "id": "AC1.1.3", "status": "OK", "target": "BR234.4" },
+    { "id": "AC1.3.1", "status": "OK", "target": "BR234.1, BR234.2" },
+    { "id": "AC1.3.2", "status": "N/A", "target": "delivered by u24-value-dashboard (intent summary tab leverage line, BR226)" },
+    { "id": "AC5.3.1", "status": "OK", "target": "BR233.2, BR234.1, BR234.6" },
+    { "id": "AC5.3.2", "status": "OK", "target": "BR235.1" },
+    { "id": "AC10.2.1", "status": "OK", "target": "BR234.5" },
+    { "id": "AC10.2.2", "status": "OK", "target": "BR234.5, BR233.1" }
+  ],
+  "reverse": [
+    { "id": "BR231.1", "status": "N/A", "target": "server data rule behind the hero chips of AC5.3.1 (C19 optional delta field, Q1 A)" },
+    { "id": "BR231.2", "status": "N/A", "target": "delta state judgement behind AC5.3.1 and the AC5.1.3 new-state notation" },
+    { "id": "BR231.3", "status": "N/A", "target": "NFR6 robustness rule - no delta on a card without a value" },
+    { "id": "BR231.4", "status": "N/A", "target": "FR5.2 good-direction metadata for the hero metrics (Q3 A)" },
+    { "id": "BR231.5", "status": "N/A", "target": "NFR7 compatibility rule for the hero answer" },
+    { "id": "BR231.6", "status": "N/A", "target": "consistency and cache rule of the hero computation (existing snapshot retry rule, NFR1 performance)" },
+    { "id": "BR235.4", "status": "N/A", "target": "Q6 A percentage-point notation - optional Delta unit field and DeltaChip display extension" },
+    { "id": "BR201.2", "status": "N/A", "target": "cited rule of u22-value-kit (chip percent rounding and sign) - not a rule of this unit" },
+    { "id": "BR211.1", "status": "N/A", "target": "cited rule of u23-value-server (leverage multiplier formula) - not a rule of this unit" },
+    { "id": "BR216.1", "status": "N/A", "target": "cited rule of u23-value-server (good direction of U23 answers) - superseded for the hero and report deltas by BR231.4 and BR232.1" },
+    { "id": "BR216.2", "status": "N/A", "target": "cited rule of u23-value-server (leverage delta previous window) - the hero chips use BR231.1 instead (Q5 A)" },
+    { "id": "BR232.1", "status": "N/A", "target": "FR5.2 good-direction metadata for the report deltas (contract C47, Q3 A)" },
+    { "id": "BR232.2", "status": "N/A", "target": "NFR7 compatibility rule for the report trend answer" },
+    { "id": "BR233.3", "status": "N/A", "target": "report chip period label carried over from the existing change-line lead" },
+    { "id": "BR233.4", "status": "N/A", "target": "FR5.3 long-note popover - part of the AC5.3.2 overlap fix" },
+    { "id": "BR233.5", "status": "N/A", "target": "Q4 A display decision and the team.md assertion-count rule for moved tests" },
+    { "id": "BR235.2", "status": "N/A", "target": "requester constraint - U18 card spec not restructured (one optional slot only)" },
+    { "id": "BR235.3", "status": "N/A", "target": "unit constraint - new colour references only through --atlas-g-* (U28 acceptance protection)" }
+  ]
+}

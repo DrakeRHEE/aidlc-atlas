@@ -5,11 +5,13 @@
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
 - 2026-11-10T03:10:00Z — [unit u26-trace-before] 구현은 승인 규칙(BR241~243) 그대로. 검토 Minor 2건(전체 issues 파생의 통합 고정 시험, traceability 대상 보강)은 판정 기록 전에 반영. 실측(Step 10): 두 실측 사례 모두 코드 생성 추적 파일 보유 → traced 유지, 읽기 문제 0건 — R-11 요구 충돌로 요청자 판단 대기.
 - 2026-11-10T04:55:00Z — [unit u27-feed-graph] 승인 규칙(BR251~253) 그대로 구현. 검토 Minor 3건(포커스-호버 툴팁 복원 수정+시험, room 잔재·라틴 슬러그 측정 범위 기록) 판정 전 반영. 진입 묶음 +1,227B(몫 +1,500B 안, 여유 4,663B).
+- 2026-11-10T13:45:00Z — [unit u25-report-chips] 승인 규칙(BR231~235) 그대로 구현 — 히어로 응답 `delta`(56일 앞 같은 시점 비교 창, 비율 pp·비용 상대 %), 보고 좋은 방향, 보고 카드 현재 값 + 보조 줄 칩, 히어로 칩 지연 묶음 `delta-chip`(913B). 진입 708,281B(+831B, 몫 +1,200B 안), 히어로 16주 세계 215ms/23.8ms(한도 500/200), 카드 높이 히어로 132px·보고 142px. 검토 READY Minor 3건(C43 가져오기 경로 규칙, 거르기 기준 문장, 기존 히어로 시간 시험 여유)을 판정 전 문서에 반영.
 - 2026-11-10T09:30:00Z — [unit u24-value-dashboard] 승인 규칙(BR221~228) 그대로 구현 — 부품 6개 지연 분리 + 오류 경계, C42 자리 4개(scale-row는 C42 확장으로 기록). 검토 Minor 3건(basis 라벨 두 출처 판정·죽은 매개변수 제거, 요청 실패 재시도 버튼, axe 측정 시점 표현) 판정 전 반영, 남은 묶음 여유 2,187B는 U25 +1,200B·U28 +600B·U29 +200B로 NFR10.241에 배분. 진입 묶음 707,450B(+2,485B, 몫 +2,500B 안), value-insights 청크 7,310B.
 - 2026-11-10T01:30:00Z — (u23-value-server) C44 접점은 `ValueMetrics.coreMetrics()`로 구현 — 히어로와 같은 창·같은 계산·같은 시간 상수. 보증 카드의 조직 범위 기간은 ① 8주(히어로와 동일), ②③④ 누적으로 확정하고 계약 상수 `ASSURANCE_ORG_PERIODS`에 명시(검토 R-04 대응).
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
+- 2026-11-10T13:45:00Z — [unit u25-report-chips] 계획한 `delta-chip` 그룹만으로는 지연 분리가 성립하지 않았다(진입 708,821B, 몫 171B 초과) — visual-kit `index.ts`가 DeltaChip·deltaDisplay 값을 다시 내보내 번들러가 첫 화면 모듈로 봤다. 값 재내보내기를 빼고(타입만) 소비 화면이 `DeltaChip.tsx`를 직접 가져오게 해 해결, 계약 C43에 가져오기 경로 규칙 추가. 비교 마지막 주 입력 거르기 기준은 설계의 "비교 시점"이 아니라 "비교 마지막 주의 끝"(같은 캐시 키 동안 고정 — 캐시 맞음 답 = 새 계산 답)으로 고치고 설계 문서도 정정.
 - 2026-11-10T09:30:00Z — [unit u24-value-dashboard] 첫 실측 +4,019B로 몫 초과 → 요청자 결정(B안)으로 설정 섹션·절감 근거 문구를 지연 청크의 `part-messages.ts`로 옮기고 축약. 재시도 버튼 추가로 U18 대시보드 시험의 머리글 선택자를 이름으로 특정(단언 수 유지, 이유 code-summary).
 - 2026-11-10T01:30:00Z — (u23-value-server) 계획 대비 편차 4건을 code-summary에 기록: C41 400 코드는 닫힌 오류 열거 때문에 기존 `INVALID_INPUT` 재사용(계약 요약도 함께 갱신), 닫힌 스키마는 Fastify 기본 검사기의 removeAdditional·coerceTypes 때문에 라우트 명시 검사로, 진입 묶음 +306B(새 계약 상수), register.ts 없이 main.ts 직접 조립.
 - 2026-11-10T01:30:00Z — (u23-value-server) 검토 Major 1건으로 캐시 키를 `snapshotId | mappingVersion | baseline updatedAt | mode | weekStart(조직)/intentKey(인텐트)`로 확장 — 히어로 캐시 키와 정합. BR217.1 문구와 C40 설명도 함께 수정. 히어로-U23 일치 시험 3개 추가.

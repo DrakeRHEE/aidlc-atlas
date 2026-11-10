@@ -18,6 +18,7 @@
 | C45 | record-reader → 스냅샷 | U23 (— U29 채택 시) | shared schema — 스냅샷 선택 필드 | record-reader |
 | C46 | server-u9 | 추적 화면 네 경로 | shared schema — `traceState` 값 확장 | U26(server-u9) |
 | C47 | server-u8 (보고 기간 응답) | U25 화면 | shared schema — `PeriodDelta.goodDirection?` 선택 필드 | server-u8 (작업은 U25) |
+| C19 확장 | server-u8 (히어로 응답) | U25 화면(web-u8 히어로) | shared schema — `HeroMetric.delta?` 선택 필드(모양은 C40 `Delta`) | server-u8 (작업은 U25 — U25 FD Q1 A) |
 
 (비계약 통합 지점: `visual-kit colors.ts`를 u22·u28이 공유하는 것은 파일 충돌 관리 문제이고, "새 색은 `--atlas-g-*`만" 규칙은 구현 제약이다 — 어느 쪽도 단위 간 데이터 경계가 아니라 계약 번호를 갖지 않는다. 검토 R-07.)
 
@@ -126,6 +127,7 @@ components:
         pct: { type: number }                                   # up/down일 때 — 단위는 퍼센트 값(+12 → "▲ +12%"); 반올림은 화면
         goodDirection: { type: string, enum: [up, down] }       # 선택(재검토 N-1) — Q2 A로 서버가 채우는 것이 기본이고, 없으면 화면은 중립색 폴백(C47의 옛 응답 경로와 같은 규칙)
         noteKey: { type: string }                               # 긴 단서 문구 키(팝오버)
+        unit: { type: string, enum: [pct, pp] }                 # 선택(U25 BR235.4) — pp면 pct는 퍼센트포인트 값, 없거나 pct면 상대 백분율. U23 응답·보고 어댑터는 싣지 않음
     Ratio:
       type: object
       required: [met, total]
@@ -224,6 +226,8 @@ DeltaChip:
       pct: number?                 # up/down일 때, 퍼센트 값
       goodDirection: ("up" | "down")?   # 없으면 중립색 (재검토 N-1 — C40·C47과 동일 폴백)
       noteKey: string?
+      unit: ("pct" | "pp")?        # U25 BR235.4 — pp면 소수 한 자리 "+2.3%p" / "+2.3 pp", 없거나 모르는 값이면 기존 정수 % 표기
+  import-path:                     # U25 — DeltaChip·deltaDisplay 값은 visual-kit index.ts로 내보내지 않는다(타입만). 소비 화면은 DeltaChip.tsx / delta-format.ts를 직접 가져온다 — 진입이 가져오는 index.ts가 값을 다시 내보내면 칩이 진입 묶음에 남아 지연 묶음 delta-chip이 깨진다(check-bundle-chip 시험이 지킴, U28도 이 규칙)
     periodLabel: string?           # 보고는 기존 라벨, 히어로는 FD 확정 전 자리표시
     noteText: string?              # noteKey를 화면 messages로 푼 문구 (팝오버)
 adapters:                          # 소비 화면 소유의 순수 변환 (visual-kit 밖 — 데이터 무지 경계 유지)
@@ -257,7 +261,7 @@ cssVars:                           # u28이 의존하는 델타 변수 이름 �
 | server-u3 `directory.ts` | 활동 인원 수, 완료 인텐트 수 | 없음(기존 값) |
 | server-u4 `index.ts` | GATE_APPROVED 승인자 목록·finding dispositions, 사람 차례·전체 경과 | 없음(기존 색인 값) — 집계는 U23이 함 |
 | server-u5 `index.ts` | 기간 비용 합(센트) | 없음 |
-| server-u8 `index.ts` | **핵심 지표 계산 함수 노출**(결정 추적률·사람 차례 %) | 문에 함수 추가(도메인 설계 R-05 확정) — 기존 라우트·응답은 **C47의 선택 필드 추가 외** 불변(검토 R-01로 교정) |
+| server-u8 `index.ts` | **핵심 지표 계산 함수 노출**(결정 추적률·사람 차례 %) | 문에 함수 추가(도메인 설계 R-05 확정) — 기존 라우트·응답은 **C47의 선택 필드 추가와 C19 확장(히어로 `delta?` — U25)** 외 불변(검토 R-01로 교정, U25 FD Q1 A로 C19 확장 추가) |
 | server-u9 `index.ts` | 사슬 연결률, FR·NFR Met 수 | 기존 집계 값 — U26의 도입 전 확장은 기존 분류 불변(FR6.4)이라 이 값 불변 |
 
 ESLint 허용: 새 서버 폴더(u10)는 앞 번호 문만 가져온다 — 목록에 행 추가.
@@ -284,12 +288,23 @@ IntentRecord.testMetrics?:        # record-reader가 읽기 때 적재
 - 소유: `PeriodDelta`는 server-u8 응답의 일부라 스키마 소유는 server-u8 — **작업 수행은 U25**(보고 화면을 바꾸는 단위가 서버 선택 필드도 함께).
 - 호환: 기존 필드 불변, `CHART_REQUIRED_FIELDS` 불변(선택 필드는 목록에 넣지 않음). `goodDirection`이 없는 응답(옛 값)을 만난 화면은 중립색 폴백.
 - 모양 통일: 화면(U25)은 `periodDeltaToDelta` 어댑터(C43)로 `PeriodDelta` → C40 `Delta`로 바꿔 DeltaChip에 넘긴다 — 델타 모양은 화면 경계에서 Delta 하나다.
+- 좋은 방향의 값(U25 BR232.1, FD Q3 A): `completedIntents: up`, `waitHours: down`, `costUsd: down`, 나머지 셋(`inFlightIntents`·`elapsedHours`·`decisionCount`)은 생략(중립색). U23 BR216.1의 "보고 기간 응답(C47)에도 같은 기준(비용이면 down, 아니면 up)" 문장은 이 값으로 대체된다.
+- 어댑터 정밀화(U25 BR233.2): `current = previous`(0 → 0 포함)는 `none` — 위 C43 규칙의 "change null → new"보다 앞선다(기존 보고 화면의 "변화 없음"을 지킴).
+
+## C19 확장 — 히어로 델타 (U25 FD Q1 A)
+
+히어로 응답(`/metrics/hero`, `src/shared/contracts/value-metrics.ts`)의 `HeroMetric`에 **선택 필드 `delta?: Delta`**(모양은 C40 `Delta` — `value-metrics.ts`가 `value-insights.ts`의 타입만 가져온다, 순환 없음)를 더한다. 히어로의 지렛대 문구와 네 칩은 이 응답 하나로 그린다 — web-u8은 C40을 부르지 않는다(U25 FD 설계 변경 1).
+
+- 비교 창(U25 BR231.1, FD Q5 A): 같은 8주 창을 **56일 앞 같은 시점**까지로 옮긴 창(비용은 같은 날짜까지). C40 `leverage.delta`의 비교 창은 U23 BR216.2(꽉 찬 직전 8주) 그대로다 — 히어로는 그 필드를 쓰지 않으므로 한 화면에서 두 정의가 마주치지 않는다.
+- 변화 단위(U25 BR231.2, FD Q6 A): 비율 지표(`human-share`·`trace-rate`·`automation-rate`)는 `unit: pp`(퍼센트포인트), 비용은 상대 백분율(`unit` 생략).
+- 좋은 방향(U25 BR231.4): `human-share: down`, `cost: down`, `trace-rate: up`, `automation-rate: up`.
+- 호환: `HERO_REQUIRED_FIELDS` 불변, 값이 없는 지표는 `delta` 생략, `delta`가 없는 옛 응답은 칩 없음.
 
 ## 계약 소유 규칙
 
 - 각 스펙의 소유는 계약 표의 Owner — 바뀔 때는 소유 단위의 Functional Design/코드 계획에서 바꾸고 소비 단위가 따라온다.
 - 깨지는 변경 금지(NFR7): 허용은 필드 추가·열거 값 추가·새 경로뿐. 소비자는 모르는 필드를 무시한다(기존 원칙).
-- 신설 계약 필드는 전부 새 파일 `src/shared/contracts/value-insights.ts`에 — 기존 계약 파일은 C47(`charts.ts`의 `PeriodDelta.goodDirection?` 선택 필드)과 C45·C46의 선택 필드·열거 값 추가 외에 불변.
+- 신설 계약 필드는 전부 새 파일 `src/shared/contracts/value-insights.ts`에 — 기존 계약 파일은 C47(`charts.ts`의 `PeriodDelta.goodDirection?` 선택 필드), C19 확장(`value-metrics.ts`의 `HeroMetric.delta?` 선택 필드 — U25)과 C45·C46의 선택 필드·열거 값 추가 외에 불변. C40 `Delta`의 선택 필드 `unit`(U25)은 새 파일 안의 추가다.
 - `*_REQUIRED_FIELDS` 시험: 새 응답은 자기 REQUIRED_FIELDS 목록을 갖고, 기존 목록은 불변.
 
 ## Open questions
@@ -297,7 +312,7 @@ IntentRecord.testMetrics?:        # record-reader가 읽기 때 적재
 | Contract | Question | Blocks |
 |---|---|---|
 | C40 | 지렛대·절감·보증 ②③의 정확한 수식(필드 값의 계산식 — 모양은 확정됨) | U23 |
-| C40 | 히어로 델타의 비교 기간 정의(Delta는 그대로, 기간 라벨 문구만) | U23·U25 |
+| C40 | 히어로 델타의 비교 기간 정의(Delta는 그대로, 기간 라벨 문구만) — **닫힘**: C40 `leverage.delta`는 U23 BR216.2(꽉 찬 직전 8주), 히어로 칩은 C19 확장으로 U25 BR231.1(56일 앞 같은 시점까지), 기간 라벨은 히어로 기간 줄의 "직전 8주 대비"(U25 BR234.6) | U23·U25 |
 | C46 | "추적 기록" 정의(R-11)와 도입 전 판정 규칙, 열거 값 이름 | U26 |
 | C40 | 리드 문장 전 조각 공백 시 생략/안내(화면 동작 — 계약은 available 플래그로 이미 수용) | U24 |
 
