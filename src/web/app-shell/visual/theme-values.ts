@@ -1,0 +1,193 @@
+// U10 C25 shared semantic colours, the values half (BR80.1, BR80.3, BR80.5, BR80.6): the light /
+// dark value of every CSS variable in semantic-colors.css and the Cloudscape token each was
+// copied from. The meanings, their order, ranges, glyphs, variable names and message keys come
+// from colors.ts (the runtime half); this file only adds the source tokens and their values, so
+// the two halves cannot drift.
+// CI fix after U28 (NFR10.1, ENTRY_GZIP_LIMIT): only tests import this file. Nothing on the
+// entry path may import it, and the visual-kit index re-exports none of its values (the C43
+// import-path rule), so the token table stays out of the first-screen bundle; check:bundle
+// fails a build whose entry holds a token name (checkEntryTexts).
+import {
+  AGENT_COLOR_COUNT,
+  agentVar,
+  type ColorRange,
+  MODEL_COLOR_COUNT,
+  meaningLabelKey,
+  meaningVar,
+  modelVar,
+  SEMANTIC_DEFINITIONS,
+  SEMANTIC_MEANINGS,
+  type SemanticColorDefinition,
+  type SemanticMeaning,
+  type ThemeColorValue,
+} from './colors.ts';
+
+export type { ColorRange, SemanticColorDefinition, ThemeColorValue };
+
+/**
+ * Light / dark values of the Cloudscape 3.0.1407 tokens used, copied with the BR80.3 reading
+ * procedure from internal/base-theme/styles.scoped.css (the matching test re-reads them).
+ */
+const TOKENS = {
+  colorChartsPaletteCategorical1: ['#688ae8', '#486de8'],
+  colorChartsPaletteCategorical2: ['#c33d69', '#e07f9d'],
+  colorChartsPaletteCategorical3: ['#2ea597', '#018977'],
+  colorChartsPaletteCategorical4: ['#8456ce', '#b088f5'],
+  colorChartsPaletteCategorical5: ['#e07941', '#c55305'],
+  colorChartsPaletteCategorical6: ['#3759ce', '#8ea9ff'],
+  colorChartsPaletteCategorical7: ['#962249', '#ffb0c8'],
+  colorChartsPaletteCategorical8: ['#096f64', '#40bfa9'],
+  colorChartsPaletteCategorical9: ['#6237a7', '#d6baff'],
+  colorChartsPaletteCategorical10: ['#a84401', '#f89256'],
+  colorChartsPaletteCategorical11: ['#273ea5', '#c3d1ff'],
+  colorChartsPaletteCategorical12: ['#780d35', '#ffdfe8'],
+  colorChartsPaletteCategorical13: ['#03524a', '#94e0d0'],
+  colorChartsPaletteCategorical14: ['#4a238b', '#efe2ff'],
+  colorChartsPaletteCategorical15: ['#7e3103', '#ffc6a4'],
+  colorChartsPaletteCategorical16: ['#1b2b88', '#ecf0ff'],
+  colorChartsPaletteCategorical17: ['#ce567c', '#d56889'],
+  colorChartsPaletteCategorical18: ['#003e38', '#d7f7f0'],
+  colorChartsPaletteCategorical19: ['#9469d6', '#a173ea'],
+  colorChartsPaletteCategorical20: ['#602400', '#ffede2'],
+  // U17: the plugin-stage colour. Categorical 1-20 are all taken (phases, kinds, the value
+  // series and the nine model/agent colours), so the plugin range starts at 25, which no other
+  // row uses and which holds 5.00:1 in light and 6.23:1 in dark.
+  colorChartsPaletteCategorical25: ['#bc4d01', '#f27c36'],
+  // U28 (NFR3.282, NFR requirements Q2 A): the eight agent cost colours, categorical and named
+  // chart palette tokens no other row uses. Graphic contrast 3:1 on both backgrounds, CIE76
+  // delta E >= 10 against the model colours, each other and every SEMANTIC_COLORS row, and no
+  // value shared with any other variable (tests/u28-visual-polish/server/agent-colors.test.ts).
+  colorChartsPaletteCategorical36: ['#5978e3', '#6384f5'],
+  colorChartsYellow900: ['#5d4503', '#f1cf65'],
+  colorChartsPaletteCategorical32: ['#da7596', '#c64a70'],
+  colorChartsGreen1200: ['#0d4000', '#e4f7d5'],
+  colorChartsPaletteCategorical34: ['#a783e1', '#8d59de'],
+  colorChartsYellow500: ['#8a6b05', '#c59600'],
+  colorChartsGreen700: ['#176702', '#8fca61'],
+  colorChartsRed800: ['#972709', '#ffb3b0'],
+  colorChartsStatusPositive: ['#67a353', '#69ae34'],
+  colorChartsStatusHigh: ['#ba2e0f', '#fe6e73'],
+  colorChartsStatusLow: ['#b2911c', '#dfb52c'],
+  colorChartsStatusNeutral: ['#8c8c94', '#8c8c94'],
+  colorChartsStatusInfo: ['#3184c2', '#08aad2'],
+  colorChartsStatusMedium: ['#cc5f21', '#f89256'],
+  colorTextBodyDefault: ['#0f141a', '#c6c6cd'],
+  colorTextStatusSuccess: ['#00802f', '#2bb534'],
+  colorTextStatusError: ['#db0000', '#ff7a7a'],
+  colorTextStatusWarning: ['#855900', '#fbd332'],
+  colorTextStatusInactive: ['#656871', '#a4a4ad'],
+  colorTextStatusInfo: ['#006ce0', '#42b4ff'],
+} as const satisfies Record<string, readonly [string, string]>;
+type TokenName = keyof typeof TOKENS;
+
+/** Kind badge text on the badge colour: white in light, #0f141a in dark (not a token). */
+const FIXED_BADGE_TEXT = ['#ffffff', '#0f141a'] as const;
+
+/**
+ * functional-spec.md 1.6: the graphic and text source token of every meaning. The Record type
+ * makes a missing or extra meaning a type error; the order is SEMANTIC_MEANINGS (colors.ts).
+ */
+const SOURCE_TOKENS: Readonly<
+  Record<SemanticMeaning, readonly [graphic: TokenName, text: TokenName | 'fixed']>
+> = {
+  'phase.initialization': ['colorChartsPaletteCategorical5', 'colorTextBodyDefault'],
+  'phase.ideation': ['colorChartsPaletteCategorical1', 'colorTextBodyDefault'],
+  'phase.inception': ['colorChartsPaletteCategorical2', 'colorTextBodyDefault'],
+  'phase.construction': ['colorChartsPaletteCategorical3', 'colorTextBodyDefault'],
+  'phase.operation': ['colorChartsPaletteCategorical4', 'colorTextBodyDefault'],
+  'trace.linked': ['colorChartsStatusPositive', 'colorTextStatusSuccess'],
+  'trace.partial': ['colorChartsStatusPositive', 'colorTextStatusSuccess'],
+  'trace.broken': ['colorChartsStatusHigh', 'colorTextStatusError'],
+  'trace.deferred': ['colorChartsStatusLow', 'colorTextStatusWarning'],
+  'trace.not-applicable': ['colorChartsStatusNeutral', 'colorTextStatusInactive'],
+  'trace.cannot-judge': ['colorChartsStatusNeutral', 'colorTextStatusInactive'],
+  'trace.in-progress': ['colorChartsStatusInfo', 'colorTextStatusInfo'],
+  'trace.unknown': ['colorChartsStatusMedium', 'colorTextStatusWarning'],
+  'trace.unit-not-found': ['colorChartsStatusMedium', 'colorTextStatusWarning'],
+  'verdict.met': ['colorChartsStatusPositive', 'colorTextStatusSuccess'],
+  'verdict.not-met': ['colorChartsStatusHigh', 'colorTextStatusError'],
+  'verdict.unverified': ['colorChartsStatusLow', 'colorTextStatusWarning'],
+  'verdict.not-applicable': ['colorChartsStatusNeutral', 'colorTextStatusInactive'],
+  'verdict.unknown': ['colorChartsStatusMedium', 'colorTextStatusWarning'],
+  'kind.A': ['colorChartsPaletteCategorical13', 'fixed'],
+  'kind.R': ['colorChartsPaletteCategorical12', 'fixed'],
+  'kind.a': ['colorChartsPaletteCategorical11', 'fixed'],
+  'kind.D': ['colorChartsPaletteCategorical14', 'fixed'],
+  'kind.RV': ['colorChartsPaletteCategorical15', 'fixed'],
+  // Border only, no fill (the one allowed share of the neutral token).
+  'kind.autonomous': ['colorChartsStatusNeutral', 'colorTextStatusInactive'],
+  'series.value': ['colorChartsPaletteCategorical6', 'colorTextBodyDefault'],
+  'plugin.stage': ['colorChartsPaletteCategorical25', 'colorTextBodyDefault'],
+  // U22 (BR201.3, BR204.1): the delta chip colours reuse the status tokens (same range), so
+  // "good" matches verdict.met / trace.linked green and "bad" the error red.
+  'delta.good': ['colorChartsStatusPositive', 'colorTextStatusSuccess'],
+  'delta.bad': ['colorChartsStatusHigh', 'colorTextStatusError'],
+  'delta.neutral': ['colorChartsStatusNeutral', 'colorTextStatusInactive'],
+  neutral: ['colorChartsStatusNeutral', 'colorTextStatusInactive'],
+};
+
+/** BR80.6: the nine model colours, categorical 7-10 then 16-20, in order. */
+const MODEL_TOKENS = [
+  'colorChartsPaletteCategorical7',
+  'colorChartsPaletteCategorical8',
+  'colorChartsPaletteCategorical9',
+  'colorChartsPaletteCategorical10',
+  'colorChartsPaletteCategorical16',
+  'colorChartsPaletteCategorical17',
+  'colorChartsPaletteCategorical18',
+  'colorChartsPaletteCategorical19',
+  'colorChartsPaletteCategorical20',
+] as const satisfies readonly TokenName[] & { readonly length: typeof MODEL_COLOR_COUNT };
+
+/** U28 (BR262.1, NFR3.282): the eight agent cost colours, in this order. */
+const AGENT_TOKENS = [
+  'colorChartsPaletteCategorical36',
+  'colorChartsYellow900',
+  'colorChartsPaletteCategorical32',
+  'colorChartsGreen1200',
+  'colorChartsPaletteCategorical34',
+  'colorChartsYellow500',
+  'colorChartsGreen700',
+  'colorChartsRed800',
+] as const satisfies readonly TokenName[] & { readonly length: typeof AGENT_COLOR_COUNT };
+
+function themeValue(cssVar: string, token: TokenName | 'fixed'): ThemeColorValue {
+  const [light, dark] = token === 'fixed' ? FIXED_BADGE_TEXT : TOKENS[token];
+  return { cssVar, sourceToken: token, light, dark };
+}
+
+/** functional-spec.md 1.6, one row per SemanticMeaning in SEMANTIC_MEANINGS order (BR80.1). */
+export const SEMANTIC_COLORS: readonly SemanticColorDefinition[] = SEMANTIC_MEANINGS.map(
+  (meaning) => {
+    const { range, glyph } = SEMANTIC_DEFINITIONS[meaning];
+    const [graphic, text] = SOURCE_TOKENS[meaning];
+    return {
+      meaning,
+      range,
+      graphic: themeValue(meaningVar('g', meaning), graphic),
+      text: themeValue(meaningVar('t', meaning), text),
+      glyph,
+      labelKey: meaningLabelKey(meaning),
+    };
+  },
+);
+
+/**
+ * BR80.6: the nine model colours, --atlas-g-model-1..9. The name keeps "agent" for C25
+ * compatibility; since U28 the agent side uses AGENT_COLORS instead (BR262.1).
+ */
+export const MODEL_AGENT_COLORS: readonly ThemeColorValue[] = MODEL_TOKENS.map((token, i) =>
+  themeValue(modelVar(i), token),
+);
+
+/** U28 (BR262.1, NFR3.282): the eight agent cost colours, --atlas-g-agent-1..8, in this order. */
+export const AGENT_COLORS: readonly ThemeColorValue[] = AGENT_TOKENS.map((token, i) =>
+  themeValue(agentVar(i), token),
+);
+
+/** Every variable semantic-colors.css defines, in file order. */
+export const ALL_THEME_VALUES: readonly ThemeColorValue[] = [
+  ...SEMANTIC_COLORS.flatMap((c) => [c.graphic, c.text]),
+  ...MODEL_AGENT_COLORS,
+  ...AGENT_COLORS,
+];

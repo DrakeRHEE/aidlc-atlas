@@ -1,11 +1,14 @@
 // U10 C25 VisualKit door: the shared semantic colours, the visual parts and the date formats.
 // Other units import only this file (NFR11.2). VisualKit reads only the app shell's messages
 // and context and never fetches data (BR83.2, NFR2.2; ESLint).
+// CI fix after U28 (NFR10.1): the value tables (SEMANTIC_COLORS, MODEL_AGENT_COLORS,
+// AGENT_COLORS, ALL_THEME_VALUES with their tokens and hex values) live in theme-values.ts and
+// are not re-exported here as values - a value re-export would put the token table back in the
+// first-screen bundle (the C43 import-path rule). Only tests import theme-values.ts.
 export {
   // U28 (BR262.1): the agent cost colours; modelAgentColor now means the model side only.
   agentColor,
   modelAgentColor,
-  SEMANTIC_COLORS,
   SEMANTIC_MEANINGS,
   semanticColor,
   type ColorRange,

@@ -12,12 +12,15 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SEMANTIC_COLORS } from '../../../src/web/app-shell/visual/colors.ts';
+import { SEMANTIC_COLORS } from '../../../src/web/app-shell/visual/theme-values.ts';
 import { APP_ROOT } from '../../u1-walking-skeleton/server/helpers/demo.ts';
 
 const WEB_ROOT = join(APP_ROOT, 'src/web');
+// CI fix after U28 (NFR10.1): the token names and hex values moved from colors.ts to
+// theme-values.ts (kept out of the first-screen bundle), so theme-values.ts is now the
+// definition file; colors.ts holds no token or hex and is scanned like any screen file.
 const DEFINITION_FILES = new Set([
-  'src/web/app-shell/visual/colors.ts',
+  'src/web/app-shell/visual/theme-values.ts',
   'src/web/app-shell/visual/semantic-colors.css',
 ]);
 const FAMILY_RANGES = new Set(['kind', 'phase', 'plugin']);

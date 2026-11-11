@@ -4,7 +4,7 @@
 // with ATLAS_DEMO_SELF=off). Time limits double when CI=true (performance-requirements.md).
 import { spawn } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
-import { SEMANTIC_COLORS } from '../../../src/web/app-shell/visual/colors.ts';
+import { SEMANTIC_COLORS } from '../../../src/web/app-shell/visual/theme-values.ts';
 import { axeViolations } from '../helpers/axe.ts';
 // U14 (BR99.1): the theme is an item of the [⚙ 설정] menu.
 import { chooseSetting } from '../helpers/settings.ts';

@@ -1,6 +1,7 @@
 /*
   U10 shared semantic colours (FR3.5, BR80.5). The same variables and values as
-  src/web/app-shell/visual/colors.ts (the single source; a test keeps the two equal).
+  src/web/app-shell/visual/theme-values.ts, built from the meanings in colors.ts (the single
+  source; a test keeps the two equal).
   Light values on :root; dark values under body.awsui-dark-mode, the class Cloudscape's
   applyMode(Mode.Dark) puts on body. Not wrapped in @media not print: printing keeps the
   screen theme. A static same-origin file loaded from main.tsx (no injected styles, NFR2.1).

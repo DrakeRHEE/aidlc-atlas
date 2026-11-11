@@ -7,16 +7,18 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SHELL_MESSAGES } from '../../../src/web/app-shell/messages.ts';
 import {
-  AGENT_COLORS,
-  ALL_THEME_VALUES,
-  MODEL_AGENT_COLORS,
   modelAgentColor,
-  SEMANTIC_COLORS,
   SEMANTIC_MEANINGS,
   semanticColor,
   UNKNOWN_LABEL_KEY,
   type SemanticMeaning,
 } from '../../../src/web/app-shell/visual/colors.ts';
+import {
+  AGENT_COLORS,
+  ALL_THEME_VALUES,
+  MODEL_AGENT_COLORS,
+  SEMANTIC_COLORS,
+} from '../../../src/web/app-shell/visual/theme-values.ts';
 import { contrastRatio } from '../../../src/web/u5-cost/format.ts';
 import { APP_ROOT } from '../../u1-walking-skeleton/server/helpers/demo.ts';
 import {

@@ -15,7 +15,10 @@
 //   (d) U13 (NFR10.41, NFR10.42): the `cost-charts` and `report-charts` chunks are one each,
 //       reached from an entry through dynamicImports only, and each path (the chunk and the
 //       chunks it imports statically that the entry does not load, JS + CSS) is within its
-//       limit (checkChartChunks, run beside checkChunks).
+//       limit (checkChartChunks, run beside checkChunks);
+//   (e) CI fix after U28 (NFR10.1): no file index.html loads first holds a text of
+//       ENTRY_FORBIDDEN_TEXTS - the colour token table stays in theme-values.ts, out of the
+//       entry (checkEntryTexts, run beside checkChunks).
 // The checks are the pure function checkChunks(manifest, readFile); the part at the bottom runs
 // them on the real build (after `npm run build`; `npm run verify` runs it last).
 import { existsSync, readFileSync } from 'node:fs';
@@ -340,6 +343,44 @@ export function checkChartChunks(manifest, readFile) {
   return { lines, errors };
 }
 
+/**
+ * CI fix after U28 (NFR10.1): texts that must never be in what index.html loads first. The colour
+ * token table (Cloudscape token names with their light / dark hex values) lives in
+ * src/web/app-shell/visual/theme-values.ts, which only tests import; screens use the var()
+ * references from colors.ts. A token name in the entry means the table came back (about 700
+ * bytes gzipped of the entry limit).
+ */
+export const ENTRY_FORBIDDEN_TEXTS = [
+  { what: 'colour token table (theme-values.ts)', text: 'colorChartsPaletteCategorical' },
+];
+
+/** Every file (JS + CSS) the entry loads first holds none of ENTRY_FORBIDDEN_TEXTS. */
+export function checkEntryTexts(manifest, readFile) {
+  const lines = [];
+  const errors = [];
+  const starts = Object.entries(manifest)
+    .filter(([, chunk]) => chunk.isEntry)
+    .map(([key]) => key);
+  if (starts.length === 0) {
+    errors.push('no entry chunk in the manifest');
+    return { lines, errors };
+  }
+  const entry = starts.includes('index.html') ? 'index.html' : starts[0];
+  const { files } = entryGzipBytes(manifest, readFile, entry);
+  for (const file of files) {
+    const text = Buffer.from(readFile(file)).toString('utf8');
+    for (const { what, text: marker } of ENTRY_FORBIDDEN_TEXTS) {
+      if (text.includes(marker)) {
+        errors.push(`${entry} loads ${file}, which holds the ${what} ("${marker}")`);
+      }
+    }
+  }
+  lines.push(
+    `entry texts ${entry}: ${files.length} files checked for ${ENTRY_FORBIDDEN_TEXTS.length} forbidden texts, ${errors.length} found`,
+  );
+  return { lines, errors };
+}
+
 function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const web = join(root, 'dist', 'web');
@@ -352,8 +393,9 @@ function main() {
   const read = (file) => readFileSync(join(web, file));
   const base = checkChunks(manifest, read);
   const charts = checkChartChunks(manifest, read);
-  const lines = [...base.lines, ...charts.lines];
-  const errors = [...base.errors, ...charts.errors];
+  const texts = checkEntryTexts(manifest, read);
+  const lines = [...base.lines, ...charts.lines, ...texts.lines];
+  const errors = [...base.errors, ...charts.errors, ...texts.errors];
   for (const line of lines) console.log(`check:bundle: ${line}`);
   for (const error of errors) console.error(`check:bundle: ${error}`);
   if (errors.length > 0) process.exit(1);

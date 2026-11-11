@@ -3,7 +3,7 @@
 // colour at 40% over the container background - in light and dark. Values come from the
 // installed Cloudscape theme (the U10 BR80.3 reading procedure) and the U10 colour list.
 import { describe, expect, it } from 'vitest';
-import { SEMANTIC_COLORS } from '../../../src/web/app-shell/visual/colors.ts';
+import { SEMANTIC_COLORS } from '../../../src/web/app-shell/visual/theme-values.ts';
 import { MAX_HEAT_INTENSITY } from '../../../src/web/u8-reports-analytics/heatmap/heat-model.ts';
 import { contrastRatio } from '../../../src/web/u5-cost/format.ts';
 import { installedTables, tokenValues } from '../../u10-visual-kit/helpers/cloudscape-tokens.ts';

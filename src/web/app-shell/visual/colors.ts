@@ -1,10 +1,15 @@
 // U10 C25 shared semantic colours (FR3.5, US3.2, BR80.1-BR80.6; functional-spec.md 1.6).
-// The single source of every meaning colour: one row per meaning with its range, the CSS
-// variables screens use (--atlas-g-<meaning> for graphics, --atlas-t-<meaning> for text), the
-// Cloudscape tokens the light and dark values were copied from, a glyph and a message key.
-// semantic-colors.css holds the same values (:root = light, body.awsui-dark-mode = dark); the
-// tests keep the two equal, check the values against the installed Cloudscape theme (BR80.3)
-// and check the contrast (BR80.4). Screens use only the var() references, never the values.
+// The runtime half of the colour list, free of values: the meanings in order, each meaning's
+// range and glyph, the CSS variable names screens use (--atlas-g-<meaning> for graphics,
+// --atlas-t-<meaning> for text), the message keys and the palette sizes. Screens use only the
+// var() references, never the values.
+// The values half (the Cloudscape tokens the light and dark values were copied from, and the
+// values themselves) lives in theme-values.ts, which builds its tables from the definitions
+// below so the two cannot drift. semantic-colors.css holds the same values (:root = light,
+// body.awsui-dark-mode = dark); the tests keep the CSS equal to theme-values.ts, check the
+// values against the installed Cloudscape theme (BR80.3) and check the contrast (BR80.4).
+// CI fix after U28 (NFR10.1): theme-values.ts is imported by tests only, never by the entry
+// path, so the token table (about 700 bytes gzipped) stays out of the first-screen bundle.
 
 export const SEMANTIC_MEANINGS = [
   'phase.initialization',
@@ -62,6 +67,7 @@ export interface ThemeColorValue {
   readonly dark: string;
 }
 
+/** One full row of the colour list (built in theme-values.ts, used by the tests). */
 export interface SemanticColorDefinition {
   readonly meaning: SemanticMeaning;
   readonly range: ColorRange;
@@ -70,6 +76,13 @@ export interface SemanticColorDefinition {
   /** One character; null only for series.value and neutral (BR80.2). */
   readonly glyph: string | null;
   readonly labelKey: string;
+}
+
+/** The value-free part of a row: what the runtime needs besides the variable names. */
+export interface SemanticMeaningDefinition {
+  readonly range: ColorRange;
+  /** One character; null only for series.value and neutral (BR80.2). */
+  readonly glyph: string | null;
 }
 
 /** What a part needs to draw a meaning: var() references, a glyph and a message key. */
@@ -84,187 +97,69 @@ export interface SemanticColor {
 }
 
 /**
- * Light / dark values of the Cloudscape 3.0.1407 tokens used, copied with the BR80.3 reading
- * procedure from internal/base-theme/styles.scoped.css (the matching test re-reads them).
+ * functional-spec.md 1.6: the range and glyph of every SemanticMeaning (BR80.1). The Record type
+ * makes a missing or extra meaning a type error; the row order is SEMANTIC_MEANINGS.
  */
-const TOKENS = {
-  colorChartsPaletteCategorical1: ['#688ae8', '#486de8'],
-  colorChartsPaletteCategorical2: ['#c33d69', '#e07f9d'],
-  colorChartsPaletteCategorical3: ['#2ea597', '#018977'],
-  colorChartsPaletteCategorical4: ['#8456ce', '#b088f5'],
-  colorChartsPaletteCategorical5: ['#e07941', '#c55305'],
-  colorChartsPaletteCategorical6: ['#3759ce', '#8ea9ff'],
-  colorChartsPaletteCategorical7: ['#962249', '#ffb0c8'],
-  colorChartsPaletteCategorical8: ['#096f64', '#40bfa9'],
-  colorChartsPaletteCategorical9: ['#6237a7', '#d6baff'],
-  colorChartsPaletteCategorical10: ['#a84401', '#f89256'],
-  colorChartsPaletteCategorical11: ['#273ea5', '#c3d1ff'],
-  colorChartsPaletteCategorical12: ['#780d35', '#ffdfe8'],
-  colorChartsPaletteCategorical13: ['#03524a', '#94e0d0'],
-  colorChartsPaletteCategorical14: ['#4a238b', '#efe2ff'],
-  colorChartsPaletteCategorical15: ['#7e3103', '#ffc6a4'],
-  colorChartsPaletteCategorical16: ['#1b2b88', '#ecf0ff'],
-  colorChartsPaletteCategorical17: ['#ce567c', '#d56889'],
-  colorChartsPaletteCategorical18: ['#003e38', '#d7f7f0'],
-  colorChartsPaletteCategorical19: ['#9469d6', '#a173ea'],
-  colorChartsPaletteCategorical20: ['#602400', '#ffede2'],
-  // U17: the plugin-stage colour. Categorical 1-20 are all taken (phases, kinds, the value
-  // series and the nine model/agent colours), so the plugin range starts at 25, which no other
-  // row uses and which holds 5.00:1 in light and 6.23:1 in dark.
-  colorChartsPaletteCategorical25: ['#bc4d01', '#f27c36'],
-  // U28 (NFR3.282, NFR requirements Q2 A): the eight agent cost colours, categorical and named
-  // chart palette tokens no other row uses. Graphic contrast 3:1 on both backgrounds, CIE76
-  // delta E >= 10 against the model colours, each other and every SEMANTIC_COLORS row, and no
-  // value shared with any other variable (tests/u28-visual-polish/server/agent-colors.test.ts).
-  colorChartsPaletteCategorical36: ['#5978e3', '#6384f5'],
-  colorChartsYellow900: ['#5d4503', '#f1cf65'],
-  colorChartsPaletteCategorical32: ['#da7596', '#c64a70'],
-  colorChartsGreen1200: ['#0d4000', '#e4f7d5'],
-  colorChartsPaletteCategorical34: ['#a783e1', '#8d59de'],
-  colorChartsYellow500: ['#8a6b05', '#c59600'],
-  colorChartsGreen700: ['#176702', '#8fca61'],
-  colorChartsRed800: ['#972709', '#ffb3b0'],
-  colorChartsStatusPositive: ['#67a353', '#69ae34'],
-  colorChartsStatusHigh: ['#ba2e0f', '#fe6e73'],
-  colorChartsStatusLow: ['#b2911c', '#dfb52c'],
-  colorChartsStatusNeutral: ['#8c8c94', '#8c8c94'],
-  colorChartsStatusInfo: ['#3184c2', '#08aad2'],
-  colorChartsStatusMedium: ['#cc5f21', '#f89256'],
-  colorTextBodyDefault: ['#0f141a', '#c6c6cd'],
-  colorTextStatusSuccess: ['#00802f', '#2bb534'],
-  colorTextStatusError: ['#db0000', '#ff7a7a'],
-  colorTextStatusWarning: ['#855900', '#fbd332'],
-  colorTextStatusInactive: ['#656871', '#a4a4ad'],
-  colorTextStatusInfo: ['#006ce0', '#42b4ff'],
-} as const satisfies Record<string, readonly [string, string]>;
-type TokenName = keyof typeof TOKENS;
+export const SEMANTIC_DEFINITIONS: Readonly<Record<SemanticMeaning, SemanticMeaningDefinition>> = {
+  'phase.initialization': { range: 'phase', glyph: '■' },
+  'phase.ideation': { range: 'phase', glyph: '■' },
+  'phase.inception': { range: 'phase', glyph: '■' },
+  'phase.construction': { range: 'phase', glyph: '■' },
+  'phase.operation': { range: 'phase', glyph: '■' },
+  'trace.linked': { range: 'status', glyph: '●' },
+  'trace.partial': { range: 'status', glyph: '◐' },
+  'trace.broken': { range: 'status', glyph: '✕' },
+  'trace.deferred': { range: 'status', glyph: '⏸' },
+  'trace.not-applicable': { range: 'status', glyph: '∅' },
+  'trace.cannot-judge': { range: 'status', glyph: '⊘' },
+  'trace.in-progress': { range: 'status', glyph: '⋯' },
+  'trace.unknown': { range: 'status', glyph: '?' },
+  'trace.unit-not-found': { range: 'status', glyph: '⚠' },
+  'verdict.met': { range: 'status', glyph: '✓' },
+  'verdict.not-met': { range: 'status', glyph: '✕' },
+  'verdict.unverified': { range: 'status', glyph: '⏸' },
+  'verdict.not-applicable': { range: 'status', glyph: '∅' },
+  'verdict.unknown': { range: 'status', glyph: '?' },
+  'kind.A': { range: 'kind', glyph: '●' },
+  'kind.R': { range: 'kind', glyph: '■' },
+  'kind.a': { range: 'kind', glyph: '•' },
+  'kind.D': { range: 'kind', glyph: '◆' },
+  'kind.RV': { range: 'kind', glyph: '⬡' },
+  // Border only, no fill; told apart by ○ (the one allowed share of the neutral token).
+  'kind.autonomous': { range: 'kind', glyph: '○' },
+  'series.value': { range: 'series', glyph: null },
+  // U17 (BR130.4): the gantt's plugin rows - the hexagon always comes with the badge text.
+  'plugin.stage': { range: 'plugin', glyph: '⬢' },
+  // U22 (BR201.3, BR204.1): the chip draws its own state symbol (▲▼—); these glyphs only
+  // name the colour in a legend.
+  'delta.good': { range: 'status', glyph: '✓' },
+  'delta.bad': { range: 'status', glyph: '!' },
+  'delta.neutral': { range: 'status', glyph: '·' },
+  neutral: { range: 'neutral', glyph: null },
+};
 
-/** Kind badge text on the badge colour: white in light, #0f141a in dark (not a token). */
-const FIXED_BADGE_TEXT = ['#ffffff', '#0f141a'] as const;
+/** BR80.6: the number of model colours, --atlas-g-model-1..9. */
+export const MODEL_COLOR_COUNT = 9;
+/** U28 (BR262.1): the number of agent cost colours, --atlas-g-agent-1..8. */
+export const AGENT_COLOR_COUNT = 8;
 
 /** '--atlas-g-trace-broken' for ('g', 'trace.broken'). */
-const varName = (kind: 'g' | 't', meaning: string): string =>
+export const meaningVar = (kind: 'g' | 't', meaning: SemanticMeaning): string =>
   `--atlas-${kind}-${meaning.replace('.', '-')}`;
-
-function themeValue(cssVar: string, token: TokenName | 'fixed'): ThemeColorValue {
-  const [light, dark] = token === 'fixed' ? FIXED_BADGE_TEXT : TOKENS[token];
-  return { cssVar, sourceToken: token, light, dark };
-}
-
-function row(
-  meaning: SemanticMeaning,
-  range: ColorRange,
-  graphic: TokenName,
-  text: TokenName | 'fixed',
-  glyph: string | null,
-): SemanticColorDefinition {
-  return {
-    meaning,
-    range,
-    graphic: themeValue(varName('g', meaning), graphic),
-    text: themeValue(varName('t', meaning), text),
-    glyph,
-    labelKey: `u10.visual.meaning.${meaning}`,
-  };
-}
-
-/** functional-spec.md 1.6, one row per SemanticMeaning (BR80.1). */
-export const SEMANTIC_COLORS: readonly SemanticColorDefinition[] = [
-  row(
-    'phase.initialization',
-    'phase',
-    'colorChartsPaletteCategorical5',
-    'colorTextBodyDefault',
-    '■',
-  ),
-  row('phase.ideation', 'phase', 'colorChartsPaletteCategorical1', 'colorTextBodyDefault', '■'),
-  row('phase.inception', 'phase', 'colorChartsPaletteCategorical2', 'colorTextBodyDefault', '■'),
-  row('phase.construction', 'phase', 'colorChartsPaletteCategorical3', 'colorTextBodyDefault', '■'),
-  row('phase.operation', 'phase', 'colorChartsPaletteCategorical4', 'colorTextBodyDefault', '■'),
-  row('trace.linked', 'status', 'colorChartsStatusPositive', 'colorTextStatusSuccess', '●'),
-  row('trace.partial', 'status', 'colorChartsStatusPositive', 'colorTextStatusSuccess', '◐'),
-  row('trace.broken', 'status', 'colorChartsStatusHigh', 'colorTextStatusError', '✕'),
-  row('trace.deferred', 'status', 'colorChartsStatusLow', 'colorTextStatusWarning', '⏸'),
-  row('trace.not-applicable', 'status', 'colorChartsStatusNeutral', 'colorTextStatusInactive', '∅'),
-  row('trace.cannot-judge', 'status', 'colorChartsStatusNeutral', 'colorTextStatusInactive', '⊘'),
-  row('trace.in-progress', 'status', 'colorChartsStatusInfo', 'colorTextStatusInfo', '⋯'),
-  row('trace.unknown', 'status', 'colorChartsStatusMedium', 'colorTextStatusWarning', '?'),
-  row('trace.unit-not-found', 'status', 'colorChartsStatusMedium', 'colorTextStatusWarning', '⚠'),
-  row('verdict.met', 'status', 'colorChartsStatusPositive', 'colorTextStatusSuccess', '✓'),
-  row('verdict.not-met', 'status', 'colorChartsStatusHigh', 'colorTextStatusError', '✕'),
-  row('verdict.unverified', 'status', 'colorChartsStatusLow', 'colorTextStatusWarning', '⏸'),
-  row(
-    'verdict.not-applicable',
-    'status',
-    'colorChartsStatusNeutral',
-    'colorTextStatusInactive',
-    '∅',
-  ),
-  row('verdict.unknown', 'status', 'colorChartsStatusMedium', 'colorTextStatusWarning', '?'),
-  row('kind.A', 'kind', 'colorChartsPaletteCategorical13', 'fixed', '●'),
-  row('kind.R', 'kind', 'colorChartsPaletteCategorical12', 'fixed', '■'),
-  row('kind.a', 'kind', 'colorChartsPaletteCategorical11', 'fixed', '•'),
-  row('kind.D', 'kind', 'colorChartsPaletteCategorical14', 'fixed', '◆'),
-  row('kind.RV', 'kind', 'colorChartsPaletteCategorical15', 'fixed', '⬡'),
-  // Border only, no fill; told apart by ○ (the one allowed share of the neutral token).
-  row('kind.autonomous', 'kind', 'colorChartsStatusNeutral', 'colorTextStatusInactive', '○'),
-  row('series.value', 'series', 'colorChartsPaletteCategorical6', 'colorTextBodyDefault', null),
-  // U17 (BR130.4): the gantt's plugin rows - the hexagon always comes with the badge text.
-  row('plugin.stage', 'plugin', 'colorChartsPaletteCategorical25', 'colorTextBodyDefault', '⬢'),
-  // U22 (BR201.3, BR204.1): the delta chip colours reuse the status tokens (same range), so
-  // "good" matches verdict.met / trace.linked green and "bad" the error red. The chip draws
-  // its own state symbol (▲▼—); these glyphs only name the colour in a legend.
-  row('delta.good', 'status', 'colorChartsStatusPositive', 'colorTextStatusSuccess', '✓'),
-  row('delta.bad', 'status', 'colorChartsStatusHigh', 'colorTextStatusError', '!'),
-  row('delta.neutral', 'status', 'colorChartsStatusNeutral', 'colorTextStatusInactive', '·'),
-  row('neutral', 'neutral', 'colorChartsStatusNeutral', 'colorTextStatusInactive', null),
-];
-
-/**
- * BR80.6: the nine model colours, categorical 7-10 then 16-20, in order. The name keeps "agent"
- * for C25 compatibility; since U28 the agent side uses AGENT_COLORS instead (BR262.1).
- */
-export const MODEL_AGENT_COLORS: readonly ThemeColorValue[] = (
-  [
-    'colorChartsPaletteCategorical7',
-    'colorChartsPaletteCategorical8',
-    'colorChartsPaletteCategorical9',
-    'colorChartsPaletteCategorical10',
-    'colorChartsPaletteCategorical16',
-    'colorChartsPaletteCategorical17',
-    'colorChartsPaletteCategorical18',
-    'colorChartsPaletteCategorical19',
-    'colorChartsPaletteCategorical20',
-  ] as const
-).map((token, i) => themeValue(`--atlas-g-model-${i + 1}`, token));
-
-/** U28 (BR262.1, NFR3.282): the eight agent cost colours, --atlas-g-agent-1..8, in this order. */
-export const AGENT_COLORS: readonly ThemeColorValue[] = (
-  [
-    'colorChartsPaletteCategorical36',
-    'colorChartsYellow900',
-    'colorChartsPaletteCategorical32',
-    'colorChartsGreen1200',
-    'colorChartsPaletteCategorical34',
-    'colorChartsYellow500',
-    'colorChartsGreen700',
-    'colorChartsRed800',
-  ] as const
-).map((token, i) => themeValue(`--atlas-g-agent-${i + 1}`, token));
-
-/** Every variable semantic-colors.css defines, in file order. */
-export const ALL_THEME_VALUES: readonly ThemeColorValue[] = [
-  ...SEMANTIC_COLORS.flatMap((c) => [c.graphic, c.text]),
-  ...MODEL_AGENT_COLORS,
-  ...AGENT_COLORS,
-];
+/** '--atlas-g-model-1' for index 0. */
+export const modelVar = (index: number): string => `--atlas-g-model-${index + 1}`;
+/** '--atlas-g-agent-1' for index 0. */
+export const agentVar = (index: number): string => `--atlas-g-agent-${index + 1}`;
+/** 'u10.visual.meaning.trace.broken' for 'trace.broken'. */
+export const meaningLabelKey = (meaning: SemanticMeaning): string =>
+  `u10.visual.meaning.${meaning}`;
 
 /** Message key of the text drawn for a meaning that is not in the list (C15 rule). */
 export const UNKNOWN_LABEL_KEY = 'u10.visual.unknown';
 
-const BY_MEANING = new Map(SEMANTIC_COLORS.map((c) => [c.meaning as string, c]));
-const NEUTRAL = BY_MEANING.get('neutral') as SemanticColorDefinition;
-const ref = (value: ThemeColorValue) => `var(${value.cssVar})`;
+const KNOWN = new Set<string>(SEMANTIC_MEANINGS);
+const ref = (cssVar: string) => `var(${cssVar})`;
+const NEUTRAL_GRAPHIC = ref(meaningVar('g', 'neutral'));
 
 /**
  * C25 semanticColor(meaning) (BR80.1): the var() references, glyph and message key of a
@@ -272,21 +167,22 @@ const ref = (value: ThemeColorValue) => `var(${value.cssVar})`;
  * colour and the "unknown" text.
  */
 export function semanticColor(meaning: SemanticMeaning): SemanticColor {
-  const found = BY_MEANING.get(meaning);
-  const def = found ?? NEUTRAL;
+  const found = KNOWN.has(meaning);
+  const key: SemanticMeaning = found ? meaning : 'neutral';
   return {
-    meaning: def.meaning,
-    graphic: ref(def.graphic),
-    text: ref(def.text),
-    glyph: def.glyph ?? '',
-    labelKey: found ? def.labelKey : UNKNOWN_LABEL_KEY,
+    meaning: key,
+    graphic: ref(meaningVar('g', key)),
+    text: ref(meaningVar('t', key)),
+    glyph: SEMANTIC_DEFINITIONS[key].glyph ?? '',
+    labelKey: found ? meaningLabelKey(key) : UNKNOWN_LABEL_KEY,
   };
 }
 
-/** Index 0..length-1 of a palette -> that colour, anything else -> the neutral colour. */
-function paletteColor(palette: readonly ThemeColorValue[], index: number): string {
-  const value = Number.isInteger(index) && index >= 0 ? palette[index] : undefined;
-  return value ? ref(value) : ref(NEUTRAL.graphic);
+/** Index 0..count-1 of a palette -> that colour, anything else -> the neutral colour. */
+function paletteColor(count: number, varOf: (index: number) => string, index: number): string {
+  return Number.isInteger(index) && index >= 0 && index < count
+    ? ref(varOf(index))
+    : NEUTRAL_GRAPHIC;
 }
 
 /**
@@ -294,10 +190,10 @@ function paletteColor(palette: readonly ThemeColorValue[], index: number): strin
  * neutral. Models only since U28; agents use agentColor.
  */
 export function modelAgentColor(index: number): string {
-  return paletteColor(MODEL_AGENT_COLORS, index);
+  return paletteColor(MODEL_COLOR_COUNT, modelVar, index);
 }
 
 /** U28 agentColor(index) (BR262.1): index 0-7 -> the eight agent colours, 8 and later -> neutral. */
 export function agentColor(index: number): string {
-  return paletteColor(AGENT_COLORS, index);
+  return paletteColor(AGENT_COLOR_COUNT, agentVar, index);
 }

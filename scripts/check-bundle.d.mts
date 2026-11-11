@@ -49,6 +49,12 @@ export function checkChartChunks(
   manifest: Manifest,
   readFile: (file: string) => Uint8Array | string,
 ): { lines: string[]; errors: string[] };
+// CI fix after U28 (NFR10.1): texts the entry load must not hold (the colour token table).
+export const ENTRY_FORBIDDEN_TEXTS: readonly { readonly what: string; readonly text: string }[];
+export function checkEntryTexts(
+  manifest: Manifest,
+  readFile: (file: string) => Uint8Array | string,
+): { lines: string[]; errors: string[] };
 export function checkChunks(
   manifest: Manifest,
   readFile: (file: string) => Uint8Array | string,

@@ -8,14 +8,14 @@
 //   (e) no value equal to any other variable's graphic or text value, same mode and across modes.
 // A failure here is never fixed by lowering a threshold: stop and ask the requester (NFR3.282).
 import { describe, expect, it } from 'vitest';
+import { agentColor } from '../../../src/web/app-shell/visual/colors.ts';
 import {
   AGENT_COLORS,
-  agentColor,
   ALL_THEME_VALUES,
   MODEL_AGENT_COLORS,
   SEMANTIC_COLORS,
   type ThemeColorValue,
-} from '../../../src/web/app-shell/visual/colors.ts';
+} from '../../../src/web/app-shell/visual/theme-values.ts';
 import { contrastRatio } from '../../../src/web/u5-cost/format.ts';
 import { installedTables, tokenValues } from '../../u10-visual-kit/helpers/cloudscape-tokens.ts';
 import { deltaE, labOf } from '../helpers/delta-e.ts';
