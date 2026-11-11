@@ -75,7 +75,7 @@
     { "id": "NFR7.262", "status": "OK", "target": "tests/u26-trace-before/server/four-path-consistency.test.ts" },
     { "id": "NFR8.261", "status": "OK", "target": "src/web/u9-traceability/messages.ts" },
     { "id": "NFR9.261", "status": "OK", "target": "vitest.config.ts" },
-    { "id": "NFR10.261", "status": "OK", "target": "scripts/check-bundle.mjs, package.json" },
+    { "id": "NFR10.261", "status": "OK", "target": "scripts/check-bundle.mjs" },
     { "id": "NFR11.261", "status": "OK", "target": "eslint.config.js" },
     { "id": "C46", "status": "OK", "target": "src/shared/contracts/trace.ts" }
   ],

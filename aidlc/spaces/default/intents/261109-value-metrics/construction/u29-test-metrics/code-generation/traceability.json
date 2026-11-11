@@ -1,0 +1,15 @@
+{
+  "stage": "code-generation",
+  "unit": "u29-test-metrics",
+  "upstream_ids": [
+    "AC11.1.1",
+    "AC11.1.2",
+    "AC11.1.3"
+  ],
+  "coverage": [
+    { "id": "AC11.1.1", "status": "N/A", "target": "U29 미룸(요청자 결정 — U29 기능 설계 Q1 A, FR11.2·AC11.1.3): AC11.1.3에 따라 구현하지 않은 경우 AC11.1.1은 적용되지 않는다. 미룬 항목은 deferred-backlog.md에 '구조화 파일이 생기면'으로 기록" },
+    { "id": "AC11.1.2", "status": "N/A", "target": "U29 미룸(요청자 결정 — U29 기능 설계 Q1 A): AC11.1.3에 따라 구현하지 않은 경우 AC11.1.2는 적용되지 않는다. 파싱 코드가 없으니 실패 경로도 없음" },
+    { "id": "AC11.1.3", "status": "N/A", "target": "만족(코드 없음): 기능 설계가 근거(test-results.md 세 기록의 형식 차이)와 함께 미구현을 제안했고 요청자가 Q1 A로 확정했다. aidlc/spaces/default/knowledge/aidlc-shared/deferred-backlog.md의 '인텐트 261109-value-metrics에서 미룬 항목' 표에 '구조화 파일이 생기면'으로 남김" }
+  ],
+  "reverse": []
+}
