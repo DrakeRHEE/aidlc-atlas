@@ -1,0 +1,30 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u30-shared-helpers",
+  "upstream_ids": [
+    "NFR2.301",
+    "NFR2.304",
+    "NFR5.302",
+    "NFR2.302",
+    "NFR2.303",
+    "NFR5.301",
+    "NFR1.301",
+    "NFR6.301",
+    "NFR8.301",
+    "NFR9.301",
+    "NFR11.301"
+  ],
+  "coverage": [
+    { "id": "NFR2.301", "status": "N/A", "target": "no infrastructure: log content is a code and test matter (security-design SC-1..SC-3); the pipeline only runs those tests (cicd-pipeline.md section 2, npm test)" },
+    { "id": "NFR2.304", "status": "N/A", "target": "no infrastructure: error shapes are kept in code and checked by the existing route tests run in npm test" },
+    { "id": "NFR5.302", "status": "OK", "target": "cicd-pipeline.md section 2 (baseline expect( counts for the 6 web files, e2e 161 unchanged)" },
+    { "id": "NFR2.302", "status": "N/A", "target": "no infrastructure: lazy place log content is checked by test S5 in npm test" },
+    { "id": "NFR2.303", "status": "OK", "target": "cicd-pipeline.md section 2 (npm run lint with 41 boundary messages unchanged) and section 6 (no new secrets, env vars or AWS permissions)" },
+    { "id": "NFR5.301", "status": "OK", "target": "cicd-pipeline.md section 2 (baseline npm test and expect( counts for the 9 server files before any change)" },
+    { "id": "NFR1.301", "status": "OK", "target": "cicd-pipeline.md section 2 (perf project 6 files pass unchanged inside npm test)" },
+    { "id": "NFR6.301", "status": "N/A", "target": "no infrastructure: retry behaviour is covered by helper unit tests run in npm test" },
+    { "id": "NFR8.301", "status": "OK", "target": "cicd-pipeline.md sections 2 and 3 (npm run check:bundle plus mandatory npx -y node@22 scripts/check-bundle.mjs before and after, CI Node 22/24)" },
+    { "id": "NFR9.301", "status": "OK", "target": "cicd-pipeline.md section 2 (PATH_TARGETS 48 -> 51 enforced by npm test coverage thresholds)" },
+    { "id": "NFR11.301", "status": "N/A", "target": "no infrastructure: helper placement (ADR-009) and TWIN FILE removal are code changes; CI config is unchanged" }
+  ]
+}

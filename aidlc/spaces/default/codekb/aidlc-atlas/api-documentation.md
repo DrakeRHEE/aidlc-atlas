@@ -1,143 +1,187 @@
 # API 문서 — AIDLC Atlas
 
-> 기준: 커밋 `431132612904fb096babcba007cd110281d1d578`, 2026-11-09 차분 갱신(U15~U21). 서버 라우트는 `src/server/u*/routes.ts`, 응답 모양은 `src/shared/contracts/*.ts`. 계약 번호(C1~C39)는 코드 주석이 쓰는 이름이다. U15~U21의 새 계약: C30(플러그인 기록 모양), C31(plugin-folder 출처 종류), C32(`GET /aidlc-plugins`), C33(`/plugin-status?kind=aidlc`), C34(`Governance.aidlcAdoption`), C35(`StageRun.pluginAttribution`·`meta.pluginStages`), C36(분할 패널 여러 등록), C38(`traceState`), C39(`plugin-spread` 분석 종류).
+> 기준: 커밋 `6efaec8`, 2026-11-12 전체 재스캔. 경로와 메서드는 `src/server/*/routes.ts` 10개 파일 전부에서 추출했다. 요청 매개변수는 라우트 머리 주석과 JSON 스키마를 기준으로 적었다. u4·u2·u1은 본문까지 확인했다. 응답 필드의 세부는 `src/shared/contracts/`의 해당 계약 파일이 기준이다.
 
-## 공통 규칙 (http-boundary, C1)
+## 1. 공통 규칙 (C1, `src/server/http/app.ts`, `src/shared/contracts/common.ts`)
 
-- **주소**: `http://127.0.0.1:<ATLAS_PORT, 기본 4780>`, API 접두 `/api/v1`(`API_PREFIX`). 개발 모드(`ATLAS_DEV=1`)는 Vite `5173`도 허용.
-- **인증**: 없음. 대신 모든 요청의 `Host`가 `127.0.0.1:<port>`·`localhost:<port>`여야 하고, GET·HEAD가 아닌 요청은 `Origin`도 같은 목록이어야 한다. 아니면 403 `FORBIDDEN_ORIGIN`.
-- **응답 봉투**: 성공 `{ data, meta }`. `meta`는 `dataMode`(`demo`|`real`), `snapshotId`, `readAt`, `partial`, `failedSources[]`, 필요하면 `page`(page, pageSize, totalRows) 등 단위별 추가 필드.
-- **오류**: `{ error: { code, message, details: { requestId, … } } }`. 코드 `NOT_FOUND`(404), `INVALID_INPUT`(400, `details.fields[{field, reason}]`), `READ_IN_PROGRESS`(409, 스냅샷이 계속 바뀜), `CONFLICT`(409, `details.reason`), `FORBIDDEN_ORIGIN`(403), `INTERNAL`(500). 보낸 값은 되돌려 주지 않는다.
-- **보안 머리**: CSP(`default-src 'self'; script-src 'self'; font-src 'self' data:; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`), `x-content-type-options: nosniff`, `referrer-policy: no-referrer`. 사람·추적 응답은 `cache-control: no-store`.
-- **본문 한도**: 매핑표 2MB, 그 밖의 POST·PUT 64KB(`MAX_SMALL_BODY_BYTES`). JSON만.
-- **로그**: 요청 줄에는 라우트 틀만(질의·경로 값 없음).
-- **정적 파일**: `/assets/*`는 1년 캐시, `index.html`은 `no-cache`. `/api` 밖의 확장자 없는 GET은 `index.html`(SPA).
+- **바인딩**: `127.0.0.1:<ATLAS_PORT>`(기본 4780)만. 설정으로 바꿀 수 없다(`config.ts` `BIND_HOST`).
+- **접두사**: 모든 API는 `/api/v1`(`API_PREFIX`). 그 밖의 GET/HEAD 경로 중 UI 경로는 `index.html`로 돌아가고(`isUiRoute`), `/assets/*`는 해시 이름 파일로 1년 캐시한다.
+- **Host 검사**: `Host`가 `127.0.0.1:<port>` 또는 `localhost:<port>`가 아니면 403 `FORBIDDEN_ORIGIN`. 개발 모드(`ATLAS_DEV=1`)에서는 5173도 허용한다.
+- **Origin 검사**: GET/HEAD가 아닌 요청은 `Origin`이 허용 목록에 있어야 한다. 없으면 403.
+- **인증·속도 제한**: 없음(로컬 전용 설계).
+- **보안 헤더**(모든 응답): `content-security-policy: default-src 'self'; script-src 'self'; font-src 'self' data:; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`, `x-content-type-options: nosniff`, `referrer-policy: no-referrer`.
+- **성공 봉투**: `{ data: T, meta: Meta }`. `Meta = { dataMode: 'demo'|'real', snapshotId, readAt, partial, failedSources[], page? }`. 여러 단위가 `meta`에 확장 필드를 더한다(예: u4 `checklist`·`hasAudit`·`pluginStages`, u5 `timeZone`·`brokenCostFields`).
+- **오류 본문**: `{ error: { code, message, details: { requestId, fields?: [{ field, reason }], reason? } } }`. `code` ∈ `NOT_FOUND | INVALID_INPUT | READ_IN_PROGRESS | CONFLICT | FORBIDDEN_ORIGIN | INTERNAL`. `message`는 고정된 한국어 문장이고, 보낸 값을 되돌려주지 않는다.
+- **상태 코드 대응**(`errors.ts` `codeForStatus`): 403→FORBIDDEN_ORIGIN, 404→NOT_FOUND, 409→CONFLICT 또는 READ_IN_PROGRESS(같은 스냅샷 확인을 5번 실패), 그 밖의 4xx→INVALID_INPUT, 5xx→INTERNAL.
+- **키 길이**: 경로·쿼리의 키 값은 디코딩 후 최대 4,096자(`MAX_KEY_LENGTH`), Fastify `maxParamLength` 20,000. 키 모양: `projectKey`(예: `github.com/acme/web` 또는 `path:/abs/path`), `spaceKey = projectKey/스페이스`, `intentKey = spaceKey/기록폴더`. 경로에서는 URL 인코딩한다.
+- **캐시**: 기록 문장이나 사람이 담긴 답, u8 히어로·추이·히트맵, u9·u10 전부는 `cache-control: no-store`.
+- **요청 로그**: debug 수준에서 경로 틀(`/api/v1/projects/:projectKey`)과 상태·시간만 남긴다. URL과 쿼리는 남기지 않는다.
 
-## 경로 목록 (등록되는 경로·메서드 58개 — U16이 `GET /aidlc-plugins` 추가)
+## 2. 엔드포인트 목록 (61개: GET 48, 쓰기 13)
 
-### U1·U2 — 상태와 출처, 설정 (C1, C3)
-
-| 메서드 | 경로 | 설명 |
-|---|---|---|
-| GET | `/health` | `{ ok, appVersion }` |
-| GET | `/status` | 읽기 상태(`idle`·`reading`·`failed`), 마지막 시작·성공·실패 시각, 자동 주기, 읽지 못한 기록 수, 저장된 데이터 모드 |
-| POST | `/reload` | 다시 읽기 요청. 읽는 중이면 409 |
-| GET | `/sources` | 등록한 출처와 상태·역할·프로젝트 키 |
-| POST | `/sources` | 본문 `{ kind: 'local'|'git-hosting'|'plugin-folder', location, tokenEnvVar? }`(C31, U15). 로컬은 절대 경로 + `aidlc/spaces/` 필요, Git은 https만, 플러그인 폴더는 절대 경로 + 토큰 금지 |
-| DELETE | `/sources/:sourceId` | 출처 삭제(Git 복제본 정리) |
-| GET | `/settings` | 데이터 모드, 자동 주기, 언어, 테마 |
-| PUT | `/settings` | 위 값 바꾸기(부분) |
-
-### U3 — 계층, 검색, 사람, 조직 지정 (C2, C4, C29)
+### u1 — 기본 (`src/server/u1-walking-skeleton/routes.ts`)
 
 | 메서드 | 경로 | 설명 |
 |---|---|---|
-| GET | `/dashboard` | `DashboardCounts`(조직·프로젝트·팀·인텐트·진행 중·미분류 프로젝트 수, 조직 목록) |
-| GET | `/orgs` | 조직 목록(미분류 마지막) |
+| GET | `/health` | `{ ok: true, appVersion }`(봉투 없음). e2e 서버 준비 확인에 쓴다 |
+
+(`/status`도 이 파일에 있지만 `main.ts`가 `serveStatus: false`로 끈다.)
+
+### u2 — 수집·설정 (`src/server/u2-ingestion/routes.ts`, C1·C3)
+
+| 메서드 | 경로 | 요청 | 응답·동작 |
+|---|---|---|---|
+| GET | `/status` | — | `ReadStatus { state: idle\|reading\|failed, lastStartedAt, lastSuccessAt, lastFailureAt, autoIntervalMinutes, unreadableLines, settingsDataMode }` |
+| POST | `/reload` | — | 202 `{ accepted: true }`. 이미 읽는 중이면 409 `READ_IN_PROGRESS` |
+| GET | `/sources` | — | 등록 출처 목록(+ 샘플 모드의 읽기 전용 `demo:plugins` 줄) |
+| POST | `/sources` | `{ kind: local\|git-hosting\|plugin-folder, location, tokenEnvVar? }` | 201 새로 만듦 / 200 이미 있음. 검증 실패는 400(`reason`, `fields`). 토큰 값이 들어 있으면 400 `contains-token` |
+| DELETE | `/sources/:sourceId` | — | 204. 모르는 id는 404. 응답 뒤 다시 읽기와 복제본 삭제 |
+| GET | `/settings` | — | `Settings { language, theme, dataMode, autoIntervalMinutes }` + `recoveredSections` |
+| PUT | `/settings` | 위 필드 일부(언어 ko/en, 테마 light/dark, 모드 demo/real, 간격 1~1440분) | 저장 뒤 모드나 간격이 바뀌면 다시 읽기·일정 조정 |
+
+### u3 — 계층·사람 (`src/server/u3-hierarchy-people/routes.ts`, C2·C4·C29)
+
+| 메서드 | 경로 | 설명 |
+|---|---|---|
+| GET | `/dashboard` | 대시보드 숫자와 조직 목록 |
+| GET | `/orgs` | 조직 목록(미분류는 마지막) |
 | GET | `/orgs/:orgKey/projects` | 조직의 프로젝트 |
-| GET | `/projects/:projectKey` | 프로젝트 상세(조직, 매핑 근거, 저장소, 출처, 하니스, 팀) |
+| GET | `/projects/:projectKey` | 프로젝트 상세 |
 | GET | `/projects/:projectKey/spaces` | 프로젝트의 팀(스페이스) |
 | GET | `/spaces/:spaceKey` | 팀 상세 |
-| GET | `/spaces/:spaceKey/intents?page=` | 팀의 인텐트 |
-| GET | `/intents?orgKey&projectKey&spaceKey&status&scope&harness&from&to&page` | 인텐트 목록(20개씩) |
+| GET | `/spaces/:spaceKey/intents` | 팀의 인텐트(`page`) |
+| GET | `/intents` | 인텐트 목록. 필터 7종 + `page`(1~10,000), 20개씩 |
 | GET | `/intents/facets` | 목록 필터 선택지 |
-| GET | `/intents/progress?keys=` | C29 인텐트 진행도(끝난 단계 n / m) 여러 개 |
-| GET | `/intents/:intentKey` | 인텐트 상세(이름, 범위, 상태, 현재 단계, 시작, 페이즈 진행) |
-| GET | `/search?q=` | 조직·프로젝트·팀·인텐트·사람 검색(200자) |
-| GET | `/people?page&unresolvedPage` | 사람과 미확인 클론(50개씩, no-store) |
-| GET | `/people/mapping` | 현재 모드 매핑표 |
-| PUT | `/people/mapping` | `{ mapping, baseUpdatedAt }`, 겹친 저장은 409 |
-| DELETE | `/people/mapping` | 매핑표 지우기 |
-| GET | `/org-assignments` | 관리자 조직 지정 |
-| PUT | `/org-assignments` | `{ projectKey, orgKey? , orgName? }` |
-| DELETE | `/org-assignments/:projectKey` | 자동 조직으로 되돌리기 |
+| GET | `/intents/progress` | `keys=`(쉼표 목록, 길이 제한) → 완료 단계 수(C29). 모르는 키는 빠진다 |
+| GET | `/intents/:intentKey` | 인텐트 상세 머리 |
+| GET | `/search` | `q`(최대 200자) 상단 검색 |
+| GET | `/people` | 사람 목록(`page`, `unresolvedPage`, 50개씩), no-store |
+| GET | `/people/mapping` | 현재 모드의 매핑표 |
+| PUT | `/people/mapping` | 표 전체(최대 2MB) + `baseUpdatedAt`. 다른 사람이 먼저 저장했으면 409 |
+| DELETE | `/people/mapping` | 샘플 매핑표로 되돌리기 |
+| GET | `/org-assignments` | 조직 지정 목록 |
+| PUT | `/org-assignments` | 지정 하나(64KB 제한) |
+| DELETE | `/org-assignments/:projectKey` | 지정 해제 |
 
-키 모양: `projectKey` = 정규화한 `host/path` 또는 `path:<실제 경로>`, `spaceKey` = `projectKey/스페이스`, `intentKey` = `spaceKey/기록 폴더 이름`. 경로에는 `encodeURIComponent`로 한 조각에 넣는다(최대 4096자, `maxParamLength` 20000).
+모드 전환 중(저장된 모드 ≠ 스냅샷 모드)에는 상태를 바꾸는 요청이 409다(BR16.8).
 
-### U4 — 단계 실행, 의사결정, 산출물 (C5, C6)
+### u4 — 의사결정·시간 (`src/server/u4-decisions-time/routes.ts`, C5)
 
-| 메서드 | 경로 | 설명 |
-|---|---|---|
-| GET | `/intents/:intentKey/stages` | `StageRun[]`(단계·단위·페이즈·시작·대기 구간·완료·결과·산출물·코드 변경 수; U17 C35: 선택 필드 `pluginAttribution { slug, plugin, phase, enabledNow }`), `meta.checklist`(상태 파일 Stage Progress 줄), `meta.hasAudit`, U17 C35: `meta.pluginStages`(이 인텐트가 실제로 쓰는 slug의 플러그인 노드만) |
-| GET | `/intents/:intentKey/events?stage&unit&personId` | 의사결정 사건(질문·답·승인 대기·승인·수정 요청·리뷰·지적 처리) |
-| GET | `/intents/:intentKey/outputs` | 산출물·리뷰 사본 목록 |
-| GET | `/intents/:intentKey/outputs/content?path=` | 목록에 정확히 있는 경로만, 워크스페이스 안쪽 실제 경로, 1MB까지 |
-| GET | `/decisions/search?orgKey&projectKey&spaceKey&q&personId&stage&kind&from&to&page` | 의사결정 찾기(범위, 글자, 사람, 단계, 종류 글자, 기간) |
-| GET | `/decisions/recent?limit=` | 최근 사람 결정 |
-| GET | `/decisions/totals?orgKey&projectKey&spaceKey&intentKey&perIntent` | 경과·대기·사람 결정·AI 리뷰 합계 |
+| 메서드 | 경로 | 요청 | 응답 |
+|---|---|---|---|
+| GET | `/intents/:intentKey/stages` | — | `StageRun[]`. meta에 `checklist`, `hasAudit`, `pluginStages` |
+| GET | `/intents/:intentKey/events` | `stage?`, `unit?`, `personId?` | `DecisionEvent[]`, no-store |
+| GET | `/intents/:intentKey/outputs` | — | 단계 산출물·리뷰 사본 목록 |
+| GET | `/intents/:intentKey/outputs/content` | `path`(필수, 1~4,096자) | `{ path, text, truncated, size }`. 목록(`openable`)에 있는 경로만. 1MB에서 UTF-8 경계로 자름. 루트 밖이나 없는 파일은 404. no-store |
+| GET | `/decisions/search` | `q`(≤200), `personId`, `orgKey`·`projectKey`·`spaceKey`, `stage`, `kind`(A\|R\|a\|D\|RV), `from`·`to`(YYYY-MM-DD, 실제 날짜, from ≤ to), `page` | `DecisionHit[]`(맥락 포함), 20개씩, no-store |
+| GET | `/decisions/recent` | `limit` | 최근 사람 결정(A·R·a), no-store |
+| GET | `/decisions/totals` | 범위 키 하나만(`orgKey`\|`projectKey`\|`spaceKey`\|`intentKey`), `perIntent` | 경과·대기 시간, 사람 결정 수, AI 리뷰 수, 참여자 수 |
 
-### U5 — 비용 (C20, C21)
+### u5 — 비용 (`src/server/u5-cost/routes.ts`, C6·C21)
 
-| 메서드 | 경로 | 설명 |
-|---|---|---|
-| GET | `/cost/summary?level&key&from&to&page` | 범위 × 기간 합계, 추정치, 인텐트 순위, 모델·에이전트 비중 |
-| GET | `/cost/daily?level&key&from&to` | 날짜별 비용(최대 366일) |
-| GET | `/cost/intents?keys=` | 목록 칸용 인텐트 비용 여러 개 |
+| 메서드 | 경로 | 요청 | 응답 |
+|---|---|---|---|
+| GET | `/cost/summary` | `level`(COST_LEVELS), `key?`, `from?`, `to?`, `page?` | 합계·추정 줄·표·순위·모델/에이전트 몫. 금액은 소수 둘째 자리 USD 문자열 |
+| GET | `/cost/daily` | `level`, `key?`, `from?`, `to?` | 일별 센트(최대 366일) |
+| GET | `/cost/intents` | `keys`(쉼표 목록, 길이 제한) | 인텐트별 전체 기간 비용(목록의 비용 칸 일괄 로더) |
 
-### U6 — 플러그인 카탈로그, 적용 현황, 버전, 문서 (C7, C19, U16 C32·C33)
-
-| 메서드 | 경로 | 설명 |
-|---|---|---|
-| GET | `/catalog` | 현재 모드의 카탈로그 `CatalogView { entries, updatedAt, isDemoBase }`, `meta.droppedEntries`, `meta.demoBaseBroken` |
-| POST | `/catalog` | 항목 더하기 `{ entry: CatalogEntryInput, baseUpdatedAt }` |
-| PUT | `/catalog/:catalogId` | 항목 고치기(같은 본문) |
-| DELETE | `/catalog/:catalogId?baseUpdatedAt=` | 항목 지우기 |
-| DELETE | `/catalog?scope=demo-section` | 샘플 카탈로그를 기본값으로 되돌리기(샘플 모드만) |
-| GET | `/plugin-status?orgKey&projectKey&page&kind=` | 적용 현황 표(50개 프로젝트씩): 행 = 프로젝트, 열 = 카탈로그 항목, 칸 = 하니스 줄마다 짧은 상태·이유 코드, 행 요약 "켜짐 n/m", `meta.unknownByReason`. U16 C33: `kind=aidlc`면 AI-DLC 카탈로그(플러그인 폴더)로 같은 모양의 표 + 칸에 버전 표시(v)·종류(t)·채택 요약, `meta.readIssues`(최대 50개). 질의 없는 응답은 바이트 단위 불변 |
-| GET | `/plugin-status/cell?projectKey&catalogId&kind=` | 한 칸의 하니스 줄 전체 `PluginCell[]`(상태, 맞춘 방법 id/name, 맞은 키, 이 컴퓨터 설치 여부, 이유, 이유 파일, 클론마다 다름; `kind=aidlc` 칸은 버전 표시·합성/저작 버전·종류·더한 단계·증거 키·records-disagree도) |
-| GET | `/aidlc-plugins` | U16 C32: 플러그인 폴더 출처에서 읽은 AI-DLC 플러그인 카탈로그(`folders[]` + 플러그인별 이름·버전·설명·기여 키·더한 단계·overlay 대상), `meta.readIssues` 최대 50개. 답 층에서 긴 글자는 자른다 |
-| GET | `/versions/summary` | (하니스, 버전) 묶음별 프로젝트 |
-| GET | `/projects/:projectKey/versions` | 프로젝트 × 하니스 현재 버전, 최신보다 낮음 |
-| GET | `/intents/:intentKey/version` | 인텐트 추정 버전(표식 이력) |
-| GET | `/documents?spaceKey&intentKey` | DocumentKB 색인 행(내용은 읽지 않음) |
-
-`CatalogEntry`: `catalogId`(`cat-` + 12자), `name`(100자, NFKC·소문자로 겹치면 안 됨), `tool`(100자), `harnessAvailability`(6개 하니스 → boolean), `pluginIds`(하니스 → id, 100자), `description`(500자), `docLink`(http/https, 사용자 정보 금지, 500자), `updatedAt`. 항목 500개까지.
-
-`PluginState`: `enabled` | `installed-disabled` | `not-applied` | `unknown` | `not-offered`, U16 C33이 `composed-disabled` 추가. `UnknownReason`: `no-harness-folder` | `settings-unreadable` | `unknown-harness` | `harness-unsupported`, kind=aidlc 답에는 `record-unreadable`도. 사내 도구 맞추기: 하니스의 plugin id가 있으면 설정 키와 정확히 같을 때, 없으면 키의 `@` 앞부분이 항목 이름과 NFKC·소문자로 같을 때 — 판정은 Claude Code의 커밋된 `settings.json` `enabledPlugins`만. AI-DLC 맞추기(U16 `adoption/judge.ts`): 매니페스트 이름과 합성 도장 이름의 **정확 일치**, 근거는 합성 도장 + `harness.json` `plugins` 선택(없거나 키 없음 = 전부 켜짐, 리스트 = 거기 있어야 켜짐). **설치·켜기·적용 경로는 없다.**
-
-### U7 — 시연 (C8)
+### u6 — 거버넌스 (`src/server/u6-governance/routes.ts`, C7)
 
 | 메서드 | 경로 | 설명 |
 |---|---|---|
-| GET | `/demo/featured` | 시연 대표 프로젝트·인텐트(샘플 모드는 `demo/demo-guide.json`, 실제 모드는 사람 결정 수 + 비용 점수) |
+| GET | `/catalog` | 현재 모드의 사내 플러그인 카탈로그 |
+| POST | `/catalog` | 항목 추가(64KB, 필드는 `catalog/validate.ts`가 검사) |
+| PUT | `/catalog/:catalogId` | 항목 수정(`baseUpdatedAt` 충돌이면 409) |
+| DELETE | `/catalog/:catalogId` | 항목 삭제 |
+| DELETE | `/catalog` | 샘플 카탈로그로 되돌리기 |
+| GET | `/plugin-status` | 프로젝트 × 항목 × 하니스 적용 현황(50행씩) |
+| GET | `/plugin-status/cell` | 한 칸의 자세한 줄 |
+| GET | `/aidlc-plugins` | AI-DLC 플러그인 채택 현황(U16) |
+| GET | `/versions/summary` | AI-DLC 버전 요약 |
+| GET | `/projects/:projectKey/versions` | 프로젝트의 하니스별 버전·이력 |
+| GET | `/intents/:intentKey/version` | 인텐트 시점의 추정 버전 |
+| GET | `/documents` | 사내 문서(DocumentKB 색인 행. 내용은 읽지 않음) |
 
-### U8 — 보고, 분석, 핵심 지표 (C8, C19, C22, C23)
+플러그인을 설치·켜기·적용하는 라우트는 없다. 워크스페이스 파일에 쓰지 않는다.
+
+### u7 — 시연 (`src/server/u7-demo/routes.ts`, C8)
 
 | 메서드 | 경로 | 설명 |
 |---|---|---|
-| GET | `/reports/summary?from&to&timeZone` | 기간 요약(완료·진행 중, 경과·대기, 비용, 사람 결정, 조직별). 기간이 없으면 서버가 기본 기간을 고름 |
-| GET | `/analytics/:kind?from&to` | `bottleneck` | `quality` | `org-comparison` | `rule-spread` | `plugin-spread`(U21 C39, 그 밖은 404). `plugin-spread`는 조직 × 플러그인 행에 정수 3개(adopted, judgeable, unknownCount)만 — 나누기·백분율은 화면이 만든다 |
-| GET | `/reports/trend?from&to` | 직전 기간 대비 증감 + 8주 추이(no-store) |
-| GET | `/reports/activity?from&to&humanOnly` | 요일 × 시간 활동 히트맵(no-store) |
-| GET | `/metrics/hero?timeZone` | 대시보드 핵심 지표 4개와 8주 값(no-store) |
+| GET | `/demo/featured` | 시연 장면이 가리킬 대표 프로젝트·인텐트 키와 근거(config\|auto\|none). 키만 담는다 |
 
-### U9 — 추적 (C15, C16, C17)
+### u8 — 보고·분석·히어로 (`src/server/u8-reports-analytics/routes.ts`, C8·C19·C22·C23)
 
-| 메서드 | 경로 | 설명 |
+| 메서드 | 경로 | 요청 | 설명 |
+|---|---|---|---|
+| GET | `/reports/summary` | `from`·`to`(둘 다 있거나 둘 다 없음, 2000~2100), `timeZone?`(서버 시간대와 같아야 함) | 기간 요약. 기간이 없으면 서버가 기본 기간을 정한다 |
+| GET | `/analytics/:kind` | 위와 같음(일부 kind는 기간을 받지 않음) | kind ∈ `bottleneck`, `quality`, `org-comparison`, `rule-spread`, `plugin-spread`. 그 밖은 404 |
+| GET | `/reports/trend` | 기간 | 주별 추이와 변화(좋은 방향 포함), no-store |
+| GET | `/reports/activity` | 기간 | 활동 히트맵, no-store |
+| GET | `/metrics/hero` | — | 대시보드 핵심 지표 4개 × 8주 + 직전 8주 대비 delta, no-store |
+
+정해진 이름 밖의 쿼리는 400. 400 답과 로그에는 필드 이름만 담는다.
+
+### u9 — 추적 (`src/server/u9-traceability/routes.ts`, C15~C17)
+
+| 메서드 | 경로 | 요청 | 설명 |
+|---|---|---|---|
+| GET | `/intents/:intentKey/trace` | — | 추적 보기: 게이지(FR·하위 FR·NFR), 뿌리 노드, 읽기 문제(인텐트 폴더 기준 상대 경로 + 이유 코드) |
+| GET | `/intents/:intentKey/trace/nodes` | `path`(노드 경로 문법, ≤512자), `offset`(≤9자) | 노드의 자식(쪽 단위) |
+| GET | `/trace/intents` | — | 모든 인텐트의 추적 요약 행 |
+
+모두 no-store. 첫 요청 때 기록을 읽는다(시작·다시 읽기 때는 읽지 않음). 다른 스냅샷으로 5번 바뀌면 409.
+
+### u10 — 가치 지표 (`src/server/u10-value-insights/routes.ts`, C40·C41)
+
+| 메서드 | 경로 | 요청 | 설명 |
+|---|---|---|---|
+| GET | `/value/insights` | `intentKey?`(없으면 조직 전체) | 리드 타임, 지렛대, 규모, 절감 추정, 보증. 숫자·enum·ISO 시각만, no-store. 모르는 키는 404 |
+| GET | `/value/baseline` | — | 현재 모드의 조직 기준선(없으면 미설정 상태), no-store |
+| PUT | `/value/baseline` | 닫힌 스키마(64KB). 양수, 통화 목록 | 저장. 필드별 이유 코드가 담긴 400, no-store |
+
+## 3. 공유 계약 (`src/shared/contracts/`)
+
+| 파일 | 계약 | 핵심 내용 |
 |---|---|---|
-| GET | `/intents/:intentKey/trace` | `TraceView`: hasTrace, 게이지(상위 FR·하위 FR 연결, NFR Met), 끊긴 연결 수, 읽기 문제, 알 수 없는 값 수, 뿌리 노드와 첫 단계 자식; U20 C38: 선택 필드 `traceState`(`none`·`not-yet`·`traced` — 미완료 인텐트에 code-generation traceability가 아직 없으면 not-yet, `trace-state.ts`) |
-| GET | `/intents/:intentKey/trace/nodes?path&offset` | 한 노드의 자식(200개 넘으면 100개씩) |
-| GET | `/trace/intents` | 모든 인텐트의 추적 요약 행(끊김 많은 순); U20: 행에도 선택 필드 `traceState`(C15와 C17이 같은 값 — 완료 여부는 답 시점에 평가) |
+| `common.ts` | C1 | `DataMode`, `ErrorCode`, `SourceFailureReason`, `Meta`, `Envelope`, `ApiError`, `ReadStatus`, `UNREADABLE_REASONS`(7종), `API_PREFIX`, `PAGE_SIZE=20`, `MAX_KEY_LENGTH=4096` |
+| `hierarchy.ts` | C2 | 조직·프로젝트·팀·인텐트 요약/상세. 응답별 `REQUIRED_FIELDS`(통합 시험이 검사) |
+| `sources.ts` | C3 | 출처, 설정 기본값(`autoIntervalMinutes: 5`, 1~1440), `SOURCE_WARNING_THRESHOLD=20`, `TOKEN_ENV_VAR_PATTERN` |
+| `people.ts` | C4 | 사람·매핑표·조직 지정, `PEOPLE_PAGE_SIZE=50` |
+| `decisions.ts` | C5 | `StageRun`, `DecisionEvent`, 결정 글자, `DECISION_PAGE_SIZE=20`, `MAX_CONTENT_BYTES=1MB` |
+| `cost.ts` | C6 | 비용 요약·행·몫(USD 문자열), `COST_PAGE_SIZE=20` |
+| `governance.ts` | C7 | 카탈로그, 적용 현황(상태 코드·이유 코드), 버전, 문서, `PLUGIN_STATUS_PAGE_SIZE=50` |
+| `reports.ts`, `demo.ts` | C8 | 기간 요약, `ANALYTICS_KINDS`(5), 대표 대상 |
+| `records.ts` | C9·C30 | 기록 읽기 결과 모양: `AuditEntry`(recordId `sourceId:경로#번호`, fields는 원문 그대로), `AuditFile` + `GitLookupReason`(no-git·shallow·worktree·not-committed·git-timeout·git-unreadable), `ReviewCopy`, `StageOutputFile`, `StageChecklistItem`, `CodeChangeCount`, `RuleLine`, `CatalogDocument`, `HarnessRecord`, 플러그인 기록(`PluginReadIssueReason` 10종, `PluginComposeStamp`, `HarnessPluginSelection` absent-file·no-key·list·unreadable, `PluginStageNode`, `PluginContributionKey` 8종, `PluginManifestRecord`, `PluginFolderRecord`), `PLUGIN_RECORD_REQUIRED_FIELDS` |
+| `trace.ts` | C15~C17 | 추적 노드·게이지·목록 행, 노드 경로 문법(`isNodePath`) |
+| `value-metrics.ts` | C19 | 히어로 지표, 주, `HERO_WEEK_COUNT`, delta |
+| `charts.ts` | C21~C23 | 일별 비용, 추이, 히트맵 |
+| `progress.ts` | C29 | 인텐트 진행 행(4개 필드) |
+| `value-insights.ts` | C40·C41 | 가치 지표, 기준선, `Delta` |
+| `status-group.ts` | BR5.6 | 상태 문자열 → 표시 묶음(진행 중·완료·보관·기타) |
 
-## 내부 계약 (서버 안)
+## 4. 내부 API(모듈 문)
 
-| 계약 | 위치 | 쓰는 곳 |
+| 문 | 위치 | 쓰는 곳 |
 |---|---|---|
-| C14 기록 읽기 `readSources(sources, options)` → `ReadOutcome` | `record-reader/index.ts` | reread-manager, snapshot/load |
-| C30 플러그인 기록 모양(`PluginFolderRecord`, `PluginManifestRecord`, `PluginComposeStamp`, `HarnessPluginSelection`, `PluginStageNode`, `PluginReadIssue`)과 `HarnessRecord`의 U15 선택 필드 | `shared/contracts/records.ts`, `record-reader/{plugins,harness-plugins}.ts` | snapshot(`pluginFolders`), U6 판정, U4 간트 |
-| C18 추적 읽기 `readIntentTrace(target, options)`, `statIntentTrace` | `record-reader/index.ts` → `trace.ts` | server-u9 |
-| C9 기록 모양 `WorkspaceRecord`/`SpaceRecord`/`IntentRecord`/`HarnessRecord` | `record-reader/types.ts`, `shared/contracts/records.ts` | snapshot, 각 단위 |
-| C11 `DirectoryQuery`: `intentContext`, `listIntents`, `resolveClone`, `person`, `peopleView`, `listProjects` | `u3-hierarchy-people/directory.ts` | U4·U5·U6·U8·U9 |
-| U4 `DecisionIndex.view()` | `u4-decisions-time/index.ts` | U7·U8 |
-| U5 비용 장부(`summary`, `weekly`, `daily`, `intentCosts`) | `u5-cost/index.ts` | U7·U8 |
-| U6 `Governance`(`view`, `statusPage`, `cell`, `versionSummary`, `projectVersions`, `intentVersion`, `documents`, U16 C34 `aidlcAdoption` — 프로젝트별 켜진 AI-DLC 플러그인·unknown 요약) | `u6-governance/index.ts` | U8(조직 비교, U21 플러그인 확산) |
-| U7 `loadReportPeriod` | `u7-demo/index.ts` | main → U8 |
-| C10 구역 파일 `readParsedSection`·`updateSection` | `app-settings/index.ts` | U2·U3·U6 |
-| C12 시간 규칙 | `shared/time-rules/index.ts` | U4·U8 서버, U4·U8 화면 |
+| `readSources`, `readIntentTrace`, `createSafeFs` 등 | `server/record-reader/index.ts` | snapshot, reread, U4(content), U9 |
+| `SnapshotStore.get()`, `selectIntents`, `lookupKey` | `server/snapshot/index.ts` | 모든 단위 |
+| `DirectoryQuery`(C11: `listIntents`, `listProjects`, `peopleView` …) | `server/u3-hierarchy-people/directory.ts` | U4~U10 |
+| `DecisionIndex.view()` → `IndexSlot` | `server/u4-decisions-time/index.ts` | U7, U8, U10 |
+| `CostLedger`(`summary`, `costSummary`, `intentCosts`, `weekly`, `daily`) | `server/u5-cost/index.ts` | U7, U8, U10 |
+| `Governance.view()` | `server/u6-governance/index.ts` | U8 |
+| `ReportsAnalytics`, `ValueMetrics`, `CoreMetricsDoor` | `server/u8-reports-analytics/index.ts` 등 | U10 |
+| `TraceIndex` | `server/u9-traceability/index.ts` | U10 |
+| `AppSettings`(섹션 창: `readSection`, `writeSection`, `readParsedSection`, `updateSection`) | `server/app-settings/index.ts` | U2, U3, U6, U10 |
+| VisualKit | `web/app-shell/visual/index.ts` | 모든 화면 단위 |
+| `apiGet`, `apiSend` | `web/api/client.ts` | 모든 화면 단위 |
+| C13 등록(`UnitRegistration`) | `web/app-shell/registry.ts` | 각 `web/u*/register.ts` |
+| 슬롯 틀(C13·C26·C42: `SLOT_OWNERS` 29개, `NumberSlot`, `ListSlot`, `useSlotColumns`) | `web/u3-hierarchy-people/slots.tsx` | u3·u4 화면(슬롯을 그리는 쪽), u4~u10 `register.ts`(채우는 쪽) |
+| 분할 패널 주인 규칙 | `web/app-shell/split-panel-owner.ts` | 셸(`ShellLayout`, `shell-context`) |
+| 탐색기 패널 저장소(`EXPLORER_PANEL_OWNER`, `useExplorerPanelAvailable`) | `web/u1-walking-skeleton/explorer-panel-state.ts` | u1 화면과 등록 |
 
-## 화면 확장 계약 (C13, C25, C26)
+## 5. 외부 연동
 
-- `UnitRegistration { unit, routes[{path, component, titleKey?}], menu[{textKey, href, order?}], messages{ko, en}, topBar?, topBarOrder?, useNotices?, slots?, splitPanel?{component, header, id?, useAvailable?, switchLabel?}, provider? }`(`app-shell/registry.ts`). 경로 패턴은 `:name` 한 조각, 정확한 경로가 먼저. U19 C36: `splitPanel`의 새 필드는 전부 선택이고 없으면 예전 동작(첫 등록만) 그대로다.
-- 숫자 자리 25개(`u3-hierarchy-people/slots.tsx` `SLOT_OWNERS`): `dashboard.card.{elapsed,decisions,cost}`, `dashboard.recentDecisions`, `dashboard.hero`, `dashboard.onboarding.demo`, `project.summary.{elapsed,cost,pluginsEnabled,versions}`, `project.header.badges`, `space.intentList.{elapsed,participants,cost}`, `intentList.cost`, `intent.detail.{timeline,graph,outputs,feed,documents,version,trace,traceSummary,cost}`, `search.footer.decisionSearch`. 자리 부품은 `{ slotId, context }`를 받는다.
-- 분할 패널(U19 C36): 여러 단위가 등록할 수 있고, `useSplitPanel().open(owner?)`로 주인을 지정해 연다(비문자열·미등록 id는 첫 등록). `activeOwner`가 현재 주인, 가려진 쪽은 `useAvailable()`이 true일 때 `switchLabel` 전환 버튼으로 교대, 활성 주인이 비가용해지면 인계 또는 닫기(`split-panel-owner.ts`). 크기·위치 상태는 앱에 하나(`SplitPanelState`).
-- VisualKit(C25) 문: `src/web/app-shell/visual/index.ts`.
+- **Git 호스팅**(유일한 외부 네트워크): isomorphic-git + 자체 HTTP 클라이언트(`source-registry/git/http.ts`). 같은 출처(origin)로만 보내고, 리다이렉트는 최대 5번, 응답 120MB, 데이터 없음 30초, 전체 5분, 로컬 처리 2분. 토큰은 `onAuth` 안에서만 `process.env[tokenEnvVar]`로 읽어 Basic 인증으로 보낸다. TLS 검증은 Node 기본값.
+- **로컬 파일**: 등록된 워크스페이스 폴더, `demo/`, 이 컴퓨터의 `~/.claude/plugins/installed_plugins.json`(읽기 전용).
+- 그 밖의 외부 서비스(모델 API, 클라우드, DB)는 없다.

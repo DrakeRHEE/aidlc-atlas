@@ -1,0 +1,32 @@
+{
+  "stage": "code-generation",
+  "unit": "u30-shared-helpers",
+  "version": 1,
+  "writes": [
+    { "path": "src/server/snapshot/stable.ts" },
+    { "path": "src/server/snapshot/index.ts" },
+    { "path": "src/server/u3-hierarchy-people/cache.ts" },
+    { "path": "src/server/u4-decisions-time/index.ts" },
+    { "path": "src/server/u5-cost/index.ts" },
+    { "path": "src/server/u6-governance/index.ts" },
+    { "path": "src/server/u7-demo/index.ts" },
+    { "path": "src/server/u8-reports-analytics/index.ts" },
+    { "path": "src/server/u8-reports-analytics/value-metrics/index.ts" },
+    { "path": "src/server/u9-traceability/index.ts" },
+    { "path": "src/server/u10-value-insights/index.ts" },
+    { "path": "src/web/app-shell/use-resource.ts" },
+    { "path": "src/web/app-shell/LazyPlace.tsx" },
+    { "path": "src/web/u4-decisions-time/slots/use-load.ts" },
+    { "path": "src/web/u6-governance/slots/use-load.ts" },
+    { "path": "src/web/u5-cost/charts/use-chart-request.ts" },
+    { "path": "src/web/u8-reports-analytics/chart-request.ts" },
+    { "path": "src/web/u5-cost/LazyCostCharts.tsx" },
+    { "path": "src/web/u8-reports-analytics/ReportChartsSlot.tsx" },
+    { "path": "vitest.config.ts" },
+    { "path": "tests/u10-visual-kit/server/vitest-config.test.ts" },
+    { "path": "tests/u30-shared-helpers/server/stable.test.ts" },
+    { "path": "tests/u30-shared-helpers/server/helper-imports.test.ts" },
+    { "path": "tests/u30-shared-helpers/web/use-resource.test.tsx" },
+    { "path": "tests/u30-shared-helpers/web/lazy-place.test.tsx" }
+  ]
+}

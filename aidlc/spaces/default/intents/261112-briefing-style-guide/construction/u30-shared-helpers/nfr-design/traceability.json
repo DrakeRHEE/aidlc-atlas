@@ -1,0 +1,30 @@
+{
+  "stage": "nfr-design",
+  "unit": "u30-shared-helpers",
+  "upstream_ids": [
+    "NFR2.301",
+    "NFR2.302",
+    "NFR2.303",
+    "NFR2.304",
+    "NFR1.301",
+    "NFR5.301",
+    "NFR5.302",
+    "NFR6.301",
+    "NFR8.301",
+    "NFR9.301",
+    "NFR11.301"
+  ],
+  "coverage": [
+    { "id": "NFR2.301", "status": "OK", "target": "security-design.md SC-1, SC-2, SC-3; tests S1-S4" },
+    { "id": "NFR2.302", "status": "OK", "target": "security-design.md SC-4; test S5" },
+    { "id": "NFR2.303", "status": "OK", "target": "security-design.md SC-5; npm run lint and test S6" },
+    { "id": "NFR2.304", "status": "OK", "target": "security-design.md SC-6; tests S7, S8 and the existing per-route tests" },
+    { "id": "NFR1.301", "status": "OK", "target": "logical-components.md section 3 (one await per attempt, no timers or backoff; perf project unchanged)" },
+    { "id": "NFR5.301", "status": "OK", "target": "logical-components.md section 5 (per-file assertion counts before/after for the 9 server files)" },
+    { "id": "NFR5.302", "status": "OK", "target": "logical-components.md section 5 (6 web files; changed expectations #0 suffix and U6 abort recorded in the code summary)" },
+    { "id": "NFR6.301", "status": "OK", "target": "logical-components.md section 5 and security-design.md tests S7, S8, S10, S11" },
+    { "id": "NFR8.301", "status": "OK", "target": "logical-components.md section 4 (measured estimate about -67B gzip, mandatory code-summary fields, three-step fallback without raising the limit)" },
+    { "id": "NFR9.301", "status": "OK", "target": "logical-components.md section 5 (PATH_TARGETS 48 -> 51, owned by this unit's tests)" },
+    { "id": "NFR11.301", "status": "OK", "target": "logical-components.md section 1 (LC1-LC3 under snapshot/ and app-shell/) and section 5 (TWIN FILE 0 in src)" }
+  ]
+}

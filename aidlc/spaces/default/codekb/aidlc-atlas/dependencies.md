@@ -1,96 +1,144 @@
-# 의존 관계 — AIDLC Atlas
+# 의존성 — AIDLC Atlas
 
-> 기준: 커밋 `431132612904fb096babcba007cd110281d1d578`, 2026-11-09 차분 갱신(U15~U21). **런타임 외부 의존은 무변경**(`package.json` 그대로). 외부 패키지 목록과 버전은 `technology-stack.md`에 한 번만 적고, 여기서는 어디서 무엇을 쓰는지와 내부 의존 방향을 적는다.
+> 기준: 커밋 `6efaec8`, 2026-11-12 전체 재스캔. 외부 버전은 `package-lock.json` 설치 값이다. 내부 의존은 `main.ts`·각 `register.ts`·`index.ts`의 가져오기와 `eslint.config.js` 경계 규칙에서 확인했다.
 
-## 외부 의존: 어디서 쓰는가
+## 1. 외부 의존성
 
-| 패키지 | 쓰는 곳 | 비고 |
+### 런타임 (`dependencies`, 13개)
+
+| 패키지 | 범위 | 설치 | 쓰는 곳 | 비고 |
+|---|---|---|---|---|
+| fastify | ^5.12.8 | 5.12.8 | `src/server/http/app.ts`, 모든 `routes.ts` | |
+| @fastify/static | ^10.1.8 | 10.1.8 | `http/app.ts` | |
+| pino | ^10.4.0 | 10.4.0 | `log.ts` | |
+| pino-pretty | ^13.2.0 | 13.2.0 | `log.ts` | 런타임에도 필요(TTY 출력) |
+| isomorphic-git | ^1.44.10 | 1.44.10 | `record-reader/git-history.ts`, `source-registry/git/sync.ts` | |
+| react, react-dom | ^19.3.1 | 19.3.1 | 웹 전체 | |
+| @cloudscape-design/components | ^3.0.1407 | 3.0.1407 | 웹 전체 | 색 토큰 값은 이 버전의 테마에서 복사됨(`theme-values.ts`). 올리면 토큰 일치 시험이 다시 읽는다 |
+| @cloudscape-design/global-styles | ^1.0.71 | 1.0.71 | `main.tsx`, `shell-context.tsx` | |
+| react-markdown | ^10.1.0 | 10.1.0 | `web/u4-decisions-time/markdown/`만 | `markdown` 청크. 의존 트리는 `vite.config.ts`가 lock 파일에서 따라감 |
+| remark-gfm | ^4.0.1 | 4.0.1 | 같음 | |
+| html-to-image | ~1.11.13 | 1.11.13 | `web/u8-reports-analytics/export/render.ts`만 | `report-export` 청크, 마커 문자열로 검사 |
+| jspdf | ~4.2.1 | 4.2.1 | 같음 | 선택적 의존(html2canvas, dompurify, canvg)은 아무도 불러오지 않는 별도 청크 |
+
+`pino-pretty`·`react` 계열이 `dependencies`에 함께 있다. 웹 라이브러리는 빌드 때 번들된다.
+
+### 개발 (`devDependencies`, 23개)
+
+| 패키지 | 설치 | 쓰임 |
 |---|---|---|
-| `fastify`, `@fastify/static` | `src/server/http/app.ts`, `src/server/u*/routes.ts` | 라우트 플러그인 등록 |
-| `pino`, `pino-pretty` | `src/server/log.ts` | 같은 스레드 |
-| `isomorphic-git` | `src/server/record-reader/git-history.ts`(읽기), `src/server/source-registry/git/sync.ts`(쓰기) | git 프로그램을 실행하지 않음 |
-| Node `fs` | `record-reader/safe-fs.ts`(읽기 전용, ESLint로 record-reader 안 유일), `app-settings/`·`source-registry/git/`(쓰기), `u1-walking-skeleton/demo-sources.ts`(폴더 이름 목록), `u6-governance/catalog/demo.ts`·`u7-demo/featured.ts`(샘플 파일 읽기), `source-registry/register.ts`(`stat`·`realpath`), `config.ts`(`package.json` 버전) | 서버 다른 곳은 쓰기 fs 금지 |
-| `react`, `react-dom` | `src/web/**` | |
-| `@cloudscape-design/components` | `src/web/**`(VisualKit 포함) | 차트 모듈은 `cost-charts` 묶음으로만 |
-| `@cloudscape-design/global-styles` | `src/web/main.tsx`, `app-shell/shell-context.tsx` | |
-| `react-markdown`, `remark-gfm` | `src/web/u4-decisions-time/markdown/`만(ESLint) | `import()`로만 |
-| `jspdf`, `html-to-image` | `src/web/u8-reports-analytics/export/render.ts`만(ESLint) | `import()`로만 |
+| typescript | 6.0.3(`~`) | 타입 검사·서버 빌드 |
+| vite, @vitejs/plugin-react | 8.3.5, 6.2.1 | 웹 빌드·개발 서버 |
+| vitest, @vitest/coverage-v8 | 5.0.5, 5.0.5 | 단위·통합 시험 |
+| jsdom | 30.1.3 | web 시험 환경 |
+| @testing-library/react · dom · user-event | 16.3.3 · 10.4.2 · 14.6.8 | 화면 시험 |
+| @playwright/test, @axe-core/playwright | 1.64.1, 4.14.0 | 끝-끝·접근성 |
+| eslint, typescript-eslint, eslint-plugin-react, eslint-plugin-react-hooks, eslint-config-prettier | 9.39.5, 8.72.1, 7.37.5, 7.1.1, 10.1.8 | lint |
+| prettier | 3.9.10 | 형식 |
+| selfsigned | 5.5.0 | git 시험 인증서 |
+| @types/node, @types/react, @types/react-dom | 22.20.5, 19.3.0, 19.3.0 | 타입 |
 
-## 외부 시스템
+### 간접 의존 중 눈여겨볼 것
 
-| 대상 | 방향 | 위치 |
+| 패키지 | 설치 | 이유 |
 |---|---|---|
-| 기록 출처 폴더(샘플 `demo/workspaces/*`, 이 저장소 자신, 등록한 로컬 폴더, U15 플러그인 폴더 — 샘플 `demo/plugins/`) | 읽기 | record-reader |
-| Git 호스팅(https만, 토큰은 환경 변수, 같은 출처로만) | 받기(clone/fetch) | source-registry/git |
-| `~/.claude/plugins/installed_plugins.json` | 읽기(로컬 출처일 때) | record-reader `extras.ts` |
-| 앱 데이터 폴더(저장소 밖) | 읽기·쓰기 | app-settings, source-registry/git |
-| 브라우저 | `127.0.0.1` HTTP | http-boundary |
+| rolldown | 1.2.16 | Vite 8 번들러. `codeSplitting.groups` 동작이 묶음 한도에 직접 영향 |
+| ajv | 8.20.0 | Fastify 스키마 검증. `removeAdditional`·`coerceTypes` 때문에 u6는 필드를 직접 검증한다 |
+| d3-shape, d3-path | 1.3.7, 1.0.9 | Cloudscape 차트, `cost-charts` 청크 |
 
-## 서버 내부 의존 (가져오는 쪽 → 가져오는 대상)
+`npm audit --audit-level=high`가 CI에서 따로 돈다(직전 Build and Test 기록 기준 high 이상 0건). 패키지 수는 lock 기준 677개다.
+
+## 2. 내부 의존 (모듈 간)
+
+### 서버
 
 ```mermaid
-flowchart TB
-  main["main.ts"] --> settings["app-settings"]
+flowchart LR
+  main["main.ts"] --> cfg["config · log"]
+  main --> settings["app-settings"]
   main --> reread["reread/manager"]
   main --> http["http/app"]
-  main --> regs["u1 ... u9 register / routes"]
+  main --> gitsync["source-registry/git/sync"]
+  main --> regs["u1~u10 register/routes"]
   reread --> reader["record-reader/index"]
-  reread --> snapshot["snapshot"]
-  reread --> registry["source-registry"]
-  snapshot --> reader
-  snapshot --> u3base["u3 directory/base"]
-  snapshot --> registry
-  u3["u3-hierarchy-people"] --> snapshot
-  u3 --> settings
-  u4["u4 index"] --> u3dir["u3 directory.ts (C11)"]
-  u5["u5 index"] --> u3dir
-  u6["u6 index"] --> u3dir
-  u6 --> settings
-  u7["u7 index"] --> u4
-  u7 --> u5
-  u7 --> u1demo["u1 demo-sources (SELF_SOURCE_ID)"]
-  u8["u8 index"] --> u3dir
-  u8 --> u4
-  u8 --> u5
-  u8 -.->|"구조 형식만 (main이 넘김)"| u6
-  u9["u9 index"] --> u3dir
-  u9 --> reader
-  u4 --> time["shared/time-rules"]
-  u8 --> time
+  reread --> snap["snapshot"]
+  reread --> srcreg["source-registry/register"]
+  snap --> reader
+  snap --> u3base["u3 directory/base"]
+  snap --> norm["source-registry/normalize"]
+  regs --> u3dir["u3 directory.ts (C11)"]
+  regs --> doors["u4·u5·u6·u8·u9 index.ts"]
+  regs --> snap
+  regs --> settings
+  regs --> shared["shared/contracts · time-rules"]
+  doors --> u3dir
+  doors --> reader
+  gitsync --> secret["app-settings/secret-guard"]
 ```
 
-글 설명: 각 단위는 앞 번호 단위의 문(U3는 `directory.ts`, U4~U7은 `index.ts`)만 가져온다. U1~U3는 U5 파일을, U1~U5는 U6 파일을, U1~U6은 U7 파일을, U1~U7은 U8 파일을 가져오지 않는다(ESLint). U9는 record-reader `index.ts`와 U3 `directory.ts`만 가져오고 U4~U8을 가져오지 않는다. U8은 U6 파일을 가져오지 않고 자기 안에 적은 구조 형식으로 `main.ts`가 넘긴 `Governance`를 받으며(점선), U7의 `loadReportPeriod` 결과도 `main.ts`를 거쳐 받는다. U7은 U1의 `SELF_SOURCE_ID`를 가져온다. 고리(순환)는 없다.
+텍스트 대체: `main.ts`는 설정·로그, 앱 설정, 다시 읽기 관리자, HTTP 앱, Git 동기화, 각 단위의 등록과 라우트를 가져온다. 다시 읽기 관리자는 기록 읽기 문, 스냅샷, 출처 등록을 쓴다. 스냅샷은 기록 읽기, U3의 기본 계층, 프로젝트 키 정규화를 쓴다. 단위들은 U3의 C11 문과 U4·U5·U6·U8·U9의 index 문, 스냅샷, 앱 설정, 공유 계약을 쓴다. Git 동기화는 비밀 값 차단 모듈을 쓴다.
 
-## 화면 내부 의존 (단위 폴더 사이, 가져오는 횟수)
+| 쓰는 쪽 | 쓰는 대상(허용된 문만) | 강제 |
+|---|---|---|
+| record-reader 바깥 전부 | `record-reader/index.ts` | ESLint NFR11.1 |
+| record-reader 내부 | fs는 `safe-fs.ts`만 | ESLint NFR5.1 |
+| 서버 전체 | 프로세스·스레드 모듈 금지, 내보내기 라이브러리 금지 | ESLint NFR2.8, NFR11.10 |
+| fs 쓰기 함수 | `app-settings/`, `source-registry/git/`만 | ESLint NFR5.2 |
+| U4~U8 | U3는 `directory.ts`만 | ESLint BR25.1 |
+| U4~U8 | U5는 `u5-cost/index.ts`만, U1~U3는 U5를 아예 못 씀 | ESLint NFR11.7 |
+| U7·U8 | U6는 `u6-governance/index.ts`만, U1~U5와 웹은 U6를 못 씀 | ESLint NFR11.8 |
+| U7 | U4·U5 index만 | ESLint NFR5.9 |
+| U8 | U3~U7 문만, 파일·네트워크·정규식 금지, `calc/` 시계 금지 | ESLint NFR5.10 |
+| U9 | 기록은 record-reader index, U3는 directory.ts, U4~U8 금지, `chain/` 시계·fs 금지 | ESLint NFR11.31 |
+| U10 | U3 directory, U4·U5·U8·U9 index만(U6·U7 금지), 순수 파일 시계 금지 | ESLint NFR11.231 |
+| U1~U9·웹 | U10 서버 파일 금지 | ESLint NFR11.231 |
+| 서버 전체 | `time-rules/index.ts`만 | ESLint NFR11.5 |
 
-| 가져오는 단위 | app-shell | api | 다른 단위 |
-|---|---|---|---|
-| u1-walking-skeleton | 22 | 2 | u3(2: `ProgressCell`, 자리 재사용) |
-| u2-ingestion | 11 | 3 | — |
-| u3-hierarchy-people | 50 | 5 | u1(6: `scope.ts` 등), u2(2: `store.ts`) |
-| u4-decisions-time | 39 | 1 | u1(1: `IntentDetailHeader`), u3(6: `slots`, `use-request`, `paths` 등) |
-| u5-cost | 34 | 2 | u3(3) |
-| u6-governance | 35 | 2 | u3(6: `use-request` 등) |
-| u7-demo | 15 | 2 | u3·u4·u5·u6 각 1(`paths.ts`) |
-| u8-reports-analytics | 42 | 4 | — |
-| u9-traceability | 19 | 2 | — |
+서버 단위 생성 순서와 넘겨받는 문(`main.ts`):
 
-(2026-11-09 재측정: 상대 가져오기 `from '…'` 수. U15~U21로 U1·U3·U6·U8이 늘었다.)
+| 단위 | 받는 것 |
+|---|---|
+| U3 | store(manager), settings, appRoot, logger |
+| U4 | store, U3 directory, timeZone |
+| U5 | store, U3 directory, timeZone |
+| U6 | store, settings, U3 directory, env, appRoot |
+| U9 | store, U3 directory, (시험용 fsFor) |
+| U8 | store, U4 index, U5 ledger, U6 governance, U3 directory, 보고 기준 기간, U5 시간대 |
+| U10 | store, U4 index, U5 ledger, U3 directory, U8 hero(core), U9 index, BaselineStore(settings) |
+| U7(라우트 생성 때) | store, U4 index, U5 ledger, appRoot |
 
-글 설명: 화면 쪽에는 서버처럼 번호 순서 규칙이 없고, U1 ↔ U3가 서로 가져온다(U1 `IntentDetailHeader` → U3 `ProgressCell`, U3 → U1 `scope.ts`). ESLint가 막는 것은 U4 → U5·U6·U9 화면, U9 → 다른 단위 화면, U8 → U5 화면, VisualKit → 앱 틀의 messages·shell-context 밖, VisualKit 밖의 `awsui-value-large` 리터럴(U18), 그리고 `src/server` 전체다. 공유는 `src/shared`만.
+### 웹
 
-## 공유 모듈 의존
+| 쓰는 쪽 | 쓰는 대상 | 강제 |
+|---|---|---|
+| 웹 전체 | `src/shared`만 공유(서버 금지), `time-rules/index.ts`만 | ESLint |
+| 화면 단위 | 셸(`app-shell/*`), VisualKit `visual/index.ts`, `api/client.ts` | 관례 + ESLint 화면 경계 |
+| 화면 단위끼리 | 서로 가져오기 금지. 슬롯 등록(`register.ts`)으로만 협력 | ESLint(u4 NFR11.11, u9, u10 화면 경계, u13 report-charts 경계 등) |
+| VisualKit | 셸에서는 `messages.ts`, `shell-context.tsx`만. fetch 등 금지 | ESLint BR83.2 |
+| markdown 패키지 | `web/u4-decisions-time/markdown/`만, 그 폴더는 `import()`로만 | ESLint NFR2.28 |
+| 지연 청크 | 진입 묶음에서 정적으로 닿으면 안 됨 | `check-bundle.mjs` |
 
-- `src/shared/contracts/` ← 서버 전부와 화면 전부. 실행 의존 없음.
-- `src/shared/time-rules/` ← 서버 U4·U8(`value-metrics` 포함), 화면 U4(간트·그래프)·U8. `index.ts`로만.
+화면 간 경계 때문에 생긴 복사본: `u5-cost/charts/use-chart-request.ts` ↔ `u8-reports-analytics/chart-request.ts`, `u5-cost/LazyCostCharts.tsx` ↔ `u8-reports-analytics/ReportChartsSlot.tsx`.
 
-## 이번 인텐트(261109-value-metrics)가 닿는 의존 경로
+### 순환 의존
 
-가치 파생 지표의 원천은 전부 기존 경로다. 새 지표는 아래 문(door)들을 조합하면 된다.
+ESLint 경계가 한 방향만 허용하므로 서버 단위 사이에 순환은 없다(예: U5 → U3는 허용되고 U3 → U5는 금지). 예외로 `snapshot/index.ts`가 `u3-hierarchy-people/directory/base.ts`의 **타입**을, `snapshot/load.ts`가 `buildBaseDirectory`를 가져온다. U3도 snapshot을 쓰므로 폴더 수준에서는 양방향이지만, 파일 수준에서는 순환이 아니다. `directory/base.ts`가 가져오는 것은 shared-contracts, `record-reader/index.ts`(타입), `source-registry/normalize.ts`뿐이고 snapshot은 가져오지 않는다(가져오기 줄만 확인).
 
-- **시간(경과·대기·사람 차례)**: 감사 기록 → record-reader `audit.ts` → server-u4 `timeline/`(StageRun 대기 구간) → `shared/time-rules`(C12) → `/decisions/totals`·`/intents/:key/stages`. U8 `value-metrics/`가 이미 이 값으로 핵심 지표(사람 비중·자동화율)를 만든다.
-- **비용**: STAGE_COMPLETED 비용 필드 → server-u5 `ledger/` → `/cost/*`, U5 문(`summary`·`weekly`·`daily`·`intentCosts`) ← U7·U8.
-- **의사결정·지적 처리**: server-u4 `DecisionIndex`(`timeline/dispositions.ts`) → `/decisions/*`, U4 문 ← U7·U8.
-- **추적 사슬·상태**: 추적 파일 → record-reader `trace.ts` → server-u9 `chain/` + `trace-state.ts`(U20 `traceState`) → `/intents/:key/trace`·`/trace/intents` → web-u9.
-- **거버넌스·플러그인 채택**: snapshot(`pluginFolders`, `HarnessRecord` 플러그인 필드) → server-u6 `rules/`·`adoption/judge.ts` → U6 문 `view()`·`aidlcAdoption`(C34) ← U8(`calc/org-comparison.ts`, `plugin-spread.ts`). U8은 U6 파일을 직접 가져오지 않고 `main.ts`가 넘긴 구조 형식으로 받는다(점선 규칙 유지).
-- **플러그인 단계 귀속**: stage-graph 플러그인 노드 → server-u4 `timeline/plugin-attribution.ts`(C35) → `/intents/:key/stages` → web-u4 `gantt-groups.ts`·`GanttTimeline.tsx`.
+## 3. 데이터 의존(파일 형식)
+
+앱은 AI-DLC 2.x의 디스크 형식에 기댄다. 형식이 바뀌면 `record-reader`만 고치면 되도록 설계됐다.
+
+| 형식 | 읽는 곳 | 형식 가정 |
+|---|---|---|
+| `aidlc/spaces/<space>/intents/intents.json` | `intents.ts` | 배열, 항목에 `slug`·`status` 필수, `dirName`(없으면 레거시 `<slug>-<hex>`) |
+| `<record>/aidlc-state.md` | `state.ts` | `## Project Information`의 `**State Version**: 8`, `**Start Date**`(시간대 포함), `**Scope**`. `## Phase Progress`, `## Stage Progress`(`- [x] slug — EXECUTE`) |
+| `<record>/audit/*.md` | `audit.ts`, `cursor.ts` | `## ` 제목 … `---`, 필드 `**Event**`, `**Timestamp**`(시간대 포함), `**Stage**`(정해진 이벤트), `**Unit**`(UNIT_* 이벤트) |
+| `<record>/<phase>/<stage>/…`, `construction/<unit>/<stage>/…`, `reviews/review-N.md` | `extras.ts` | 이름만 목록화 |
+| `construction/<unit>/code-generation/source-manifest.json` | `intent-extras.ts` | `writes` 배열 길이만 |
+| `*/traceability.json`, `construction/build-and-test/build-and-test-summary.md` | `trace.ts` | `upstream_ids`, `coverage[{id,status,target}]`, `ids`(requirements-analysis만), `## Target Verification Matrix` 7열 표 |
+| `aidlc/spaces/<space>/memory/{org,team,project}.md`, `phases/*.md` | `extras.ts` `parseRules` | `## ` 제목 아래 `- ` 줄, `(learned YYYY-MM-DD)` 표시 |
+| `aidlc/spaces/<space>/knowledge/documentkb/index.json` | `extras.ts` | `documents[{id, source.path, related_intent_ids, indexed_at, removed_at?}]` |
+| `<harness>/tools/data/aidlc-stamp.json`, `<harness>/settings.json`, `.claude/tools/data/{harness.json, stage-graph.json, plugin-compose-*.json}` | `extras.ts`, `harness-plugins.ts` | `frameworkVersion`, `enabledPlugins`(객체 또는 배열), `plugins`, 노드 배열 |
+| `atlas-workspace.json` | `remote.ts` | `schemaVersion: 1`, `remote`(≤2,048), `displayName?`(≤100) |
+| `repos.json`(JSONC) | `repos-json.ts` | `{ org?, repos: [{ name, url?, branch? }] }` |
+| 플러그인 폴더 `<child>/.aidlc-plugin/plugin.json`, `stages/<phase>/*.md`, `contributions/<phase>/*.md` | `plugins.ts` | `name`·`version` 필수, 앞머리 `slug:`/`target:` |

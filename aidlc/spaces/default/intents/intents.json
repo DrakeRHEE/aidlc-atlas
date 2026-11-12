@@ -30,5 +30,13 @@
     "scope": "classic",
     "status": "complete",
     "request": "8b2067ce"
+  },
+  {
+    "uuid": "01a1cef0-4567-7942-b391-1e5760b30338",
+    "slug": "briefing-style-guide",
+    "dirName": "261112-briefing-style-guide",
+    "scope": "classic",
+    "status": "in-flight",
+    "request": "49528d46"
   }
 ]
