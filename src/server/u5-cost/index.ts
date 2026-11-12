@@ -15,7 +15,7 @@
 // is read here and passed to ledger/daily.ts.
 import { dateInZone, type IntentSummary } from '../../shared/contracts/index.ts';
 import { HttpError } from '../http/errors.ts';
-import type { Snapshot, SnapshotStore } from '../snapshot/index.ts';
+import { RETRY, withStableSnapshot, type Snapshot, type SnapshotStore } from '../snapshot/index.ts';
 import type { DirectoryQuery } from '../u3-hierarchy-people/directory.ts';
 import { dailyCents, type DailyCents } from './ledger/daily.ts';
 import { checkPeriod, createPeriod, type PeriodContext } from './ledger/period.ts';
@@ -43,7 +43,6 @@ export interface WeeklyAnswer extends WeeklyCents {
   readonly snapshotId: string;
 }
 
-const MAX_ATTEMPTS = 5;
 /** NFR6.45: a bundle build slower than this logs a warn line. */
 export const SLOW_BUILD_MS = 500;
 
@@ -142,15 +141,17 @@ export class CostLedger {
 
   /** The request order above. Use the view without awaiting first. */
   async view(): Promise<CostView> {
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const id = this.options.store.get().snapshotId;
-      const intents = await this.options.directory.listIntents();
-      // From here to the return there is no await.
-      const snapshot = this.options.store.get();
-      if (snapshot.snapshotId !== id) continue;
-      return { snapshot, bundle: this.bundleOf(snapshot), intents };
-    }
-    throw new HttpError(409, 'READ_IN_PROGRESS');
+    return withStableSnapshot(
+      async () => {
+        const id = this.options.store.get().snapshotId;
+        const intents = await this.options.directory.listIntents();
+        // From here to the return there is no await.
+        const snapshot = this.options.store.get();
+        if (snapshot.snapshotId !== id) return RETRY;
+        return { snapshot, bundle: this.bundleOf(snapshot), intents };
+      },
+      { exhausted: () => new HttpError(409, 'READ_IN_PROGRESS') },
+    );
   }
 
   /** W23 with the BR38.2 checks; null for an unknown key (404). */

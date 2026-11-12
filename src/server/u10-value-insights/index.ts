@@ -22,7 +22,13 @@ import {
   type ValueInsightsData,
 } from '../../shared/contracts/index.ts';
 import { HttpError } from '../http/errors.ts';
-import { lookupKey, type Snapshot, type SnapshotStore } from '../snapshot/index.ts';
+import {
+  lookupKey,
+  RETRY,
+  withStableSnapshot,
+  type Snapshot,
+  type SnapshotStore,
+} from '../snapshot/index.ts';
 import { isHumanDecision } from '../u4-decisions-time/index.ts';
 import type { CoreMetricsDoor, CoreMetricWindow } from '../u8-reports-analytics/index.ts';
 import { assuranceOf } from './assurance.ts';
@@ -32,7 +38,6 @@ import { leverageOf, type WindowHours } from './leverage.ts';
 import { savingsOf, type SavingsScope } from './savings.ts';
 import { scaleOf, sumTrace, type ScaleTrace } from './scale.ts';
 
-const MAX_ATTEMPTS = 5;
 /** NFR1.240: intent-scope slots kept at most (the least recently used drops first). */
 export const INTENT_SLOT_LIMIT = 20;
 
@@ -384,81 +389,83 @@ export class ValueInsights {
   async insights(intentKey: string | null): Promise<InsightsAnswer> {
     const { store, decisions, cost, directory, core, trace } = this.options;
     const now = this.now();
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const first = store.get();
-      const id = first.snapshotId;
-      // NFR1.235 exception: one section read per request, because the baseline's updatedAt is
-      // part of the cache key (BR217.1).
-      const baselineAnswer = await this.options.baseline.get(first.dataMode);
-      // BR217.5: an unknown key never becomes an answer full of zeros, and it is refused
-      // before any door is read.
-      if (intentKey !== null && lookupKey(first.index.intentByKey, intentKey) === undefined) {
-        throw new InsightsNotFoundError();
-      }
-      // The U4 view comes first, because its mappingVersion is part of the key: a person
-      // mapping change re-links personId and personBasis without a new snapshot, and the
-      // hero's own cache key carries it for that reason (review R-01, BR217.1). The view of an
-      // unchanged slot is the slot already held, so a hit stays cheap.
-      const slot = await decisions.view();
-      const key = cacheKeyOf({
-        snapshotId: id,
-        mappingVersion: slot.mappingVersion,
-        baselineUpdatedAt: baselineAnswer.updatedAt ?? '',
-        dataMode: first.dataMode,
-        // The organization scope follows the hero's 8-week window, so its key carries the
-        // hero's current week the same way; an intent scope spans the intent's whole life.
-        week: intentKey === null ? core.currentWeekStart(now) : '',
-        intentKey,
-      });
-      const held = this.hit(intentKey, key);
-      if (held !== null) {
+    return withStableSnapshot(
+      async () => {
+        const first = store.get();
+        const id = first.snapshotId;
+        // NFR1.235 exception: one section read per request, because the baseline's updatedAt is
+        // part of the cache key (BR217.1).
+        const baselineAnswer = await this.options.baseline.get(first.dataMode);
+        // BR217.5: an unknown key never becomes an answer full of zeros, and it is refused
+        // before any door is read.
+        if (intentKey !== null && lookupKey(first.index.intentByKey, intentKey) === undefined) {
+          throw new InsightsNotFoundError();
+        }
+        // The U4 view comes first, because its mappingVersion is part of the key: a person
+        // mapping change re-links personId and personBasis without a new snapshot, and the
+        // hero's own cache key carries it for that reason (review R-01, BR217.1). The view of an
+        // unchanged slot is the slot already held, so a hit stays cheap.
+        const slot = await decisions.view();
+        const key = cacheKeyOf({
+          snapshotId: id,
+          mappingVersion: slot.mappingVersion,
+          baselineUpdatedAt: baselineAnswer.updatedAt ?? '',
+          dataMode: first.dataMode,
+          // The organization scope follows the hero's 8-week window, so its key carries the
+          // hero's current week the same way; an intent scope spans the intent's whole life.
+          week: intentKey === null ? core.currentWeekStart(now) : '',
+          intentKey,
+        });
+        const held = this.hit(intentKey, key);
+        if (held !== null) {
+          const snapshot = store.get();
+          if (snapshot.snapshotId !== id || slot.snapshotId !== id) return RETRY;
+          this.log(intentKey, true, 0, snapshot.intents.length, 0);
+          return {
+            data: held,
+            snapshot,
+            cached: true,
+            computeMs: 0,
+            intents: snapshot.intents.length,
+          };
+        }
+        const coreAnswer = intentKey === null ? await core.coreMetrics(now) : null;
+        const costAnswer = await cost.summary(
+          intentKey === null
+            ? { level: 'org', from: coreAnswer!.from, to: coreAnswer!.to }
+            : { level: 'intent', key: intentKey },
+        );
+        const intents = await directory.listIntents();
+        const traceAnswer = await trace.list();
+        // From here to the return there is no await.
         const snapshot = store.get();
-        if (snapshot.snapshotId !== id || slot.snapshotId !== id) continue;
-        this.log(intentKey, true, 0, snapshot.intents.length, 0);
-        return {
-          data: held,
-          snapshot,
-          cached: true,
-          computeMs: 0,
-          intents: snapshot.intents.length,
-        };
-      }
-      const coreAnswer = intentKey === null ? await core.coreMetrics(now) : null;
-      const costAnswer = await cost.summary(
-        intentKey === null
-          ? { level: 'org', from: coreAnswer!.from, to: coreAnswer!.to }
-          : { level: 'intent', key: intentKey },
-      );
-      const intents = await directory.listIntents();
-      const traceAnswer = await trace.list();
-      // From here to the return there is no await.
-      const snapshot = store.get();
-      if (
-        snapshot.snapshotId !== id ||
-        slot.snapshotId !== id ||
-        (coreAnswer !== null && coreAnswer.snapshotId !== id) ||
-        (costAnswer !== null && costAnswer.view.snapshot.snapshotId !== id) ||
-        traceAnswer.snapshot.snapshotId !== id
-      ) {
-        continue;
-      }
-      const started = performance.now();
-      const input = this.inputOf({
-        intentKey,
-        baseline: storedOf(baselineAnswer),
-        slot,
-        coreAnswer,
-        costAnswer,
-        intents,
-        traceAnswer,
-      });
-      const data = computeData(input);
-      this.remember(intentKey, key, data);
-      const computeMs = Math.round(performance.now() - started);
-      this.log(intentKey, false, computeMs, snapshot.intents.length, input.events.length);
-      return { data, snapshot, cached: false, computeMs, intents: snapshot.intents.length };
-    }
-    throw new InsightsRetryError();
+        if (
+          snapshot.snapshotId !== id ||
+          slot.snapshotId !== id ||
+          (coreAnswer !== null && coreAnswer.snapshotId !== id) ||
+          (costAnswer !== null && costAnswer.view.snapshot.snapshotId !== id) ||
+          traceAnswer.snapshot.snapshotId !== id
+        ) {
+          return RETRY;
+        }
+        const started = performance.now();
+        const input = this.inputOf({
+          intentKey,
+          baseline: storedOf(baselineAnswer),
+          slot,
+          coreAnswer,
+          costAnswer,
+          intents,
+          traceAnswer,
+        });
+        const data = computeData(input);
+        this.remember(intentKey, key, data);
+        const computeMs = Math.round(performance.now() - started);
+        this.log(intentKey, false, computeMs, snapshot.intents.length, input.events.length);
+        return { data, snapshot, cached: false, computeMs, intents: snapshot.intents.length };
+      },
+      { exhausted: () => new InsightsRetryError() },
+    );
   }
 
   /** The scope rules of W1 and BR217.5 applied to the door answers (synchronous). */

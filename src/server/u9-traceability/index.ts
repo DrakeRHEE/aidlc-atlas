@@ -16,7 +16,13 @@
 //   - One snapshot per answer: a request reads the id, awaits, compares; an AbortError or a
 //     changed id starts again, five times at most, then 409.
 import { createHash } from 'node:crypto';
-import { lookupKey, type Snapshot, type SnapshotStore } from '../snapshot/index.ts';
+import {
+  lookupKey,
+  RETRY,
+  withStableSnapshot,
+  type Snapshot,
+  type SnapshotStore,
+} from '../snapshot/index.ts';
 import {
   createSafeFs,
   createTraceLimiter,
@@ -49,7 +55,6 @@ import {
   isCodeGenTraceabilityPath,
 } from './trace-state.ts';
 
-export const MAX_ATTEMPTS = 5;
 export const DETAIL_CACHE_SIZE = 20;
 export const DETAIL_CACHE_LINES = 50_000;
 export const WATCH_MS = 1_000;
@@ -480,20 +485,24 @@ export class TraceIndex {
 
   /** C15 / C16: the current snapshot's chain of one intent (404 for an unknown intent). */
   async view(intentKey: string): Promise<ChainWithCodeGen & { snapshot: Snapshot }> {
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const snapshot = this.options.store.get();
-      if (!lookupKey(snapshot.index.intentByKey, intentKey)) throw new HttpError(404, 'NOT_FOUND');
-      let answer: ChainWithCodeGen;
-      try {
-        answer = await this.chainOf(this.slotFor(snapshot), intentKey);
-      } catch (err) {
-        if (isAbortError(err)) continue;
-        throw err;
-      }
-      if (this.options.store.get().snapshotId !== snapshot.snapshotId) continue;
-      return { ...answer, snapshot };
-    }
-    throw new TraceRetryError();
+    return withStableSnapshot(
+      async () => {
+        const snapshot = this.options.store.get();
+        if (!lookupKey(snapshot.index.intentByKey, intentKey)) {
+          throw new HttpError(404, 'NOT_FOUND');
+        }
+        let answer: ChainWithCodeGen;
+        try {
+          answer = await this.chainOf(this.slotFor(snapshot), intentKey);
+        } catch (err) {
+          if (isAbortError(err)) return RETRY;
+          throw err;
+        }
+        if (this.options.store.get().snapshotId !== snapshot.snapshotId) return RETRY;
+        return { ...answer, snapshot };
+      },
+      { exhausted: () => new TraceRetryError() },
+    );
   }
 
   // ---- the list summary -----------------------------------------------------------------
@@ -627,19 +636,21 @@ export class TraceIndex {
 
   /** C17: the current snapshot's list summary (waits for a build that is under way). */
   async list(): Promise<{ rows: TraceListRow[]; snapshot: Snapshot }> {
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const snapshot = this.options.store.get();
-      let rows: TraceListRow[];
-      try {
-        rows = await this.listOf(this.slotFor(snapshot));
-      } catch (err) {
-        if (isAbortError(err)) continue;
-        throw err;
-      }
-      if (this.options.store.get().snapshotId !== snapshot.snapshotId) continue;
-      return { rows, snapshot };
-    }
-    throw new TraceRetryError();
+    return withStableSnapshot(
+      async () => {
+        const snapshot = this.options.store.get();
+        let rows: TraceListRow[];
+        try {
+          rows = await this.listOf(this.slotFor(snapshot));
+        } catch (err) {
+          if (isAbortError(err)) return RETRY;
+          throw err;
+        }
+        if (this.options.store.get().snapshotId !== snapshot.snapshotId) return RETRY;
+        return { rows, snapshot };
+      },
+      { exhausted: () => new TraceRetryError() },
+    );
   }
 
   /** Builds the list summary of the current snapshot now (the idle build; tests call it). */

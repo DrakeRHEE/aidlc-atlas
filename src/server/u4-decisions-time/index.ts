@@ -21,15 +21,13 @@ import {
 } from '../../shared/contracts/index.ts';
 import { intentTotal } from '../../shared/time-rules/index.ts';
 import { CLAUDE_HARNESS_DIR } from '../record-reader/index.ts';
-import type { Snapshot, SnapshotStore } from '../snapshot/index.ts';
+import { RETRY, withStableSnapshot, type Snapshot, type SnapshotStore } from '../snapshot/index.ts';
 import type { DirectoryQuery, PeopleView } from '../u3-hierarchy-people/directory.ts';
 import { buildTimeline } from './timeline/build.ts';
 import type { Timeline, TimelineIntent, TimelineLogger } from './timeline/types.ts';
 
 // U8 (performance-design.md NFR1.63): the timeline type, for units that read IndexSlot.timeline().
 export type { Timeline } from './timeline/types.ts';
-
-const MAX_ATTEMPTS = 5;
 
 /** NFKC + lower case (BR32.1): search compares with includes on these texts only. */
 export const normalizeText = (text: string): string => text.normalize('NFKC').toLowerCase();
@@ -287,25 +285,30 @@ export class DecisionIndex {
 
   /** Steps 1-3 of the request order above. Use the returned slot without awaiting first. */
   async view(): Promise<IndexSlot> {
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const people = await this.options.directory.peopleView();
-      // From here to the return there is no await.
-      const snapshot = this.options.store.get();
-      if (snapshot.snapshotId !== people.snapshotId) continue;
-      const slot = this.slot;
-      if (
-        slot &&
-        slot.snapshotId === snapshot.snapshotId &&
-        slot.mappingVersion === people.mappingVersion
-      ) {
-        return slot;
-      }
-      const fresh = new IndexSlot(snapshot, people, this.options);
-      this.slot = fresh;
-      this.slots += 1;
-      return fresh;
-    }
-    throw new Error('the snapshot kept changing while the decision index was being built');
+    return withStableSnapshot(
+      async () => {
+        const people = await this.options.directory.peopleView();
+        // From here to the return there is no await.
+        const snapshot = this.options.store.get();
+        if (snapshot.snapshotId !== people.snapshotId) return RETRY;
+        const slot = this.slot;
+        if (
+          slot &&
+          slot.snapshotId === snapshot.snapshotId &&
+          slot.mappingVersion === people.mappingVersion
+        ) {
+          return slot;
+        }
+        const fresh = new IndexSlot(snapshot, people, this.options);
+        this.slot = fresh;
+        this.slots += 1;
+        return fresh;
+      },
+      {
+        exhausted: () =>
+          new Error('the snapshot kept changing while the decision index was being built'),
+      },
+    );
   }
 }
 

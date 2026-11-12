@@ -9,14 +9,12 @@
 // their index.ts only (BR60.1).
 import type { FeaturedTargets } from '../../shared/contracts/index.ts';
 import { HttpError } from '../http/errors.ts';
-import type { Snapshot, SnapshotStore } from '../snapshot/index.ts';
+import { RETRY, withStableSnapshot, type Snapshot, type SnapshotStore } from '../snapshot/index.ts';
 import { chooseAuto, fromGuide, targetsOf, type DemoLogger, type GuideKeys } from './featured.ts';
 
 export { loadDemoGuide, type DemoLogger, type GuideKeys } from './featured.ts';
 // U8 (BR61.1): the sample reference period of the report screen.
 export { loadReportPeriod, type ReportPeriodDates } from './featured.ts';
-
-const MAX_ATTEMPTS = 5;
 
 /**
  * The part of U4's DecisionIndex (src/server/u4-decisions-time/index.ts) U7 uses: the
@@ -64,21 +62,21 @@ export class DemoFeatured {
   /** W31: the featured targets of the current snapshot. */
   async featured(): Promise<FeaturedAnswer> {
     const started = performance.now();
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const answer = await this.attempt();
-      if (answer === null) continue;
-      this.options.logger?.debug(
-        {
-          event: 'demo-featured',
-          mode: answer.targets.mode,
-          basis: answer.targets.basis,
-          ms: Math.round(performance.now() - started),
-        },
-        'demo-featured',
-      );
-      return answer;
-    }
-    throw new HttpError(409, 'READ_IN_PROGRESS');
+    const answer = await withStableSnapshot(async () => (await this.attempt()) ?? RETRY, {
+      exhausted: () => new HttpError(409, 'READ_IN_PROGRESS'),
+    });
+    // U30 (review R-04): the log line moved out of the old loop, after the helper; its
+    // contents (event, mode, basis, ms since the start) are unchanged.
+    this.options.logger?.debug(
+      {
+        event: 'demo-featured',
+        mode: answer.targets.mode,
+        basis: answer.targets.basis,
+        ms: Math.round(performance.now() - started),
+      },
+      'demo-featured',
+    );
+    return answer;
   }
 
   /** One pass of the request order; null when the snapshot changed meanwhile. */

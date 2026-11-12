@@ -32,7 +32,12 @@ import {
 } from '../../../shared/contracts/index.ts';
 import { MS_PER_HOUR, weekStartsOf, type WeekWindow } from '../../../shared/time-rules/index.ts';
 import { HttpError } from '../../http/errors.ts';
-import type { Snapshot, SnapshotStore } from '../../snapshot/index.ts';
+import {
+  RETRY,
+  withStableSnapshot,
+  type Snapshot,
+  type SnapshotStore,
+} from '../../snapshot/index.ts';
 import { AuditTimeSlot, intentsOf, organizationsOf, type TimelineSource } from '../calc/inputs.ts';
 import {
   checkPeriodQuery,
@@ -67,7 +72,6 @@ import {
 } from './metrics.ts';
 import { heroWeeks, type HeroWeekWindow } from './weeks.ts';
 
-const MAX_ATTEMPTS = 5;
 /** observability-design.md: a computation share slower than this logs hero-slow (warn). */
 export const SLOW_HERO_MS = 500;
 
@@ -300,19 +304,21 @@ export class ValueMetrics {
   /** C28 scope(): one consistent U4 read of the whole current data mode. */
   async scope(): Promise<HeroScope> {
     const { store, decisions } = this.options;
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const id = store.get().snapshotId;
-      const slot = await decisions.view();
-      const snapshot = store.get();
-      if (snapshot.snapshotId !== id || slot.snapshotId !== id) continue;
-      return {
-        intentKeys: snapshot.intents.map((i) => i.intentKey),
-        runs: slot.scopeRuns(),
-        events: slot.scopeEvents(),
-        auditTimes: this.auditSlot.get(snapshot),
-      };
-    }
-    throw new HeroRetryError();
+    return withStableSnapshot(
+      async () => {
+        const id = store.get().snapshotId;
+        const slot = await decisions.view();
+        const snapshot = store.get();
+        if (snapshot.snapshotId !== id || slot.snapshotId !== id) return RETRY;
+        return {
+          intentKeys: snapshot.intents.map((i) => i.intentKey),
+          runs: slot.scopeRuns(),
+          events: slot.scopeEvents(),
+          auditTimes: this.auditSlot.get(snapshot),
+        };
+      },
+      { exhausted: () => new HeroRetryError() },
+    );
   }
 
   /** C28 hero(now): the C19 data at `now` (the clock is read here when not given). */
@@ -325,45 +331,47 @@ export class ValueMetrics {
     const prev = this.comparisonWindow(now, (weeks[0] as HeroWeekWindow).startMs);
     const prevLastStart = (prev.weeks[HERO_WEEK_COUNT - 1] as HeroWeekWindow).weekStart;
     const prevStarts = prev.weeks.map((w) => w.weekStart);
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const id = store.get().snapshotId;
-      const slot = await decisions.view();
-      const key = cacheKey(slot.snapshotId, slot.mappingVersion, thisWeek);
-      // Held for this request: an entry of the same key holds the same values.
-      const entry = this.cache?.key === key ? this.cache : null;
-      // BR231.6: the comparison window's cost is a second answer of the same snapshot check.
-      const [costAnswer, prevCostAnswer] = await Promise.all([
-        cost.weekly(entry ? [thisWeek] : allStarts, lastDay),
-        cost.weekly(entry ? [prevLastStart] : prevStarts, prev.lastDay),
-      ]);
-      // From here to the return there is no await.
-      const snapshot = store.get();
-      if (
-        snapshot.snapshotId !== id ||
-        slot.snapshotId !== id ||
-        costAnswer.snapshotId !== id ||
-        prevCostAnswer.snapshotId !== id
-      ) {
-        continue;
-      }
-      const started = performance.now();
-      const runs = slot.scopeRuns();
-      const events = slot.scopeEvents();
-      const costs: HeroCosts = { current: costAnswer, previous: prevCostAnswer };
-      const data = entry
-        ? this.fromCache(entry, weeks, now, prev, costs)
-        : this.computeAll(key, id, { runs, events }, { weeks, now, prev }, costs);
-      return {
-        data,
-        snapshot,
-        cached: entry !== null,
-        computeMs: Math.round(performance.now() - started),
-        intents: snapshot.intents.length,
-        runs: runs.length,
-        events: events.length,
-      };
-    }
-    throw new HeroRetryError();
+    return withStableSnapshot(
+      async () => {
+        const id = store.get().snapshotId;
+        const slot = await decisions.view();
+        const key = cacheKey(slot.snapshotId, slot.mappingVersion, thisWeek);
+        // Held for this request: an entry of the same key holds the same values.
+        const entry = this.cache?.key === key ? this.cache : null;
+        // BR231.6: the comparison window's cost is a second answer of the same snapshot check.
+        const [costAnswer, prevCostAnswer] = await Promise.all([
+          cost.weekly(entry ? [thisWeek] : allStarts, lastDay),
+          cost.weekly(entry ? [prevLastStart] : prevStarts, prev.lastDay),
+        ]);
+        // From here to the return there is no await.
+        const snapshot = store.get();
+        if (
+          snapshot.snapshotId !== id ||
+          slot.snapshotId !== id ||
+          costAnswer.snapshotId !== id ||
+          prevCostAnswer.snapshotId !== id
+        ) {
+          return RETRY;
+        }
+        const started = performance.now();
+        const runs = slot.scopeRuns();
+        const events = slot.scopeEvents();
+        const costs: HeroCosts = { current: costAnswer, previous: prevCostAnswer };
+        const data = entry
+          ? this.fromCache(entry, weeks, now, prev, costs)
+          : this.computeAll(key, id, { runs, events }, { weeks, now, prev }, costs);
+        return {
+          data,
+          snapshot,
+          cached: entry !== null,
+          computeMs: Math.round(performance.now() - started),
+          intents: snapshot.intents.length,
+          runs: runs.length,
+          events: events.length,
+        };
+      },
+      { exhausted: () => new HeroRetryError() },
+    );
   }
 
   /**
@@ -391,27 +399,29 @@ export class ValueMetrics {
     // The window before the current one: the same eight-week length, ending one millisecond
     // before the current window starts, so the two never overlap (BR216.2).
     const earlier = heroWeeks(first - 1, timeZone);
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const id = store.get().snapshotId;
-      const slot = await decisions.view();
-      // From here to the return there is no await.
-      if (store.get().snapshotId !== id || slot.snapshotId !== id) continue;
-      const events = slot.scopeEvents();
-      const inputs = { runs: slot.scopeRuns(), runEvents: groupByRun(events), events };
-      const current = computeWeeks(inputs, weeks, now, ALL_WEEKS);
-      const previous =
-        earlier.weeks.length === HERO_WEEK_COUNT
-          ? computeWeeks(inputs, earlier.weeks, first - 1, ALL_WEEKS)
-          : emptyCounts();
-      return {
-        snapshotId: id,
-        from: (weeks[0] as HeroWeekWindow).weekStart,
-        to: lastDay,
-        current: windowOf(current),
-        previous: windowOf(previous),
-      };
-    }
-    throw new HeroRetryError();
+    return withStableSnapshot(
+      async () => {
+        const id = store.get().snapshotId;
+        const slot = await decisions.view();
+        // From here to the return there is no await.
+        if (store.get().snapshotId !== id || slot.snapshotId !== id) return RETRY;
+        const events = slot.scopeEvents();
+        const inputs = { runs: slot.scopeRuns(), runEvents: groupByRun(events), events };
+        const current = computeWeeks(inputs, weeks, now, ALL_WEEKS);
+        const previous =
+          earlier.weeks.length === HERO_WEEK_COUNT
+            ? computeWeeks(inputs, earlier.weeks, first - 1, ALL_WEEKS)
+            : emptyCounts();
+        return {
+          snapshotId: id,
+          from: (weeks[0] as HeroWeekWindow).weekStart,
+          to: lastDay,
+          current: windowOf(current),
+          previous: windowOf(previous),
+        };
+      },
+      { exhausted: () => new HeroRetryError() },
+    );
   }
 
   /**
@@ -554,66 +564,68 @@ export class ValueMetrics {
     if (!checked.ok) throw new ReportInputError(checked.field);
     const sample = await doors.reportPeriod;
     const today = dateInZone(now, timeZone);
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const id = store.get().snapshotId;
-      const current = this.resolved(checked, sample, now);
-      const key = `trend|${id}|${current.from}|${current.to}`;
-      const cacheable = current.to < today;
-      const hit = cacheable ? this.chartHit('trend', id, key) : undefined;
-      if (hit !== undefined) {
+    return withStableSnapshot(
+      async () => {
+        const id = store.get().snapshotId;
+        const current = this.resolved(checked, sample, now);
+        const key = `trend|${id}|${current.from}|${current.to}`;
+        const cacheable = current.to < today;
+        const hit = cacheable ? this.chartHit('trend', id, key) : undefined;
+        if (hit !== undefined) {
+          const snapshot = store.get();
+          return {
+            data: hit as ReportTrend,
+            snapshot,
+            cached: true,
+            intents: snapshot.intents.length,
+          };
+        }
+        const before = previousRange(current);
+        const previousBounds = before ? periodBounds(before.from, before.to, timeZone) : null;
+        const previous: TrendSpan | null =
+          before && previousBounds?.ok ? { ...before, ...previousBounds.bounds } : null;
+        const weeks = trendWeeks(current.endMs, now, timeZone);
+        const slot = await doors.decisions.view();
+        const ask = (span: TrendSpan) =>
+          doors.cost.summary({ level: 'org', from: span.from, to: span.to });
+        const [currentCost, previousCost, ...weekCosts] = await Promise.all([
+          ask(current),
+          previous ? ask(previous) : Promise.resolve(null),
+          ...weeks.map(ask),
+        ]);
+        const projects = await doors.directory.listProjects();
+        // From here to the return there is no await.
         const snapshot = store.get();
-        return {
-          data: hit as ReportTrend,
-          snapshot,
-          cached: true,
-          intents: snapshot.intents.length,
-        };
-      }
-      const before = previousRange(current);
-      const previousBounds = before ? periodBounds(before.from, before.to, timeZone) : null;
-      const previous: TrendSpan | null =
-        before && previousBounds?.ok ? { ...before, ...previousBounds.bounds } : null;
-      const weeks = trendWeeks(current.endMs, now, timeZone);
-      const slot = await doors.decisions.view();
-      const ask = (span: TrendSpan) =>
-        doors.cost.summary({ level: 'org', from: span.from, to: span.to });
-      const [currentCost, previousCost, ...weekCosts] = await Promise.all([
-        ask(current),
-        previous ? ask(previous) : Promise.resolve(null),
-        ...weeks.map(ask),
-      ]);
-      const projects = await doors.directory.listProjects();
-      // From here to the return there is no await.
-      const snapshot = store.get();
-      const costs = [currentCost, ...(previous ? [previousCost] : []), ...weekCosts];
-      if (
-        snapshot.snapshotId !== id ||
-        slot.snapshotId !== id ||
-        costs.some((c) => c === null || c === undefined || c.view.snapshot.snapshotId !== id)
-      ) {
-        continue;
-      }
-      const { orgs, orgOfProject } = organizationsOf(projects);
-      const intents = intentsOf(snapshot, slot, orgOfProject, this.auditSlot.get(snapshot));
-      // Every answer was checked above (none null, all of snapshot id).
-      const costOf = (c: (typeof costs)[number] | undefined): TrendCost =>
-        (c as NonNullable<typeof c>).summary;
-      // U25 (C47, BR232.1): the good directions go on before the answer is cached.
-      const data = withGoodDirections(
-        buildTrend({
-          intents,
-          orgs,
-          now,
-          current: { ...current, cost: costOf(currentCost) },
-          previous: previous ? { ...previous, cost: costOf(previousCost) } : null,
-          weeks: weeks.map((w, i) => ({ ...w, cost: costOf(weekCosts[i]) })),
-        }),
-      );
-      this.chartBuilds += 1;
-      if (cacheable) this.rememberChart('trend', id, key, data);
-      return { data, snapshot, cached: false, intents: intents.length };
-    }
-    throw new ReportRetryError();
+        const costs = [currentCost, ...(previous ? [previousCost] : []), ...weekCosts];
+        if (
+          snapshot.snapshotId !== id ||
+          slot.snapshotId !== id ||
+          costs.some((c) => c === null || c === undefined || c.view.snapshot.snapshotId !== id)
+        ) {
+          return RETRY;
+        }
+        const { orgs, orgOfProject } = organizationsOf(projects);
+        const intents = intentsOf(snapshot, slot, orgOfProject, this.auditSlot.get(snapshot));
+        // Every answer was checked above (none null, all of snapshot id).
+        const costOf = (c: (typeof costs)[number] | undefined): TrendCost =>
+          (c as NonNullable<typeof c>).summary;
+        // U25 (C47, BR232.1): the good directions go on before the answer is cached.
+        const data = withGoodDirections(
+          buildTrend({
+            intents,
+            orgs,
+            now,
+            current: { ...current, cost: costOf(currentCost) },
+            previous: previous ? { ...previous, cost: costOf(previousCost) } : null,
+            weeks: weeks.map((w, i) => ({ ...w, cost: costOf(weekCosts[i]) })),
+          }),
+        );
+        this.chartBuilds += 1;
+        if (cacheable) this.rememberChart('trend', id, key, data);
+        return { data, snapshot, cached: false, intents: intents.length };
+      },
+      { exhausted: () => new ReportRetryError() },
+    );
   }
 
   /**
@@ -632,40 +644,42 @@ export class ValueMetrics {
     if (!checked.ok) throw new ReportInputError(checked.field);
     const sample = await doors.reportPeriod;
     const today = dateInZone(now, timeZone);
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const id = store.get().snapshotId;
-      const span = this.resolved(checked, sample, now);
-      const key = `activity|${id}|${span.from}|${span.to}|${humanOnly}`;
-      const cacheable = span.to < today;
-      const hit = cacheable ? this.chartHit('activity', id, key) : undefined;
-      if (hit !== undefined) {
+    return withStableSnapshot(
+      async () => {
+        const id = store.get().snapshotId;
+        const span = this.resolved(checked, sample, now);
+        const key = `activity|${id}|${span.from}|${span.to}|${humanOnly}`;
+        const cacheable = span.to < today;
+        const hit = cacheable ? this.chartHit('activity', id, key) : undefined;
+        if (hit !== undefined) {
+          const snapshot = store.get();
+          return {
+            data: hit as ActivityHeatmap,
+            snapshot,
+            cached: true,
+            intents: snapshot.intents.length,
+          };
+        }
+        const slot = humanOnly ? await doors.decisions.view() : null;
+        // From here to the return there is no await.
         const snapshot = store.get();
-        return {
-          data: hit as ActivityHeatmap,
-          snapshot,
-          cached: true,
-          intents: snapshot.intents.length,
+        if (snapshot.snapshotId !== id || (slot !== null && slot.snapshotId !== id)) return RETRY;
+        const input = {
+          period: { from: span.from, to: span.to },
+          startMs: span.startMs,
+          endMs: span.endMs,
+          timeZone,
         };
-      }
-      const slot = humanOnly ? await doors.decisions.view() : null;
-      // From here to the return there is no await.
-      const snapshot = store.get();
-      if (snapshot.snapshotId !== id || (slot !== null && slot.snapshotId !== id)) continue;
-      const input = {
-        period: { from: span.from, to: span.to },
-        startMs: span.startMs,
-        endMs: span.endMs,
-        timeZone,
-      };
-      const data =
-        slot !== null
-          ? humanActivity(slot.scopeEvents(), input)
-          : auditActivity(this.auditSlot.get(snapshot).values(), input);
-      this.chartBuilds += 1;
-      if (cacheable) this.rememberChart('activity', id, key, data);
-      return { data, snapshot, cached: false, intents: snapshot.intents.length };
-    }
-    throw new ReportRetryError();
+        const data =
+          slot !== null
+            ? humanActivity(slot.scopeEvents(), input)
+            : auditActivity(this.auditSlot.get(snapshot).values(), input);
+        this.chartBuilds += 1;
+        if (cacheable) this.rememberChart('activity', id, key, data);
+        return { data, snapshot, cached: false, intents: snapshot.intents.length };
+      },
+      { exhausted: () => new ReportRetryError() },
+    );
   }
 
   /**

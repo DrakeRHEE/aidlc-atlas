@@ -23,7 +23,7 @@ import {
   type StageRun,
 } from '../../shared/contracts/index.ts';
 import { HttpError } from '../http/errors.ts';
-import type { Snapshot, SnapshotStore } from '../snapshot/index.ts';
+import { RETRY, withStableSnapshot, type Snapshot, type SnapshotStore } from '../snapshot/index.ts';
 import type { ProjectListing } from '../u3-hierarchy-people/directory.ts';
 import { analyzeBottleneck } from './calc/bottleneck.ts';
 import {
@@ -46,7 +46,6 @@ import { analyzeRuleSpread, type RuleSpace } from './calc/rule-spread.ts';
 import { summarizePeriod, type CostCents } from './calc/summary.ts';
 import { spreadRows } from './plugin-spread.ts';
 
-const MAX_ATTEMPTS = 5;
 /** NFR1.64: analytics answers kept (Map insertion order drops the oldest). */
 export const ANALYTICS_CACHE_SIZE = 8;
 
@@ -228,52 +227,54 @@ export class ReportsAnalytics {
     if (!checked.ok) throw new ReportInputError(checked.field);
     const sample = await this.options.reportPeriod;
     const now = this.now();
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const id = store.get().snapshotId;
-      const first = defaultPeriod(store.get().dataMode, sample, now, timeZone);
-      const from = checked.from ?? first.from;
-      const to = checked.to ?? first.to;
-      const bounds = periodBounds(from, to, timeZone);
-      if (!bounds.ok) throw new ReportInputError(bounds.field);
-      const slot = await this.options.decisions.view();
-      const cost = await this.options.cost.summary({ level: 'org', from, to });
-      const projects = await this.options.directory.listProjects();
-      // From here to the return there is no await.
-      const snapshot = store.get();
-      if (
-        snapshot.snapshotId !== id ||
-        slot.snapshotId !== id ||
-        cost === null ||
-        cost.view.snapshot.snapshotId !== id
-      ) {
-        continue;
-      }
-      const { orgs, orgOfProject } = organizationsOf(projects);
-      const intents = this.intentsOf(snapshot, slot, orgOfProject);
-      const result = summarizePeriod({
-        intents,
-        orgs,
-        cost: cost.summary,
-        startMs: bounds.bounds.startMs,
-        endMs: bounds.bounds.endMs,
-        now,
-      });
-      return {
-        data: {
-          period: { from, to, timeZone },
-          dataMode: snapshot.dataMode,
-          generatedAt: new Date(now).toISOString(),
-          hasActivity: result.hasActivity,
-          totals: result.totals,
-          byOrg: result.byOrg,
-          completedWithoutTime: result.completedWithoutTime,
-        },
-        snapshot,
-        defaultPeriod: first,
-        intents: intents.length,
-      };
-    }
-    throw new ReportRetryError();
+    return withStableSnapshot(
+      async () => {
+        const id = store.get().snapshotId;
+        const first = defaultPeriod(store.get().dataMode, sample, now, timeZone);
+        const from = checked.from ?? first.from;
+        const to = checked.to ?? first.to;
+        const bounds = periodBounds(from, to, timeZone);
+        if (!bounds.ok) throw new ReportInputError(bounds.field);
+        const slot = await this.options.decisions.view();
+        const cost = await this.options.cost.summary({ level: 'org', from, to });
+        const projects = await this.options.directory.listProjects();
+        // From here to the return there is no await.
+        const snapshot = store.get();
+        if (
+          snapshot.snapshotId !== id ||
+          slot.snapshotId !== id ||
+          cost === null ||
+          cost.view.snapshot.snapshotId !== id
+        ) {
+          return RETRY;
+        }
+        const { orgs, orgOfProject } = organizationsOf(projects);
+        const intents = this.intentsOf(snapshot, slot, orgOfProject);
+        const result = summarizePeriod({
+          intents,
+          orgs,
+          cost: cost.summary,
+          startMs: bounds.bounds.startMs,
+          endMs: bounds.bounds.endMs,
+          now,
+        });
+        return {
+          data: {
+            period: { from, to, timeZone },
+            dataMode: snapshot.dataMode,
+            generatedAt: new Date(now).toISOString(),
+            hasActivity: result.hasActivity,
+            totals: result.totals,
+            byOrg: result.byOrg,
+            completedWithoutTime: result.completedWithoutTime,
+          },
+          snapshot,
+          defaultPeriod: first,
+          intents: intents.length,
+        };
+      },
+      { exhausted: () => new ReportRetryError() },
+    );
   }
 
   /** GET /analytics/{kind} (W36, BR64-BR67, BR68.1). */
@@ -293,79 +294,84 @@ export class ReportsAnalytics {
       ({ startMs, endMs } = bounds.bounds);
     }
     const now = this.now();
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const id = store.get().snapshotId;
-      // Quality without a period runs to today's bucket: today (server zone) is part of the key,
-      // so a new day - and a new month bucket after a month boundary - is computed again.
-      const today = kind === 'quality' && checked.from === null ? dateInZone(now, timeZone) : '';
-      const key = `${id}|${kind}|${checked.from ?? ''}|${checked.to ?? ''}|${today}`;
-      const hit = this.cacheSnapshotId === id ? this.cache.get(key) : undefined;
-      if (hit !== undefined) {
+    return withStableSnapshot(
+      async () => {
+        const id = store.get().snapshotId;
+        // Quality without a period runs to today's bucket: today (server zone) is part of the key,
+        // so a new day - and a new month bucket after a month boundary - is computed again.
+        const today = kind === 'quality' && checked.from === null ? dateInZone(now, timeZone) : '';
+        const key = `${id}|${kind}|${checked.from ?? ''}|${checked.to ?? ''}|${today}`;
+        const hit = this.cacheSnapshotId === id ? this.cache.get(key) : undefined;
+        if (hit !== undefined) {
+          const snapshot = store.get();
+          return {
+            data: hit as AnalyticsData[K],
+            snapshot,
+            cached: true,
+            intents: snapshot.intents.length,
+          };
+        }
+        // rule-spread and plugin-spread need no decision slot (BR131.3): they skip that await.
+        const needsSlot = kind !== 'rule-spread' && kind !== 'plugin-spread';
+        const slot = needsSlot ? await this.options.decisions.view() : null;
+        const governance = kind === 'org-comparison' ? await this.options.governance.view() : null;
+        // U21 (C34): the adoption summary, before listProjects() so the no-await region holds.
+        const adoption =
+          kind === 'plugin-spread' ? await this.options.governance.aidlcAdoption(id) : null;
+        const projects = await this.options.directory.listProjects();
+        // From here to the return there is no await.
         const snapshot = store.get();
+        if (
+          snapshot.snapshotId !== id ||
+          (slot !== null && slot.snapshotId !== id) ||
+          (governance !== null && governance.snapshot.snapshotId !== id) ||
+          (adoption !== null && adoption.snapshotId !== id)
+        ) {
+          return RETRY;
+        }
+        const { orgs, orgOfProject } = organizationsOf(projects);
+        const labels = new Map(projects.map((p) => [p.projectKey, p.label]));
+        let data: AnalyticsData[AnalyticsKind];
+        if (kind === 'plugin-spread') {
+          data = {
+            rows: spreadRows(adoption!, new Map(projects.map((p) => [p.orgKey, p.orgName]))),
+          };
+        } else if (kind === 'rule-spread') {
+          data = analyzeRuleSpread(ruleSpacesOf(snapshot, labels));
+        } else {
+          const intents = this.intentsOf(snapshot, slot, orgOfProject);
+          if (kind === 'bottleneck')
+            data = analyzeBottleneck({ intents, orgs, startMs, endMs, now });
+          else if (kind === 'quality') {
+            data = analyzeQuality({
+              intents,
+              from: checked.from,
+              to: checked.to,
+              startMs,
+              endMs,
+              now,
+              timeZone,
+            });
+          } else {
+            data = compareOrganizations({
+              intents,
+              orgs,
+              orgOfProject,
+              judgement: governance!.judgement,
+              now,
+            });
+          }
+        }
+        this.remember(id, key, data);
         return {
-          data: hit as AnalyticsData[K],
+          data: data as AnalyticsData[K],
           snapshot,
-          cached: true,
+          cached: false,
           intents: snapshot.intents.length,
         };
-      }
-      // rule-spread and plugin-spread need no decision slot (BR131.3): they skip that await.
-      const needsSlot = kind !== 'rule-spread' && kind !== 'plugin-spread';
-      const slot = needsSlot ? await this.options.decisions.view() : null;
-      const governance = kind === 'org-comparison' ? await this.options.governance.view() : null;
-      // U21 (C34): the adoption summary, before listProjects() so the no-await region holds.
-      const adoption =
-        kind === 'plugin-spread' ? await this.options.governance.aidlcAdoption(id) : null;
-      const projects = await this.options.directory.listProjects();
-      // From here to the return there is no await.
-      const snapshot = store.get();
-      if (
-        snapshot.snapshotId !== id ||
-        (slot !== null && slot.snapshotId !== id) ||
-        (governance !== null && governance.snapshot.snapshotId !== id) ||
-        (adoption !== null && adoption.snapshotId !== id)
-      ) {
-        continue;
-      }
-      const { orgs, orgOfProject } = organizationsOf(projects);
-      const labels = new Map(projects.map((p) => [p.projectKey, p.label]));
-      let data: AnalyticsData[AnalyticsKind];
-      if (kind === 'plugin-spread') {
-        data = { rows: spreadRows(adoption!, new Map(projects.map((p) => [p.orgKey, p.orgName]))) };
-      } else if (kind === 'rule-spread') {
-        data = analyzeRuleSpread(ruleSpacesOf(snapshot, labels));
-      } else {
-        const intents = this.intentsOf(snapshot, slot, orgOfProject);
-        if (kind === 'bottleneck') data = analyzeBottleneck({ intents, orgs, startMs, endMs, now });
-        else if (kind === 'quality') {
-          data = analyzeQuality({
-            intents,
-            from: checked.from,
-            to: checked.to,
-            startMs,
-            endMs,
-            now,
-            timeZone,
-          });
-        } else {
-          data = compareOrganizations({
-            intents,
-            orgs,
-            orgOfProject,
-            judgement: governance!.judgement,
-            now,
-          });
-        }
-      }
-      this.remember(id, key, data);
-      return {
-        data: data as AnalyticsData[K],
-        snapshot,
-        cached: false,
-        intents: snapshot.intents.length,
-      };
-    }
-    throw new ReportRetryError();
+      },
+      { exhausted: () => new ReportRetryError() },
+    );
   }
 
   private remember(snapshotId: string, key: string, data: unknown): void {

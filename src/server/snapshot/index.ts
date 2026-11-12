@@ -336,3 +336,5 @@ export function emptySnapshot(
 }
 
 export { UNASSIGNED_ORG_KEY };
+// U30 (C58, BR301.1): the one same-snapshot retry loop of the server doors.
+export { RETRY, withStableSnapshot, type AttemptResult, type RetryPolicy } from './stable.ts';

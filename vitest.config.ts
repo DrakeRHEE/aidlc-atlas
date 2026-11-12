@@ -136,6 +136,12 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // table, a new pure file of the lazy `empty-states` chunk. Owned by U28 only: its own tests
   // import and call the file directly, so a U28-scoped run covers it whole.
   ['src/web/app-shell/empty-states/empty-state-places.ts', ['u28-visual-polish']],
+  // U30 path targets (BR304.2, NFR9.301): the shared server retry helper, the screen request
+  // hook and the lazy place component. Owned by U30 only: its own tests import and call each
+  // file directly, so a U30-scoped run covers all three whole.
+  ['src/server/snapshot/stable.ts', ['u30-shared-helpers']],
+  ['src/web/app-shell/use-resource.ts', ['u30-shared-helpers']],
+  ['src/web/app-shell/LazyPlace.tsx', ['u30-shared-helpers']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -219,6 +225,8 @@ export default defineConfig({
             // share-colour test are plain .ts (no DOM).
             'tests/u28-visual-polish/server/**/*.test.ts',
             'tests/u28-visual-polish/web/**/*.test.ts',
+            // U30: the retry helper and the helper import tests are plain .ts (no DOM).
+            'tests/u30-shared-helpers/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -336,6 +344,7 @@ export default defineConfig({
             'tests/u24-value-dashboard/web/**/*.test.tsx',
             'tests/u25-report-chips/web/**/*.test.tsx',
             'tests/u28-visual-polish/web/**/*.test.tsx',
+            'tests/u30-shared-helpers/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

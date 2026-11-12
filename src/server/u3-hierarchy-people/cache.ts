@@ -9,14 +9,12 @@
 // There is no await between steps 2 and 4, so a save finishing meanwhile can never put an
 // old value under its new version. A mode change swaps the snapshot, so its id changes too.
 import type { DataMode } from '../../shared/contracts/index.ts';
-import type { Snapshot, SnapshotStore } from '../snapshot/index.ts';
+import { RETRY, withStableSnapshot, type Snapshot, type SnapshotStore } from '../snapshot/index.ts';
 import type { AssignmentMirror, AssignmentStore } from './directory/assignments.ts';
 import { buildDirectory, type DirectoryIndex } from './directory/build.ts';
 import type { MappingMirror, MappingStore } from './people/mapping-store.ts';
 import { resolvePeople, type PeopleIndex } from './people/resolve.ts';
 import type { U3Logger } from './settings-port.ts';
-
-const MAX_ATTEMPTS = 5;
 
 export interface DirectoryView {
   readonly snapshot: Snapshot;
@@ -88,44 +86,64 @@ export class U3Cache {
   }
 
   async directory(): Promise<DirectoryView> {
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      await this.options.assignments.ensure(this.currentMode());
-      // From here to the return there is no await (step 2 to step 4).
-      const snapshot = this.options.store.get();
-      const mirror = this.options.assignments.peek(snapshot.dataMode);
-      if (mirror) return { snapshot, dir: this.dirFor(snapshot, mirror), assignments: mirror };
-    }
-    throw new Error('the data mode kept changing while the hierarchy was being built');
+    return withStableSnapshot(
+      async () => {
+        await this.options.assignments.ensure(this.currentMode());
+        // From here to the return there is no await (step 2 to step 4).
+        const snapshot = this.options.store.get();
+        const mirror = this.options.assignments.peek(snapshot.dataMode);
+        if (mirror) return { snapshot, dir: this.dirFor(snapshot, mirror), assignments: mirror };
+        return RETRY;
+      },
+      {
+        exhausted: () =>
+          new Error('the data mode kept changing while the hierarchy was being built'),
+      },
+    );
   }
 
   async people(): Promise<PeopleState> {
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      await this.options.mapping.ensure(this.currentMode());
-      const snapshot = this.options.store.get();
-      const mirror = this.options.mapping.peek(snapshot.dataMode);
-      if (mirror) return { snapshot, people: this.peopleFor(snapshot, mirror), mapping: mirror };
-    }
-    throw new Error('the data mode kept changing while people were being resolved');
+    return withStableSnapshot(
+      async () => {
+        await this.options.mapping.ensure(this.currentMode());
+        const snapshot = this.options.store.get();
+        const mirror = this.options.mapping.peek(snapshot.dataMode);
+        if (mirror) return { snapshot, people: this.peopleFor(snapshot, mirror), mapping: mirror };
+        return RETRY;
+      },
+      {
+        exhausted: () => new Error('the data mode kept changing while people were being resolved'),
+      },
+    );
   }
 
   /** Hierarchy and people of one and the same snapshot (search, C11). */
   async full(): Promise<FullView> {
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const mode = this.currentMode();
-      await Promise.all([this.options.assignments.ensure(mode), this.options.mapping.ensure(mode)]);
-      const snapshot = this.options.store.get();
-      const assignments = this.options.assignments.peek(snapshot.dataMode);
-      const mapping = this.options.mapping.peek(snapshot.dataMode);
-      if (assignments && mapping) {
-        return {
-          snapshot,
-          dir: this.dirFor(snapshot, assignments),
-          assignments,
-          people: this.peopleFor(snapshot, mapping),
-          mapping,
-        };
-      }
-    }
-    throw new Error('the data mode kept changing while the directory was being built');
+    return withStableSnapshot(
+      async () => {
+        const mode = this.currentMode();
+        await Promise.all([
+          this.options.assignments.ensure(mode),
+          this.options.mapping.ensure(mode),
+        ]);
+        const snapshot = this.options.store.get();
+        const assignments = this.options.assignments.peek(snapshot.dataMode);
+        const mapping = this.options.mapping.peek(snapshot.dataMode);
+        if (assignments && mapping) {
+          return {
+            snapshot,
+            dir: this.dirFor(snapshot, assignments),
+            assignments,
+            people: this.peopleFor(snapshot, mapping),
+            mapping,
+          };
+        }
+        return RETRY;
+      },
+      {
+        exhausted: () =>
+          new Error('the data mode kept changing while the directory was being built'),
+      },
+    );
   }
 }

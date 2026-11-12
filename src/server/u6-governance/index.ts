@@ -51,7 +51,7 @@ import type { AppSettings } from '../app-settings/index.ts';
 import { secretValues } from '../app-settings/index.ts';
 import { HttpError } from '../http/errors.ts';
 import type { IntentRecord } from '../record-reader/index.ts';
-import type { Snapshot, SnapshotStore } from '../snapshot/index.ts';
+import { RETRY, withStableSnapshot, type Snapshot, type SnapshotStore } from '../snapshot/index.ts';
 import type { DirectoryQuery, ProjectListing } from '../u3-hierarchy-people/directory.ts';
 import {
   adoptionLineOf,
@@ -89,8 +89,6 @@ import {
 } from './rules/versions.ts';
 
 export { CATALOG_SECTIONS } from './catalog/store.ts';
-
-const MAX_ATTEMPTS = 5;
 
 /** U16 (C33): 'aidlc-' + the first 12 hex digits of SHA-256(plugin name). */
 export const aidlcCatalogId = (name: string): string =>
@@ -869,30 +867,35 @@ export class Governance {
 
   /** The request order of the file comment. Use the view without awaiting first. */
   async view(): Promise<GovernanceView> {
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      await this.catalog.ensure(this.options.store.get().dataMode);
-      const snapshot = this.options.store.get();
-      const mirror = this.catalog.peek(snapshot.dataMode);
-      if (!mirror) continue;
-      const key = `${snapshot.snapshotId}|${mirror.updatedAt ?? 'base'}|${snapshot.dataMode}`;
-      const view = await this.viewFor(key, snapshot, mirror);
-      if (view) return view;
-    }
-    throw new HttpError(409, 'READ_IN_PROGRESS');
+    return withStableSnapshot(
+      async () => {
+        await this.catalog.ensure(this.options.store.get().dataMode);
+        const snapshot = this.options.store.get();
+        const mirror = this.catalog.peek(snapshot.dataMode);
+        if (!mirror) return RETRY;
+        const key = `${snapshot.snapshotId}|${mirror.updatedAt ?? 'base'}|${snapshot.dataMode}`;
+        const view = await this.viewFor(key, snapshot, mirror);
+        if (view) return view;
+        return RETRY;
+      },
+      { exhausted: () => new HttpError(409, 'READ_IN_PROGRESS') },
+    );
   }
 
   /** GET /catalog: the mode's catalog in name order (BR44.2). */
   async catalogView(): Promise<{ snapshot: Snapshot; view: CatalogView; extra: CatalogMetaExtra }> {
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const snapshot = this.options.store.get();
-      const { view, extra } = await this.catalog.view(snapshot.dataMode);
-      if (this.options.store.get().snapshotId !== snapshot.snapshotId) continue;
-      const entries = [...view.entries].sort(
-        (a, b) => compareNames(a.name, b.name) || byCodeUnit(a.catalogId, b.catalogId),
-      );
-      return { snapshot, view: { ...view, entries }, extra };
-    }
-    throw new HttpError(409, 'READ_IN_PROGRESS');
+    return withStableSnapshot(
+      async () => {
+        const snapshot = this.options.store.get();
+        const { view, extra } = await this.catalog.view(snapshot.dataMode);
+        if (this.options.store.get().snapshotId !== snapshot.snapshotId) return RETRY;
+        const entries = [...view.entries].sort(
+          (a, b) => compareNames(a.name, b.name) || byCodeUnit(a.catalogId, b.catalogId),
+        );
+        return { snapshot, view: { ...view, entries }, extra };
+      },
+      { exhausted: () => new HttpError(409, 'READ_IN_PROGRESS') },
+    );
   }
 
   /** POST /catalog. */
@@ -1133,21 +1136,23 @@ export class Governance {
    * snapshot. Retries like the other methods while the snapshot moves, then 409.
    */
   async aidlcAdoption(snapshotId: string): Promise<AidlcAdoptionSummary> {
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const { view, aidlc } = await this.aidlcView();
-      if (view.snapshot.snapshotId !== snapshotId) continue;
-      return {
-        snapshotId,
-        plugins: [...aidlc.plugins],
-        projects: [...aidlc.projects.values()].map((project) => ({
-          projectKey: project.projectKey,
-          orgKey: project.orgKey,
-          unknown: project.adoption.unknown,
-          enabled: project.adoption.enabled.map((e) => e.name),
-        })),
-      };
-    }
-    throw new HttpError(409, 'READ_IN_PROGRESS');
+    return withStableSnapshot(
+      async () => {
+        const { view, aidlc } = await this.aidlcView();
+        if (view.snapshot.snapshotId !== snapshotId) return RETRY;
+        return {
+          snapshotId,
+          plugins: [...aidlc.plugins],
+          projects: [...aidlc.projects.values()].map((project) => ({
+            projectKey: project.projectKey,
+            orgKey: project.orgKey,
+            unknown: project.adoption.unknown,
+            enabled: project.adoption.enabled.map((e) => e.name),
+          })),
+        };
+      },
+      { exhausted: () => new HttpError(409, 'READ_IN_PROGRESS') },
+    );
   }
 
   /** GET /versions/summary (BR48.3). */

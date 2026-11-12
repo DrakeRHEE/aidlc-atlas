@@ -1,9 +1,11 @@
 // One request per key for a U6 slot, run again when the snapshot changes (shell dataVersion).
 // The slot loads on its own after the U3 / U4 screen is drawn (NFR1.56); a failure stays inside
 // the slot ('불러오지 못함') instead of becoming a page-wide notice. Answers of an earlier key are
-// dropped (the same ignore-flag pattern as U4's use-load, kept inside U6).
-import { useEffect, useState } from 'react';
-import { useShell } from '../../app-shell/shell-context.tsx';
+// dropped.
+// U30 (BR302.1, BR302.2): the shared app-shell hook does all of this; this file keeps the U6
+// name for its callers. The U6 loads take no signal, so a replaced request still runs to its
+// end and its answer is dropped, as before.
+import { useResource } from '../../app-shell/use-resource.ts';
 
 export interface SlotLoad<T> {
   readonly value: T | null;
@@ -11,26 +13,5 @@ export interface SlotLoad<T> {
 }
 
 export function useGovernanceLoad<T>(key: string | null, load: () => Promise<T>): SlotLoad<T> {
-  const { dataVersion } = useShell();
-  const fullKey = key === null ? null : `${key}#${dataVersion}`;
-  const [state, setState] = useState<{ key: string; value: T | null; failed: boolean } | null>(
-    null,
-  );
-  useEffect(() => {
-    if (fullKey === null) return undefined;
-    let active = true;
-    load().then(
-      (value) => {
-        if (active) setState({ key: fullKey, value, failed: false });
-      },
-      () => {
-        if (active) setState({ key: fullKey, value: null, failed: true });
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [fullKey, load]);
-  if (state === null || state.key !== fullKey) return { value: null, failed: false };
-  return { value: state.value, failed: state.failed };
+  return useResource(key, load);
 }
