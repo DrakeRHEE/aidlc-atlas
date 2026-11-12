@@ -11,10 +11,13 @@
 import { applyMode, Mode } from '@cloudscape-design/global-styles';
 import { toCanvas } from 'html-to-image';
 import { jsPDF } from 'jspdf';
+import { EXPORT_BACKGROUND } from '../../app-shell/visual/theme-values.ts';
 import { pageSlices, type PageSlice } from './pages.ts';
 
 export const PIXEL_RATIO = 2;
-const WHITE = '#ffffff';
+// U37 (BR374.1, functional-spec.md section 4): the picture needs a real colour value; colour
+// values live only in semantic-colors.css and theme-values.ts (this file is in a lazy chunk).
+const WHITE = EXPORT_BACKGROUND;
 const DARK_CLASS = 'awsui-dark-mode';
 
 /** The area is taller than one PNG may be (the screen says so and offers PDF or CSV). */

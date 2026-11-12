@@ -122,7 +122,7 @@ test.describe('900px narrow screen (AC11.1.1, AC11.1.2)', () => {
     await page.goto('/');
     await expect(page.getByTestId('dashboard-summary-line')).toBeVisible({ timeout: 15_000 });
     const start = page.getByTestId('u7-demo-start');
-    await expect(start).toHaveText('▶ 시연 시작');
+    await expect(start).toHaveText('시연 시작'); // U37: the play sign is an icon
     const box = (await start.boundingBox())!;
     // One line: the baseline measured 38 px when the text wrapped to two 16 px lines; a single
     // line inside the 28 px min-height control stays close to that height.

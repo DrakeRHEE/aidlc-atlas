@@ -21,8 +21,12 @@ const SCREEN_FILES = [
   'src/web/app-shell/visual/HeroMetricCard.tsx',
 ] as const;
 
-/** Colour literals and colour variables: #rgb / #rrggbb(aa), rgb()/hsl(), var(--...). */
-const COLOUR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|var\(--/;
+/**
+ * Colour literals and colour variables: #rgb / #rrggbb(aa), rgb()/hsl(), var(--...). U37
+ * (BR371.1): the spacing and type token variables (--atlas-space-*, --atlas-font-*) are not
+ * colours, so they do not count.
+ */
+const COLOUR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|var\(--(?!atlas-space-|atlas-font-)/;
 
 /** The U25 block of visual-kit.css: from its comment to the next U-number comment or the end. */
 function u25Css(): string {

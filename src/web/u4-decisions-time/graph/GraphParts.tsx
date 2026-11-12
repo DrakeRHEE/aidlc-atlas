@@ -2,6 +2,8 @@
 // unchanged: the eight person colours, the point shapes (shape + letter, never colour alone),
 // the 'others' / unresolved lane actions and the point detail dialog. All record text is a
 // React text child or an SVG <text> child - never markup (NFR2.25).
+// U37: colours are var() references only - the person lane colours are for the decision tab
+// only (requester NFR requirements Q1 A).
 import Button from '@cloudscape-design/components/button';
 import Container from '@cloudscape-design/components/container';
 import Header from '@cloudscape-design/components/header';
@@ -11,24 +13,28 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import type { DecisionEvent } from '../../../shared/contracts/index.ts';
 import { useT } from '../../app-shell/messages.ts';
 import { followHandler } from '../../app-shell/router.ts';
+import { GRAPH_AUTO, PERSON_COLOR_COUNT, personColor } from '../../app-shell/visual/index.ts';
 import { useDetail } from '../detail-context.tsx';
 import { DecisionKind, DecisionPerson } from '../DecisionKind.tsx';
 import { hoursText, localDateTime, stageText, visualLang } from '../format.ts';
 import type { Lane, Point } from './layout.ts';
 import { pointTimes } from './point-times.ts';
 
-export const GREY = '#7d8998';
-/** Eight person colours (BR29.4), readable with white letters in light and dark mode. */
-export const PERSON_COLORS = [
-  '#0972d3',
-  '#c33d69',
-  '#067e70',
-  '#7d4ec2',
-  '#b6510c',
-  '#3759ce',
-  '#962249',
-  '#5c6a00',
-];
+/** U37 (BR374.1): the drawing-neutral grey of automatic marks, links and uncoloured lanes. */
+export const GREY = GRAPH_AUTO;
+/** U37 (BR374.1): the white outline of a mark (also an automatic mark's fill and the letter
+ * on a coloured mark) and the letter on an automatic mark. */
+export const MARK_OUTLINE = 'var(--atlas-g-mark-outline)';
+export const MARK_TEXT_ON_AUTO = 'var(--atlas-g-mark-text-on-auto)';
+/**
+ * Eight person colours (BR29.4). U37 (BR374.2, NFR3.371): the --atlas-g-person-1..8 variables
+ * (light and dark), re-picked under the U28 conditions. For the decision tab only (requester
+ * NFR requirements Q1 A): they are held apart from the plugin colour and every meaning colour,
+ * not from the model and agent colours, so a screen showing them together re-picks.
+ */
+export const PERSON_COLORS: readonly string[] = Array.from({ length: PERSON_COLOR_COUNT }, (_, i) =>
+  personColor(i),
+);
 const PEOPLE_PATH = '/people';
 
 export const laneColor = (lane: Lane | undefined): string =>
@@ -42,9 +48,11 @@ export function pointLetter(e: DecisionEvent): string {
 export function Shape({ point, color }: { point: Point; color: string }) {
   const { x, y, shape } = point;
   const auto = point.event.subkind === 'autonomous';
-  const fill = auto ? '#ffffff' : color;
-  const stroke = auto ? GREY : '#ffffff';
-  const common = { fill, stroke, strokeWidth: auto ? 2.5 : 1.5 };
+  // U37 (functional-spec.md section 4): SVG presentation attributes do not read var(), so the
+  // paint goes through the style prop (the visual-kit Sparkline way).
+  const fill = auto ? MARK_OUTLINE : color;
+  const stroke = auto ? GREY : MARK_OUTLINE;
+  const common = { style: { fill, stroke }, strokeWidth: auto ? 2.5 : 1.5 };
   switch (shape) {
     case 'square':
       return <rect x={x - 8} y={y - 8} width={16} height={16} {...common} />;

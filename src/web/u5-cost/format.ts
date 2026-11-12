@@ -105,10 +105,14 @@ export function paginationLabels(t: Translate) {
   };
 }
 
-/** Bar colours with at least 3:1 against the table background (NFR7.12). */
+/**
+ * Bar colours with at least 3:1 against the table background (NFR7.12). U37 (BR374.4,
+ * NFR3.373): the neutral data colour, not the interactive blue, on the container background;
+ * var() references that follow the theme (the values are in semantic-colors.css).
+ */
 export const BAR_COLORS = {
-  light: { bar: '#0972d3', background: '#ffffff' },
-  dark: { bar: '#539fe5', background: '#0f1b2a' },
+  bar: 'var(--atlas-g-data-neutral)',
+  background: 'var(--atlas-g-data-track)',
 } as const;
 
 function luminance(hex: string): number {

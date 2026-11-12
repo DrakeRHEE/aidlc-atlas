@@ -119,7 +119,8 @@ describe('U16 project cell sentence (FR9)', () => {
         disabledCount: 1,
         unknown: false,
       }),
-    ).toBe('적용 2개 · prd-doc 0.1.0 ⚠ 버전 다름(저작 0.2.0), design-handoff 0.1.0 · 꺼짐 1개');
+      // U37 (BR375.3): the plain-text summary has no warning sign (an emoji) any more.
+    ).toBe('적용 2개 · prd-doc 0.1.0 버전 다름(저작 0.2.0), design-handoff 0.1.0 · 꺼짐 1개');
     expect(adoptionSummaryText(t, { enabled: [], disabledCount: 0, unknown: true })).toBe(
       '확인 불가',
     );

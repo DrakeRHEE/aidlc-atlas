@@ -92,7 +92,12 @@ function columns(
               event.stopPropagation();
               onToggle(row.intentKey);
             }}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '2px 4px' }}
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              padding: 'var(--atlas-space-xxs) var(--atlas-space-xxs)',
+            }}
           >
             <span aria-hidden="true">{expanded ? '▾' : '▸'}</span>
           </button>

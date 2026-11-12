@@ -1,6 +1,7 @@
 // Screen-side helpers without a DOM (BR39.1, BR39.2, BR41.2, BR41.3, NFR2.30, NFR7.12, NFR8.5).
 import { describe, expect, it } from 'vitest';
 import { formatMessage } from '../../../src/web/app-shell/messages.ts';
+import { DATA_NEUTRAL_COLORS } from '../../../src/web/app-shell/visual/theme-values.ts';
 import {
   BAR_COLORS,
   choiceRange,
@@ -115,11 +116,17 @@ describe('U5 screen helpers', () => {
     expect(periodText(t, { from: null, to: '2026-08-01' })).toBe('2026-08-01까지');
   });
 
+  // U37 (BR374.4, NFR3.373): the bars are the neutral data colour on the data track - var()
+  // references that follow the theme; their light and dark values are in theme-values.ts.
   it('keeps the bars at 3:1 or more against the background in light and dark (NFR7.12)', () => {
     expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5);
+    expect(BAR_COLORS).toEqual({
+      bar: 'var(--atlas-g-data-neutral)',
+      background: 'var(--atlas-g-data-track)',
+    });
+    const [bar, background] = DATA_NEUTRAL_COLORS;
     for (const theme of ['light', 'dark'] as const) {
-      const { bar, background } = BAR_COLORS[theme];
-      expect(contrastRatio(bar, background), theme).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(bar![theme], background![theme]), theme).toBeGreaterThanOrEqual(3);
     }
   });
 });

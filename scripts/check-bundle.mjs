@@ -18,7 +18,9 @@
 //       limit (checkChartChunks, run beside checkChunks);
 //   (e) CI fix after U28 (NFR10.1): no file index.html loads first holds a text of
 //       ENTRY_FORBIDDEN_TEXTS - the colour token table stays in theme-values.ts, out of the
-//       entry (checkEntryTexts, run beside checkChunks).
+//       entry (checkEntryTexts, run beside checkChunks); U37 (NFR8.373): so does the spacing
+//       and type token table of tokens.ts. U37 (NFR8.372) also adds the `decision-graph`
+//       chunk to the (d) list.
 // The checks are the pure function checkChunks(manifest, readFile); the part at the bottom runs
 // them on the real build (after `npm run build`; `npm run verify` runs it last).
 import { existsSync, readFileSync } from 'node:fs';
@@ -277,6 +279,13 @@ export const EMPTY_STATES_CHUNK = 'empty-states';
  * section 2 (the delta-chip level), to be tightened after measurement like U21.
  */
 export const EMPTY_STATES_LIMIT_BYTES = 4_096;
+/** U37 (NFR8.372): the decision graph of the intent detail (the U4 graph folder and its CSS). */
+export const DECISION_GRAPH_CHUNK = 'decision-graph';
+/**
+ * U37: the decision-graph path limit - the 30 KB starting value of performance-design.md
+ * section 1 (the explorer-panel level), to be tightened after measurement like U21 (U40).
+ */
+export const DECISION_GRAPH_LIMIT_BYTES = 30_720;
 export const CHART_CHUNKS = [
   { name: COST_CHARTS_CHUNK, limit: COST_CHARTS_LIMIT_BYTES },
   { name: REPORT_CHARTS_CHUNK, limit: REPORT_CHARTS_LIMIT_BYTES },
@@ -286,6 +295,7 @@ export const CHART_CHUNKS = [
   { name: VALUE_INSIGHTS_CHUNK, limit: VALUE_INSIGHTS_LIMIT_BYTES },
   { name: DELTA_CHIP_CHUNK, limit: DELTA_CHIP_LIMIT_BYTES },
   { name: EMPTY_STATES_CHUNK, limit: EMPTY_STATES_LIMIT_BYTES },
+  { name: DECISION_GRAPH_CHUNK, limit: DECISION_GRAPH_LIMIT_BYTES },
 ];
 
 const gzipOf = (readFile, file) => gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;
@@ -352,6 +362,9 @@ export function checkChartChunks(manifest, readFile) {
  */
 export const ENTRY_FORBIDDEN_TEXTS = [
   { what: 'colour token table (theme-values.ts)', text: 'colorChartsPaletteCategorical' },
+  // U37 (BR371.2, NFR8.373): the spacing and type token table stays in tokens.ts, which only
+  // tests read; its marker is a value inside the table, so it is in any bundle the table reaches.
+  { what: 'spacing and type token table (tokens.ts)', text: 'atlas-token-table-v1' },
 ];
 
 /** Every file (JS + CSS) the entry loads first holds none of ENTRY_FORBIDDEN_TEXTS. */

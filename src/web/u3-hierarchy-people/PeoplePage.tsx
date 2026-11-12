@@ -502,10 +502,12 @@ export function PeoplePage() {
               </div>
             </Container>
           )}
+          {/* U37 (BR372.4): a nested page-level l stack, not a fragment - under React 19
+              SpaceBetween keeps a fragment as one child, so its containers touched. */}
           {view === null ? (
             <Box>{t('u3.loading')}</Box>
           ) : (
-            <>
+            <SpaceBetween size="l">
               <UnresolvedTable
                 clones={view.data.unresolvedClones}
                 page={{
@@ -551,7 +553,7 @@ export function PeoplePage() {
                 onPage={(n) => go({ page: n })}
                 onMarkBot={(email) => void save((m) => setBot(m, email, true))}
               />
-            </>
+            </SpaceBetween>
           )}
         </SpaceBetween>
       </div>

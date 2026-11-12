@@ -67,22 +67,34 @@ export interface ThemeColorValue {
   readonly dark: string;
 }
 
+/**
+ * U37 (BR375.3, Q4 A, Q5 A): the Cloudscape status icons that replace the emoji glyphs (warning, pause) -
+ * drawn small and aria-hidden beside the text, which carries the meaning.
+ */
+export type StatusIconName = 'status-warning' | 'status-pending';
+
 /** One full row of the colour list (built in theme-values.ts, used by the tests). */
 export interface SemanticColorDefinition {
   readonly meaning: SemanticMeaning;
   readonly range: ColorRange;
   readonly graphic: ThemeColorValue;
   readonly text: ThemeColorValue;
-  /** One character; null only for series.value and neutral (BR80.2). */
+  /**
+   * One character; null for series.value and neutral (BR80.2) and, since U37, for the three
+   * meanings drawn with a status icon instead (icon below).
+   */
   readonly glyph: string | null;
+  readonly icon?: StatusIconName | undefined;
   readonly labelKey: string;
 }
 
 /** The value-free part of a row: what the runtime needs besides the variable names. */
 export interface SemanticMeaningDefinition {
   readonly range: ColorRange;
-  /** One character; null only for series.value and neutral (BR80.2). */
+  /** One character; null for series.value, neutral and the icon meanings (BR80.2, BR375.3). */
   readonly glyph: string | null;
+  /** U37 (BR375.3): the status icon drawn in the glyph's place. */
+  readonly icon?: StatusIconName;
 }
 
 /** What a part needs to draw a meaning: var() references, a glyph and a message key. */
@@ -93,6 +105,8 @@ export interface SemanticColor {
   readonly text: string;
   /** '' when the meaning has no glyph. */
   readonly glyph: string;
+  /** U37 (BR375.3): the status icon drawn instead of a glyph, if any. */
+  readonly icon?: StatusIconName | undefined;
   readonly labelKey: string;
 }
 
@@ -109,15 +123,16 @@ export const SEMANTIC_DEFINITIONS: Readonly<Record<SemanticMeaning, SemanticMean
   'trace.linked': { range: 'status', glyph: '●' },
   'trace.partial': { range: 'status', glyph: '◐' },
   'trace.broken': { range: 'status', glyph: '✕' },
-  'trace.deferred': { range: 'status', glyph: '⏸' },
+  // U37 (BR375.3, Q5 A): the pause and warning signs were emoji; Cloudscape icons replace them.
+  'trace.deferred': { range: 'status', glyph: null, icon: 'status-pending' },
   'trace.not-applicable': { range: 'status', glyph: '∅' },
   'trace.cannot-judge': { range: 'status', glyph: '⊘' },
   'trace.in-progress': { range: 'status', glyph: '⋯' },
   'trace.unknown': { range: 'status', glyph: '?' },
-  'trace.unit-not-found': { range: 'status', glyph: '⚠' },
+  'trace.unit-not-found': { range: 'status', glyph: null, icon: 'status-warning' },
   'verdict.met': { range: 'status', glyph: '✓' },
   'verdict.not-met': { range: 'status', glyph: '✕' },
-  'verdict.unverified': { range: 'status', glyph: '⏸' },
+  'verdict.unverified': { range: 'status', glyph: null, icon: 'status-pending' },
   'verdict.not-applicable': { range: 'status', glyph: '∅' },
   'verdict.unknown': { range: 'status', glyph: '?' },
   'kind.A': { range: 'kind', glyph: '●' },
@@ -142,6 +157,12 @@ export const SEMANTIC_DEFINITIONS: Readonly<Record<SemanticMeaning, SemanticMean
 export const MODEL_COLOR_COUNT = 9;
 /** U28 (BR262.1): the number of agent cost colours, --atlas-g-agent-1..8. */
 export const AGENT_COLOR_COUNT = 8;
+/**
+ * U37 (BR374.2, NFR3.371): the number of person lane colours, --atlas-g-person-1..8. The person
+ * lane colours are for the decision tab only (requester NFR requirements Q1 A): they are not
+ * held apart from the model and agent colours, so a screen that shows them together re-picks.
+ */
+export const PERSON_COLOR_COUNT = 8;
 
 /** '--atlas-g-trace-broken' for ('g', 'trace.broken'). */
 export const meaningVar = (kind: 'g' | 't', meaning: SemanticMeaning): string =>
@@ -150,6 +171,8 @@ export const meaningVar = (kind: 'g' | 't', meaning: SemanticMeaning): string =>
 export const modelVar = (index: number): string => `--atlas-g-model-${index + 1}`;
 /** '--atlas-g-agent-1' for index 0. */
 export const agentVar = (index: number): string => `--atlas-g-agent-${index + 1}`;
+/** U37: '--atlas-g-person-1' for index 0. */
+export const personVar = (index: number): string => `--atlas-g-person-${index + 1}`;
 /** 'u10.visual.meaning.trace.broken' for 'trace.broken'. */
 export const meaningLabelKey = (meaning: SemanticMeaning): string =>
   `u10.visual.meaning.${meaning}`;
@@ -174,6 +197,7 @@ export function semanticColor(meaning: SemanticMeaning): SemanticColor {
     graphic: ref(meaningVar('g', key)),
     text: ref(meaningVar('t', key)),
     glyph: SEMANTIC_DEFINITIONS[key].glyph ?? '',
+    icon: SEMANTIC_DEFINITIONS[key].icon,
     labelKey: found ? meaningLabelKey(key) : UNKNOWN_LABEL_KEY,
   };
 }
@@ -196,4 +220,17 @@ export function modelAgentColor(index: number): string {
 /** U28 agentColor(index) (BR262.1): index 0-7 -> the eight agent colours, 8 and later -> neutral. */
 export function agentColor(index: number): string {
   return paletteColor(AGENT_COLOR_COUNT, agentVar, index);
+}
+
+/**
+ * U37 (BR374.2, NFR3.371): the drawing-neutral colour of the decision graph (automatic marks,
+ * links and a lane without a person colour).
+ */
+export const GRAPH_AUTO = ref('--atlas-g-auto');
+
+/** U37 personColor(index): index 0-7 -> the eight person lane colours, others -> GRAPH_AUTO. */
+export function personColor(index: number): string {
+  return Number.isInteger(index) && index >= 0 && index < PERSON_COLOR_COUNT
+    ? ref(personVar(index))
+    : GRAPH_AUTO;
 }

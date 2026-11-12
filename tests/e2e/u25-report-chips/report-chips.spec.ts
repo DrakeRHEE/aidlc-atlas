@@ -319,7 +319,8 @@ test('keeps the chips on one line at 900, 1280 and 1600 px in ko and en with the
         if (right(c.chip) > right(c.metric) + 0.5) {
           problems.push(`${at}: hero ${i} chip overflows by ${right(c.chip) - right(c.metric)}`);
         }
-        if (right(c.number) + 6 - 0.5 > c.chip.x) {
+        // U37 (BR372.3): the space before the chip is the xxs token (4px; was 6px).
+        if (right(c.number) + 4 - 0.5 > c.chip.x) {
           problems.push(`${at}: hero ${i} chip overlaps the number`);
         }
       }

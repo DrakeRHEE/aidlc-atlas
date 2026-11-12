@@ -42,7 +42,16 @@ import {
   visualLang,
 } from '../format.ts';
 import { GraphMinimap } from './GraphMinimap.tsx';
-import { GREY, LaneActions, laneColor, PointDetail, pointLetter, Shape } from './GraphParts.tsx';
+import {
+  GREY,
+  LaneActions,
+  laneColor,
+  MARK_OUTLINE,
+  MARK_TEXT_ON_AUTO,
+  PointDetail,
+  pointLetter,
+  Shape,
+} from './GraphParts.tsx';
 import { GraphToolbar } from './GraphToolbar.tsx';
 import { LABEL_FONT_SIZE, LABEL_OFFSET, labelVisibility, labelWidth } from './label-visibility.ts';
 import {
@@ -66,10 +75,18 @@ import {
   zoomIn,
   zoomOut,
 } from './viewport.ts';
+// U37 (NFR8.372): the graph's own CSS travels with the lazy decision-graph chunk.
+import './graph.css';
 
 export { PERSON_COLORS } from './GraphParts.tsx';
 
 const WIDTH = 1000;
+/**
+ * U37 (BR373.2, functional-spec.md 3.3): the size of the axis and lane texts - the small type
+ * step (12px; the axis ticks and lane summaries were 10px). SVG attributes are drawing
+ * properties outside the static style test; the texts inside the marks are U41's part.
+ */
+export const SMALL_TEXT_PX = 12;
 const LABEL_TIP_ID = 'u4-graph-label-tip';
 
 function laneName(t: Translate, lane: Lane): string {
@@ -501,7 +518,7 @@ export function DecisionGraph() {
                       key={tick.iso}
                       x={tick.x}
                       y={34}
-                      fontSize={10}
+                      fontSize={SMALL_TEXT_PX}
                       fill="currentColor"
                       textAnchor="middle"
                       aria-hidden="true"
@@ -519,13 +536,13 @@ export function DecisionGraph() {
                         stroke="currentColor"
                         opacity={0.15}
                       />
-                      <text x={8} y={lane.y - 4} fontSize={12} fill="currentColor">
+                      <text x={8} y={lane.y - 4} fontSize={SMALL_TEXT_PX} fill="currentColor">
                         {laneName(t, lane)}
                       </text>
                       <text
                         x={8}
                         y={lane.y + 12}
-                        fontSize={10}
+                        fontSize={SMALL_TEXT_PX}
                         fill="currentColor"
                         data-testid="u4-graph-lane-summary"
                       >
@@ -543,7 +560,7 @@ export function DecisionGraph() {
                       x2={Math.max(s.x1 + 1, s.x2)}
                       y1={layout.lanes[s.lane]!.y}
                       y2={layout.lanes[s.lane]!.y}
-                      stroke={laneColor(layout.lanes[s.lane])}
+                      style={{ stroke: laneColor(layout.lanes[s.lane]) }}
                       strokeWidth={4}
                       strokeDasharray={s.type === 'wait' ? '6 4' : undefined}
                       aria-hidden="true"
@@ -557,7 +574,7 @@ export function DecisionGraph() {
                       y1={link.y1}
                       x2={link.x2}
                       y2={link.y2}
-                      stroke={GREY}
+                      style={{ stroke: GREY }}
                       strokeWidth={1.5}
                       aria-hidden="true"
                     />
@@ -583,8 +600,7 @@ export function DecisionGraph() {
                             cx={m.x}
                             cy={m.y}
                             r={13}
-                            fill={color}
-                            stroke="#ffffff"
+                            style={{ fill: color, stroke: MARK_OUTLINE }}
                             strokeWidth={2}
                           />
                           <text
@@ -592,7 +608,7 @@ export function DecisionGraph() {
                             y={m.y + 4}
                             fontSize={m.members.length > 99 ? 9 : 11}
                             textAnchor="middle"
-                            fill="#ffffff"
+                            style={{ fill: MARK_OUTLINE }}
                             aria-hidden="true"
                           >
                             {m.members.length}
@@ -619,7 +635,10 @@ export function DecisionGraph() {
                           y={p.y + 3}
                           fontSize={p.event.letter === 'D' ? 7 : 9}
                           textAnchor="middle"
-                          fill={p.event.subkind === 'autonomous' ? '#000716' : '#ffffff'}
+                          style={{
+                            fill:
+                              p.event.subkind === 'autonomous' ? MARK_TEXT_ON_AUTO : MARK_OUTLINE,
+                          }}
                           aria-hidden="true"
                         >
                           {pointLetter(p.event)}

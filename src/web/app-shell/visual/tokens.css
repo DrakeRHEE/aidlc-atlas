@@ -1,0 +1,26 @@
+/*
+  U37 spacing and type tokens (BR371.1, FR5.1; style guide 2.1 and 2.2). The same names and
+  values as the SPACE and TYPE tables of src/web/app-shell/visual/tokens.ts (a test keeps the
+  two equal). Screen CSS and inline styles take margin, padding, gap and font-size only from
+  these variables (BR372.1, BR373.1; the static style test checks it). The spacing steps are
+  the Cloudscape spacing step names. h1-h3 come from Cloudscape Header and have no variable;
+  the bold weight of display and metric is set by the number rules (visual-kit.css).
+  A static same-origin file loaded from main.tsx (no injected styles, NFR2.371).
+*/
+:root {
+  --atlas-space-xxs: 4px;
+  --atlas-space-xs: 8px;
+  --atlas-space-s: 12px;
+  --atlas-space-m: 16px;
+  --atlas-space-l: 20px;
+  --atlas-space-xl: 24px;
+  --atlas-space-xxl: 32px;
+  --atlas-font-display-size: 32px;
+  --atlas-font-display-line-height: 40px;
+  --atlas-font-metric-size: 24px;
+  --atlas-font-metric-line-height: 30px;
+  --atlas-font-body-size: 14px;
+  --atlas-font-body-line-height: 20px;
+  --atlas-font-small-size: 12px;
+  --atlas-font-small-line-height: 16px;
+}

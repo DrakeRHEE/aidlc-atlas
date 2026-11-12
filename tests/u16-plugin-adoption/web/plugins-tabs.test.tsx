@@ -191,9 +191,15 @@ describe('U16 AI-DLC adoption table (BR126.4, BR128.1)', () => {
     expect(within(cells[1]!).getByTestId('u6-adoption-state').textContent).toBe(
       '● 켜짐 0.1.0 (Claude Code)',
     );
+    // U37 (BR375.3): the version difference's sign is the status-warning icon (no text).
     expect(within(cells[1]!).getByTestId('u6-adoption-version').textContent).toBe(
-      '⚠ 버전 다름(저작 0.2.0)',
+      ' 버전 다름(저작 0.2.0)',
     );
+    expect(
+      within(cells[1]!)
+        .getByTestId('u6-adoption-version')
+        .querySelector('[aria-hidden="true"] svg'),
+    ).not.toBeNull();
     expect(within(cells[1]!).getByTestId('u6-adoption-type').textContent).toBe(
       '더한 단계: prd-doc-generate (operation)',
     );

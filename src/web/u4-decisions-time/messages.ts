@@ -208,6 +208,8 @@ const ko: MessageBundle = {
   'u4.graph.handleStart': '보이는 범위 시작',
   'u4.graph.handleEnd': '보이는 범위 끝',
   'u4.graph.labels': '단계 라벨, 좌우 화살표로 이동',
+  // U37 (NFR8.372): the [retry] of the lazy graph place.
+  'u4.graph.retry': '다시 시도',
   'u4.feed.groupCount': '{count}건',
   'u4.feed.scope': '피드 보기',
   'u4.feed.scope.human': '사람 결정만',
@@ -421,6 +423,7 @@ const en: MessageBundle = {
   'u4.graph.handleStart': 'Start of the visible range',
   'u4.graph.handleEnd': 'End of the visible range',
   'u4.graph.labels': 'Stage labels, move with the left and right arrow keys',
+  'u4.graph.retry': 'Retry',
   'u4.feed.groupCount': '{count} entries',
   'u4.feed.scope': 'Feed view',
   'u4.feed.scope.human': "People's decisions only",

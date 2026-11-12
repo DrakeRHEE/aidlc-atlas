@@ -5,6 +5,10 @@
   Light values on :root; dark values under body.awsui-dark-mode, the class Cloudscape's
   applyMode(Mode.Dark) puts on body. Not wrapped in @media not print: printing keeps the
   screen theme. A static same-origin file loaded from main.tsx (no injected styles, NFR2.1).
+  U37 (BR374.1): the only CSS file besides theme-values.ts that holds colour values. After the
+  model and agent colours come STYLE_THEME_VALUES (top bar, tooltip, drawing neutrals, neutral
+  data, person lanes, focus ring, demo highlight); a value the same in both modes is defined
+  once, in :root.
 */
 :root {
   --atlas-g-phase-initialization: #e07941;
@@ -72,7 +76,7 @@
   --atlas-g-model-1: #962249;
   --atlas-g-model-2: #096f64;
   --atlas-g-model-3: #6237a7;
-  --atlas-g-model-4: #a84401;
+  --atlas-g-model-4: #983c02;
   --atlas-g-model-5: #1b2b88;
   --atlas-g-model-6: #ce567c;
   --atlas-g-model-7: #003e38;
@@ -86,6 +90,33 @@
   --atlas-g-agent-6: #8a6b05;
   --atlas-g-agent-7: #176702;
   --atlas-g-agent-8: #972709;
+  --atlas-shell-bg: #0f141a;
+  --atlas-shell-text: #ffffff;
+  --atlas-shell-border: #8c8c94;
+  --atlas-shell-focus: #7fc4ff;
+  --atlas-shell-switch-off: #5f6b7a;
+  --atlas-shell-interactive: #7fc4ff;
+  --atlas-shell-warn-text: #ffd180;
+  --atlas-tooltip-bg: #ffffff;
+  --atlas-tooltip-text: #0f141a;
+  --atlas-tooltip-border: #8c8c94;
+  --atlas-g-gridline: rgba(127, 127, 127, 0.2);
+  --atlas-g-handle: rgba(127, 127, 127, 0.25);
+  --atlas-g-mark-outline: #ffffff;
+  --atlas-g-mark-text-on-auto: #000716;
+  --atlas-g-auto: #7d8998;
+  --atlas-g-data-neutral: #424650;
+  --atlas-g-data-track: #ffffff;
+  --atlas-g-person-1: #00366d;
+  --atlas-g-person-2: #145d02;
+  --atlas-g-person-3: #015b9d;
+  --atlas-g-person-4: #553f03;
+  --atlas-g-person-5: #529ccb;
+  --atlas-g-person-6: #a32952;
+  --atlas-g-person-7: #0d7d70;
+  --atlas-g-person-8: #892407;
+  --atlas-focus-ring: #006ce0;
+  --atlas-demo-highlight: #ec7211;
 }
 
 body.awsui-dark-mode {
@@ -154,7 +185,7 @@ body.awsui-dark-mode {
   --atlas-g-model-1: #ffb0c8;
   --atlas-g-model-2: #40bfa9;
   --atlas-g-model-3: #d6baff;
-  --atlas-g-model-4: #f89256;
+  --atlas-g-model-4: #fca572;
   --atlas-g-model-5: #ecf0ff;
   --atlas-g-model-6: #d56889;
   --atlas-g-model-7: #d7f7f0;
@@ -168,4 +199,17 @@ body.awsui-dark-mode {
   --atlas-g-agent-6: #c59600;
   --atlas-g-agent-7: #8fca61;
   --atlas-g-agent-8: #ffb3b0;
+  --atlas-tooltip-bg: #0f141a;
+  --atlas-tooltip-text: #e9ebed;
+  --atlas-g-data-neutral: #b4b4bb;
+  --atlas-g-data-track: #161d26;
+  --atlas-g-person-1: #ddf4ff;
+  --atlas-g-person-2: #9fd673;
+  --atlas-g-person-3: #63c6e7;
+  --atlas-g-person-4: #f7db8a;
+  --atlas-g-person-5: #00819c;
+  --atlas-g-person-6: #f5a2bb;
+  --atlas-g-person-7: #00b09b;
+  --atlas-g-person-8: #ffc4c0;
+  --atlas-focus-ring: #42b4ff;
 }

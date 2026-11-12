@@ -125,7 +125,8 @@ describe('U20 not-yet on TraceTab (BR124.5)', () => {
       '충족 안 됨 1',
       '확인 안 됨 1',
       'NFR 해당 없음 1',
-      '⚠ 읽기 문제 0',
+      // U37 (BR375.3): the warning sign is the badge's status icon, no longer in the text.
+      '읽기 문제 0',
     ]);
     expect(within(tab).getByRole('tree')).toBeTruthy();
   });

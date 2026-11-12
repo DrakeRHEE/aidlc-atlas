@@ -100,12 +100,17 @@ function Badges({ view, hideBroken }: { view: TraceView; hideBroken: boolean }) 
         margin: 0,
         display: 'flex',
         flexWrap: 'wrap',
-        gap: '8px',
+        gap: 'var(--atlas-space-xs)',
       }}
     >
       {badges.map(([id, meaning, text]) => (
         <li key={id} data-badge={id}>
-          <StatusBadge meaning={meaning} text={text} />
+          {/* U37 (BR375.3): the read-issues badge carries the warning icon (was a sign in its text). */}
+          <StatusBadge
+            meaning={meaning}
+            text={text}
+            {...(id === 'read-issues' ? { icon: 'status-warning' as const } : {})}
+          />
         </li>
       ))}
     </ul>

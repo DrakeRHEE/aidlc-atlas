@@ -28,7 +28,8 @@ const ko: MessageBundle = {
   'u9.badge.notMet': '충족 안 됨 {n}',
   'u9.badge.unverified': '확인 안 됨 {n}',
   'u9.badge.nfrNotApplicable': 'NFR 해당 없음 {n}',
-  'u9.badge.readIssues': '⚠ 읽기 문제 {n}',
+  // U37 (BR375.3): the warning sign is the badge's status icon now, not a character.
+  'u9.badge.readIssues': '읽기 문제 {n}',
 
   'u9.issues.header': '읽기 문제 {n}',
   'u9.issues.body':
@@ -148,7 +149,7 @@ const en: MessageBundle = {
   'u9.badge.notMet': 'Not met {n}',
   'u9.badge.unverified': 'Unverified {n}',
   'u9.badge.nfrNotApplicable': 'NFR not applicable {n}',
-  'u9.badge.readIssues': '⚠ Read issues {n}',
+  'u9.badge.readIssues': 'Read issues {n}',
 
   'u9.issues.header': 'Read issues {n}',
   'u9.issues.body':

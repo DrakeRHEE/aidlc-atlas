@@ -31,9 +31,15 @@ export interface ThemeTables {
   readonly dark: ReadonlyMap<string, string>;
 }
 
-/** (1) colorChartsPaletteCategorical7 -> color-charts-palette-categorical-7. */
+/**
+ * (1) colorChartsPaletteCategorical7 -> color-charts-palette-categorical-7. U37 (NFR3.371,
+ * LC7): the two blue chart ranges carry their range number before the step, so
+ * colorChartsBlue1300 -> color-charts-blue-1-300 and colorChartsBlue11200 ->
+ * color-charts-blue-1-1200; every other name reads as before.
+ */
 export function kebabOf(token: string): string {
   return token
+    .replace(/Blue([12])(\d{3,4})$/, 'Blue$1-$2')
     .replace(/([a-z])([A-Z])/g, '$1-$2')
     .replace(/([a-zA-Z])([0-9])/g, '$1-$2')
     .toLowerCase();

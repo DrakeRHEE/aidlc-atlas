@@ -38,6 +38,9 @@ export const DELTA_CHIP_LIMIT_BYTES: number;
 // U28 (NFR10.281): the empty-states chunk of EmptyStateKit and the eleven places' wordings.
 export const EMPTY_STATES_CHUNK: string;
 export const EMPTY_STATES_LIMIT_BYTES: number;
+// U37 (NFR8.372): the decision-graph chunk of the U4 graph folder and its CSS.
+export const DECISION_GRAPH_CHUNK: string;
+export const DECISION_GRAPH_LIMIT_BYTES: number;
 export const CHART_CHUNKS: readonly { readonly name: string; readonly limit: number }[];
 export function lazyPathGzipBytes(
   manifest: Manifest,

@@ -1,21 +1,24 @@
-/* U7 top-bar controls on the dark top bar (contrast AA in light and dark themes) and the guide panel. */
+/* U7 top-bar controls on the dark top bar (contrast AA in light and dark themes) and the guide panel.
+   U37 (BR372.1, BR372.3, BR373.2, BR374.1): spacing and type from tokens.css, colours from the
+   shell variables and the focus ring variable. */
 .u7-top {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--atlas-space-xs);
 }
 
 .u7-top__control {
   display: inline-flex;
   align-items: center;
+  gap: var(--atlas-space-xxs);
   min-height: 28px;
-  padding: 2px 12px;
-  border: 1px solid #ffffff;
+  padding: var(--atlas-space-xxs) var(--atlas-space-s);
+  border: 1px solid var(--atlas-shell-text);
   border-radius: 14px;
-  background: #0f141a;
-  color: #ffffff;
+  background: var(--atlas-shell-bg);
+  color: var(--atlas-shell-text);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--atlas-font-body-size);
   font-weight: 700;
   cursor: pointer;
   /* U21 (BR132.1, AC11.1.1): the start button stays on ONE line at 900px - it never wraps per
@@ -25,12 +28,12 @@
 }
 
 .u7-top__control[aria-pressed='true'] {
-  background: #ffffff;
-  color: #0f141a;
+  background: var(--atlas-shell-text);
+  color: var(--atlas-shell-bg);
 }
 
 .u7-top__control:focus-visible {
-  outline: 2px solid #7fc4ff;
+  outline: 2px solid var(--atlas-shell-focus);
   outline-offset: 2px;
 }
 
@@ -38,13 +41,14 @@
   min-width: 150px;
 }
 
+/* U37 (BR373.2): the guide title is body size, bold (was 18px). */
 .u7-panel__title {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--atlas-font-body-size);
   font-weight: 700;
 }
 
 .u7-panel__title:focus-visible {
-  outline: 2px solid #0972d3;
+  outline: 2px solid var(--atlas-focus-ring);
   outline-offset: 2px;
 }

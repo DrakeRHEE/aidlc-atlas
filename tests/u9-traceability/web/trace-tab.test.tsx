@@ -102,8 +102,12 @@ describe('U9 TraceTab', () => {
       '충족 안 됨 1',
       '확인 안 됨 1',
       'NFR 해당 없음 1',
-      '⚠ 읽기 문제 3',
+      // U37 (BR375.3): the warning sign is the badge's status icon, no longer in the text.
+      '읽기 문제 3',
     ]);
+    expect(
+      document.querySelector('[data-badge="read-issues"] [data-icon="status-warning"]'),
+    ).not.toBeNull();
   });
 
   it('shows the read issue box with relative paths and fixed reasons only when there is one', async () => {

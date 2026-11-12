@@ -8,11 +8,17 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
 import type { QualityAnalytics, QualityBucket } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
-import { useShell } from '../app-shell/shell-context.tsx';
+import { semanticColor } from '../app-shell/visual/index.ts';
 
-const COLORS = {
-  light: { reviews: '#0972d3', notReady: '#d91515', findings: '#8d6605' },
-  dark: { reviews: '#539fe5', notReady: '#eb6f6f', findings: '#e0ca57' },
+/**
+ * U37 (BR374.4): the reviews are neutral data (no interactive blue); NOT-READY takes the "bad"
+ * meaning colour and the findings the "caution" one (status low, the warning text's range).
+ * var() references that follow the theme; the values are in semantic-colors.css.
+ */
+export const QUALITY_COLORS = {
+  reviews: 'var(--atlas-g-data-neutral)',
+  notReady: semanticColor('delta.bad').graphic,
+  findings: semanticColor('verdict.unverified').graphic,
 } as const;
 
 const bucketText = (b: QualityBucket): string =>
@@ -20,8 +26,7 @@ const bucketText = (b: QualityBucket): string =>
 
 function Bars({ data }: { data: QualityAnalytics }) {
   const t = useT();
-  const { theme } = useShell();
-  const colors = COLORS[theme];
+  const colors = QUALITY_COLORS;
   const max = Math.max(
     1,
     ...data.buckets.map((b) =>

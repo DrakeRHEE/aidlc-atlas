@@ -61,7 +61,7 @@ describe('U7 role removal (U19, FR14)', () => {
     renderApp('/explore');
     await waitFor(() => expect(screen.getByTestId('u7-top-bar')).toBeTruthy());
     expect(screen.queryByTestId('u7-role-select')).toBeNull();
-    expect(screen.getByTestId('u7-demo-start').textContent).toBe('▶ 시연 시작');
+    expect(screen.getByTestId('u7-demo-start').textContent).toBe('시연 시작');
     // No role option list exists anywhere on the screen.
     expect(screen.queryByRole('option', { name: '감사' })).toBeNull();
     expect(screen.queryByText('역할 없음')).toBeNull();

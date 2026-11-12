@@ -109,7 +109,8 @@ describe('intent detail', () => {
 
   it('filters the graph, feed and outputs by the chosen stage and clears it again (AC3.1.3)', async () => {
     await openDetail({ [CLONE_KIM]: fixture('ac-3-1-1.md') }, '?tab=decisions');
-    expect(graphPoints()).toBe(3);
+    // U37 (NFR8.372): the graph draws once its lazy decision-graph chunk has loaded.
+    await waitFor(() => expect(graphPoints()).toBe(3));
     await openTab('타임라인');
     fireEvent.click(screen.getByTestId('u4-gantt-table-toggle'));
     const scope = screen

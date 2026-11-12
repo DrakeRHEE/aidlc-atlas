@@ -185,6 +185,20 @@ function isEmptyStatesModule(id: string): boolean {
   return EMPTY_STATES_FILES.some((file) => normalized.endsWith(file));
 }
 
+/**
+ * U37 `decision-graph` (NFR8.372, performance-design.md section 1): the U4 graph folder - the
+ * SVG, its parts, toolbar, minimap, layout and graph.css - reached only through
+ * LazyDecisionGraph's import(). The lazy place itself stays in the entry; the modules the entry
+ * shares with the graph (shell context, visual kit, time rules) stay there too.
+ */
+const DECISION_GRAPH_FOLDER = '/src/web/u4-decisions-time/graph/';
+const DECISION_GRAPH_PLACE = '/src/web/u4-decisions-time/graph/LazyDecisionGraph.tsx';
+
+function isDecisionGraphModule(id: string): boolean {
+  const normalized = id.split('\\').join('/');
+  return normalized.includes(DECISION_GRAPH_FOLDER) && !normalized.endsWith(DECISION_GRAPH_PLACE);
+}
+
 // Web UI build (performance-design.md, security-design.md):
 // - assetsInlineLimit 0: the build generates no data: URIs; the CSP's only image exception
 //   (img-src data:) is for the U8 report export, whose pictures are made in the browser;
@@ -302,6 +316,15 @@ export default defineConfig({
               priority: -2,
               includeDependenciesRecursively: false,
               test: (id: string) => isEmptyStatesModule(id),
+            },
+            {
+              // U37 (NFR8.372): the decision graph, reached only through LazyDecisionGraph's
+              // import(). Below '$initial' (priority -2) like the other lazy chunks, so modules
+              // the first screen loads stay in the entry.
+              name: 'decision-graph',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isDecisionGraphModule(id),
             },
             {
               // U9 (NFR10.31, NFR10.33): every module the first screen already loads (Rolldown's

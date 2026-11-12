@@ -189,8 +189,10 @@ function Body(props: {
         period={props.period}
       />
       <CostTable rows={data.rows} hrefOf={hrefOf} />
+      {/* U37 (BR372.4): a nested page-level l stack, not a fragment - under React 19
+          SpaceBetween keeps a fragment as one child, so its containers touched. */}
       {hasCost && (
-        <>
+        <SpaceBetween size="l">
           <Ranking
             rows={data.ranking}
             page={meta.page ?? { page: location.page, pageSize: 20, total: data.ranking.length }}
@@ -210,7 +212,7 @@ function Body(props: {
             diffUsd={data.agentRoundingDiffUsd}
             testId="u5-share-agent"
           />
-        </>
+        </SpaceBetween>
       )}
       <Footnotes unreadable={meta.brokenCostFields + meta.nonMonotonicCostStages} />
     </SpaceBetween>

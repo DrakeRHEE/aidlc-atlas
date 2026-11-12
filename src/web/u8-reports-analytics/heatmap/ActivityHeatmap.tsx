@@ -46,7 +46,8 @@ const HEAD: CSSProperties = {
   inlineSize: `${HEAD_WIDTH}px`,
   blockSize: `${CELL_HEIGHT}px`,
   flex: 'none',
-  fontSize: '12px',
+  // U37 (BR373.1): the small type step from tokens.css; the line height is the cell's.
+  fontSize: 'var(--atlas-font-small-size)',
   lineHeight: `${CELL_HEIGHT}px`,
 };
 const HOUR_HEAD: CSSProperties = { ...HEAD, inlineSize: `${CELL_WIDTH}px`, textAlign: 'center' };

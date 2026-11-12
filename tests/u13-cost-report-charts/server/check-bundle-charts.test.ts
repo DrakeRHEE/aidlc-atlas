@@ -35,6 +35,8 @@ const VALUE = 'u10-value-insights/LeadSentence.tsx';
 const CHIP = 'u8-reports-analytics/HeroDeltaChip.tsx';
 // U28 (NFR10.281): and the empty-states chunk of the empty-state kit and its wordings.
 const EMPTY = 'app-shell/empty-states/EmptyStates.tsx';
+// U37 (NFR8.372): and the decision-graph chunk of the intent detail's graph.
+const GRAPH = 'u4-decisions-time/graph/DecisionGraph.tsx';
 
 /** A build shaped like the real one: each dynamic entry and its named chunk import each other. */
 function good(): {
@@ -47,7 +49,7 @@ function good(): {
         file: 'assets/index.js',
         isEntry: true,
         imports: ['_runtime.js'],
-        dynamicImports: [COST, REPORT, PANEL, TABS, SPREAD, VALUE, CHIP, EMPTY],
+        dynamicImports: [COST, REPORT, PANEL, TABS, SPREAD, VALUE, CHIP, EMPTY, GRAPH],
         css: ['assets/index.css'],
       },
       '_runtime.js': { file: 'assets/runtime.js', name: 'rolldown-runtime' },
@@ -133,6 +135,16 @@ function good(): {
         name: 'empty-states',
         imports: ['_runtime.js', 'index.html', EMPTY],
       },
+      [GRAPH]: {
+        file: 'assets/DecisionGraph.js',
+        isDynamicEntry: true,
+        imports: ['_runtime.js', '_decision-graph.js', 'index.html'],
+      },
+      '_decision-graph.js': {
+        file: 'assets/decision-graph.js',
+        name: 'decision-graph',
+        imports: ['_runtime.js', 'index.html', GRAPH],
+      },
     },
     files: {
       'assets/index.js': 'app code',
@@ -156,6 +168,8 @@ function good(): {
       'assets/delta-chip.js': 'delta chip',
       'assets/EmptyStates.js': 'empty states',
       'assets/empty-states.js': 'empty-state kit',
+      'assets/DecisionGraph.js': 'decision graph',
+      'assets/decision-graph.js': 'graph parts',
     },
   };
 }
@@ -181,6 +195,7 @@ describe('U13 check:bundle chart chunks', () => {
     expect(result.lines[5]).toMatch(/^value-insights path: \d+ bytes gzip over 2 files/);
     expect(result.lines[6]).toMatch(/^delta-chip path: \d+ bytes gzip over 2 files/);
     expect(result.lines[7]).toMatch(/^empty-states path: \d+ bytes gzip over 2 files/);
+    // U37: the ninth path line (decision-graph) is in the same joined text checked below.
     expect(result.lines.join('\n')).not.toContain('assets/index.js');
   });
 
@@ -211,6 +226,7 @@ describe('U13 check:bundle chart chunks', () => {
       VALUE,
       CHIP,
       EMPTY,
+      GRAPH,
     ];
     expect(run(unreached).errors).toEqual([
       "the report-charts chunk is not loaded through an entry's import()",

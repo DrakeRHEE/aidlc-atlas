@@ -4,11 +4,12 @@
 // project.summary.elapsed, space.intentList.elapsed, space.intentList.participants,
 // intent.detail.timeline, intent.detail.graph, intent.detail.feed, intent.detail.outputs and
 // search.footer.decisionSearch. U11 (BR85): intent.detail.timeline is the horizontal Gantt now
-// (its [표로 보기] holds the stage table of before).
+// (its [표로 보기] holds the stage table of before). U37 (NFR8.372): intent.detail.graph is the
+// lazy place of the decision graph.
 import type { UnitRegistration } from '../app-shell/registry.ts';
 import { DecisionSearchPage } from './DecisionSearchPage.tsx';
 import { DecisionFeed } from './feed/DecisionFeed.tsx';
-import { DecisionGraph } from './graph/DecisionGraph.tsx';
+import { LazyDecisionGraph } from './graph/LazyDecisionGraph.tsx';
 import { IntentDetailPage } from './IntentDetailPage.tsx';
 import { U4_MESSAGES } from './messages.ts';
 import { StageOutputs } from './outputs/StageOutputs.tsx';
@@ -42,7 +43,8 @@ const registration: UnitRegistration = {
     'space.intentList.elapsed': IntentElapsedCell,
     'space.intentList.participants': IntentParticipantsCell,
     'intent.detail.timeline': GanttTimeline,
-    'intent.detail.graph': DecisionGraph,
+    // U37 (NFR8.372): the graph loads in its own lazy `decision-graph` chunk.
+    'intent.detail.graph': LazyDecisionGraph,
     'intent.detail.feed': DecisionFeed,
     'intent.detail.outputs': StageOutputs,
     'search.footer.decisionSearch': SearchFooter,

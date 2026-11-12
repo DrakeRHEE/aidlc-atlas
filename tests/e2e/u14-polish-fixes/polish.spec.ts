@@ -145,7 +145,7 @@ test('opens [⚙ 설정] with the keyboard within 100 ms and Esc gives the focus
     expect(box.x >= 0 && box.x + box.width <= width, id).toBe(true);
   }
   await expect(page.getByTestId('top-bar-mode-switch')).toBeVisible();
-  await expect(page.getByTestId('u7-demo-start')).toHaveText('▶ 시연 시작');
+  await expect(page.getByTestId('u7-demo-start')).toHaveText('시연 시작'); // U37: the play sign is an icon
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('top-bar-lang-ko')).toHaveCount(0);
   await expect(settingsButton(page)).toBeFocused();

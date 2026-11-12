@@ -17,7 +17,9 @@ import {
   AGENT_COLORS,
   ALL_THEME_VALUES,
   MODEL_AGENT_COLORS,
+  PERSON_COLORS,
   SEMANTIC_COLORS,
+  STYLE_THEME_VALUES,
 } from '../../../src/web/app-shell/visual/theme-values.ts';
 import { contrastRatio } from '../../../src/web/u5-cost/format.ts';
 import { APP_ROOT } from '../../u1-walking-skeleton/server/helpers/demo.ts';
@@ -76,13 +78,19 @@ describe('semantic colour list (BR80.1, BR80.2)', () => {
   // plugin AND agent ranges, each compared with every other graphic value and the nine model
   // colours in the same mode. Not generalised to every range: the model-4 dark value already
   // equals the status-medium dark value, an existing overlap this unit leaves out of scope.
-  it('gives the plugin and agent ranges values no other graphic row uses (NFR3.173, BR262.3)', () => {
+  // U37 (BR374.5, NFR5.373): widened again to the person lane range and model colour 4 (re-picked
+  // by U37, so the model-4 / status-medium dark overlap is gone); the person colours join the
+  // compared values. Still not every range: two older overlaps (trace.in-progress text = the
+  // interactive blue, #0f141a across modes) are out of U37's scope.
+  it('gives the plugin, agent, person and model-4 values no other graphic row uses (NFR3.173, BR262.3, BR374.5)', () => {
     const plugin = SEMANTIC_COLORS.filter((c) => c.range === 'plugin');
     expect(plugin.map((c) => c.meaning)).toEqual(['plugin.stage']);
     expect(AGENT_COLORS).toHaveLength(8);
     const checked = [
       { range: 'plugin', values: plugin.map((c) => c.graphic) },
       { range: 'agent', values: AGENT_COLORS },
+      { range: 'person', values: PERSON_COLORS },
+      { range: 'model-4', values: [MODEL_AGENT_COLORS[3]!] },
     ];
     for (const { range, values } of checked) {
       const own = new Set(values.map((v) => v.cssVar));
@@ -90,6 +98,7 @@ describe('semantic colour list (BR80.1, BR80.2)', () => {
         ...SEMANTIC_COLORS.map((c) => c.graphic),
         ...MODEL_AGENT_COLORS,
         ...AGENT_COLORS,
+        ...PERSON_COLORS,
       ].filter((v) => !own.has(v.cssVar));
       for (const theme of THEMES) {
         const otherValues = others.map((v) => v[theme]);
@@ -98,9 +107,20 @@ describe('semantic colour list (BR80.1, BR80.2)', () => {
     }
   });
 
-  it('draws a glyph for every meaning but series.value and neutral (BR80.2, NFR3.4)', () => {
-    const withoutGlyph = SEMANTIC_COLORS.filter((c) => c.glyph === null).map((c) => c.meaning);
-    expect(withoutGlyph).toEqual(['series.value', 'neutral']);
+  // U37 (BR375.3, Q5 A): the three meanings whose glyph was an emoji (pause, warning) draw a
+  // Cloudscape status icon instead, so they join series.value and neutral without a glyph.
+  it('draws a glyph for every meaning but series.value, neutral and the icon ones (BR80.2, NFR3.4)', () => {
+    const withoutGlyph = SEMANTIC_COLORS.filter((c) => c.glyph === null).map((c) => [
+      c.meaning,
+      c.icon ?? null,
+    ]);
+    expect(withoutGlyph).toEqual([
+      ['trace.deferred', 'status-pending'],
+      ['trace.unit-not-found', 'status-warning'],
+      ['verdict.unverified', 'status-pending'],
+      ['series.value', null],
+      ['neutral', null],
+    ]);
     for (const c of SEMANTIC_COLORS.filter((x) => x.glyph !== null))
       expect([...c.glyph!], c.meaning).toHaveLength(1);
   });
@@ -152,6 +172,8 @@ describe('values against the installed Cloudscape theme (BR80.3)', () => {
 });
 
 describe('semantic-colors.css (BR80.5)', () => {
+  // U37 (BR374.1): the U37 variables (STYLE_THEME_VALUES) follow; a value the same in both modes
+  // is defined once, in :root only.
   it('holds exactly the list in :root (light) and body.awsui-dark-mode (dark), unwrapped', () => {
     const css = readFileSync(
       join(APP_ROOT, 'src/web/app-shell/visual/semantic-colors.css'),
@@ -162,8 +184,13 @@ describe('semantic-colors.css (BR80.5)', () => {
       [':root', []],
       ['body.awsui-dark-mode', []],
     ]);
-    expect(blocks[0]!.declarations).toEqual(ALL_THEME_VALUES.map((v) => [v.cssVar, v.light]));
-    expect(blocks[1]!.declarations).toEqual(ALL_THEME_VALUES.map((v) => [v.cssVar, v.dark]));
+    expect(blocks[0]!.declarations).toEqual(
+      [...ALL_THEME_VALUES, ...STYLE_THEME_VALUES].map((v) => [v.cssVar, v.light]),
+    );
+    expect(blocks[1]!.declarations).toEqual([
+      ...ALL_THEME_VALUES.map((v) => [v.cssVar, v.dark]),
+      ...STYLE_THEME_VALUES.filter((v) => v.dark !== v.light).map((v) => [v.cssVar, v.dark]),
+    ]);
     const main = readFileSync(join(APP_ROOT, 'src/web/main.tsx'), 'utf8');
     const imports = main.split('\n').filter((l) => l.startsWith('import '));
     expect(imports.slice(0, 2)).toEqual([
@@ -218,9 +245,10 @@ describe('semanticColor and modelAgentColor (C25, BR80.6)', () => {
       'var(--atlas-g-neutral)',
       'var(--atlas-g-neutral)',
     ]);
+    // U37 (NFR3.372): model colour 4 is categorical 45 (was 10).
     expect(
       MODEL_AGENT_COLORS.map((m) => m.sourceToken.replace('colorChartsPaletteCategorical', '')),
-    ).toEqual(['7', '8', '9', '10', '16', '17', '18', '19', '20']);
+    ).toEqual(['7', '8', '9', '45', '16', '17', '18', '19', '20']);
     expect([modelAgentColor(-1), modelAgentColor(1.5)]).toEqual([
       'var(--atlas-g-neutral)',
       'var(--atlas-g-neutral)',

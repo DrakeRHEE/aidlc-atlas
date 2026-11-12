@@ -8,6 +8,10 @@
 export {
   // U28 (BR262.1): the agent cost colours; modelAgentColor now means the model side only.
   agentColor,
+  // U37 (BR374.2): the decision graph's person lane colours and its drawing-neutral grey.
+  GRAPH_AUTO,
+  PERSON_COLOR_COUNT,
+  personColor,
   modelAgentColor,
   SEMANTIC_MEANINGS,
   semanticColor,
@@ -20,6 +24,7 @@ export {
 // U16 (C37 additions, BR128.1): the AI-DLC adoption badge (symbol + words, never colour alone).
 export {
   AdoptionBadge,
+  ADOPTION_ICONS,
   ADOPTION_SYMBOLS,
   type AdoptionBadgeProps,
   type AdoptionBadgeState,

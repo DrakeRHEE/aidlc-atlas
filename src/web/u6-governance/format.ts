@@ -16,7 +16,7 @@ import {
   type UnknownReasonCounts,
 } from '../../shared/contracts/index.ts';
 import type { Translate } from '../app-shell/messages.ts';
-import { ADOPTION_SYMBOLS, type AdoptionBadgeState } from '../app-shell/visual/index.ts';
+import type { AdoptionBadgeState } from '../app-shell/visual/index.ts';
 
 export const STATE_ICONS: Readonly<Record<PluginState, string>> = {
   enabled: '●',
@@ -132,7 +132,10 @@ export function adoptionTypeTexts(t: Translate, line: PluginCellLine): AdoptionL
   return out;
 }
 
-/** FR9: '적용 2개 · prd-doc 0.1.0 ⚠ 버전 다름(저작 0.2.0), …' + '꺼짐 1개' / '확인 불가'. */
+/**
+ * FR9: '적용 2개 · prd-doc 0.1.0 버전 다름(저작 0.2.0), …' + '꺼짐 1개' / '확인 불가'. U37
+ * (BR375.3): the plain-text summary carries no warning sign (an emoji); the words say it.
+ */
 export function adoptionSummaryText(t: Translate, adoption: AidlcAdoption | undefined): string {
   if (!adoption) return '';
   if (adoption.unknown) return t('u6.adoption.slotUnknown');
@@ -143,9 +146,7 @@ export function adoptionSummaryText(t: Translate, adoption: AidlcAdoption | unde
         // A plugin whose authored version is not unique shows its name and version only (m7).
         const diff =
           plugin.versionMark === 'diff'
-            ? ` ${ADOPTION_SYMBOLS['version-diff']} ${t('u6.adoption.versionDiff', {
-                authored: plugin.authoredVersion ?? '',
-              })}`
+            ? ` ${t('u6.adoption.versionDiff', { authored: plugin.authoredVersion ?? '' })}`
             : '';
         return `${plugin.name} ${plugin.version}${diff}`;
       })

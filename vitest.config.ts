@@ -142,6 +142,11 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   ['src/server/snapshot/stable.ts', ['u30-shared-helpers']],
   ['src/web/app-shell/use-resource.ts', ['u30-shared-helpers']],
   ['src/web/app-shell/LazyPlace.tsx', ['u30-shared-helpers']],
+  // U37 path targets (BR376.3, NFR9.371): the spacing / type token table and the style rule
+  // judge of the static style test, both new pure files. Owned by U37 only: its own tests import
+  // and call each file directly, so a U37-scoped run covers both whole.
+  ['src/web/app-shell/visual/tokens.ts', ['u37-style-foundation']],
+  ['src/web/app-shell/visual/style-rules.ts', ['u37-style-foundation']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -227,6 +232,8 @@ export default defineConfig({
             'tests/u28-visual-polish/web/**/*.test.ts',
             // U30: the retry helper and the helper import tests are plain .ts (no DOM).
             'tests/u30-shared-helpers/server/**/*.test.ts',
+            // U37: the token, style rule, colour, static scan and bundle tests are plain .ts.
+            'tests/u37-style-foundation/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -345,6 +352,7 @@ export default defineConfig({
             'tests/u25-report-chips/web/**/*.test.tsx',
             'tests/u28-visual-polish/web/**/*.test.tsx',
             'tests/u30-shared-helpers/web/**/*.test.tsx',
+            'tests/u37-style-foundation/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

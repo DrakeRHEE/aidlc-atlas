@@ -34,21 +34,14 @@ interface AllowedOverlap {
   readonly reason: string;
 }
 
-/** functional-spec.md section 5 rows 1 and 2; the only overlaps allowed (file + value). */
-const ALLOWLIST: readonly AllowedOverlap[] = [
-  {
-    file: 'src/web/u4-decisions-time/graph/GraphParts.tsx',
-    value: '#c33d69',
-    meaning: 'decision graph person lane colour (= phase.inception light)',
-    reason: 'person lane palette is out of scope (BR261.3); deferred backlog',
-  },
-  {
-    file: 'src/web/u2-ingestion/u2.css',
-    value: '#2ea597',
-    meaning: 'settings switch "on" background (= phase.construction light)',
-    reason: 'screen frame colour is out of scope (BR261.3); deferred backlog',
-  },
-];
+/**
+ * The overlaps allowed (file + value). U37 (BR374.1, BR376.1): empty - the two rows of U28
+ * (the decision graph person lane colour #c33d69 = phase.inception light, and the settings
+ * switch "on" background #2ea597 = phase.construction light) were removed when U37 moved the
+ * person lanes to --atlas-g-person-* and the switch to --atlas-shell-interactive. Adding a row
+ * needs the requester's approval (team.md Code Style Q7 A).
+ */
+const ALLOWLIST: readonly AllowedOverlap[] = [];
 
 interface SourceFile {
   readonly path: string;
@@ -115,19 +108,19 @@ describe('AC9.1.1 meaning family colours drawn only through the shared variables
     expect(referenceViolations(files)).toEqual([]);
   });
 
-  it('finds family hex values only at the two allowlisted places', () => {
+  it('finds family hex values nowhere outside the two definition files (empty allowlist)', () => {
     const files = screenFiles();
     expect(valueViolations(files, ALLOWLIST)).toEqual([]);
-    // Each allowlisted overlap still exists and still equals a family value; when one goes away
-    // the row must be removed, so the list never grows stale.
-    for (const entry of ALLOWLIST) {
-      const file = files.find((f) => f.path === entry.file);
-      expect(file, entry.file).toBeDefined();
-      expect(hexesIn(file!.text)).toContain(entry.value);
-      expect(familyHexes.has(entry.value), entry.value).toBe(true);
-      expect(entry.meaning.length * entry.reason.length).toBeGreaterThan(0);
-    }
-    expect(ALLOWLIST).toHaveLength(2);
+    // U37 (BR376.1): the loop over the two allowlisted rows became these replacement checks -
+    // the two old values are in no screen file, and each is still a family value (so the
+    // checks above would catch it if it came back).
+    const holders = (hex: string) =>
+      files.filter((f) => hexesIn(f.text).includes(hex)).map((f) => f.path);
+    expect(holders('#c33d69')).toEqual([]);
+    expect(holders('#2ea597')).toEqual([]);
+    expect(familyHexes.get('#c33d69')).toBe('phase.inception');
+    expect(familyHexes.get('#2ea597')).toBe('phase.construction');
+    expect(ALLOWLIST).toHaveLength(0);
   });
 
   it('matches hex case-insensitively and token names at a digit boundary', () => {
@@ -149,8 +142,10 @@ describe('AC9.1.1 meaning family colours drawn only through the shared variables
       { path: 'src/web/u4-decisions-time/graph/GraphParts.tsx', text: "'#c33d69', '#03524a'" },
       { path: 'src/web/u9-x/token.ts', text: 'colorChartsPaletteCategorical25' },
     ];
+    // U37: with the empty allowlist the old person lane value is a violation too.
     expect(valueViolations(fake, ALLOWLIST)).toEqual([
       'src/web/u9-x/new.css: #e07f9d (phase.inception)',
+      'src/web/u4-decisions-time/graph/GraphParts.tsx: #c33d69 (phase.inception)',
       'src/web/u4-decisions-time/graph/GraphParts.tsx: #03524a (kind.A)',
     ]);
     expect(referenceViolations(fake)).toEqual([

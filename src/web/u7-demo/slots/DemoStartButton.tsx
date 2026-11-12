@@ -13,6 +13,8 @@ export function DemoStartButton(_props: SlotProps) {
     <Button
       onClick={running ? (guideFront ? focusPanel : reopen) : start}
       data-testid="u7-onboarding-demo-start"
+      // U37 (BR375.3, Q5 A): the play sign is the button's icon, not a character in the text.
+      {...(running ? {} : { iconName: 'caret-right-filled' as const })}
     >
       {running ? t('u7.onboarding.running') : t('u7.onboarding.start')}
     </Button>

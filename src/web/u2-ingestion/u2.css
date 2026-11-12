@@ -1,38 +1,41 @@
-/* U2 top-bar controls on the dark top bar (contrast AA in light and dark themes). */
+/* U2 top-bar controls on the dark top bar (contrast AA in light and dark themes).
+   U37 (BR372.1, BR372.3, BR373.2, BR374.1, BR374.3, BR375.2): spacing and type from
+   tokens.css, colours from the shell variables, the switch "on" colour is the bar's
+   interactive blue (no phase colour), no transition on the knob. */
 .u2-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: var(--atlas-space-xs);
 }
 
 .u2-top__group {
   display: inline-flex;
-  gap: 2px;
+  gap: var(--atlas-space-xxs);
 }
 
 .u2-top__control {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--atlas-space-xxs);
   min-height: 28px;
-  padding: 2px 10px;
-  border: 1px solid #8c8c94;
+  padding: var(--atlas-space-xxs) var(--atlas-space-xs);
+  border: 1px solid var(--atlas-shell-border);
   border-radius: 14px;
   background: transparent;
-  color: #ffffff;
+  color: var(--atlas-shell-text);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--atlas-font-body-size);
   cursor: pointer;
 }
 
 .u2-top__control[aria-pressed='true'] {
-  background: #ffffff;
-  color: #0f141a;
+  background: var(--atlas-shell-text);
+  color: var(--atlas-shell-bg);
 }
 
 .u2-top__control:focus-visible {
-  outline: 2px solid #7fc4ff;
+  outline: 2px solid var(--atlas-shell-focus);
   outline-offset: 2px;
 }
 
@@ -41,7 +44,7 @@
   width: 26px;
   height: 14px;
   border-radius: 7px;
-  background: #5f6b7a;
+  background: var(--atlas-shell-switch-off);
 }
 
 .u2-top__switch::after {
@@ -52,12 +55,11 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #ffffff;
-  transition: left 0.1s;
+  background: var(--atlas-shell-text);
 }
 
 .u2-top__switch[data-on='true'] {
-  background: #2ea597;
+  background: var(--atlas-shell-interactive);
 }
 
 .u2-top__switch[data-on='true']::after {
@@ -65,15 +67,16 @@
 }
 
 .u2-top__text {
-  font-size: 14px;
-  color: #ffffff;
+  font-size: var(--atlas-font-body-size);
+  color: var(--atlas-shell-text);
 }
 
-/* U14 (BR99.1): the last read time and the unreadable count are small text beside [⚙ 설정]. */
+/* U14 (BR99.1): the last read time and the unreadable count are small text beside the settings
+   button. */
 .u2-top__text--small {
-  font-size: 12px;
+  font-size: var(--atlas-font-small-size);
 }
 
 .u2-top__text--warn {
-  color: #ffd180;
+  color: var(--atlas-shell-warn-text);
 }

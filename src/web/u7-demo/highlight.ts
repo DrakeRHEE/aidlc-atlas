@@ -7,7 +7,8 @@
 //     element's inline `outline` gets its previous value back. Nothing else is changed.
 
 export const HIGHLIGHT_TIMEOUT_MS = 3_000;
-export const HIGHLIGHT_OUTLINE = '3px solid #ec7211';
+/** U37 (BR374.1): the orange of the demo highlight comes from semantic-colors.css. */
+export const HIGHLIGHT_OUTLINE = '3px solid var(--atlas-demo-highlight)';
 
 export interface HighlightCallbacks {
   onFound(element: Element): void;

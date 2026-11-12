@@ -1,6 +1,7 @@
 /* U19 explorer master-detail layout (BR119.1): the tree in a resizable left pane of the body
  * (default 280 px, CSS resize - the smaller implementation, functional-spec assumption), the
- * intent list to its right. Static stylesheet only - no dynamic style attributes (NFR2.191). */
+ * intent list to its right. Static stylesheet only - no dynamic style attributes (NFR2.191).
+ * U37 (BR372.1): spacing from the tokens of tokens.css. */
 .u1-explorer-keys {
   display: contents;
 }
@@ -8,7 +9,7 @@
 .u1-explorer-body {
   display: flex;
   align-items: flex-start;
-  gap: 16px;
+  gap: var(--atlas-space-m);
 }
 
 .u1-explorer-tree-pane {
@@ -28,5 +29,5 @@
 /* U19 (BR119.2): the panel's team / intent list rows. */
 .u1-panel-list {
   margin: 0;
-  padding-inline-start: 20px;
+  padding-inline-start: var(--atlas-space-l);
 }

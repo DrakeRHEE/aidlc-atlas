@@ -81,11 +81,13 @@ describe('U14 Skeleton', () => {
     expect(bars).toEqual([3, 1, 1]);
   });
 
+  // U37 (BR375.2): the skeleton no longer moves at all - the brightness animation and its
+  // reduced-motion branch are gone - so "stops moving" holds for every motion setting.
   it('has the busy text for screen readers only and stops moving with reduced motion', () => {
     render(<Skeleton shape="row" busyLabel="불러오는 중" />);
     expect(screen.getByText('불러오는 중').className).toBe('atlas-visually-hidden');
-    const reduced = CSS.slice(CSS.indexOf('@media (prefers-reduced-motion: reduce)'));
-    expect(reduced).toMatch(/\.atlas-skeleton__bar \{\s*animation: none;/);
+    const rules = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(rules).not.toMatch(/\banimation\b|@keyframes|\btransition\b/);
   });
 
   it('keeps the card skeleton as tall as the number card, so nothing moves (NFR1.54)', () => {

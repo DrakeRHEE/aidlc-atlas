@@ -3,11 +3,12 @@
 // the re-read button. Native controls styled for the dark bar, so contrast stays AA in both
 // themes and everything works with the keyboard alone. The data mode text itself is the
 // shell's (U1), which always shows the snapshot's mode. U14 (BR99.1): language, theme and
-// re-read moved into the [⚙ 설정] menu; the last read time and the unreadable count stay as
+// re-read moved into the [설정] menu; the last read time and the unreadable count stay as
 // small text beside it.
 import ButtonDropdown, {
   type ButtonDropdownProps,
 } from '@cloudscape-design/components/button-dropdown';
+import Icon from '@cloudscape-design/components/icon';
 import { useCallback, useEffect } from 'react';
 import { useT } from '../app-shell/messages.ts';
 import { useShell } from '../app-shell/shell-context.tsx';
@@ -167,7 +168,7 @@ export function U2TopBar() {
 }
 
 /**
- * U14 (BR99.1, NFR3.51): [⚙ 설정] - one Cloudscape ButtonDropdown with three groups: the
+ * U14 (BR99.1, NFR3.51): [설정] - one Cloudscape ButtonDropdown with three groups: the
  * language (a checked item for the current one), the dark theme (one
  * checked item, the same two values and saving as the earlier toggle) and [다시 읽기]
  * (disabled with its reason while a read runs). The item ids are the earlier test ids
@@ -176,7 +177,7 @@ export function U2TopBar() {
  * unchanged ('마지막 읽기 …' / '아직 읽지 않음'); `description` is deprecated with no effect in
  * the installed version, and `dataAttributes` reserves the testid key, so the moved tests read
  * the text inside the OPEN menu. Choosing an item does what the earlier buttons did;
- * Cloudscape closes the menu and returns the focus to [⚙ 설정] (also on Esc). The menu opens
+ * Cloudscape closes the menu and returns the focus to [설정] (also on Esc). The menu opens
  * inside the top bar (no expandToViewport): opened over the viewport it would be drawn on
  * <body> outside every landmark (axe "region"); the top bar clips nothing, so it is not cut.
  */
@@ -246,7 +247,10 @@ function SettingsMenu(props: {
           else if (detail.id === 'top-bar-reload') props.onReload();
         }}
       >
-        <span aria-hidden="true">⚙</span> {t('u2.top.settings')}
+        {/* U37 (BR375.3, Q4 A): the settings icon (decoration) replaces the gear emoji; the
+            accessible name stays "설정". iconName applies to icon-only variants only, so the
+            Icon goes beside the text. */}
+        <Icon name="settings" /> {t('u2.top.settings')}
       </ButtonDropdown>
     </div>
   );

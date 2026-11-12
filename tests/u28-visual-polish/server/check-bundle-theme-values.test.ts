@@ -48,12 +48,13 @@ const run = (w: ReturnType<typeof world>) =>
   });
 
 describe('check:bundle entry texts - colour token table out of the entry (NFR10.1)', () => {
+  // U37 (NFR8.373): the list gained the spacing and type token table marker, so it holds two.
   it('registers the token-name marker and passes a build where only a lazy chunk holds it', () => {
-    expect(ENTRY_FORBIDDEN_TEXTS.map((t) => t.text)).toEqual([MARKER]);
+    expect(ENTRY_FORBIDDEN_TEXTS.map((t) => t.text)).toEqual([MARKER, 'atlas-token-table-v1']);
     const result = run(world());
     expect(result.errors).toEqual([]);
     expect(result.lines).toEqual([
-      'entry texts index.html: 3 files checked for 1 forbidden texts, 0 found',
+      'entry texts index.html: 3 files checked for 2 forbidden texts, 0 found',
     ]);
   });
 
@@ -80,7 +81,7 @@ describe('check:bundle entry texts - colour token table out of the entry (NFR10.
     expect(run(none)).toEqual({ lines: [], errors: ['no entry chunk in the manifest'] });
   });
 
-  it('keeps the table in theme-values.ts, imported by no source file and not re-exported', () => {
+  it('keeps the table in theme-values.ts, imported only by the lazy export renderer, not re-exported', () => {
     const colors = read('src/web/app-shell/visual/colors.ts');
     expect(colors).not.toContain(MARKER);
     expect(colors).not.toMatch(/#[0-9a-f]{6}(?![0-9a-f])/i);
@@ -101,7 +102,10 @@ describe('check:bundle entry texts - colour token table out of the entry (NFR10.
       .map((e) => relative(APP_ROOT, join(e.parentPath, e.name)).split('\\').join('/'));
     expect(sources.length).toBeGreaterThan(100);
     const importers = sources.filter((path) => /theme-values(\.ts)?['"]/.test(read(path)));
-    expect(importers).toEqual([]);
+    // U37 (BR374.1, functional-spec.md section 4): the one importer is the picture export
+    // renderer (its white page needs a real colour value); it is reached only through the
+    // report screen's import() - the lazy export path, never the entry.
+    expect(importers).toEqual(['src/web/u8-reports-analytics/export/render.ts']);
   });
 
   // The real build, when one exists (`npm run build`; CI's npm test runs before the build).

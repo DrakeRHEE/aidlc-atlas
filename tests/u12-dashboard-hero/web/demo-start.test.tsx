@@ -50,7 +50,7 @@ describe('U12 onboarding [시연 시작] (U7 slot)', () => {
     const user = userEvent.setup();
     renderApp('/');
     const button = await screen.findByTestId('u7-onboarding-demo-start');
-    expect(button.textContent).toBe('▶ 시연 시작');
+    expect(button.textContent).toBe('시연 시작');
     await waitFor(() => expect(fake.featuredCalls).toBe(1));
     await user.click(button);
     await screen.findByTestId('u7-guide-panel');
@@ -63,8 +63,8 @@ describe('U12 onboarding [시연 시작] (U7 slot)', () => {
 
   it('fills the slot from the U7 registration with Korean and English texts', () => {
     expect(registration.slots?.['dashboard.onboarding.demo']).toBe(DemoStartButton);
-    expect(U7_MESSAGES.ko['u7.onboarding.start']).toBe('▶ 시연 시작');
-    expect(U7_MESSAGES.en['u7.onboarding.start']).toBe('▶ Start walkthrough');
+    expect(U7_MESSAGES.ko['u7.onboarding.start']).toBe('시연 시작');
+    expect(U7_MESSAGES.en['u7.onboarding.start']).toBe('Start walkthrough');
     expect(Object.keys(U7_MESSAGES.en).filter((k) => k.startsWith('u7.onboarding.'))).toEqual(
       Object.keys(U7_MESSAGES.ko).filter((k) => k.startsWith('u7.onboarding.')),
     );

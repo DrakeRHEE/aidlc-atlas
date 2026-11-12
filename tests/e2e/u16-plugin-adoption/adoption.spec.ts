@@ -78,7 +78,8 @@ test('shows every adoption state of the sample data at least once (AC13.1.1)', a
   // orders: enabled through "no plugins key" with a version difference, an enabled overlay
   // plugin and review-kit not composed.
   await expect(cellOf(page, 'orders', 1)).toContainText('● 켜짐 0.1.0 (Claude Code)');
-  await expect(cellOf(page, 'orders', 1)).toContainText('⚠ 버전 다름(저작 0.2.0)');
+  // U37 (BR375.3): the version difference's sign is the status-warning icon, not text.
+  await expect(cellOf(page, 'orders', 1)).toContainText('버전 다름(저작 0.2.0)');
   await expect(cellOf(page, 'orders', 1)).toContainText('더한 단계: prd-doc-generate (operation)');
   await expect(cellOf(page, 'orders', 0)).toContainText('● 켜짐 0.1.0 (Claude Code)');
   await expect(cellOf(page, 'orders', 0)).toContainText(
@@ -96,7 +97,7 @@ test('shows every adoption state of the sample data at least once (AC13.1.1)', a
   // The project cell of the detail screen says the same (FR9).
   await page.goto(`/projects/${enc(ORDERS)}`);
   await expect(page.getByTestId('u6-slot-plugins-value')).toHaveText(
-    '적용 2개 · design-handoff 0.1.0, prd-doc 0.1.0 ⚠ 버전 다름(저작 0.2.0)',
+    '적용 2개 · design-handoff 0.1.0, prd-doc 0.1.0 버전 다름(저작 0.2.0)',
   );
 });
 

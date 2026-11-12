@@ -5,10 +5,11 @@
 import type { Lang, MessageBundle } from '../app-shell/registry.ts';
 
 const ko: MessageBundle = {
-  'u7.top.start': '▶ 시연 시작',
+  // U37 (BR375.3, Q5 A): the play sign is the buttons' caret-right-filled icon, not text.
+  'u7.top.start': '시연 시작',
   'u7.top.running': '시연 중',
   // U12 (C26): the button of the dashboard onboarding card.
-  'u7.onboarding.start': '▶ 시연 시작',
+  'u7.onboarding.start': '시연 시작',
   'u7.onboarding.running': '시연 중 — 안내 패널로',
   'u7.panel.header': '시연 가이드',
   // U19 (BR121.2): the shell's switch button while the guide is hidden behind the detail.
@@ -64,9 +65,9 @@ const ko: MessageBundle = {
 };
 
 const en: MessageBundle = {
-  'u7.top.start': '▶ Start walkthrough',
+  'u7.top.start': 'Start walkthrough',
   'u7.top.running': 'Walkthrough running',
-  'u7.onboarding.start': '▶ Start walkthrough',
+  'u7.onboarding.start': 'Start walkthrough',
   'u7.onboarding.running': 'Walkthrough running — go to the guide panel',
   'u7.panel.header': 'Walkthrough guide',
   'u7.panel.switchToGuide': 'To the walkthrough guide',

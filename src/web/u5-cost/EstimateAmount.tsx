@@ -5,7 +5,10 @@ import type { CSSProperties } from 'react';
 import { useT } from '../app-shell/messages.ts';
 import { estimateText } from './format.ts';
 
-/** Off-screen but read by assistive technology. */
+/**
+ * Off-screen but read by assistive technology. U37 (BR372.1, functional-spec.md 3.1): clipped
+ * with clip-path only - no -1px margin.
+ */
 export const VISUALLY_HIDDEN: CSSProperties = {
   position: 'absolute',
   inlineSize: '1px',
@@ -13,7 +16,6 @@ export const VISUALLY_HIDDEN: CSSProperties = {
   overflow: 'hidden',
   clipPath: 'inset(50%)',
   whiteSpace: 'nowrap',
-  margin: '-1px',
   padding: 0,
   border: 0,
 };

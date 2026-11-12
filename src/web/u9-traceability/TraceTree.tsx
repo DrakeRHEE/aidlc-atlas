@@ -292,7 +292,7 @@ export function TraceTree({ roots, loadChildren }: TraceTreeProps) {
         aria-label={t('u9.tree.label')}
         data-testid="u9-trace-tree"
         onKeyDown={onKeyDown}
-        style={{ listStyle: 'none', margin: '8px 0 0', padding: 0 }}
+        style={{ listStyle: 'none', margin: 'var(--atlas-space-xs) 0 0', padding: 0 }}
       >
         {rows.map((row) => (
           <li
@@ -318,9 +318,11 @@ export function TraceTree({ roots, loadChildren }: TraceTreeProps) {
               activate(row);
             }}
             onFocus={() => setFocused(row.path)}
+            // U37 (BR372.1, BR372.3): spacing tokens; the indent stays 20px (the l step) per
+            // level below the first.
             style={{
-              padding: '2px 0',
-              paddingInlineStart: `${(row.level - 1) * 20}px`,
+              padding: 'var(--atlas-space-xxs) 0',
+              paddingInlineStart: `calc(var(--atlas-space-l) * ${row.level - 1})`,
               cursor: 'pointer',
             }}
           >

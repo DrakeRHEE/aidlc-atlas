@@ -92,7 +92,7 @@ describe('U19 guide running state (BR121.5, BR122)', () => {
     await user.click(await screen.findByTestId('u7-guide-finish'));
     // Scene 8 is /documents: the explorer store is empty there, so the panel closes.
     await waitFor(() => expect(guidePanel()).toBeNull());
-    expect(startButton().textContent).toBe('▶ 시연 시작');
+    expect(startButton().textContent).toBe('시연 시작');
     expect(startButton().getAttribute('aria-pressed')).toBe('false');
   });
 
@@ -111,7 +111,7 @@ describe('U19 guide running state (BR121.5, BR122)', () => {
     await user.click(await screen.findByTestId('u7-guide-finish'));
     await waitFor(() => expect(screen.getByTestId('explorer-detail-panel')).toBeTruthy());
     expect(guidePanel()).toBeNull();
-    expect(startButton().textContent).toBe('▶ 시연 시작');
+    expect(startButton().textContent).toBe('시연 시작');
   });
 
   it('a URL restore never steals the panel from a running tour (BR119.5, BR121.1)', async () => {

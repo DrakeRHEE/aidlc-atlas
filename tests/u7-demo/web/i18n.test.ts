@@ -50,7 +50,7 @@ describe('U7 messages', () => {
       if (/\bdemo\b/i.test(value)) offenders.push(`en ${key}`);
     }
     expect(offenders).toEqual([]);
-    expect(U7_MESSAGES.en['u7.top.start']).toBe('▶ Start walkthrough');
+    expect(U7_MESSAGES.en['u7.top.start']).toBe('Start walkthrough');
     expect(SHELL_MESSAGES.ko['u1.shell.dataMode.demo']).toBe('데이터: 샘플');
     expect(SHELL_MESSAGES.en['u1.shell.dataMode.demo']).toBe('Data: Sample');
   });

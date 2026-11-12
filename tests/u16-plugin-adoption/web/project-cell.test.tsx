@@ -48,7 +48,7 @@ describe('U16 project plugin cell (FR9)', () => {
     renderApp(`/projects/${encodeURIComponent(ORDERS)}`);
     const cell = await value();
     await waitFor(() =>
-      expect(cell.textContent).toBe('적용 1개 · prd-doc 0.1.0 ⚠ 버전 다름(저작 0.2.0) · 꺼짐 1개'),
+      expect(cell.textContent).toBe('적용 1개 · prd-doc 0.1.0 버전 다름(저작 0.2.0) · 꺼짐 1개'),
     );
     expect(cell.getAttribute('href')).toBe(
       `/plugins?tab=status&projectKey=${encodeURIComponent(ORDERS)}`,

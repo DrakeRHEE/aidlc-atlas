@@ -75,7 +75,7 @@ describe('U7 demo guide', () => {
     expect(screen.queryByTestId('u7-guide-next')).toBeNull();
     await user.click(screen.getByTestId('u7-guide-finish'));
     await waitFor(() => expect(screen.queryByTestId('u7-guide-panel')).toBeNull());
-    expect(screen.getByTestId('u7-demo-start').textContent).toBe('▶ 시연 시작');
+    expect(screen.getByTestId('u7-demo-start').textContent).toBe('시연 시작');
   });
 
   it('says this mode has no data for a scene without its target and stays on the screen', async () => {

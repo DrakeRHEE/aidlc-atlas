@@ -111,8 +111,9 @@ function assertCardSpec(cards: CardMeasure[], screen: string): string[] {
     problems.push(`${screen}: secondary styles differ: ${[...secondaries].join(' vs ')}`);
   }
   for (const card of cards) {
-    // (b) the value font is one of the three steps.
-    if (![28, 24, 20].includes(card.valueFont)) {
+    // (b) the value font is one of the steps. U37 (BR373.3): display 32 or metric 24 (was
+    // 28 / 24 / 20).
+    if (![32, 24].includes(card.valueFont)) {
       problems.push(`${screen}: value font ${card.valueFont}px ("${card.valueText}")`);
     }
     // (c) values up to the 13-character passing set are never clipped (NFR1.184's bound).
@@ -290,12 +291,14 @@ test('measures the one card spec over four screens and the boundary widths (AC3.
       box.remove();
       return { visible, font, fits };
     };
-    return { wide: at(400), w185: at(185), w158: at(158), w133: at(133) };
+    return { wide: at(400), w212: at(212), w211: at(211), w133: at(133) };
   });
-  expect(probe.wide).toEqual({ visible: true, font: 28, fits: true });
-  expect(probe.w185).toEqual({ visible: true, font: 24, fits: true });
-  expect(probe.w158).toEqual({ visible: true, font: 20, fits: true });
-  expect(probe.w133).toEqual({ visible: true, font: 20, fits: true });
+  // U37 (BR373.3): two steps - display 32 px down to W(32) = 212, metric 24 px below it, and
+  // the W(24) = 159 floor holds a 133 px placement at 24 px (was 28 -> 24 -> 20 at 186/159/133).
+  expect(probe.wide).toEqual({ visible: true, font: 32, fits: true });
+  expect(probe.w212).toEqual({ visible: true, font: 32, fits: true });
+  expect(probe.w211).toEqual({ visible: true, font: 24, fits: true });
+  expect(probe.w133).toEqual({ visible: true, font: 24, fits: true });
 });
 
 test('has no axe findings of any impact, light and dark x collapsed and expanded (NFR3.181)', async ({

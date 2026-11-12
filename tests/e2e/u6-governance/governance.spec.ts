@@ -192,7 +192,8 @@ test('shows the version distribution and the project-detail slots (C19-1, C19-3,
   await page.goto(`/projects/${enc(ORDERS)}`);
   // U16 (FR9): the project cell writes the AI-DLC adoption sentence now.
   await expect(page.getByTestId('u6-slot-plugins-value')).toHaveText(
-    '적용 2개 · design-handoff 0.1.0, prd-doc 0.1.0 ⚠ 버전 다름(저작 0.2.0)',
+    // U37 (BR375.3): the plain-text summary carries no warning emoji.
+    '적용 2개 · design-handoff 0.1.0, prd-doc 0.1.0 버전 다름(저작 0.2.0)',
   );
   await expect(page.getByTestId('u6-slot-version-badge')).toHaveText(['2.11.2 (Claude Code)']);
   // U15: insights is judged now (version row without a stamp); U16: prd-doc is composed there

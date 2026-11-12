@@ -182,9 +182,10 @@ describe('agentColor and the unchanged meaning families (BR262.1, BR261.2, NFR7.
       ['kind.autonomous', 'colorChartsStatusNeutral', 'colorTextStatusInactive', '○'],
       ['plugin.stage', 'colorChartsPaletteCategorical25', 'colorTextBodyDefault', '⬢'],
     ]);
-    // The nine model colours keep their tokens (BR80.6).
+    // The nine model colours keep their tokens (BR80.6) - except model colour 4, re-picked by
+    // U37 as categorical 45 (NFR3.372).
     expect(
       MODEL_AGENT_COLORS.map((m) => m.sourceToken.replace('colorChartsPaletteCategorical', '')),
-    ).toEqual(['7', '8', '9', '10', '16', '17', '18', '19', '20']);
+    ).toEqual(['7', '8', '9', '45', '16', '17', '18', '19', '20']);
   });
 });

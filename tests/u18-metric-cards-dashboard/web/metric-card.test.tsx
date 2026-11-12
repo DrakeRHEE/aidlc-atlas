@@ -33,7 +33,8 @@ afterEach(() => {
 });
 
 describe('U18 MetricCard unit prop (C37, AC3.1.1)', () => {
-  it('draws the unit at 0.6 em beside the value, inside the nowrap value line', () => {
+  // U37 (BR373.3): the unit is the body type step (normal weight), no longer 0.6 em.
+  it('draws the unit at the body size beside the value, inside the nowrap value line', () => {
     renderIn(
       <MetricCard label="경과 시간" value="56.0" unit="h" testids={{ value: 'card-value' }} />,
     );
@@ -43,7 +44,7 @@ describe('U18 MetricCard unit prop (C37, AC3.1.1)', () => {
     expect(unit?.textContent).toBe(' h');
     // The unit sits inside the value span, so the nowrap rule covers value + unit together.
     expect(unit?.closest('.atlas-number')).not.toBeNull();
-    expect(rule('.atlas-metric__unit')).toContain('font-size: 0.6em');
+    expect(rule('.atlas-metric__unit')).toContain('font-size: var(--atlas-font-body-size)');
   });
 
   it('renders a unit with markup as plain text and no unit element without the prop', () => {
@@ -80,23 +81,22 @@ describe('U18 MetricCard structure (BR118.1)', () => {
     expect(screen.getByTestId('card-secondary').textContent).toBe('샘플');
   });
 
-  it('steps the value 28 -> 24 -> 20 px with container queries only, above the W(20) floor', () => {
+  // U37 (BR373.3): two steps now - display 32/40 -> metric 24/30 below W(32) = 212, with the
+  // W(24) = 159 floor (was 28 -> 24 -> 20 px above the W(20) = 133 floor).
+  it('steps the value display -> metric with container queries only, above the W(24) floor', () => {
     // jsdom computes no container query; the stylesheet carries the whole behaviour (CSS only,
-    // BR118.1) and the end-to-end probe executes all three steps (NFR1.184).
+    // BR118.1) and the end-to-end probe executes both steps (NFR1.184).
     expect(rule('.atlas-metric-box')).toContain('container-type: inline-size');
-    expect(rule('.atlas-metric-box')).toContain('min-inline-size: 133px');
+    expect(rule('.atlas-metric-box')).toContain('min-inline-size: 159px');
     const value = rule('.atlas-metric .atlas-number');
-    expect(value).toContain('font-size: 28px');
+    expect(value).toContain('font-size: var(--atlas-font-display-size)');
     expect(value).toContain('white-space: nowrap');
     const steps = [
       ...CSS.matchAll(
-        /@container \(max-width: (\d+)px\) \{\s*\.atlas-metric \.atlas-number \{\s*font-size: (\d+)px;/g,
+        /@container \(max-width: (\d+)px\) \{\s*\.atlas-metric \.atlas-number \{\s*font-size: var\(--atlas-font-(\w+)-size\);/g,
       ),
     ];
-    expect(steps.map((m) => [m[1], m[2]])).toEqual([
-      ['185', '24'],
-      ['158', '20'],
-    ]);
+    expect(steps.map((m) => [m[1], m[2]])).toEqual([['211', 'metric']]);
   });
 });
 
@@ -135,7 +135,8 @@ describe('U25 MetricCard valueAside (BR235.2)', () => {
     expect(within(aside).getByTestId('chip').textContent).toBe('▲ +2.3%p');
     // The number text itself is unchanged (the chip is outside .atlas-number).
     expect(number.textContent).toBe('27.7%');
-    expect(rule('.atlas-metric__aside')).toContain('margin-inline-start: 6px');
+    // U37 (BR372.3): 6px -> the xxs token (4px).
+    expect(rule('.atlas-metric__aside')).toContain('margin-inline-start: var(--atlas-space-xxs)');
     expect(rule('.atlas-metric :has(> .atlas-metric__aside)')).toContain('white-space: nowrap');
   });
 

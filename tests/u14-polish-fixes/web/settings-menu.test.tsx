@@ -45,7 +45,7 @@ describe('U14 settings menu', () => {
     );
     expect(screen.getByTestId('top-bar-mode-switch')).toBeTruthy();
     expect(screen.getByTestId('top-bar-data-mode').textContent).toBe('데이터: 샘플');
-    expect(screen.getByTestId('u7-demo-start').textContent).toBe('▶ 시연 시작');
+    expect(screen.getByTestId('u7-demo-start').textContent).toBe('시연 시작');
   });
 
   it('saves a chosen language and checks it next time', async () => {

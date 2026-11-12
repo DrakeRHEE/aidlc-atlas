@@ -187,7 +187,7 @@ test('shows no role box and ignores a stored role: "/" opens the dashboard (AC14
 test("calls the sample data '샘플' in the top bar", async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('top-bar-data-mode')).toHaveText('데이터: 샘플');
-  await expect(page.getByTestId('u7-demo-start')).toHaveText('▶ 시연 시작');
+  await expect(page.getByTestId('u7-demo-start')).toHaveText('시연 시작'); // U37: the play sign is an icon
   // ATLAS_DEMO_SELF=off: this repository is not a source, so there is no notice line.
   await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
   await expect(page.getByTestId('u7-sample-notice')).toHaveCount(0);
