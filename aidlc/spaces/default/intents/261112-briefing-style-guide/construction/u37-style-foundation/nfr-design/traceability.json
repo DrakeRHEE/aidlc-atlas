@@ -1,0 +1,39 @@
+{
+  "stage": "nfr-design",
+  "unit": "u37-style-foundation",
+  "upstream_ids": [
+    "NFR1.371", "NFR1.372",
+    "NFR8.371", "NFR8.372", "NFR8.373", "NFR8.374",
+    "NFR2.371", "NFR2.372", "NFR2.373", "NFR2.374",
+    "NFR3.371", "NFR3.372", "NFR3.373", "NFR3.374",
+    "NFR4.371",
+    "NFR5.371", "NFR5.372", "NFR5.373",
+    "NFR9.371", "NFR9.372",
+    "NFR11.371",
+    "NFR12.371"
+  ],
+  "coverage": [
+    { "id": "NFR1.371", "status": "OK", "target": "performance-design.md section 4 (CSS variables add no JS work; lazy graph loads on first open of the decision tab)" },
+    { "id": "NFR1.372", "status": "OK", "target": "performance-design.md section 4 (264 files read once, server project, not a timing test)" },
+    { "id": "NFR8.371", "status": "OK", "target": "performance-design.md sections 1 and 2 (graph split as planned work, three-point Node 22 measurement, target 709,393B)" },
+    { "id": "NFR8.372", "status": "OK", "target": "performance-design.md section 1 (decision-graph lazy chunk via U30 LazyPlace, vite group, check-bundle chunk condition and 30,720B start limit)" },
+    { "id": "NFR8.373", "status": "OK", "target": "performance-design.md section 3 (marker atlas-token-table-v1, JS and CSS entry files checked)" },
+    { "id": "NFR8.374", "status": "OK", "target": "performance-design.md section 2 step 4 (other chunk paths measured before/after)" },
+    { "id": "NFR2.371", "status": "OK", "target": "security-design.md SC-1" },
+    { "id": "NFR2.372", "status": "OK", "target": "security-design.md SC-2" },
+    { "id": "NFR2.373", "status": "OK", "target": "security-design.md SC-3" },
+    { "id": "NFR2.374", "status": "OK", "target": "security-design.md SC-4" },
+    { "id": "NFR3.371", "status": "OK", "target": "logical-components.md LC3, LC6, LC7 and section 3 (frozen hex comparison, locked minima, narrowed (c) recorded)" },
+    { "id": "NFR3.372", "status": "OK", "target": "logical-components.md LC3 and LC6 (model 4 = colorChartsPaletteCategorical45)" },
+    { "id": "NFR3.373", "status": "OK", "target": "security-design.md SC-5 and logical-components.md LC3 (data neutral, track, shell interactive)" },
+    { "id": "NFR3.374", "status": "OK", "target": "security-design.md SC-3 and logical-components.md section 4 (axe light/dark, aria-hidden icons)" },
+    { "id": "NFR4.371", "status": "OK", "target": "performance-design.md section 1 (one new pair u4.graph.retry ko/en; existing u4.loading and u4.slotFailed reused)" },
+    { "id": "NFR5.371", "status": "OK", "target": "logical-components.md section 5 (expected-value changes, assertion counts kept)" },
+    { "id": "NFR5.372", "status": "OK", "target": "logical-components.md section 4 (LC10 values only, structures unchanged)" },
+    { "id": "NFR5.373", "status": "OK", "target": "logical-components.md section 3 (overlap test limited to newly picked ranges)" },
+    { "id": "NFR9.371", "status": "OK", "target": "logical-components.md LC2 and LC4 (PATH_TARGETS 51 -> 53)" },
+    { "id": "NFR9.372", "status": "OK", "target": "logical-components.md LC5 and section 2 (6 failing and 5 passing samples)" },
+    { "id": "NFR11.371", "status": "OK", "target": "logical-components.md section 1 (folders, unit prefixes for size variables)" },
+    { "id": "NFR12.371", "status": "OK", "target": "logical-components.md LC5 and LC6 (static and contrast tests; capture table left to Build and Test)" }
+  ]
+}

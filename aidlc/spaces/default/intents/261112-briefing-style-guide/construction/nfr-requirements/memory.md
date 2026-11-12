@@ -4,13 +4,25 @@
 ## Interpretations
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
 - 2026-11-12T13:02:00Z — [unit u30-shared-helpers] 종류가 library라 보안·기술 선택 문서만 만들고, 이 단위에 걸리는 성능·호환·견고성·묶음·시험 요구는 tech-stack-decisions 2절에 함께 적었다. 파생 ID는 단위 번호를 붙인 NFRx.30y로 했다(직전 인텐트의 NFR3.282 선례).
+- 2026-11-13T00:20:00Z — [unit u37-style-foundation] 조건 (c)를 "같은 화면"으로 좁혔다(요청자 NFR 요구 Q1 A). 모델·에이전트 비교는 빼고 플러그인 비교는 남겼다. 사람 레인 색은 의사결정 탭 전용이고, 그 탭에는 다른 범주 색이 없다. 검토가 코드로 확인했다.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
+- 2026-11-13T00:20:00Z — [unit u37-style-foundation] 기능 설계 BR374.2의 (c)는 모델·에이전트·플러그인 셋과 비교하라고 했지만, NFR3.371이 그것을 좁혔다(요청자 결정). rules.md는 고치지 않았다. 코드 생성은 NFR3.371을 따른다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
+- 2026-11-13T00:20:00Z — [unit u37-style-foundation] 사람 레인 8색은 여유가 두 곳 작다. 대비 3.0101(Blue1300)과 인셉션 색 ΔE 10.079(Pink700)다. 같은 점수의 대안 12개 모두 이 두 색을 품어서 피할 수 없다. 모델·에이전트와는 ΔE 10 미만 쌍이 11개라, 사람 레인 색은 의사결정 탭 전용으로 못박는다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
 - 2026-11-12T13:04:00Z — [unit u30-shared-helpers] 검토(READY) Minor 셋을 NFR Design과 코드 계획으로 넘긴다. (1) 시도 함수가 값을 돌려준 뒤 헬퍼가 다시 비교하거나 await 하지 않는다는 불변식 시험. (2) failureLog를 넘기지 않는 자리(U4·U6)는 콘솔 출력 0건. (3) 진입 묶음이 넘칠 때 대응 — 지연 자리 부품을 지연 청크로 빼는 쪽을 먼저 본다.
+- 2026-11-13T00:25:00Z — [unit u37-style-foundation] 검토(READY, Major 1·Minor 3)를 NFR Design과 코드 계획으로 넘긴다.
+  - (Major) 추정(+450~600B)이 목표(+400B)를 넘는다. 그래서 의사결정 그래프 지연 분리는 사실상 정해진 작업이다. NFR Design이 이 일을 확정 작업으로 적는다. 함께 필요한 것은 다음과 같다.
+    - `default` 내보내기 래퍼
+    - vite 청크 그룹 `decision-graph`와 check-bundle 조건
+    - u4 ko·en 문구 셋(loading·failed·retry)
+  - 그 결과 NFR4.371의 "새 문구 없음"과 NFR6의 "N/A"가 바뀐다. 그래프 시험이 비동기 대기로 바뀌어도 단언 수는 줄이지 않는다.
+  - (Minor) BR374.2 (c)를 NFR3.371이 좁힌다고 적는다. 플러그인 비교는 "탭이 달라도 보수적으로 남긴다"(비용 없음, 여유 23.0)는 이유를 적는다.
+  - (Minor) 색 시험은 굳힌 hex(semantic-colors.css·theme-values.ts)를 비교한다. 테마가 바뀌는 것은 토큰 이름 시험이 따로 잡는다. 최솟값 3.0101·10.079는 시험 기대값으로 고정하고 낮추지 않는다.
+  - (Minor) checkEntryTexts에 더할 표지 글자를 이름으로 정한다(tokens.ts에 실제로 있고 진입에는 없는 글자). 정적 시험 대상 파일은 264개다. "약 500개"는 틀린 값이었다.

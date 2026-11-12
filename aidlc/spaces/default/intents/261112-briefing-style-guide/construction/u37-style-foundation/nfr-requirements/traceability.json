@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u37-style-foundation",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.371, NFR1.372" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.371, NFR2.372, NFR2.373, NFR2.374" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.371, NFR3.372, NFR3.373, NFR3.374" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.371" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.371, NFR5.372, NFR5.373" },
+    { "id": "NFR6", "status": "N/A", "target": "no failure path changes in this unit; a lazy graph split, if needed, reuses U30 LazyPlace failure handling" },
+    { "id": "NFR7", "status": "OK", "target": "tech-stack-decisions.md section 1 (no new runtime dependency, Cloudscape icons already installed)" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.371, NFR8.372, NFR8.373, NFR8.374" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.371, NFR9.372" },
+    { "id": "NFR10", "status": "N/A", "target": "cost control belongs to the briefing units (U35, U36)" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.371" },
+    { "id": "NFR12", "status": "OK", "target": "NFR12.371" }
+  ]
+}

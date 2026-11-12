@@ -7,10 +7,17 @@
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
+- 2026-11-13T02:05:00Z — [unit u37-style-foundation] 개발 에이전트가 스스로 밝힌 편차가 넷이다.
+  - **아이콘 자리.** ButtonDropdown의 `iconName`은 아이콘만 있는 변형에만 붙는다. 그래서 설정 버튼은 버튼 안에 `Icon name="settings"`를 두었다. 상단 시연 버튼도 HTML 버튼이라 `Icon`을 두었다.
+  - **TraceTree 들여쓰기.** `calc(var(--atlas-space-l) * n)`으로 바꿨다. 값은 같다.
+  - **계획 밖 기존 시험 10개 파일의 기대값을 고쳤다.** 단언 수는 유지했다.
+  - **작업 규칙 위반 둘.** `node -e`로 편집 한 번, verify 출력을 파일로 보낸 것 한 번이다. 앞의 것은 diff로 확인했고, 뒤의 파일은 지웠다.
+- 2026-11-13T02:05:00Z — [unit u37-style-foundation] 실측 임시 도구 `test-results/u37-palette/`를 Playwright가 지웠다. 기준선 e2e가 `test-results/`를 비우기 때문이다. 색 값은 시험 안에서 다시 쟀다. 이후 임시 도구는 `test-results/` 밖의 git 무시 폴더에 둔다.
 - 2026-11-12T14:05:00Z — [unit u30-shared-helpers] u6 파일은 V1(1136행)과 V3(view·catalogView)를 한 번에 옮긴 뒤 시험을 돌렸다. 계획은 이 둘을 따로 적었다. 같은 파일이라 결과는 같다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
+- 2026-11-13T02:05:00Z — [unit u37-style-foundation] 의사결정 그래프를 지연 청크로 빼서 진입이 줄었다. Node 22 기준 708,993B → 701,788B(−7,205B)이고, 여유는 617B → 7,822B다. `decision-graph` 경로는 9,289B(한도 30,720B)다. 뒤 단위의 진입 몫이 넉넉해졌다. 내보내기 경로는 render.ts가 theme-values.ts를 가져오면서 약 1.8KB 늘었다(132.7KB/150KB).
 - 2026-11-12T14:05:00Z — [unit u30-shared-helpers] 진입 묶음이 Node 22 기준 +161B(708,993B)가 되어 CI 여유가 617B만 남았다. 설계 추정 −67B는 차트 훅이 이미 진입에 있다고 잘못 보았다. 실제로 그 훅은 두 지연 청크 안에 있었다. 지금은 공용 훅이 진입에 있고, 두 청크는 각각 158B·195B 줄었다. 뒤 단위(U32 이후)는 진입에 새로 들어가는 코드를 617B 안에 맞추거나 지연 청크로 빼야 한다.
 
 ## Open questions
@@ -24,3 +31,13 @@
     - u9의 "중지 오류면 RETRY"
   - R-03: `LazyPlace.tsx`·`lazy-place.test.tsx` 머리말의 "aria-live polite" 문구를 F-1에 맞게 바로잡는다.
   - R-04: 진입 여유 617B를 요청자에게 알렸다. 뒤 단위는 CI 숫자로 미리 몫을 정한다.
+- 2026-11-13T02:20:00Z — [unit u37-style-foundation] 검토(READY, Minor 6)를 이렇게 처리한다.
+  - 매니페스트 누락(e2e 명세 7개)은 고쳤다(Guard Policy off).
+  - **판정 함수의 빈틈**은 지금 저장소에 해당 코드가 없어 통과한다. 다음 단위가 쓸 수 있는 길이라 deferred-backlog 후보로 둔다.
+    - CSS: `grid-gap`·`scroll-margin`, 이름 색·hwb·oklch, `--u<n>-*` 정의 값, `font`의 다른 var
+    - 인라인: 식 값, `as CSSProperties`, 함수가 돌려주는 style, 인라인 motion
+    - 거짓 양성: `url(#abcd)`
+  - **verify 흔들림.** 검토자가 돌린 verify에서 U15 perf 시험(200개 플러그인 재읽기 209.8ms > 200ms)이 한 번 실패했다. 따로 돌리면 175.2ms다. 여유가 12%라 흔들린다. 체크포인트 verify가 다시 실패하면 팀 규칙대로 한도를 올리지 않고 측정을 안정시키는 별도 수정으로 다룬다.
+  - **화면 변화.** TraceTree 행 세로 여백이 2 → 4px로 바뀌었다(BR372.3). 상단 막대의 설정·시연 아이콘 색·간격은 Build and Test 캡처에서 확인한다.
+  - **문서 숫자.** NFR 문서의 16.623·23.012는 올림이고, 시험은 내림 값(16.622·23.011)을 쓴다.
+  - **줄 높이 토큰.** 정의했지만 아직 쓰는 곳이 없다. deferred-backlog 후보다.

@@ -4,14 +4,35 @@
 ## Interpretations
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
 - 2026-11-12T13:12:00Z — [unit u30-shared-helpers] 종류가 library라 security-design·logical-components·traceability만 만들었다. 성능(NFR1.301)·묶음(NFR8.301)·시험(NFR6.301·9.301) 설계는 logical-components 3~5절에 함께 적었다. 물을 것이 없어 질문 파일은 두지 않았다.
+- 2026-11-13T00:40:00Z — [unit u37-style-foundation] 의사결정 그래프 지연 분리를 "넘치면 하는 대응"이 아니라 이 단위의 확정 작업으로 정했다. 진입 추정이 목표를 넘고, 뒤 단위도 진입 몫이 필요하다. 전달 계획 Q2 A가 허락한 방법이다.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
+- 2026-11-13T00:40:00Z — [unit u37-style-foundation] NFR 요구 단계의 두 항목을 고쳤다. NFR4.371의 "새 문구 없음"은 `u4.graph.retry` ko·en 한 쌍이 생기는 것으로 바뀌었다. NFR6의 "N/A"는 그래프 자리의 지연 실패 경로가 생기는 것으로 바뀌었다. 바뀐 내용은 performance-design 1절에 적었다(NFR 요구 검토 Major).
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
 - 2026-11-12T13:12:00Z — [unit u30-shared-helpers] 진입 묶음 영향을 직전 빌드(`6efaec8` dist)에서 흉내 내 쟀다. 쌍둥이 제거 −109B, 훅 합치기 약 +42B, 합계 약 −67B(gzip)다. 실제 코드가 아니라 ±150B 오차가 있다고 적었다.
+- 2026-11-13T00:40:00Z — [unit u37-style-foundation] 그래프 지연 분리 대가로 의사결정 탭을 처음 열 때 청크를 한 번 받는다. 로컬 앱이라 짧고, 기다리는 동안 기존 u4 문구가 보인다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
 - 2026-11-12T13:15:00Z — [unit u30-shared-helpers] 검토(READY, Major 1·Minor 5)를 코드 계획으로 넘긴다. (R-01 Major) S10·S11은 "값을 돌려준 뒤 다시 비교·await 없음"을 입증하지 못한다. 그래서 다음 셋으로 바꾼다. 헬퍼 시그니처에 저장소·id가 없다는 것을 설계 규칙으로 둔다. V1·V2 자리(u4·u5·u6·u8·u8-value·u10)마다 "비교부터 return까지 await 없음" 구간이 그대로인지 코드 요약 표에서 확인한다. 헬퍼 때문에 마이크로태스크 hop이 늘어나는 것과 u4 `view()` 호출자에 영향이 없다는 근거를 적는다. (R-02) share 표 시험은 같은 실제 키로 다시 마운트해서 실패 항목이 지워졌는지 확인하고, 201번째 키 시험을 따로 둔다. (R-03) snapshot·app-shell 전용 ESLint 블록은 없다. S6은 세 파일과 금지 목록을 적은 정적 시험 하나로 확정한다. (R-04) `for (let attempt`는 20곳이다. `u6-governance/catalog/store.ts:208`의 id 뽑기는 대상이 아니다. FD 합계는 원래 19였다. U7 `demo-featured` 로그는 루프 안에 있으니, 헬퍼 호출 뒤로 옮기되 내용은 그대로 둔다. (R-05) 얇은 위임 바이트를 추정에 넣는다. 대응 2번은 효과가 없으므로 빼고 바로 요청자에게 묻는다. 추정 CI 여유가 약 830B라 Node 22 재측정은 필수다. (R-06) U4·U6 load는 signal을 받지 않는 채로 둔다. 그래서 중지는 없고 답 무시만 지금과 같다. 신호를 넘기도록 바꾸지 않는다고 코드 계획에 적는다.
+- 2026-11-13T00:45:00Z — [unit u37-style-foundation] 검토(READY, Major 2·Minor 5)를 코드 계획으로 넘긴다.
+  - **(Major) 색 시험 최솟값이 올림된 값이다.** 굳힌 hex로 직접 재면 라이트 대비는 3.010099이고 3.0101보다 작다. 그래서 기대값을 내림한 값(3.0100, 3.7324, 10.079, 16.623, 23.012)으로 고정한다. 다만 16.623·23.012는 굳힌 hex로 다시 재서 내림한다. 코드 생성 첫머리에 시험을 한 번 돌려 확인한다. "기준 3:1·ΔE 10보다 위에 있는 실측 최소"라고 적는다.
+  - **(Major) 판정 범위를 정한다.**
+    - 인라인 style 판정 범위를 넓힌다. `style={이름}`으로 넘기는 `CSSProperties` 상수도 읽는다.
+    - 키는 접두사로 판정한다(margin·padding·gap·rowGap·columnGap·fontSize·font로 시작하는 모든 키).
+    - 지금 걸리는 두 상수는 FD대로 고친다. `VISUALLY_HIDDEN`은 clip-path 방식으로 바꿔 −1px를 없앤다. 히트맵 `HEAD`의 `12px`은 글자 토큰 var로 바꾼다. 허용 목록은 더하지 않는다.
+    - 템플릿 글자(`${}`)가 든 객체는 통과 표본 하나, 실패 표본 하나에 넣는다.
+  - (Minor) 표지 `atlas-token-table-v1`은 별도 내보내기가 아니라 표 객체 안의 값으로 둔다. 그래야 트리 셰이킹으로 사라지지 않는다.
+  - (Minor) 판정 규칙의 빈틈을 다음과 같이 막는다.
+    - `var(--x, 7px)` 대체값의 날 길이를 금지한다.
+    - 속성 이름 정규식, % 단위, 음수 값 처리를 정한다.
+    - reduced-motion 블록의 `animation: none`은 깜빡임과 함께 블록째 지운다.
+    - 훑은 파일 수가 250 이상인지 단언한다.
+    - 표본을 규칙별 목록으로 둔다.
+    - 문자열 안의 `//`는 주석으로 보지 않는다.
+  - (Minor) kebab 규칙은 정규식 `Blue([12])(\d{3,4})$`이다. 시험 대상은 Blue11200·Blue1300·Blue1700과, 바뀌지 않아야 하는 기존 이름의 대조 단언이다.
+  - (Minor) 보안 설계 SC-1의 `style-src`는 사실 `default-src 'self'`다(문구만 틀림). SC-5에는 `top-bar.css`가 shell 변수를 제대로 이어 쓰는지 보는 소스 시험이나 상단 표시줄 e2e axe를 더한다.
+  - (Minor) 코드 생성 첫머리에 `u4-graph` testid를 쓰는 시험을 훑는다. "직접 그림"과 "등록 자리 경유"로 나눠 목록을 남긴다. 대상은 u11 graph-zoom·graph-a11y, u27 graph-labels, u14 kind-badge, u7 scenes, e2e u7·u11·u27이다. 시연 강조 3초 창(`HIGHLIGHT_TIMEOUT_MS`)과 청크 로딩이 겹치는 e2e 한 건을 확인한다.

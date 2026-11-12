@@ -1,0 +1,19 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u37-style-foundation",
+  "upstream_ids": ["NFR1.371", "NFR8.371", "NFR8.373", "NFR1.372", "NFR2.371", "NFR3.373", "NFR2.372", "NFR2.373", "NFR2.374", "NFR3.371", "NFR5.373", "NFR5.371"],
+  "coverage": [
+    { "id": "NFR1.371", "status": "N/A", "target": "no infrastructure: screen time limits are held by the existing perf tests in npm test" },
+    { "id": "NFR8.371", "status": "OK", "target": "cicd-pipeline.md section 2 (baseline, graph-split and after measurements with Node 22; target 709,393B) and infrastructure-specification.md deployment table" },
+    { "id": "NFR8.373", "status": "OK", "target": "cicd-pipeline.md section 2 bundle row (two forbidden texts, 0 found)" },
+    { "id": "NFR1.372", "status": "OK", "target": "monitoring-design.md metrics (files scanned >= 250) and cicd-pipeline.md section 2 (static test inside npm test)" },
+    { "id": "NFR2.371", "status": "OK", "target": "infrastructure-specification.md deployment table (CSP default-src 'self' unchanged, same-origin chunk)" },
+    { "id": "NFR3.373", "status": "N/A", "target": "no infrastructure: shell and data-neutral contrast are checked by the colour tests in npm test" },
+    { "id": "NFR2.372", "status": "N/A", "target": "no infrastructure: the static test reads files only, inside npm test" },
+    { "id": "NFR2.373", "status": "N/A", "target": "no infrastructure: text children only is a code rule checked by lint" },
+    { "id": "NFR2.374", "status": "OK", "target": "infrastructure-specification.md deployment table (no storage or data changes)" },
+    { "id": "NFR3.371", "status": "N/A", "target": "no infrastructure: palette conditions are checked by the colour tests in npm test" },
+    { "id": "NFR5.373", "status": "N/A", "target": "no infrastructure: overlap test scope is a test design matter" },
+    { "id": "NFR5.371", "status": "OK", "target": "cicd-pipeline.md section 2 baseline row (expect( counts counted before any change)" }
+  ]
+}
