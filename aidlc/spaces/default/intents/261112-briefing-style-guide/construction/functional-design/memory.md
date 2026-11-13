@@ -6,6 +6,7 @@
 - 2026-11-12T13:00:00Z — [unit u30-shared-helpers] FR8.1의 "쌍둥이 두 쌍" 중 LazyCostCharts ↔ ReportChartsSlot은 데이터 요청이 아니라 지연 청크 자리라, useResource 대신 공용 LazyPlace로 모으는 것으로 읽었다. 대상 목록은 그대로이고 모으는 도구만 맞췄다.
 - 2026-11-12T14:50:00Z — [unit u37-style-foundation] AC5.1.1의 "글자 7단계"는 변수 넷(display·metric·body·small)과 Cloudscape 머리 셋(h1·h2·h3)으로 읽었다. 스타일 가이드 2.2 표가 그렇게 적혀 있고, 검토도 맞다고 했다.
 - 2026-11-12T14:50:00Z — [unit u37-style-foundation] 종류가 ui라 entities.md는 없다. 대신 rules.md(BR371~BR376)를 두었다. 직전 인텐트의 ui 단위(U24·U25)도 그렇게 했다.
+- 2026-11-13T06:10:00Z — [unit u38-shared-components] 시험 대상 화면은 경로 15개로 정했다. 스타일 가이드의 "17개"는 관찰 캡처의 수다. 화면 머리 15개, 표 전부(file:line), 배지, 게이지, "표로 보기" 다섯 곳은 이 단계에서 코드 전수 조사로 확인했다. TableViewToggle은 부품만 만들고, 거는 일은 U39~U42가 한다.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
@@ -21,12 +22,14 @@
   - 비교 방식: 비교는 원값으로 하고 정수 비용 비교를 쓴다. `hasUnpriced`·`traceState`로 "없음"과 0을 구분한다.
   - 표시 방식: 대시보드 개수용 counts 선택 필드를 둔다. 빈 상태는 U28 부품으로 그린다.
   - U33 제한: 미룬 항목 라벨은 사실 묶음에 싣지 않는다.
+- 2026-11-13T06:10:00Z — [unit u38-shared-components] 검토는 NOT-READY였다(Major 5·Minor 7). 자문 검토라 판정 뒤 Guard Policy off에서 문서에 모두 반영했다. (1) 엷은 판 색은 color-mix 대신 hex로 계산해 두 모드 블록에 적는다. (2) 스파크라인은 선 겹과 점 겹 두 겹으로 그린다. (3) PageHeader는 표와 따로 늘 그린다(목록 표 머리는 h2). (4) 한 줄에 한 번 이유는 두 상태로 좁히고, 도입 전 값은 그대로 둔다. (5) 표 전부 표를 넣었다. Minor: first 2, U40·U41 번호, 점선·채움 글자 색, meter 이름, aria-pressed 뺌, 반올림 뒤 1000 기준과 periodLabel, AC6.2.5 축소 기록. interaction-spec의 TableViewToggle `aria-pressed`는 뺐다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
 - 2026-11-13T09:30:00Z — [unit u32-anomalies] 샘플 모드에서 보이는 종류는 넷이다. 결정 대기, 오래 머문 단계, 추적 끊김, 실명 없는 승인이다. 고정 시각과 진행 중 인텐트만 계산하는 규칙 때문에 나머지 넷(긴 대기, 반복 R, 비용, 지적)은 데모에서 0건이고, 이 넷은 단위 시험 고정 입력으로만 확인한다. 데모 감사 기록을 고쳐 여덟 종류를 다 보이게 하면 기존 데모 수치 시험이 많이 바뀐다. 그래서 하지 않았다.
 - 2026-11-12T13:00:00Z — [unit u30-shared-helpers] 재시도 루프가 요구사항 추정(약 9벌)보다 많은 20곳이었다. snapshotId가 아니라 데이터 모드 거울을 기다리는 u3·u6의 루프(V3)도 같은 모양이라 함께 옮기기로 했다. 범위를 줄이려면 코드 계획 승인 때 V3를 뺄 수 있다고 functional-spec에 적었다.
 - 2026-11-13T00:10:00Z — [unit u37-style-foundation] 새 색·토큰 변수 약 62개를 정의하면 진입 CSS gzip이 약 +445B 는다(로컬 흉내). 날 값 교체까지 더하면 +450~600B로, 여유 617B에 닿거나 넘을 수 있다. 줄이는 방법은 두 가지로 정했다. 두 모드에서 같은 값은 한 번만 정의하고, 넘치면 의사결정 그래프를 지연 청크로 뺀다. 지연 청크 CSS에 색을 두는 길은 두 파일 규칙과 부딪쳐 버렸다.
+- 2026-11-13T06:10:00Z — [unit u38-shared-components] 히어로 틀을 136px로 고정했다. 내용은 132px이다(라벨이 small 16px. Q1을 물을 때는 20px로 셈함). 승인된 상한은 바꾸지 않고, 상태와 상관없이 높이가 같도록 고정 틀을 택했다. 대가로 카드 아래에 4px가 남는다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
@@ -36,3 +39,4 @@
   - 의사결정 그래프 점 안 글자(7·9·11px): U41
   - 알약 모양 조작 요소: U39
   - 절감 카드 display-l: U39
+- 2026-11-13T06:10:00Z — [unit u38-shared-components] NFR 단계로 넘긴다. 진입 묶음에 새 부품 다섯과 문구 약 15쌍이 들어간다(여유 7,579B). 엷은 판 hex 계산 방식과 글자 색 대비 최솟값을 굳힌다. 특이점·거버넌스 심각도 배지는 두 무게 표에서 뺐다(가정). Build and Test 캡처 때 요청자 확인이 필요하다.

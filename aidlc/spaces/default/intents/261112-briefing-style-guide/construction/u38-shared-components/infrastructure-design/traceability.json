@@ -1,0 +1,176 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u38-shared-components",
+  "upstream_ids": [
+    "NFR1.381",
+    "NFR8.381",
+    "NFR8.382",
+    "NFR8.384",
+    "NFR2.381",
+    "NFR3.381",
+    "NFR8.383",
+    "NFR2.382",
+    "NFR2.383",
+    "NFR2.384",
+    "NFR2.386",
+    "NFR3.385",
+    "NFR3.387",
+    "NFR3.384",
+    "NFR3.382",
+    "NFR4.381",
+    "NFR9.381",
+    "NFR11.381",
+    "NFR5.382",
+    "NFR9.382",
+    "NFR1.382",
+    "NFR2.385",
+    "NFR3.383",
+    "NFR3.386",
+    "NFR5.381",
+    "NFR6.381",
+    "NFR9.383",
+    "NFR12.381"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.381",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (e2e stage keeps existing timing tests)"
+    },
+    {
+      "id": "NFR8.381",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (measuring point 2, bundle stage +2,500B on Node 22); infrastructure-specification.md section 2"
+    },
+    {
+      "id": "NFR8.382",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (bundle stage band rule, stop above +3,500B)"
+    },
+    {
+      "id": "NFR8.384",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (bundle stage chunk limits)"
+    },
+    {
+      "id": "NFR2.381",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (lint stage react/no-danger; tests)"
+    },
+    {
+      "id": "NFR3.381",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (e2e stage axe 15 screens x light/dark)"
+    },
+    {
+      "id": "NFR8.383",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (bundle stage forbidden texts 2, 0 found); infrastructure-specification.md section 2"
+    },
+    {
+      "id": "NFR2.382",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage S2)"
+    },
+    {
+      "id": "NFR2.383",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage U37 static test 0, allowlist 0)"
+    },
+    {
+      "id": "NFR2.384",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 1 (no new runtime dependency)"
+    },
+    {
+      "id": "NFR2.386",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 1 (server, binding, CSP unchanged); cicd-pipeline.md section 2 (existing CSP e2e)"
+    },
+    {
+      "id": "NFR3.385",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage meter, names)"
+    },
+    {
+      "id": "NFR3.387",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage h1 in loading/error)"
+    },
+    {
+      "id": "NFR3.384",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (e2e stage S10b)"
+    },
+    {
+      "id": "NFR3.382",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage S5 contrast)"
+    },
+    {
+      "id": "NFR4.381",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage message pairs)"
+    },
+    {
+      "id": "NFR9.381",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage PATH_TARGETS 55 -> 57)"
+    },
+    {
+      "id": "NFR11.381",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (lint stage, 47 messages unchanged)"
+    },
+    {
+      "id": "NFR5.382",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (baseline stage expect counts)"
+    },
+    {
+      "id": "NFR9.382",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage owner-unit runs for u22 and u18 paths)"
+    },
+    {
+      "id": "NFR1.382",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (e2e stage, dashboard first paint)"
+    },
+    {
+      "id": "NFR2.385",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 4; tests use sample mode"
+    },
+    {
+      "id": "NFR3.383",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage contrast)"
+    },
+    {
+      "id": "NFR3.386",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage)"
+    },
+    {
+      "id": "NFR5.381",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (typecheck stage, C61 add-only)"
+    },
+    {
+      "id": "NFR6.381",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage)"
+    },
+    {
+      "id": "NFR9.383",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests and e2e stages)"
+    },
+    {
+      "id": "NFR12.381",
+      "status": "OK",
+      "target": "cicd-pipeline.md sections 2-3 (measurements and CI time recorded)"
+    }
+  ]
+}

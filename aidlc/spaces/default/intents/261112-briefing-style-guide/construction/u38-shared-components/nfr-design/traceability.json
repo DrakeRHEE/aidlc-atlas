@@ -1,0 +1,176 @@
+{
+  "stage": "nfr-design",
+  "unit": "u38-shared-components",
+  "upstream_ids": [
+    "NFR1.381",
+    "NFR1.382",
+    "NFR8.381",
+    "NFR8.382",
+    "NFR8.383",
+    "NFR8.384",
+    "NFR2.381",
+    "NFR2.382",
+    "NFR2.383",
+    "NFR2.384",
+    "NFR2.385",
+    "NFR2.386",
+    "NFR3.381",
+    "NFR3.382",
+    "NFR3.383",
+    "NFR3.384",
+    "NFR3.385",
+    "NFR3.387",
+    "NFR3.386",
+    "NFR4.381",
+    "NFR5.381",
+    "NFR5.382",
+    "NFR6.381",
+    "NFR9.381",
+    "NFR9.382",
+    "NFR9.383",
+    "NFR11.381",
+    "NFR12.381"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.381",
+      "status": "OK",
+      "target": "performance-design.md section 1 (CSS only, no measuring hook or resize listener, existing timing tests)"
+    },
+    {
+      "id": "NFR1.382",
+      "status": "OK",
+      "target": "performance-design.md section 1 (two SVGs per sparkline, no JS measuring)"
+    },
+    {
+      "id": "NFR8.381",
+      "status": "OK",
+      "target": "performance-design.md section 2 (item estimate about 2,400B, three measuring points on Node 26 and 22)"
+    },
+    {
+      "id": "NFR8.382",
+      "status": "OK",
+      "target": "performance-design.md section 2 (band rule: <=2,500 go; reduce tint vars; <=3,500 go with reason; above stop and ask)"
+    },
+    {
+      "id": "NFR8.383",
+      "status": "OK",
+      "target": "security-design.md SC-4 and test S7; performance-design.md section 2"
+    },
+    {
+      "id": "NFR8.384",
+      "status": "OK",
+      "target": "performance-design.md section 3 (lazy chunk estimates within limits)"
+    },
+    {
+      "id": "NFR2.381",
+      "status": "OK",
+      "target": "security-design.md SC-1, test S1"
+    },
+    {
+      "id": "NFR2.382",
+      "status": "OK",
+      "target": "security-design.md SC-2, test S2"
+    },
+    {
+      "id": "NFR2.383",
+      "status": "OK",
+      "target": "security-design.md SC-3 and section 2, tests S3, S4, S6"
+    },
+    {
+      "id": "NFR2.384",
+      "status": "OK",
+      "target": "security-design.md SC-5"
+    },
+    {
+      "id": "NFR2.385",
+      "status": "OK",
+      "target": "security-design.md SC-3 (fixed hex samples), logical-components.md section 3 (sample-mode e2e)"
+    },
+    {
+      "id": "NFR2.386",
+      "status": "OK",
+      "target": "security-design.md SC-5, test S11 (existing CSP e2e)"
+    },
+    {
+      "id": "NFR3.381",
+      "status": "OK",
+      "target": "security-design.md SC-7, test S11 (15 screens x light/dark axe)"
+    },
+    {
+      "id": "NFR3.382",
+      "status": "OK",
+      "target": "security-design.md section 2 (per-meaning text table, Green700 and Blue1700 for the failing light pairs, locked floors), test S5; new tint text variables table and TINT_TEXT_OWN selection in colors.ts"
+    },
+    {
+      "id": "NFR3.383",
+      "status": "OK",
+      "target": "security-design.md section 2 (graphic 3:1 unchanged)"
+    },
+    {
+      "id": "NFR3.384",
+      "status": "OK",
+      "target": "security-design.md SC-8, tests S10a (unit) and S10b (e2e focus visibility)"
+    },
+    {
+      "id": "NFR3.385",
+      "status": "OK",
+      "target": "security-design.md SC-6, test S8"
+    },
+    {
+      "id": "NFR3.387",
+      "status": "OK",
+      "target": "security-design.md SC-7, test S9"
+    },
+    {
+      "id": "NFR3.386",
+      "status": "OK",
+      "target": "security-design.md SC-6 (state words always in the name); logical-components.md LC5, LC6"
+    },
+    {
+      "id": "NFR4.381",
+      "status": "OK",
+      "target": "logical-components.md LC2, LC5, LC12 (messages per unit prefix)"
+    },
+    {
+      "id": "NFR5.381",
+      "status": "OK",
+      "target": "logical-components.md LC3-LC6, LC12 (C61 add-only props, HeroMetricCard and DeltaChip props unchanged)"
+    },
+    {
+      "id": "NFR5.382",
+      "status": "OK",
+      "target": "logical-components.md section 3 (functional-spec.md section 8 table, expect counts counted first)"
+    },
+    {
+      "id": "NFR6.381",
+      "status": "OK",
+      "target": "logical-components.md LC6 (filled without fill text var falls back to tinted), LC10 (denominator 0)"
+    },
+    {
+      "id": "NFR9.381",
+      "status": "OK",
+      "target": "logical-components.md section 3 (PATH_TARGETS 55 -> 57: table-cells.ts, gauge-text.ts)"
+    },
+    {
+      "id": "NFR9.382",
+      "status": "OK",
+      "target": "logical-components.md section 3 (owners unchanged; new branches in u22 and u18 tests)"
+    },
+    {
+      "id": "NFR9.383",
+      "status": "OK",
+      "target": "logical-components.md section 3 (server, web, e2e test plan)"
+    },
+    {
+      "id": "NFR11.381",
+      "status": "OK",
+      "target": "logical-components.md section 2"
+    },
+    {
+      "id": "NFR12.381",
+      "status": "OK",
+      "target": "performance-design.md section 2 (three measuring points in the code summary); security-design.md section 2 (locked floors)"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "stage": "functional-design",
+  "unit": "u38-shared-components",
+  "upstream_ids": [
+    "AC6.1.1",
+    "AC6.1.2",
+    "AC6.1.3",
+    "AC6.2.1",
+    "AC6.2.2",
+    "AC6.2.3",
+    "AC6.2.4",
+    "AC6.2.5",
+    "AC6.3.1",
+    "AC6.3.2",
+    "AC6.3.3",
+    "AC6.4.1",
+    "AC6.4.2",
+    "AC6.4.3",
+    "AC6.4.4"
+  ],
+  "coverage": [
+    {
+      "id": "AC6.1.1",
+      "status": "OK",
+      "target": "functional-spec.md sections 2-3 (BR381.2, BR381.3, header table of 15 screens with descriptions, Q3 A); frontend-components.md section 1 (PageHeader)"
+    },
+    {
+      "id": "AC6.1.2",
+      "status": "OK",
+      "target": "functional-spec.md section 2 (BR381.1 CONTENT_MAX_WIDTH 1440 on every screen)"
+    },
+    {
+      "id": "AC6.1.3",
+      "status": "OK",
+      "target": "functional-spec.md sections 2 and 4 (BR381.4 stickyColumns first 1, BR384.6)"
+    },
+    {
+      "id": "AC6.2.1",
+      "status": "OK",
+      "target": "functional-spec.md section 6 (BR386.1); frontend-components.md section 2 (order, two text lines, meaning as screen-reader description)"
+    },
+    {
+      "id": "AC6.2.2",
+      "status": "OK",
+      "target": "functional-spec.md section 6 (BR386.2); frontend-components.md section 3 (width 100%, 32px, last dot, hover/focus dots)"
+    },
+    {
+      "id": "AC6.2.3",
+      "status": "OK",
+      "target": "functional-spec.md section 6 (BR386.1 cap 136px, Q1 A); frontend-components.md section 2 (token sum table)"
+    },
+    {
+      "id": "AC6.2.4",
+      "status": "OK",
+      "target": "functional-spec.md section 6 (BR386.3); frontend-components.md section 4 (notation table, colour by good/bad)"
+    },
+    {
+      "id": "AC6.2.5",
+      "status": "OK",
+      "target": "functional-spec.md section 6 (BR386.4 rounded |pct| >= 1000, Q2 A; scope narrowed by the requester: the 'previous value below a baseline' condition is not used, previous 0/none already arrives as new); frontend-components.md section 4"
+    },
+    {
+      "id": "AC6.3.1",
+      "status": "OK",
+      "target": "functional-spec.md section 5 (BR385.1, BR385.2 badge table); frontend-components.md section 5"
+    },
+    {
+      "id": "AC6.3.2",
+      "status": "OK",
+      "target": "functional-spec.md section 5 (BR385.3); frontend-components.md section 5 (tint variables, tint text colours, contrast test)"
+    },
+    {
+      "id": "AC6.3.3",
+      "status": "OK",
+      "target": "functional-spec.md section 5 (BR385.2 people source badges as one TintedBadge); frontend-components.md section 5"
+    },
+    {
+      "id": "AC6.4.1",
+      "status": "OK",
+      "target": "functional-spec.md section 4 (BR384.1 variants, BR384.2 number columns); frontend-components.md section 7; BR387.1 TableViewToggle, the shared chart/table switch that U39-U42 place (frontend-components.md section 6)"
+    },
+    {
+      "id": "AC6.4.2",
+      "status": "OK",
+      "target": "functional-spec.md section 4 (BR384.3 EMPTY_CELL, BR384.4 reason once per row)"
+    },
+    {
+      "id": "AC6.4.3",
+      "status": "OK",
+      "target": "functional-spec.md section 4 (BR384.5 GaugeCell); frontend-components.md section 7"
+    },
+    {
+      "id": "AC6.4.4",
+      "status": "OK",
+      "target": "functional-spec.md section 4 (BR384.6 explorer intent table at 1440px)"
+    }
+  ]
+}

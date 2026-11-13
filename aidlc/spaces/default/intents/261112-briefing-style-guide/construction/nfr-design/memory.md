@@ -6,11 +6,13 @@
 - 2026-11-12T13:12:00Z — [unit u30-shared-helpers] 종류가 library라 security-design·logical-components·traceability만 만들었다. 성능(NFR1.301)·묶음(NFR8.301)·시험(NFR6.301·9.301) 설계는 logical-components 3~5절에 함께 적었다. 물을 것이 없어 질문 파일은 두지 않았다.
 - 2026-11-13T00:40:00Z — [unit u37-style-foundation] 의사결정 그래프 지연 분리를 "넘치면 하는 대응"이 아니라 이 단위의 확정 작업으로 정했다. 진입 추정이 목표를 넘고, 뒤 단위도 진입 몫이 필요하다. 전달 계획 Q2 A가 허락한 방법이다.
 - 2026-11-13T01:05:00Z — [unit u32-anomalies] 서비스 시도 본문은 U23 `insights()`를, 목록 넣기 조건은 U8 `rememberChart`를, 크기를 정한 읽기는 `plugins.ts` `readLimitedJson`을, 지연 문구는 U24 `part-messages.ts`를 그대로 따랐다. 질문은 두지 않았다.
+- 2026-11-13T06:30:00Z — [unit u38-shared-components] 엷은 판 대비를 이 단계에서 계산했다. 라이트의 초록 계열 넷(4.45)과 진행 중 파랑(4.22)이 기준에 못 미쳐, 판 글자를 Green700 `#176702`(6.16)와 Blue1700 `#015b9d`(5.96)로 정했다. 둘 다 이미 theme-values.ts에 있는 Cloudscape 차트 색이다. 최솟값은 라이트 4.82, 다크 5.05다.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
 - 2026-11-13T00:40:00Z — [unit u37-style-foundation] NFR 요구 단계의 두 항목을 고쳤다. NFR4.371의 "새 문구 없음"은 `u4.graph.retry` ko·en 한 쌍이 생기는 것으로 바뀌었다. NFR6의 "N/A"는 그래프 자리의 지연 실패 경로가 생기는 것으로 바뀌었다. 바뀐 내용은 performance-design 1절에 적었다(NFR 요구 검토 Major).
 - 2026-11-13T01:05:00Z — [unit u32-anomalies] 기능 설계와 NFR 요구에서 다섯 가지가 바뀌었다(logical-components 4절). (1) 목록 키에 mappingVersion·dataMode를 더했다. (2) 고정 시각은 U7 `loadAnomalyAsOf`가 읽고 main.ts가 Promise로 넘긴다. (3) ESLint 메시지는 41→47이다(NFR11.321의 43을 고침). (4) 답 하나의 items는 500줄까지다. total·counts는 전체 값이고, 잘리면 안내 한 줄을 둔다(C48 계약 시험에 items ≤ total). (5) NFR1.321의 cold는 U23 정의(자기 목록만 비움)로 고쳤다. 검토는 NOT-READY(Major 3·Minor 7)였다. 자문 검토라 판정 뒤 Guard Policy off에서 모두 문서에 반영했다.
+- 2026-11-13T06:30:00Z — [unit u38-shared-components] 검토는 READY였고 Major 2·Minor 2가 나왔다. 판정 뒤 고쳤다. (1) 새 판 글자 변수 11개의 라이트·다크 hex 표와 colors.ts `TINT_TEXT_OWN` 고르기 규칙을 넣었다. S5는 부품이 실제로 쓰는 변수로 잰다. (2) 포커스 보임 시험을 jsdom 단위(S10a)와 Chromium e2e(S10b)로 나눴다. Minor는 같은 hex를 두 번 적은 쌍의 일치 시험과, 문구 몫을 따로 재는 것이다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->

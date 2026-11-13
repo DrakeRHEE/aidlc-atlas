@@ -1,0 +1,80 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u38-shared-components",
+  "upstream_ids": [
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4",
+    "NFR5",
+    "NFR6",
+    "NFR7",
+    "NFR8",
+    "NFR9",
+    "NFR10",
+    "NFR11",
+    "NFR12"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1",
+      "status": "OK",
+      "target": "NFR1.381, NFR1.382"
+    },
+    {
+      "id": "NFR2",
+      "status": "OK",
+      "target": "NFR2.381, NFR2.382, NFR2.383, NFR2.384, NFR2.385, NFR2.386"
+    },
+    {
+      "id": "NFR3",
+      "status": "OK",
+      "target": "NFR3.381, NFR3.382, NFR3.383, NFR3.384, NFR3.385, NFR3.386, NFR3.387"
+    },
+    {
+      "id": "NFR4",
+      "status": "OK",
+      "target": "NFR4.381"
+    },
+    {
+      "id": "NFR5",
+      "status": "OK",
+      "target": "NFR5.381, NFR5.382"
+    },
+    {
+      "id": "NFR6",
+      "status": "OK",
+      "target": "NFR6.381"
+    },
+    {
+      "id": "NFR7",
+      "status": "OK",
+      "target": "tech-stack-decisions.md section 1 (no new runtime dependency; Cloudscape parts already installed); NFR2.384"
+    },
+    {
+      "id": "NFR8",
+      "status": "OK",
+      "target": "NFR8.381, NFR8.382, NFR8.383, NFR8.384"
+    },
+    {
+      "id": "NFR9",
+      "status": "OK",
+      "target": "NFR9.381, NFR9.382, NFR9.383"
+    },
+    {
+      "id": "NFR10",
+      "status": "N/A",
+      "target": "no external call in this unit; cost control belongs to the briefing units (U35, U36)"
+    },
+    {
+      "id": "NFR11",
+      "status": "OK",
+      "target": "NFR11.381"
+    },
+    {
+      "id": "NFR12",
+      "status": "OK",
+      "target": "NFR12.381"
+    }
+  ]
+}
