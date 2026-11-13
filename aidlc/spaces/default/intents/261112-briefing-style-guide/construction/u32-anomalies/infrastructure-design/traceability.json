@@ -1,0 +1,200 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u32-anomalies",
+  "upstream_ids": [
+    "NFR1.321",
+    "NFR8.321",
+    "NFR1.325",
+    "NFR1.322",
+    "NFR1.327",
+    "NFR1.326",
+    "NFR1.323",
+    "NFR2.321",
+    "NFR8.322",
+    "NFR2.328",
+    "NFR6.322",
+    "NFR2.323",
+    "NFR2.325",
+    "NFR2.322",
+    "NFR2.324",
+    "NFR2.326",
+    "NFR11.321",
+    "NFR2.327",
+    "NFR6.321",
+    "NFR6.323",
+    "NFR6.325",
+    "NFR6.326",
+    "NFR6.324",
+    "NFR5.321",
+    "NFR9.321",
+    "NFR3.321",
+    "NFR4.321",
+    "NFR1.324",
+    "NFR2.329",
+    "NFR2.330",
+    "NFR9.322",
+    "NFR12.321"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.321",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (perf stage in the perf group, server exclude, CI x2)"
+    },
+    {
+      "id": "NFR8.321",
+      "status": "OK",
+      "target": "cicd-pipeline.md sections 1 and 3 (entry stub stage, Node 26 and 22 measurement, +600 B)"
+    },
+    {
+      "id": "NFR1.325",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (perf stage in the perf group, server exclude, CI x2); 1,000 vs 2,000 ratio"
+    },
+    {
+      "id": "NFR1.322",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (perf stage in the perf group, server exclude, CI x2)"
+    },
+    {
+      "id": "NFR1.327",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (server tests); infrastructure-specification.md section 2 (in-process memory only)"
+    },
+    {
+      "id": "NFR1.326",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (perf stage in the perf group, server exclude, CI x2); builds count"
+    },
+    {
+      "id": "NFR1.323",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (perf stage in the perf group, server exclude, CI x2); items 500 and 1 MB"
+    },
+    {
+      "id": "NFR2.321",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 1 (read-only source folders, deferred-backlog 64 KiB); cicd-pipeline.md section 3 (server tests S1-S3)"
+    },
+    {
+      "id": "NFR8.322",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (bundle stage: anomalies chunk, dynamicImports only, 16,384 B)"
+    },
+    {
+      "id": "NFR2.328",
+      "status": "OK",
+      "target": "monitoring-design.md section 1 (anomalies-computed)"
+    },
+    {
+      "id": "NFR6.322",
+      "status": "OK",
+      "target": "monitoring-design.md section 1 (read issues too-large / unsafe-path / unreadable-file)"
+    },
+    {
+      "id": "NFR2.323",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (server test S4)"
+    },
+    {
+      "id": "NFR2.325",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 1 (127.0.0.1, Host/Origin, CSP unchanged); cicd-pipeline.md section 3 (route tests S5, S8)"
+    },
+    {
+      "id": "NFR2.322",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (server and web tests S6, S10)"
+    },
+    {
+      "id": "NFR2.324",
+      "status": "OK",
+      "target": "monitoring-design.md section 3; cicd-pipeline.md section 3 (log watch tests)"
+    },
+    {
+      "id": "NFR2.326",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (lint stage, boundary messages 41 -> 47)"
+    },
+    {
+      "id": "NFR11.321",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (lint stage: six new boundary messages)"
+    },
+    {
+      "id": "NFR2.327",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 3 (demo mode data, made-up values)"
+    },
+    {
+      "id": "NFR6.321",
+      "status": "OK",
+      "target": "monitoring-design.md section 2 (readState partial on screen and log); cicd-pipeline.md section 3 (server test R1)"
+    },
+    {
+      "id": "NFR6.323",
+      "status": "OK",
+      "target": "monitoring-design.md section 1 (anomalies-retry-exhausted); cicd-pipeline.md section 3 (route test R3)"
+    },
+    {
+      "id": "NFR6.325",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (server test R5)"
+    },
+    {
+      "id": "NFR6.326",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 3 (sample mode asOf and fallback); monitoring-design.md section 1"
+    },
+    {
+      "id": "NFR6.324",
+      "status": "OK",
+      "target": "monitoring-design.md section 1 (console names); cicd-pipeline.md section 3 (web tests R7-R8)"
+    },
+    {
+      "id": "NFR5.321",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (baseline expect counts, existing assertion counts kept, contract tests)"
+    },
+    {
+      "id": "NFR9.321",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (tests stage: PATH_TARGETS 53 -> 55)"
+    },
+    {
+      "id": "NFR3.321",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (e2e stage: axe light/dark, keyboard)"
+    },
+    {
+      "id": "NFR4.321",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (e2e stage ko/en; web message pair tests)"
+    },
+    {
+      "id": "NFR1.324",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (perf stage keeps the existing perf files and limits; e2e stage keeps the 165 existing specs green)"
+    },
+    {
+      "id": "NFR2.329",
+      "status": "OK",
+      "target": "monitoring-design.md section 1 (anomalies-retry-exhausted, anomalies-asof-fallback)"
+    },
+    {
+      "id": "NFR2.330",
+      "status": "OK",
+      "target": "monitoring-design.md section 1 (u11-anomalies-failed, u11-anomalies-place-failed with the error name)"
+    },
+    {
+      "id": "NFR9.322",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (tests stage: eight kinds fixtures, overlap, determinism, uniqueness in npm test)"
+    },
+    {
+      "id": "NFR12.321",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 3 (measurements of every stage go to the code summary; verification records belong to Build and Test)"
+    }
+  ]
+}

@@ -5,15 +5,18 @@
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
 - 2026-11-12T13:12:00Z — [unit u30-shared-helpers] 종류가 library라 security-design·logical-components·traceability만 만들었다. 성능(NFR1.301)·묶음(NFR8.301)·시험(NFR6.301·9.301) 설계는 logical-components 3~5절에 함께 적었다. 물을 것이 없어 질문 파일은 두지 않았다.
 - 2026-11-13T00:40:00Z — [unit u37-style-foundation] 의사결정 그래프 지연 분리를 "넘치면 하는 대응"이 아니라 이 단위의 확정 작업으로 정했다. 진입 추정이 목표를 넘고, 뒤 단위도 진입 몫이 필요하다. 전달 계획 Q2 A가 허락한 방법이다.
+- 2026-11-13T01:05:00Z — [unit u32-anomalies] 서비스 시도 본문은 U23 `insights()`를, 목록 넣기 조건은 U8 `rememberChart`를, 크기를 정한 읽기는 `plugins.ts` `readLimitedJson`을, 지연 문구는 U24 `part-messages.ts`를 그대로 따랐다. 질문은 두지 않았다.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
 - 2026-11-13T00:40:00Z — [unit u37-style-foundation] NFR 요구 단계의 두 항목을 고쳤다. NFR4.371의 "새 문구 없음"은 `u4.graph.retry` ko·en 한 쌍이 생기는 것으로 바뀌었다. NFR6의 "N/A"는 그래프 자리의 지연 실패 경로가 생기는 것으로 바뀌었다. 바뀐 내용은 performance-design 1절에 적었다(NFR 요구 검토 Major).
+- 2026-11-13T01:05:00Z — [unit u32-anomalies] 기능 설계와 NFR 요구에서 다섯 가지가 바뀌었다(logical-components 4절). (1) 목록 키에 mappingVersion·dataMode를 더했다. (2) 고정 시각은 U7 `loadAnomalyAsOf`가 읽고 main.ts가 Promise로 넘긴다. (3) ESLint 메시지는 41→47이다(NFR11.321의 43을 고침). (4) 답 하나의 items는 500줄까지다. total·counts는 전체 값이고, 잘리면 안내 한 줄을 둔다(C48 계약 시험에 items ≤ total). (5) NFR1.321의 cold는 U23 정의(자기 목록만 비움)로 고쳤다. 검토는 NOT-READY(Major 3·Minor 7)였다. 자문 검토라 판정 뒤 Guard Policy off에서 모두 문서에 반영했다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
 - 2026-11-12T13:12:00Z — [unit u30-shared-helpers] 진입 묶음 영향을 직전 빌드(`6efaec8` dist)에서 흉내 내 쟀다. 쌍둥이 제거 −109B, 훅 합치기 약 +42B, 합계 약 −67B(gzip)다. 실제 코드가 아니라 ±150B 오차가 있다고 적었다.
 - 2026-11-13T00:40:00Z — [unit u37-style-foundation] 그래프 지연 분리 대가로 의사결정 탭을 처음 열 때 청크를 한 번 받는다. 로컬 앱이라 짧고, 기다리는 동안 기존 u4 문구가 보인다.
+- 2026-11-13T01:05:00Z — [unit u32-anomalies] 응답 크기는 바이트가 아니라 줄 수(500)로 묶었다. 키가 4,096자에 가까운 비정상 입력은 바이트가 묶이지 않는다. 그 대신 계약 모양(`total`이 따로 있음)을 그대로 쓰고, 화면은 높은 순 500줄을 보인다. perf 문은 U23처럼 가짜로 둔다. 실제 문 슬롯 만들기는 각 문 단위의 perf가 잰다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
@@ -36,3 +39,4 @@
   - (Minor) kebab 규칙은 정규식 `Blue([12])(\d{3,4})$`이다. 시험 대상은 Blue11200·Blue1300·Blue1700과, 바뀌지 않아야 하는 기존 이름의 대조 단언이다.
   - (Minor) 보안 설계 SC-1의 `style-src`는 사실 `default-src 'self'`다(문구만 틀림). SC-5에는 `top-bar.css`가 shell 변수를 제대로 이어 쓰는지 보는 소스 시험이나 상단 표시줄 e2e axe를 더한다.
   - (Minor) 코드 생성 첫머리에 `u4-graph` testid를 쓰는 시험을 훑는다. "직접 그림"과 "등록 자리 경유"로 나눠 목록을 남긴다. 대상은 u11 graph-zoom·graph-a11y, u27 graph-labels, u14 kind-badge, u7 scenes, e2e u7·u11·u27이다. 시연 강조 3초 창(`HIGHLIGHT_TIMEOUT_MS`)과 청크 로딩이 겹치는 e2e 한 건을 확인한다.
+- 2026-11-13T01:05:00Z — [unit u32-anomalies] 코드 계획으로 넘긴다. 진입 흉내 측정(600B), 데모 파일이 U6 문서 목록·수집 수치를 바꾸는지 확인, 자리 셋이 기존 e2e 배치를 바꾸는지 확인, 잘린 목록 안내 문구 `u11.anomalies.truncated` ko·en, `isAppPath` 시험 표본(S10).

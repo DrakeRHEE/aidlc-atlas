@@ -5,10 +5,12 @@
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
 - 2026-11-12T13:02:00Z — [unit u30-shared-helpers] 종류가 library라 보안·기술 선택 문서만 만들고, 이 단위에 걸리는 성능·호환·견고성·묶음·시험 요구는 tech-stack-decisions 2절에 함께 적었다. 파생 ID는 단위 번호를 붙인 NFRx.30y로 했다(직전 인텐트의 NFR3.282 선례).
 - 2026-11-13T00:20:00Z — [unit u37-style-foundation] 조건 (c)를 "같은 화면"으로 좁혔다(요청자 NFR 요구 Q1 A). 모델·에이전트 비교는 빼고 플러그인 비교는 남겼다. 사람 레인 색은 의사결정 탭 전용이고, 그 탭에는 다른 범주 색이 없다. 검토가 코드로 확인했다.
+- 2026-11-13T00:40:00Z — [unit u32-anomalies] 질문은 두지 않았다. 한도는 요구사항 NFR1·NFR8과 U23 perf 선례(예열 뒤 중앙값, CI ×2)에서, 보안은 project.md Forbidden 세 규칙에서 바로 나온다. 동시 요청은 새 공유 장치 없이 U8 캐시 방식(다 만든 뒤 현재 스냅샷일 때만 넣음)을 따른다.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
 - 2026-11-13T00:20:00Z — [unit u37-style-foundation] 기능 설계 BR374.2의 (c)는 모델·에이전트·플러그인 셋과 비교하라고 했지만, NFR3.371이 그것을 좁혔다(요청자 결정). rules.md는 고치지 않았다. 코드 생성은 NFR3.371을 따른다.
+- 2026-11-13T00:40:00Z — [unit u32-anomalies] 검토는 READY였고 Minor 5건이 나왔다. Guard Policy off라 판정 뒤에 문서를 고쳤다. (1) NFR1.327의 "판정 1회"를 U8 캐시 방식으로 바꿨다. (2) NFR1.321의 cold를 새 앱·빈 슬롯으로 정하고, 판정 몫은 100ms로 나눴다. (3) 표 해석을 새 파일 `record-reader/deferred-backlog.ts`로 정했다. (4) 선형은 1,000 대비 2,000 인텐트 중앙값 비 2.5 이하로, 메모리는 perf 파일 판정 하나로 정했다. (5) 진입 +600B는 추정이라고 적었고, FR7.1이 U31로 넘어간다는 것을 traceability에 적었다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
@@ -26,3 +28,4 @@
   - (Minor) BR374.2 (c)를 NFR3.371이 좁힌다고 적는다. 플러그인 비교는 "탭이 달라도 보수적으로 남긴다"(비용 없음, 여유 23.0)는 이유를 적는다.
   - (Minor) 색 시험은 굳힌 hex(semantic-colors.css·theme-values.ts)를 비교한다. 테마가 바뀌는 것은 토큰 이름 시험이 따로 잡는다. 최솟값 3.0101·10.079는 시험 기대값으로 고정하고 낮추지 않는다.
   - (Minor) checkEntryTexts에 더할 표지 글자를 이름으로 정한다(tokens.ts에 실제로 있고 진입에는 없는 글자). 정적 시험 대상 파일은 264개다. "약 500개"는 틀린 값이었다.
+- 2026-11-13T00:40:00Z — [unit u32-anomalies] NFR Design으로 넘긴다. 진입 몫 +600B는 추정이라 흉내로 재고, 넘칠 때의 대응(문구를 청크로)을 적는다. 데모 deferred-backlog 파일이 U6 문서 목록 수치를 바꾸는지는 코드 생성 첫머리에 확인한다.

@@ -4,13 +4,16 @@
 ## Interpretations
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
 - 2026-11-12T13:16:00Z — [unit u30-shared-helpers] 종류가 library라 cicd-pipeline·traceability만 만들었다. CI 설정은 바꾸지 않고 지금 파이프라인 위에서 확인 단계만 정했다. 물을 것이 없어 질문 파일은 두지 않았다.
+- 2026-11-13T01:10:00Z — [unit u32-anomalies] 로컬 전용이라 새 인프라는 없다. 스페이스마다 deferred-backlog 하나를 더 읽는 것과 main.ts 연결만 적었다. CI 작업 시간 제한은 이 단위에서 다뤘다. U37 Node 22가 30분 제한에 걸렸고, 이 단위가 시험을 더하기 때문이다.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
+- 2026-11-13T01:10:00Z — [unit u32-anomalies] CI 제한 변경(30→45분)을 처음에는 작업 단위 커밋에 넣으려 했다. 검토(READY, Major 2·Minor 3)를 따라 따로 `CI fixes:` 커밋 `9514f8e`로 먼저 푸시했다. 그래서 U32를 되돌려도 제한은 그대로다. traceability에는 빠진 상위 5개를 더했다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
 - 2026-11-12T13:16:00Z — [unit u30-shared-helpers] 로컬에 Node 22가 없어 Node 22 측정은 `npx -y node@22 scripts/check-bundle.mjs`로 한다. 프로젝트 의존과 lockfile은 그대로다. 코드 계획에 명령으로 적어 승인받는다.
+- 2026-11-13T01:10:00Z — [unit u32-anomalies] 작업을 나누지 않고 제한만 올렸다. 같은 `verify`를 그대로 돌린다는 팀 관행을 지키기 위해서다. 대가는 멈춘 실행을 15분 늦게 알아채는 것이다. 그래도 시험 단위 제한(Playwright 30초, Vitest 5초, webServer 180초)이 먼저 걸린다. 38분을 넘으면 다시 올리지 않고 작업 나누기를 요청자와 정한다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
@@ -23,3 +26,4 @@
     - 진입 알림은 "Node 22 실측 > 709,393B면 기록, > 709,610B면 멈추고 묻는다"로 적는다.
     - CI 실패는 GitHub 기본 알림에 기대고, 실제 확인은 `gh run watch`로 한다.
   - (4) 공유 자원에 다음을 더해 적는다. 진입 몫, 공용 설정 파일(`CHART_CHUNKS`·`ENTRY_FORBIDDEN_TEXTS`·`PATH_TARGETS`), `decision-graph` 한도를 조이는 단위(U40, 실측 뒤)다. "두 파일"은 `semantic-colors.css`·`theme-values.ts`라고 이름으로 적는다.
+- 2026-11-13T01:10:00Z — [unit u32-anomalies] U32 첫 푸시 뒤 `gh run view --log`로 verify 구간별 시간을 나눠 deferred-backlog에 올린다. 21분이 28분으로 늘어난 원인을 찾기 위해서다. team.md Testing Posture의 "perf 6파일"은 인텐트 끝 learnings에서 7로 고친다.

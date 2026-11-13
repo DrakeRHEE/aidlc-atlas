@@ -1,0 +1,200 @@
+{
+  "stage": "nfr-design",
+  "unit": "u32-anomalies",
+  "upstream_ids": [
+    "NFR1.321",
+    "NFR1.322",
+    "NFR1.323",
+    "NFR1.324",
+    "NFR8.321",
+    "NFR8.322",
+    "NFR2.321",
+    "NFR2.322",
+    "NFR2.323",
+    "NFR2.324",
+    "NFR2.325",
+    "NFR2.326",
+    "NFR2.327",
+    "NFR1.325",
+    "NFR1.326",
+    "NFR1.327",
+    "NFR6.321",
+    "NFR6.322",
+    "NFR6.323",
+    "NFR6.324",
+    "NFR6.325",
+    "NFR6.326",
+    "NFR2.328",
+    "NFR2.329",
+    "NFR2.330",
+    "NFR3.321",
+    "NFR4.321",
+    "NFR5.321",
+    "NFR9.321",
+    "NFR9.322",
+    "NFR11.321",
+    "NFR12.321"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.321",
+      "status": "OK",
+      "target": "performance-design.md sections 1 and 5 (request path, budgets, perf test with U23 cold definition)"
+    },
+    {
+      "id": "NFR1.322",
+      "status": "OK",
+      "target": "performance-design.md sections 1 and 5 (detect budget 100 ms, measured alone)"
+    },
+    {
+      "id": "NFR1.323",
+      "status": "OK",
+      "target": "performance-design.md section 4 (ANSWER_ITEMS_LIMIT 500, total and counts uncapped, byte assertion on the design world)"
+    },
+    {
+      "id": "NFR1.324",
+      "status": "OK",
+      "target": "performance-design.md section 6 (lazy chunk and own request per place), reliability-design.md section 5"
+    },
+    {
+      "id": "NFR8.321",
+      "status": "OK",
+      "target": "performance-design.md section 6 (entry contents, stub measurement, reduction order)"
+    },
+    {
+      "id": "NFR8.322",
+      "status": "OK",
+      "target": "performance-design.md section 6 (vite group anomalies, ANOMALIES_CHUNK 16,384 B start)"
+    },
+    {
+      "id": "NFR2.321",
+      "status": "OK",
+      "target": "security-design.md SC-1, tests S1-S3"
+    },
+    {
+      "id": "NFR2.322",
+      "status": "OK",
+      "target": "security-design.md SC-4, SC-8, tests S6, S10"
+    },
+    {
+      "id": "NFR2.323",
+      "status": "OK",
+      "target": "security-design.md SC-2, test S4"
+    },
+    {
+      "id": "NFR2.324",
+      "status": "OK",
+      "target": "security-design.md SC-5, test S7; observability-design.md section 1"
+    },
+    {
+      "id": "NFR2.325",
+      "status": "OK",
+      "target": "security-design.md SC-3, SC-6, tests S5, S8"
+    },
+    {
+      "id": "NFR2.326",
+      "status": "OK",
+      "target": "security-design.md SC-7 and section 2 (six boundary messages), test S9"
+    },
+    {
+      "id": "NFR2.327",
+      "status": "OK",
+      "target": "security-design.md SC-9; logical-components.md LC14"
+    },
+    {
+      "id": "NFR1.325",
+      "status": "OK",
+      "target": "scalability-design.md section 1; performance-design.md section 5 (1,000 vs 2,000 ratio, U32 anomaly world with 200 spaces)"
+    },
+    {
+      "id": "NFR1.326",
+      "status": "OK",
+      "target": "scalability-design.md section 2; performance-design.md section 2 (memo key with mappingVersion)"
+    },
+    {
+      "id": "NFR1.327",
+      "status": "OK",
+      "target": "scalability-design.md section 3 (U8 cache rule, no shared promise)"
+    },
+    {
+      "id": "NFR6.321",
+      "status": "OK",
+      "target": "reliability-design.md sections 1-2, test R1"
+    },
+    {
+      "id": "NFR6.322",
+      "status": "OK",
+      "target": "reliability-design.md section 1, test R2; security-design.md SC-1"
+    },
+    {
+      "id": "NFR6.323",
+      "status": "OK",
+      "target": "reliability-design.md sections 1 and 3, tests R3-R4"
+    },
+    {
+      "id": "NFR6.324",
+      "status": "OK",
+      "target": "reliability-design.md sections 1 and 5, tests R7-R8"
+    },
+    {
+      "id": "NFR6.325",
+      "status": "OK",
+      "target": "reliability-design.md section 1, test R5"
+    },
+    {
+      "id": "NFR6.326",
+      "status": "OK",
+      "target": "reliability-design.md section 4, test R6; observability-design.md section 1"
+    },
+    {
+      "id": "NFR2.328",
+      "status": "OK",
+      "target": "observability-design.md section 1 (anomalies-computed at debug, numbers only), tests O1, O5"
+    },
+    {
+      "id": "NFR2.329",
+      "status": "OK",
+      "target": "observability-design.md section 1 (retry-exhausted, asof-fallback in the compute branch), tests O2-O3; reliability-design.md sections 3-4"
+    },
+    {
+      "id": "NFR2.330",
+      "status": "OK",
+      "target": "observability-design.md section 2 (u11-anomalies-failed, two arguments), test O4"
+    },
+    {
+      "id": "NFR3.321",
+      "status": "OK",
+      "target": "logical-components.md LC11 and section 3 (e2e axe light/dark, keyboard); frontend parts drawn with Cloudscape only"
+    },
+    {
+      "id": "NFR4.321",
+      "status": "OK",
+      "target": "logical-components.md LC10-LC11 (entry messages three, lazy part-messages with usePartT), web ko/en pair test"
+    },
+    {
+      "id": "NFR5.321",
+      "status": "OK",
+      "target": "logical-components.md LC1 (ANOMALY_REQUIRED_FIELDS, counts optional, items <= total) and section 3 (expectation moves recorded)"
+    },
+    {
+      "id": "NFR9.321",
+      "status": "OK",
+      "target": "logical-components.md section 3 (PATH_TARGETS +2: detect.ts, deferred-backlog.ts, 53 -> 55)"
+    },
+    {
+      "id": "NFR9.322",
+      "status": "OK",
+      "target": "logical-components.md section 3 (eight kinds x match/just-below/boundary, overlap (a)(b)(c), determinism, uniqueness)"
+    },
+    {
+      "id": "NFR11.321",
+      "status": "OK",
+      "target": "security-design.md section 2 (six boundary messages, 41 -> 47; NFR11.321's 43 corrected), test S9"
+    },
+    {
+      "id": "NFR12.321",
+      "status": "OK",
+      "target": "logical-components.md section 3; performance-design.md sections 5-6 (measurements recorded in the code summary)"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u32-anomalies",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.321, NFR1.322, NFR1.323, NFR1.324, NFR1.325, NFR1.326, NFR1.327" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.321, NFR2.322, NFR2.323, NFR2.324, NFR2.325, NFR2.326, NFR2.327, NFR2.328, NFR2.329, NFR2.330" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.321" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.321" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.321" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.321, NFR6.322, NFR6.323, NFR6.324, NFR6.325, NFR6.326; FR7.1 stale-source marking is delivered by U31 (C57), so this unit's stale field is always false" },
+    { "id": "NFR7", "status": "OK", "target": "tech-stack-decisions.md section 1 (no new runtime dependency; node:crypto SHA-256)" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.321, NFR8.322" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.321, NFR9.322" },
+    { "id": "NFR10", "status": "N/A", "target": "no external model call in this unit; cost control belongs to the briefing units (U35, U36)" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.321" },
+    { "id": "NFR12", "status": "OK", "target": "NFR12.321" }
+  ]
+}
