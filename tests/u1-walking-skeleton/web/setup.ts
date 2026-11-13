@@ -24,6 +24,21 @@ if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
   });
 }
 
+// jsdom does not implement the CSS namespace either. Cloudscape's Flashbar focuses a new flash
+// through `CSS.escape` from a debounced timer, which can fire while a later test of the same file
+// runs; on CI (Node 24, U38 push) that surfaced as an unhandled "CSS is not defined" error and
+// failed the run although every test passed. The shim escapes like the CSS.escape algorithm for
+// the plain ids Cloudscape uses (anything outside [A-Za-z0-9_-] gets a backslash).
+if (typeof globalThis.CSS === 'undefined') {
+  Object.defineProperty(globalThis, 'CSS', {
+    configurable: true,
+    value: {
+      escape: (value: string): string => String(value).replace(/[^A-Za-z0-9_-]/g, (c) => `\\${c}`),
+      supports: (): boolean => false,
+    },
+  });
+}
+
 afterEach(() => {
   cleanup();
 });
