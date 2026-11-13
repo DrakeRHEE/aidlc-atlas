@@ -147,6 +147,11 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // and call each file directly, so a U37-scoped run covers both whole.
   ['src/web/app-shell/visual/tokens.ts', ['u37-style-foundation']],
   ['src/web/app-shell/visual/style-rules.ts', ['u37-style-foundation']],
+  // U32 path targets (AC1.5.3, NFR9.321, nfr-design/logical-components.md section 3): the pure
+  // anomaly judgement and the pure deferred-backlog table parse. Owned by U32 only: its own
+  // tests import and call each file directly, so a U32-scoped run covers both whole.
+  ['src/server/u11-briefing/anomalies/detect.ts', ['u32-anomalies']],
+  ['src/server/record-reader/deferred-backlog.ts', ['u32-anomalies']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -234,6 +239,9 @@ export default defineConfig({
             'tests/u30-shared-helpers/server/**/*.test.ts',
             // U37: the token, style rule, colour, static scan and bundle tests are plain .ts.
             'tests/u37-style-foundation/server/**/*.test.ts',
+            // U32: contract, parse, read, judgement, scope, service, route, log, lint and bundle
+            // tests are plain .ts; the timings run in the perf group (excluded below).
+            'tests/u32-anomalies/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -254,6 +262,9 @@ export default defineConfig({
             // U25 (NFR1.251, performance-design.md section 2): the 16-week hero timings run in
             // the perf group, away from the busy server pool (U23 precedent).
             'tests/u25-report-chips/server/perf/**',
+            // U32 (NFR1.321-NFR1.325, performance-design.md section 5): the anomaly timings run
+            // in the perf group, away from the busy server pool (U23 precedent).
+            'tests/u32-anomalies/server/perf/**',
             // U16 (team.md "stabilise the measurement, never raise the limit"): the U9 scale
             // test reads 20,800 real files and timed out beside the busy server pool once the
             // suite grew (6.9 s against its unchanged 5 s limit, 4.2 s on its own). It joins
@@ -277,6 +288,7 @@ export default defineConfig({
             'tests/u21-polish-spread/server/perf/**/*.test.ts',
             'tests/u23-value-server/server/perf/**/*.test.ts',
             'tests/u25-report-chips/server/perf/**/*.test.ts',
+            'tests/u32-anomalies/server/perf/**/*.test.ts',
             'tests/u9-traceability/server/trace-scale.test.ts',
           ],
           sequence: { groupOrder: 1 },
@@ -353,6 +365,7 @@ export default defineConfig({
             'tests/u28-visual-polish/web/**/*.test.tsx',
             'tests/u30-shared-helpers/web/**/*.test.tsx',
             'tests/u37-style-foundation/web/**/*.test.tsx',
+            'tests/u32-anomalies/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

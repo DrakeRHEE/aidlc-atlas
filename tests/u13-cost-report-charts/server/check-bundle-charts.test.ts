@@ -37,6 +37,8 @@ const CHIP = 'u8-reports-analytics/HeroDeltaChip.tsx';
 const EMPTY = 'app-shell/empty-states/EmptyStates.tsx';
 // U37 (NFR8.372): and the decision-graph chunk of the intent detail's graph.
 const GRAPH = 'u4-decisions-time/graph/DecisionGraph.tsx';
+// U32 (NFR8.322): and the anomalies chunk of the briefing places' parts.
+const ANOMALIES = 'u11-briefing/AnomalySlot.tsx';
 
 /** A build shaped like the real one: each dynamic entry and its named chunk import each other. */
 function good(): {
@@ -49,7 +51,7 @@ function good(): {
         file: 'assets/index.js',
         isEntry: true,
         imports: ['_runtime.js'],
-        dynamicImports: [COST, REPORT, PANEL, TABS, SPREAD, VALUE, CHIP, EMPTY, GRAPH],
+        dynamicImports: [COST, REPORT, PANEL, TABS, SPREAD, VALUE, CHIP, EMPTY, GRAPH, ANOMALIES],
         css: ['assets/index.css'],
       },
       '_runtime.js': { file: 'assets/runtime.js', name: 'rolldown-runtime' },
@@ -145,6 +147,16 @@ function good(): {
         name: 'decision-graph',
         imports: ['_runtime.js', 'index.html', GRAPH],
       },
+      [ANOMALIES]: {
+        file: 'assets/AnomalySlot.js',
+        isDynamicEntry: true,
+        imports: ['_runtime.js', '_anomalies.js', 'index.html'],
+      },
+      '_anomalies.js': {
+        file: 'assets/anomalies.js',
+        name: 'anomalies',
+        imports: ['_runtime.js', 'index.html', ANOMALIES],
+      },
     },
     files: {
       'assets/index.js': 'app code',
@@ -170,6 +182,8 @@ function good(): {
       'assets/empty-states.js': 'empty-state kit',
       'assets/DecisionGraph.js': 'decision graph',
       'assets/decision-graph.js': 'graph parts',
+      'assets/AnomalySlot.js': 'anomaly slot',
+      'assets/anomalies.js': 'anomaly parts',
     },
   };
 }
@@ -227,6 +241,7 @@ describe('U13 check:bundle chart chunks', () => {
       CHIP,
       EMPTY,
       GRAPH,
+      ANOMALIES,
     ];
     expect(run(unreached).errors).toEqual([
       "the report-charts chunk is not loaded through an entry's import()",

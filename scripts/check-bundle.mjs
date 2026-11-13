@@ -286,6 +286,13 @@ export const DECISION_GRAPH_CHUNK = 'decision-graph';
  * section 1 (the explorer-panel level), to be tightened after measurement like U21 (U40).
  */
 export const DECISION_GRAPH_LIMIT_BYTES = 30_720;
+/** U32 (NFR8.322): the anomaly parts of the briefing places (list, row, count, wordings). */
+export const ANOMALIES_CHUNK = 'anomalies';
+/**
+ * U32: the anomalies path limit - the 16 KB starting value of performance-design.md section 6,
+ * to be tightened after measurement like U21.
+ */
+export const ANOMALIES_LIMIT_BYTES = 16_384;
 export const CHART_CHUNKS = [
   { name: COST_CHARTS_CHUNK, limit: COST_CHARTS_LIMIT_BYTES },
   { name: REPORT_CHARTS_CHUNK, limit: REPORT_CHARTS_LIMIT_BYTES },
@@ -296,6 +303,7 @@ export const CHART_CHUNKS = [
   { name: DELTA_CHIP_CHUNK, limit: DELTA_CHIP_LIMIT_BYTES },
   { name: EMPTY_STATES_CHUNK, limit: EMPTY_STATES_LIMIT_BYTES },
   { name: DECISION_GRAPH_CHUNK, limit: DECISION_GRAPH_LIMIT_BYTES },
+  { name: ANOMALIES_CHUNK, limit: ANOMALIES_LIMIT_BYTES },
 ];
 
 const gzipOf = (readFile, file) => gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;

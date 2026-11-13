@@ -15,6 +15,7 @@ import { newCursorBook } from './cursor.ts';
 import {
   readHarnessFields,
   readInstalledPlugins,
+  readSpaceDecisionRows,
   readSpaceDocuments,
   readSpaceRules,
   stampPathOf,
@@ -39,6 +40,7 @@ import { readRepoBundle } from './repos-json.ts';
 import { nodeSafeFs, rootedFs, type SafeFs } from './safe-fs.ts';
 import { isPluginFolderKind } from './types.ts';
 import type {
+  DecisionRow,
   FileStats,
   IntentRecord,
   PluginFolderReadResult,
@@ -70,6 +72,8 @@ export { parseAuditChunk, STAGED_EVENTS, UNIT_EVENTS, UNSTAGED_EVENTS } from './
 export { parseState, parseStageChecklist } from './state.ts';
 export { MAX_MANIFEST_BYTES } from './intent-extras.ts';
 export { parseRules, parseDocumentIndex } from './extras.ts';
+// U32 (C60): the deferred-backlog row parse and its size limit.
+export { DECISION_ROWS_MAX_BYTES, parseDecisionRows } from './deferred-backlog.ts';
 export {
   parseRepoBundle,
   stripJsonComments,
@@ -156,6 +160,10 @@ interface SourceRun {
   gitResult?: GitHistoryCache;
 }
 
+/** U32 (C60): the optional field, present only when the space has rows. */
+const withDecisionRows = (rows: readonly DecisionRow[]): Pick<SpaceRecord, 'decisionRows'> =>
+  rows.length > 0 ? { decisionRows: rows } : {};
+
 function attachAuthors(spaces: SpaceRecord[], authors: GitHistoryCache['authors']): SpaceRecord[] {
   return spaces.map((space) => ({
     ...space,
@@ -205,6 +213,8 @@ async function readWorkspace(
       ...(await readSpaceIntents(ctx, name)),
       rules: await readSpaceRules(ctx, name),
       documents: await readSpaceDocuments(ctx, name),
+      // U32 (C60): the deferred-backlog "결정 필요" rows, only when there are some.
+      ...withDecisionRows(await readSpaceDecisionRows(ctx, name)),
     })),
   );
   const harnessFields = await readHarnessFields(ctx, harnessDirs);

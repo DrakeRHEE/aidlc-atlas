@@ -16,8 +16,8 @@ describe('U28 empty-state messages (NFR8.281)', () => {
     const needed = EMPTY_PLACES.flatMap((p) => [p.titleKey, p.descriptionKey]).filter(
       (k): k is string => k !== null,
     );
-    // 4 own titles + 11 descriptions.
-    expect(needed).toHaveLength(15);
+    // 4 own titles + 11 descriptions; U32 adds the anomaly place (an own title + a description).
+    expect(needed).toHaveLength(17);
     expect([...koKeys].sort()).toEqual([...needed].sort());
     expect(Object.keys(EMPTY_STATE_MESSAGES.en).sort()).toEqual([...koKeys].sort());
   });

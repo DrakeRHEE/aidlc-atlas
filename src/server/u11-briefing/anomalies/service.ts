@@ -1,0 +1,450 @@
+// U32 AnomalyService (C48, C63; functional-spec.md section 1; performance-design.md sections
+// 1-3, reliability-design.md sections 3-4, observability-design.md, security-design.md SC-5).
+// The unit's door: the only surface routes.ts uses. One attempt inside withStableSnapshot:
+//   1. read the snapshot; an unknown scope key is 404 before any door is read (lookupKey);
+//   2. await the U4 view first - its mappingVersion is part of the list key
+//      `snapshotId|mappingVersion|dataMode|asOf` (a person mapping change re-links personBasis
+//      without a new snapshot, the U23 key reason);
+//   3. a held list of that key answers after one more id comparison (the warm path);
+//   4. otherwise await U3 listIntents, U5 intentCosts (the in-flight keys) and U9 list, compare
+//      every answer's snapshot id with the first one (a mismatch is RETRY, five times, then
+//      409), and from there to the return there is no await: the input is built, the pure
+//      detectAnomalies runs once for the whole organization, the scope index is built, and the
+//      list is kept only while the snapshot is still the same one (never an older one).
+// The fixed sample instant comes from main.ts as a Promise (U7 loadAnomalyAsOf); this folder
+// never imports U7. Logs carry fixed event names, numbers and the read-state value only.
+import {
+  toStatusGroup,
+  type AnomalyList,
+  type AnomalyReadState,
+  type AnomalyScopeRef,
+  type DecisionEvent,
+  type StageChecklistItem,
+  type StageRun,
+} from '../../../shared/contracts/index.ts';
+import { HttpError } from '../../http/errors.ts';
+import {
+  lookupKey,
+  RETRY,
+  withStableSnapshot,
+  type Snapshot,
+  type SnapshotStore,
+} from '../../snapshot/index.ts';
+import { isHumanDecision } from '../../u4-decisions-time/index.ts';
+import {
+  detectAnomalies,
+  type AnomalyInput,
+  type DetectedAnomaly,
+  type FindingFacts,
+  type IntentFacts,
+  type RunFacts,
+  type SpaceFacts,
+  type StageCount,
+} from './detect.ts';
+import {
+  answerOf,
+  filterScope,
+  indexOf,
+  readStateOf,
+  type IssueFacts,
+  type ScopeIndex,
+  type ScopeKey,
+  type ScopePlace,
+  type SourceFacts,
+} from './scope.ts';
+
+/** The pino methods this unit uses (U23 InsightsLogger shape). */
+export interface AnomaliesLogger {
+  debug(obj: object, msg: string): void;
+  warn(obj: object, msg: string): void;
+}
+
+/** SC-5: the only log objects; no field can hold a record text. */
+export type AnomaliesLog =
+  | {
+      readonly event: 'anomalies-computed';
+      readonly intents: number;
+      readonly items: number;
+      readonly high: number;
+      readonly ms: number;
+      readonly readState: AnomalyReadState;
+    }
+  | { readonly event: 'anomalies-retry-exhausted'; readonly attempts: number }
+  | { readonly event: 'anomalies-asof-fallback' };
+
+/** The part of U4's DecisionIndex this unit uses (C63; IndexSlot has this shape). */
+export interface AnomaliesDecisionsDoor {
+  view(): Promise<{
+    readonly snapshotId: string;
+    readonly mappingVersion: number;
+    scopeRuns(intentKeys?: Iterable<string>): readonly StageRun[];
+    scopeEvents(intentKeys?: Iterable<string>): readonly DecisionEvent[];
+    timeline(intentKey: string): { readonly checklist: readonly StageChecklistItem[] } | null;
+  }>;
+}
+
+/** The part of U3's C11 door this unit uses. */
+export interface AnomaliesDirectoryDoor {
+  listIntents(): Promise<
+    readonly {
+      readonly intentKey: string;
+      readonly spaceKey: string;
+      readonly spaceName: string;
+      readonly label: string;
+      readonly status: string;
+    }[]
+  >;
+}
+
+/** The part of U5's CostLedger this unit uses (whole-life cents of the listed intents). */
+export interface AnomaliesCostDoor {
+  intentCosts(keys: readonly string[]): Promise<{
+    readonly items: readonly {
+      readonly intentKey: string;
+      readonly cents: number | null;
+      readonly hasUnpriced: boolean;
+    }[];
+    readonly view: { readonly snapshot: { readonly snapshotId: string } };
+  }>;
+}
+
+/** The part of U9's TraceIndex this unit uses (its list summary). */
+export interface AnomaliesTraceDoor {
+  list(): Promise<{
+    readonly rows: readonly {
+      readonly intentKey: string;
+      readonly hasTrace: boolean;
+      readonly brokenCount: number;
+      readonly traceState?: string;
+    }[];
+    readonly snapshot: { readonly snapshotId: string };
+  }>;
+}
+
+export interface AnomalyServiceOptions {
+  readonly store: SnapshotStore;
+  readonly directory: AnomaliesDirectoryDoor;
+  readonly decisions: AnomaliesDecisionsDoor;
+  readonly cost: AnomaliesCostDoor;
+  readonly trace: AnomaliesTraceDoor;
+  /** demo-guide.json anomalyAsOf (U7 loadAnomalyAsOf through main.ts); null = none. */
+  readonly sampleAsOf: Promise<string | null>;
+  readonly logger?: AnomaliesLogger;
+}
+
+export interface AnomaliesAnswer {
+  readonly data: AnomalyList;
+  readonly snapshot: Snapshot;
+}
+
+/** NFR6.323: the 409 after five snapshot mismatches. */
+export class AnomaliesRetryError extends HttpError {
+  constructor() {
+    super(409, 'READ_IN_PROGRESS');
+  }
+}
+
+/** A scope key this snapshot does not carry (404, before any door is read). */
+export class AnomaliesNotFoundError extends HttpError {
+  constructor() {
+    super(404, 'NOT_FOUND');
+  }
+}
+
+/** The C48 scope parameter: none (organization), a space key or an intent key. */
+export type AnomalyScopeQuery =
+  | { readonly kind: 'org' }
+  | { readonly kind: 'space'; readonly key: string }
+  | { readonly kind: 'intent'; readonly key: string };
+
+const RETRY_ATTEMPTS = 5;
+const PLUGIN_KINDS: ReadonlySet<string> = new Set(['plugin-folder', 'demo-plugin-folder']);
+/** Issues that are not a failed read (BR322.3 counts the read problems only). */
+const NOT_READ_PROBLEMS: ReadonlySet<string> = new Set(['duplicate-project', 'duplicate-intent']);
+
+/** performance-design.md section 2: the one list key. */
+export const memoKeyOf = (
+  snapshotId: string,
+  mappingVersion: number,
+  dataMode: string,
+  asOf: string,
+): string => [snapshotId, mappingVersion, dataMode, asOf].join('|');
+
+interface Memo {
+  readonly key: string;
+  readonly snapshotId: string;
+  readonly index: ScopeIndex;
+}
+
+type View = Awaited<ReturnType<AnomaliesDecisionsDoor['view']>>;
+type Listed = Awaited<ReturnType<AnomaliesDirectoryDoor['listIntents']>>[number];
+
+function groupBy<T extends { readonly intentKey: string }>(items: readonly T[]): Map<string, T[]> {
+  const out = new Map<string, T[]>();
+  for (const item of items) {
+    const bucket = out.get(item.intentKey);
+    if (bucket === undefined) out.set(item.intentKey, [item]);
+    else bucket.push(item);
+  }
+  return out;
+}
+
+/** BR321.1/321.2/321.8 facts of the runs of one intent. */
+function runFactsOf(runs: readonly StageRun[], waitingStages: ReadonlySet<string>): RunFacts[] {
+  return runs.map((r) => {
+    const open = r.completedAt === null;
+    return {
+      stage: r.stage,
+      unit: r.unit,
+      startedAt: r.startedAt,
+      completedAt: r.completedAt,
+      awaitingApproval: open && (r.outcome === 'awaiting-approval' || waitingStages.has(r.stage)),
+      awaitingSince: r.awaitingApprovalAt,
+      closedWaits: r.waitIntervals.flatMap((w) =>
+        w.end === null ? [] : [{ start: w.start, end: w.end }],
+      ),
+    };
+  });
+}
+
+/** BR321.3, BR321.6, BR321.7 facts of the events of one intent (one pass). */
+function eventFactsOf(events: readonly DecisionEvent[]) {
+  const changes = new Map<string, StageCount>();
+  let unnamedApprovals = 0;
+  const findings: FindingFacts[] = [];
+  for (const e of events) {
+    if (isHumanDecision(e) && e.letter === 'R') {
+      const key = `${e.stage}@${e.unit ?? ''}`;
+      const held = changes.get(key);
+      changes.set(key, { stage: e.stage, unit: e.unit, count: (held?.count ?? 0) + 1 });
+    }
+    if (isHumanDecision(e) && e.letter === 'A' && e.personBasis === 'unresolved')
+      unnamedApprovals += 1;
+    if (e.kind !== 'approved') continue;
+    const base = { stage: e.stage, unit: e.unit, occurredAt: e.occurredAt, eventId: e.eventId };
+    for (const d of e.findingDispositions) {
+      findings.push({ ...base, findingId: d.findingId, status: d.status, severity: d.severity });
+    }
+    if (e.dispositionsRaw !== null && e.findingDispositions.length === 0) {
+      findings.push({ ...base, findingId: `raw:${e.eventId}`, status: null, severity: null });
+    }
+  }
+  return { changeRequests: [...changes.values()], unnamedApprovals, findings };
+}
+
+/** The SC-5 log line (one place, one type). */
+function logLine(logger: AnomaliesLogger | undefined, line: AnomaliesLog): void {
+  if (line.event === 'anomalies-computed') logger?.debug(line, line.event);
+  else logger?.warn(line, line.event);
+}
+
+export class AnomalyService {
+  private readonly options: AnomalyServiceOptions;
+  private memo: Memo | null = null;
+  /** How many organization lists were computed (cache and perf tests). */
+  builds = 0;
+
+  constructor(options: AnomalyServiceOptions) {
+    this.options = options;
+  }
+
+  /** The snapshot id of the held list, or null (tests: never an older snapshot's list). */
+  get memoSnapshotId(): string | null {
+    return this.memo?.snapshotId ?? null;
+  }
+
+  /** The held organization list, before the answer limit (perf tests count its kinds). */
+  get memoList(): readonly DetectedAnomaly[] {
+    return (this.memo?.index.all ?? []) as readonly DetectedAnomaly[];
+  }
+
+  /** Drops the held list (cold-path tests). */
+  clearMemo(): void {
+    this.memo = null;
+  }
+
+  /** The current snapshot, for the answer envelope's meta. */
+  get snapshot(): Snapshot {
+    return this.options.store.get();
+  }
+
+  /** C48 GET /anomalies for one scope. */
+  async anomalies(scope: AnomalyScopeQuery): Promise<AnomaliesAnswer> {
+    const sampleAsOf = await this.options.sampleAsOf;
+    return withStableSnapshot(() => this.attempt(scope, sampleAsOf), {
+      maxAttempts: RETRY_ATTEMPTS,
+      exhausted: () => {
+        logLine(this.options.logger, {
+          event: 'anomalies-retry-exhausted',
+          attempts: RETRY_ATTEMPTS,
+        });
+        return new AnomaliesRetryError();
+      },
+    });
+  }
+
+  private async attempt(scope: AnomalyScopeQuery, sampleAsOf: string | null) {
+    const { store, decisions, directory, cost, trace } = this.options;
+    const first = store.get();
+    const id = first.snapshotId;
+    const place = placeOf(first, scope);
+    const view = await decisions.view();
+    const fellBack = first.dataMode === 'demo' && sampleAsOf === null;
+    const asOf = first.dataMode === 'demo' && sampleAsOf !== null ? sampleAsOf : first.readAt;
+    const key = memoKeyOf(id, view.mappingVersion, first.dataMode, asOf);
+    const held = this.memo?.key === key ? this.memo : null;
+    if (held !== null) {
+      const snapshot = store.get();
+      if (snapshot.snapshotId !== id || view.snapshotId !== id) return RETRY;
+      return this.answer(held.index, scope, place, snapshot);
+    }
+    const listed = await directory.listIntents();
+    const inFlight = listed.filter((i) => {
+      const group = toStatusGroup(i.status);
+      return group !== 'complete' && group !== 'archived';
+    });
+    const costs = await cost.intentCosts(inFlight.map((i) => i.intentKey));
+    const traced = await trace.list();
+    // From here to the return there is no await.
+    const snapshot = store.get();
+    if (
+      snapshot.snapshotId !== id ||
+      view.snapshotId !== id ||
+      costs.view.snapshot.snapshotId !== id ||
+      traced.snapshot.snapshotId !== id
+    ) {
+      return RETRY;
+    }
+    if (fellBack) logLine(this.options.logger, { event: 'anomalies-asof-fallback' });
+    const started = performance.now();
+    const input = inputOf({ snapshot, asOf, view, inFlight, costs, traced });
+    const all = detectAnomalies(input);
+    const index = indexOf(all, new Map(inFlight.map((i) => [i.intentKey, i.spaceKey])));
+    this.builds += 1;
+    // NFR1.327: only the current snapshot's list is kept.
+    if (store.get().snapshotId === id) this.memo = { key, snapshotId: id, index };
+    const orgState = readStateOf({ kind: 'org' }, sourcesOf(snapshot), issuesOf(snapshot));
+    let high = 0;
+    for (const a of all) if (a.severity === 'high') high += 1;
+    logLine(this.options.logger, {
+      event: 'anomalies-computed',
+      intents: inFlight.length,
+      items: all.length,
+      high,
+      ms: Math.round(performance.now() - started),
+      readState: orgState,
+    });
+    return this.answer(index, scope, place, snapshot);
+  }
+
+  private answer(
+    index: ScopeIndex,
+    scope: AnomalyScopeQuery,
+    place: { readonly ref: AnomalyScopeRef; readonly place: ScopePlace },
+    snapshot: Snapshot,
+  ): AnomaliesAnswer {
+    const readState = readStateOf(place.place, sourcesOf(snapshot), issuesOf(snapshot));
+    const key: ScopeKey = scope;
+    return { data: answerOf(place.ref, filterScope(index, key), readState), snapshot };
+  }
+}
+
+/** The scope's label and where its records are; unknown keys throw 404 (lookupKey). */
+function placeOf(
+  snapshot: Snapshot,
+  scope: AnomalyScopeQuery,
+): { readonly ref: AnomalyScopeRef; readonly place: ScopePlace } {
+  if (scope.kind === 'org') return { ref: { kind: 'org' }, place: { kind: 'org' } };
+  if (scope.kind === 'space') {
+    const space = lookupKey(snapshot.index.spaceByKey, scope.key);
+    if (space === undefined) throw new AnomaliesNotFoundError();
+    return {
+      ref: { kind: 'space', key: space.spaceKey, label: space.name },
+      place: { kind: 'space', projectKey: space.projectKey, spaceName: space.name },
+    };
+  }
+  const intent = lookupKey(snapshot.index.intentByKey, scope.key);
+  if (intent === undefined) throw new AnomaliesNotFoundError();
+  return {
+    ref: { kind: 'intent', key: intent.intentKey, label: intent.label },
+    place: {
+      kind: 'intent',
+      projectKey: intent.projectKey,
+      spaceName: intent.spaceName,
+      dirName: intent.intentKey.slice(intent.spaceKey.length + 1),
+    },
+  };
+}
+
+/** The workspace sources of the snapshot (plugin folders hold no intents). */
+function sourcesOf(snapshot: Snapshot): SourceFacts[] {
+  return snapshot.sources
+    .filter((s) => !PLUGIN_KINDS.has(s.kind))
+    .map((s) => ({ sourceId: s.sourceId, status: s.status, projectKey: s.projectKey }));
+}
+
+/** The read problems of the workspace sources (BR322.3). */
+function issuesOf(snapshot: Snapshot): IssueFacts[] {
+  const workspaceSources = new Set(sourcesOf(snapshot).map((s) => s.sourceId));
+  return snapshot.issues.filter(
+    (i) => workspaceSources.has(i.sourceId) && !NOT_READ_PROBLEMS.has(i.reason),
+  );
+}
+
+/** The spaces of the snapshot with their deferred-backlog rows (C60). */
+function spacesOf(snapshot: Snapshot): SpaceFacts[] {
+  const out: SpaceFacts[] = [];
+  for (const ws of snapshot.workspaces) {
+    for (const space of ws.spaces) {
+      const spaceKey = `${ws.projectKey}/${space.name}`;
+      if (lookupKey(snapshot.index.spaceByKey, spaceKey) === undefined) continue;
+      out.push({ spaceKey, label: space.name, decisionRows: space.decisionRows ?? [] });
+    }
+  }
+  return out;
+}
+
+/** The checklist stages waiting for approval (`?`) of one intent. */
+function waitingStagesOf(view: View, intentKey: string): Set<string> {
+  const checklist = view.timeline(intentKey)?.checklist ?? [];
+  return new Set(checklist.filter((c) => c.mark === '?').map((c) => c.stage));
+}
+
+/** Builds the pure judgement's input from the door answers (synchronous). */
+function inputOf(read: {
+  readonly snapshot: Snapshot;
+  readonly asOf: string;
+  readonly view: View;
+  readonly inFlight: readonly Listed[];
+  readonly costs: Awaited<ReturnType<AnomaliesCostDoor['intentCosts']>>;
+  readonly traced: Awaited<ReturnType<AnomaliesTraceDoor['list']>>;
+}): AnomalyInput {
+  const { view, inFlight } = read;
+  const keys = inFlight.map((i) => i.intentKey);
+  const runs = groupBy(view.scopeRuns(keys));
+  const events = groupBy(view.scopeEvents(keys));
+  const costs = new Map(read.costs.items.map((c) => [c.intentKey, c]));
+  const traces = new Map(read.traced.rows.map((r) => [r.intentKey, r]));
+  const intents: IntentFacts[] = inFlight.map((i) => {
+    const dirName = i.intentKey.slice(i.spaceKey.length + 1);
+    const cost = costs.get(i.intentKey);
+    const row = traces.get(i.intentKey);
+    const noTrace =
+      row === undefined ||
+      !row.hasTrace ||
+      row.traceState === 'none' ||
+      row.traceState === 'not-yet';
+    return {
+      intentKey: i.intentKey,
+      spaceKey: i.spaceKey,
+      label: i.label,
+      stateLocation: `aidlc/spaces/${i.spaceName}/intents/${dirName}/aidlc-state.md`,
+      runs: runFactsOf(runs.get(i.intentKey) ?? [], waitingStagesOf(view, i.intentKey)),
+      ...eventFactsOf(events.get(i.intentKey) ?? []),
+      costCents: cost?.cents ?? null,
+      costHasUnpriced: cost?.hasUnpriced ?? false,
+      brokenTraceLinks: noTrace ? null : row.brokenCount,
+    };
+  });
+  return { asOf: read.asOf, intents, spaces: spacesOf(read.snapshot) };
+}

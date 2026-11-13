@@ -23,6 +23,8 @@ export const EMPTY_PLACE_IDS = [
   'trace.list',
   'cost.table',
   'space.intents',
+  // U32 (BR326.2, AC1.1.6): the anomaly list with nothing to show - good news, positive tone.
+  'anomalies.none',
 ] as const;
 export type EmptyPlaceId = (typeof EMPTY_PLACE_IDS)[number];
 
@@ -44,9 +46,11 @@ const OWN_TITLE: ReadonlySet<EmptyPlaceId> = new Set([
   'people.suggestions',
   'explorer.first',
   'people.list',
+  'anomalies.none',
 ]);
 
-const POSITIVE: ReadonlySet<EmptyPlaceId> = new Set(['people.unresolved']);
+/** U32 (BR326.2): no anomaly found is good news too. */
+const POSITIVE: ReadonlySet<EmptyPlaceId> = new Set(['people.unresolved', 'anomalies.none']);
 
 function placeOf(id: EmptyPlaceId): EmptyPlace {
   const own = OWN_TITLE.has(id);

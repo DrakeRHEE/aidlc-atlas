@@ -47,6 +47,12 @@ export const SLOT_OWNERS = {
   'dashboard.right-column': 'u10-value-insights',
   'intent-summary.extra-line': 'u10-value-insights',
   'dashboard.detailed.scale-row': 'u10-value-insights',
+  // U32 (C59, BR326.1): the briefing places, filled by u11-briefing. The team detail and the
+  // summary tab show the anomaly list (context spaceKey / intentKey), the dashboard the
+  // organization's count line under the lead sentence (context {}).
+  'space-detail.briefing': 'u11-briefing',
+  'intent-summary.briefing': 'u11-briefing',
+  'dashboard.lead-anomalies': 'u11-briefing',
 } as const;
 
 export type SlotId = keyof typeof SLOT_OWNERS;

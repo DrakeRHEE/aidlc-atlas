@@ -2,12 +2,19 @@
 // only), rule lines, the DocumentKB index, harness stamp/plugin fields and this computer's
 // Claude Code plugin install record. Contents are not interpreted here (U4, U6 do that).
 import { join } from 'node:path';
-import { addIssue, isOutsideRoot, relPath, type SourceContext } from './context.ts';
+import { addIssue, isOutsideRoot, isStopped, relPath, type SourceContext } from './context.ts';
 import { cachedFile } from './cursor.ts';
+import { DECISION_ROWS_MAX_BYTES, parseDecisionRows } from './deferred-backlog.ts';
 import { stampVersion } from './git-history.ts';
 import { readHarnessPlugins, type HarnessPluginFields } from './harness-plugins.ts';
 import { createSafeFs, isNotFound, type SafeFs } from './safe-fs.ts';
-import type { CatalogDocument, ReviewCopy, RuleLine, StageOutputFile } from './types.ts';
+import type {
+  CatalogDocument,
+  DecisionRow,
+  ReviewCopy,
+  RuleLine,
+  StageOutputFile,
+} from './types.ts';
 
 export const PHASES = ['initialization', 'ideation', 'inception', 'construction', 'operation'];
 const REVIEW_FILE = /^review-\d+\.md$/;
@@ -139,6 +146,65 @@ export async function readSpaceRules(ctx: SourceContext, space: string): Promise
     out.push(...rules);
   }
   return out;
+}
+
+const strictUtf8 = new TextDecoder('utf-8', { fatal: true });
+const withoutBom = (text: string): string => (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
+
+/** The deferred-backlog text, or the issue that stopped it (BR325.1, SC-1). */
+async function readDecisionText(
+  ctx: SourceContext,
+  rel: string,
+): Promise<string | 'missing' | 'issue'> {
+  let handle;
+  try {
+    handle = await ctx.fs.openInside(join(ctx.root, rel));
+  } catch (err) {
+    if (isStopped(err)) throw err;
+    if (isNotFound(err)) return 'missing';
+    addIssue(ctx, rel, isOutsideRoot(err) ? 'unsafe-path' : 'unreadable-file');
+    return 'issue';
+  }
+  try {
+    const info = await handle.stat();
+    if (info.size > DECISION_ROWS_MAX_BYTES) {
+      addIssue(ctx, rel, 'too-large');
+      return 'issue';
+    }
+    // At most limit + 1 bytes: a file that grew after stat is refused, never read whole.
+    const bytes = await handle.read(0, Math.min(info.size, DECISION_ROWS_MAX_BYTES + 1));
+    if (bytes.length > DECISION_ROWS_MAX_BYTES) {
+      addIssue(ctx, rel, 'too-large');
+      return 'issue';
+    }
+    return withoutBom(strictUtf8.decode(bytes));
+  } catch (err) {
+    if (isStopped(err)) throw err;
+    addIssue(ctx, rel, 'unreadable-file');
+    return 'issue';
+  } finally {
+    await handle.close();
+  }
+}
+
+/**
+ * U32 (C60, BR325.1-BR325.2, security-design.md SC-1): the "결정 필요" rows of one space's
+ * knowledge/aidlc-shared/deferred-backlog.md. The path is fixed pieces and the space folder
+ * name only. The file is opened inside the root (a link leading outside is an unsafe-path
+ * issue), refused over 64 KiB by its size or by a longer read (too-large) and decoded as strict
+ * UTF-8 (unreadable-file); each of these drops that one file only. A missing file is no issue.
+ * Nothing is written, and only the item cells' titles leave this function.
+ */
+export async function readSpaceDecisionRows(
+  ctx: SourceContext,
+  space: string,
+): Promise<DecisionRow[]> {
+  const rel = relPath('aidlc', 'spaces', space, 'knowledge', 'aidlc-shared', 'deferred-backlog.md');
+  return cachedFile(ctx, rel, join(ctx.root, rel), async () => {
+    const text = await readDecisionText(ctx, rel);
+    if (text === 'missing' || text === 'issue') return [];
+    return parseDecisionRows(text, ctx.sourceId, rel);
+  });
 }
 
 const fileName = (path: string): string => path.split(/[/\\]/).pop() ?? path;

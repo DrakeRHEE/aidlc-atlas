@@ -1,4 +1,6 @@
 // Public re-exports of the shared API contracts (C1, C2, C3, C4, C9 record shapes).
+// U32 (C48): the anomaly list.
+export * from './anomalies.ts';
 export * from './charts.ts';
 export * from './common.ts';
 export * from './cost.ts';

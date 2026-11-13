@@ -31,10 +31,12 @@ describe('app shell', () => {
     // document screens; U7 the demo guide (top bar, split panel, provider; no route); U8 the
     // report screen; U9 the trace tab, the summary line and the trace list (value only: one more
     // registration file, same check). U24 adds the value screens (u10-value-insights, no route),
-    // which the path sort puts right after u1 ('u1-' sorts before 'u10').
+    // which the path sort puts right after u1 ('u1-' sorts before 'u10'). U32 adds the briefing
+    // places (u11-briefing, no route), sorted right after u10.
     expect(units.map((u) => u.unit)).toEqual([
       'u1-walking-skeleton',
       'u10-value-insights',
+      'u11-briefing',
       'u2-ingestion',
       'u3-hierarchy-people',
       'u4-decisions-time',

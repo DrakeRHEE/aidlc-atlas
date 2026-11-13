@@ -109,6 +109,8 @@ export function SummaryTab() {
   const context = { intentKey: detail.intentKey };
   return (
     <SpaceBetween size="l">
+      {/* U32 (C59): the intent's anomalies at the top of the summary tab. */}
+      <NumberSlot id="intent-summary.briefing" context={context} />
       <SummaryNumbers />
       <NumberSlot id="intent-summary.extra-line" context={context} />
       <NumberSlot id="intent.detail.traceSummary" context={context} />

@@ -116,10 +116,12 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // LazyPlace.tsx (BR304.2, NFR9.301).
   // U37: fifty-one -> fifty-three, because U37 added tokens.ts and style-rules.ts (BR376.3,
   // NFR9.371).
-  it('applies all fifty-three targets at 95% to a full run', () => {
+  // U32: fifty-three -> fifty-five, because U32 added anomalies/detect.ts and
+  // record-reader/deferred-backlog.ts (AC1.5.3, NFR9.321).
+  it('applies all fifty-five targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(53);
+    expect(Object.keys(targets)).toHaveLength(55);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 

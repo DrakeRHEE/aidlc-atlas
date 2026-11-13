@@ -125,6 +125,22 @@ export interface SpaceRecord {
   readonly rules?: readonly RuleLine[];
   /** U2 (C9, BR15.4): documents of the space's DocumentKB index. */
   readonly documents?: readonly CatalogDocument[];
+  /**
+   * U32 (C60, BR325.1-BR325.2): the "결정 필요" rows of the space's
+   * knowledge/aidlc-shared/deferred-backlog.md. Absent when the file is missing, unreadable or
+   * holds no such row. Optional so earlier records stay valid.
+   */
+  readonly decisionRows?: readonly DecisionRow[];
+}
+
+/** U32 (C60): one "결정 필요" row - its title and where it is, never the note cells. */
+export interface DecisionRow {
+  /** sourceId:path#title (+ ~2, ~3 for a repeated title); no line number (BR329.1). */
+  readonly rowKey: string;
+  /** The cleaned item cell after "결정 필요", at most 120 characters (BR325.2). */
+  readonly title: string;
+  /** path#line inside the source (1-based line, for the screen only). */
+  readonly location: string;
 }
 
 export interface WorkspaceRecord {

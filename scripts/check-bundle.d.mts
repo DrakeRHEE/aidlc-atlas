@@ -41,6 +41,9 @@ export const EMPTY_STATES_LIMIT_BYTES: number;
 // U37 (NFR8.372): the decision-graph chunk of the U4 graph folder and its CSS.
 export const DECISION_GRAPH_CHUNK: string;
 export const DECISION_GRAPH_LIMIT_BYTES: number;
+// U32 (NFR8.322): the anomalies chunk of the briefing places' parts.
+export const ANOMALIES_CHUNK: string;
+export const ANOMALIES_LIMIT_BYTES: number;
 export const CHART_CHUNKS: readonly { readonly name: string; readonly limit: number }[];
 export function lazyPathGzipBytes(
   manifest: Manifest,

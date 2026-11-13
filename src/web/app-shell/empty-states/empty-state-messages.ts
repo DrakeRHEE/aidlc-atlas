@@ -71,6 +71,12 @@ const PAIRS: Readonly<Record<string, readonly [ko: string, en: string]>> = {
     '이 팀의 첫 인텐트가 기록되면 여기에 보입니다',
     "This team's first intent appears here once it is recorded",
   ],
+  // U32 (BR326.2): the anomaly list - positive (nothing crossed a rule).
+  'anomalies.none.title': ['특이점 없음', 'No anomalies'],
+  'anomalies.none.description': [
+    '규칙에 걸리는 항목이 생기면 여기에 보입니다',
+    'Items that cross a rule appear here',
+  ],
 };
 
 function bundle(index: 0 | 1): MessageBundle {

@@ -18,6 +18,7 @@ import { useTitleTarget } from '../app-shell/document-title.tsx';
 import { useIntentColumns } from './IntentTable.tsx';
 import { orgExplorerHref, projectHref } from './paths.ts';
 import { useIntentProgress } from './ProgressCell.tsx';
+import { NumberSlot } from './slots.tsx';
 import { useRequest } from './use-request.ts';
 
 const NO_INTENTS: readonly never[] = [];
@@ -84,6 +85,8 @@ export function SpaceDetailPage() {
                 {space.name} ({space.projectName})
               </span>
             </Header>
+            {/* U32 (C59): the team's anomalies, under the header and above the intent table. */}
+            <NumberSlot id="space-detail.briefing" context={{ spaceKey: space.spaceKey }} />
             <div data-testid="space-intents">
               <Table
                 variant="container"

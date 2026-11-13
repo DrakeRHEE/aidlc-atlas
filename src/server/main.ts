@@ -30,12 +30,13 @@ import { createU3 } from './u3-hierarchy-people/register.ts';
 import { createU4 } from './u4-decisions-time/register.ts';
 import { createU5 } from './u5-cost/register.ts';
 import { createU6 } from './u6-governance/register.ts';
-import { loadReportPeriod } from './u7-demo/index.ts';
+import { loadAnomalyAsOf, loadReportPeriod } from './u7-demo/index.ts';
 import { createU7 } from './u7-demo/register.ts';
 import { createU8 } from './u8-reports-analytics/register.ts';
 import { createU9 } from './u9-traceability/register.ts';
 import { BaselineStore, ValueInsights } from './u10-value-insights/index.ts';
 import { u10Routes } from './u10-value-insights/routes.ts';
+import { AnomalyService, anomalyRoutes } from './u11-briefing/index.ts';
 
 export interface StartOptions {
   readonly env: NodeJS.ProcessEnv;
@@ -184,6 +185,18 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
     baseline: new BaselineStore({ settings, logger }),
     logger,
   });
+  // U32 (nfr-design/logical-components.md LC9, reliability-design.md section 4): the anomaly
+  // service after U23, over the same doors. The sample reference instant is read by U7 and
+  // passed as a Promise, not awaited here (the reportPeriod way); u11-briefing never imports U7.
+  const anomalies = new AnomalyService({
+    store: manager,
+    directory: u3.directory,
+    decisions: u4.runtime.index,
+    cost: u5.ledger,
+    trace: u9.index,
+    sampleAsOf: loadAnomalyAsOf(appRoot, logger),
+    logger,
+  });
   const app = await createApp({
     port: config.port,
     logger,
@@ -204,6 +217,7 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
       u8.routes,
       u9.routes,
       { plugin: u10Routes, options: { insights: u10, logger } },
+      { plugin: anomalyRoutes, options: { anomalies } },
     ],
   });
   try {

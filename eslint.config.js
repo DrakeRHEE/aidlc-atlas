@@ -53,6 +53,11 @@
 //             network module and builds no RegExp at run time; its five pure calculation files
 //             never read the clock (index.ts passes now). U1-U9 and the web UI import no U23
 //             server file (main.ts registers it).
+//   NFR11.321 - (U32) src/server/u11-briefing/ reaches the earlier units only through their
+//             doors (U3 directory.ts, U4, U5, U8 and U9 index.ts; no U6 or U7 file), imports no
+//             process, file system or network module and builds no RegExp at run time; its
+//             anomalies/detect.ts never reads the clock. U1-U10 and the web UI import no file of
+//             it; no web file outside src/web/u11-briefing/ imports that folder (C59 places).
 // Flat config replaces (does not merge) a rule set by an earlier block for the same file,
 // so each server block below repeats the full restriction list it needs.
 import tseslint from 'typescript-eslint';
@@ -384,6 +389,54 @@ const u10PureMessage =
   'The U23 value calculations are pure: no clock and no file system; ' +
   'src/server/u10-value-insights/index.ts passes now (NFR11.231).';
 
+// U32 (nfr-design/security-design.md section 2, SC-7, NFR2.326, NFR11.321): the server folder
+// src/server/u11-briefing/ reaches the earlier units only through their doors (U3 directory.ts,
+// U4, U5, U8 and U9 index.ts; no U6 or U7 file - main.ts passes the U7 sample instant), reads
+// records through nothing, imports no process, file system or network module and builds no
+// RegExp at run time; its pure anomalies/detect.ts never reads the clock. U1-U10 import no file
+// of it, and the web UI imports no file of it. The screens src/web/u11-briefing/ reach the slot
+// owners only through registered places (C59, ADR-007), so no other web file imports them.
+const u11Whole = {
+  // U1-U10 are below u11-briefing in the unit order: no file of it at all (no cycle).
+  group: ['**/u11-briefing', '**/u11-briefing/**'],
+  message: 'U1-U10 never import u11-briefing (the units depend on earlier units only, NFR11.321).',
+};
+const u11ServerWhole = {
+  group: ['**/server/u11-briefing', '**/server/u11-briefing/**'],
+  message: 'The web UI never imports the u11-briefing server (NFR11.321).',
+};
+const u11WebWhole = {
+  group: ['**/u11-briefing', '**/u11-briefing/**'],
+  message:
+    'No web file imports the u11-briefing screens; the slot owners get them through registered ' +
+    'places (C59, ADR-007, NFR11.321).',
+};
+const u11ScreenBoundary = {
+  group: ['**/u[0-9]*-*/**', '!**/u11-briefing/**', '!**/u3-hierarchy-people/slots.tsx'],
+  message:
+    'The u11-briefing screens import only the app shell, VisualKit, the api client, the shared ' +
+    'contracts and the U3 slot helpers (NFR11.321).',
+};
+const u11ReadOnlyMessage =
+  "u11-briefing reads the snapshot and the earlier units' doors only: no process, no file " +
+  'system and no network (NFR2.326).';
+const u11Globals = ['fetch', 'XMLHttpRequest', 'WebSocket'].map((name) => ({
+  name,
+  message: u11ReadOnlyMessage,
+}));
+const u11Syntax = [
+  ...dynamicLoadSelectors(PROCESS_MODULES, processMessage),
+  ...dynamicLoadSelectors([...FS_MODULES, ...NET_MODULES], u11ReadOnlyMessage),
+  ...runtimeRegExpSelectors,
+];
+const u11PureMessage =
+  'The u11-briefing anomaly judgement is pure: no clock and no file system; ' +
+  'src/server/u11-briefing/anomalies/service.ts passes the reference instant (AC1.5.2).';
+const u11PureSelectors = [
+  ...clockSelectorsWith(u11PureMessage),
+  { selector: "MemberExpression[object.name='performance']", message: u11PureMessage },
+];
+
 // U10 (nfr-design/security-design.md section 2, BR83.2, NFR2.2, NFR11.1): VisualKit reads only
 // the app shell's messages and context; no router, registry, layout, data requests or other
 // unit screens. The web block's lists are repeated as the same constants (flat config replaces
@@ -420,9 +473,13 @@ const WEB_RESTRICTED_PATTERNS = [
   u8ServerWhole,
   u10ServerWhole,
   u10WebWhole,
+  u11ServerWhole,
+  u11WebWhole,
 ];
 /** The web rules without the U24 folder ban: for that folder itself and for web-u2. */
 const WEB_PATTERNS_WITH_U10 = WEB_RESTRICTED_PATTERNS.filter((p) => p !== u10WebWhole);
+/** U32: the web rules without the u11-briefing screen ban, for that folder itself. */
+const WEB_PATTERNS_WITH_U11 = WEB_RESTRICTED_PATTERNS.filter((p) => p !== u11WebWhole);
 const visualKitMessage =
   'VisualKit reads only ../messages.ts and ../shell-context.tsx of the app shell: no router, ' +
   'registry, layout, data requests or unit screens (BR83.2, NFR11.1).';
@@ -600,6 +657,7 @@ export default tseslint.config(
             u7Whole,
             u8Whole,
             u10Whole,
+            u11Whole,
           ],
         },
       ],
@@ -634,6 +692,7 @@ export default tseslint.config(
             u5Internals,
             u6Internals,
             u10Whole,
+            u11Whole,
           ],
         },
       ],
@@ -659,6 +718,7 @@ export default tseslint.config(
             u7Whole,
             u8Whole,
             u10Whole,
+            u11Whole,
           ],
         },
       ],
@@ -693,6 +753,7 @@ export default tseslint.config(
             u7Whole,
             u8Whole,
             u10Whole,
+            u11Whole,
           ],
         },
       ],
@@ -729,6 +790,7 @@ export default tseslint.config(
             u7Whole,
             u8Whole,
             u10Whole,
+            u11Whole,
           ],
         },
       ],
@@ -768,6 +830,7 @@ export default tseslint.config(
             u6Internals,
             u8Whole,
             u10Whole,
+            u11Whole,
           ],
         },
       ],
@@ -801,6 +864,7 @@ export default tseslint.config(
             u6Internals,
             u8U7Door,
             u10Whole,
+            u11Whole,
           ],
         },
       ],
@@ -852,6 +916,7 @@ export default tseslint.config(
             timeRulesInternals,
             u9OtherUnits,
             u10Whole,
+            u11Whole,
           ],
         },
       ],
@@ -878,6 +943,7 @@ export default tseslint.config(
             timeRulesInternals,
             u9OtherUnits,
             u10Whole,
+            u11Whole,
           ],
         },
       ],
@@ -912,12 +978,54 @@ export default tseslint.config(
             u7Whole,
             u8Internals,
             u9Internals,
+            u11Whole,
           ],
         },
       ],
       'no-restricted-globals': ['error', ...u10Globals],
       'no-restricted-syntax': ['error', ...u10Syntax],
     },
+  },
+  {
+    // U32 server (NFR2.326, NFR11.321): the generic restrictions again (flat config replaces the
+    // list), plus the earlier units through their doors only - U3 directory.ts, U4, U5, U8 and
+    // U9 index.ts, and no U6 or U7 file at all - no record reader internals, no file system or
+    // network module, no fetch / XMLHttpRequest / WebSocket, no dynamic fs or network load and
+    // no RegExp built at run time. U35's Bedrock client will get a one-file exception block.
+    files: ['src/server/u11-briefing/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            ...serverPaths(),
+            ...fsWriteRestrictions(),
+            ...asPaths(FS_MODULES, u11ReadOnlyMessage),
+            ...asPaths(NET_MODULES, u11ReadOnlyMessage),
+          ],
+          patterns: [
+            recordReaderInternals,
+            movedOrgDirectory,
+            u3Internals,
+            timeRulesInternals,
+            u4Internals,
+            u5Internals,
+            u6Whole,
+            u7Whole,
+            u8Internals,
+            u9Internals,
+            u10Whole,
+          ],
+        },
+      ],
+      'no-restricted-globals': ['error', ...u11Globals],
+      'no-restricted-syntax': ['error', ...u11Syntax],
+    },
+  },
+  {
+    // U32 anomaly judgement (AC1.5.2): the same list plus no clock (the service passes asOf).
+    files: ['src/server/u11-briefing/anomalies/detect.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...u11Syntax, ...u11PureSelectors] },
   },
   {
     // U23 value calculations: the same list plus no clock (index.ts passes now, NFR11.231).
@@ -1039,6 +1147,8 @@ export default tseslint.config(
             u6ServerWhole,
             u7Whole,
             u8ServerWhole,
+            u11ServerWhole,
+            u11WebWhole,
           ],
         },
       ],
@@ -1068,6 +1178,8 @@ export default tseslint.config(
             u6ServerWhole,
             u7Whole,
             u8ServerWhole,
+            u11ServerWhole,
+            u11WebWhole,
             u13ReportChartsBoundary,
           ],
         },
@@ -1125,6 +1237,20 @@ export default tseslint.config(
         {
           paths: WEB_RESTRICTED_PATHS,
           patterns: [...WEB_PATTERNS_WITH_U10, u10ScreenBoundary],
+        },
+      ],
+    },
+  },
+  {
+    // U32 briefing screens (NFR11.321): every web rule above again without the ban on this very
+    // folder, plus no other unit screen file (only the U3 slot helpers).
+    files: ['src/web/u11-briefing/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: WEB_RESTRICTED_PATHS,
+          patterns: [...WEB_PATTERNS_WITH_U11, u11ScreenBoundary],
         },
       ],
     },

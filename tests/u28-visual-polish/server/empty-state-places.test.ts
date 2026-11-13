@@ -32,13 +32,19 @@ describe('U28 empty-state places (BR263.1, BR263.2)', () => {
       'trace.list',
       'cost.table',
       'space.intents',
+      // U32 (BR326.2): the twelfth place, the anomaly list with nothing to show.
+      'anomalies.none',
     ]);
     expect(EMPTY_PLACES.map((p) => p.id)).toEqual([...EMPTY_PLACE_IDS]);
-    expect(new Set(EMPTY_PLACE_IDS).size).toBe(11);
+    expect(new Set(EMPTY_PLACE_IDS).size).toBe(12);
   });
 
-  it('gives the confirmation tone to the unresolved clones only (BR263.1)', () => {
-    expect(EMPTY_PLACES.filter((p) => p.positive).map((p) => p.id)).toEqual(['people.unresolved']);
+  it('gives the confirmation tone to the unresolved clones (BR263.1) and no anomalies (BR326.2) only', () => {
+    // U32 (BR326.2): the anomaly list with no anomaly is good news as well.
+    expect(EMPTY_PLACES.filter((p) => p.positive).map((p) => p.id)).toEqual([
+      'people.unresolved',
+      'anomalies.none',
+    ]);
   });
 
   it('gives own titles to the required three and the people list, today wording to the rest', () => {
@@ -48,6 +54,7 @@ describe('U28 empty-state places (BR263.1, BR263.2)', () => {
       'people.suggestions',
       'explorer.first',
       'people.list',
+      'anomalies.none',
     ]);
     expect(own.every((p) => p.titleKey === `${EMPTY_KEY_PREFIX}${p.id}.title`)).toBe(true);
     const rest = EMPTY_PLACES.filter((p) => p.title === 'fallback');

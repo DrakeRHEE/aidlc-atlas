@@ -199,6 +199,25 @@ function isDecisionGraphModule(id: string): boolean {
   return normalized.includes(DECISION_GRAPH_FOLDER) && !normalized.endsWith(DECISION_GRAPH_PLACE);
 }
 
+/**
+ * U32 `anomalies` (NFR8.321, NFR8.322, performance-design.md section 6): the anomaly parts of
+ * the briefing places - the list, row, count, enable link, request hook, path check and their
+ * lazy wordings - reached only through the places' import() in boundary.tsx. The entry side of
+ * the folder (the registration, the place wrappers and the three entry messages) stays out.
+ */
+const ANOMALIES_FOLDER = '/src/web/u11-briefing/';
+const ANOMALIES_ENTRY_FILES = ['register.ts', 'boundary.tsx', 'messages.ts'].map(
+  (name) => `${ANOMALIES_FOLDER}${name}`,
+);
+
+function isAnomaliesModule(id: string): boolean {
+  const normalized = id.split('\\').join('/');
+  return (
+    normalized.includes(ANOMALIES_FOLDER) &&
+    !ANOMALIES_ENTRY_FILES.some((file) => normalized.endsWith(file))
+  );
+}
+
 // Web UI build (performance-design.md, security-design.md):
 // - assetsInlineLimit 0: the build generates no data: URIs; the CSP's only image exception
 //   (img-src data:) is for the U8 report export, whose pictures are made in the browser;
@@ -325,6 +344,15 @@ export default defineConfig({
               priority: -2,
               includeDependenciesRecursively: false,
               test: (id: string) => isDecisionGraphModule(id),
+            },
+            {
+              // U32 (NFR8.322): the anomaly parts, reached only through the briefing places'
+              // import(). Below '$initial' (priority -2) like the other lazy chunks, so modules
+              // the first screen loads stay in the entry.
+              name: 'anomalies',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isAnomaliesModule(id),
             },
             {
               // U9 (NFR10.31, NFR10.33): every module the first screen already loads (Rolldown's

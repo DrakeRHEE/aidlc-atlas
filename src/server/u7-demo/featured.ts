@@ -159,6 +159,60 @@ export async function loadReportPeriod(
   return period;
 }
 
+// U32 (BR323.1, BR328.1; reliability-design.md section 4): the fixed reference instant of the
+// sample-mode anomalies, the optional `anomalyAsOf` of demo-guide.json. Read loosely and
+// separately like reportPeriod, so the shape loadDemoGuide returns stays as it was. main.ts
+// passes the Promise to the anomaly service, which never imports U7.
+
+/** A UTC ISO 8601 instant (`...Z`) that names a real moment within the years 2000-2100. */
+export function isAnomalyAsOf(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length < 20 || value.length > 30) return false;
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/.test(value)) return false;
+  const year = value.slice(0, 4);
+  if (year < '2000' || year > '2100') return false;
+  const time = Date.parse(value);
+  if (Number.isNaN(time)) return false;
+  // A real calendar moment: the parsed instant prints back to the same date and time.
+  return new Date(time).toISOString().slice(0, 19) === value.slice(0, 19);
+}
+
+/** The anomalyAsOf of demo-guide.json text; null when missing or not a usable instant. */
+export function parseAnomalyAsOf(text: string): string | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const asOf = (value as { anomalyAsOf?: unknown } | null)?.anomalyAsOf;
+  return isAnomalyAsOf(asOf) ? asOf : null;
+}
+
+/**
+ * Reads demo-guide.json once for its anomalyAsOf (read only, NFR5.9). A missing or broken file
+ * is already reported by loadDemoGuide; here only a present but unusable anomalyAsOf logs one
+ * warn line (reason code only, no value - NFR6.326).
+ */
+export async function loadAnomalyAsOf(
+  appRoot: string,
+  logger?: DemoLogger,
+): Promise<string | null> {
+  let text: string;
+  try {
+    text = await readFile(join(appRoot, DEMO_GUIDE_FILE), 'utf8');
+  } catch {
+    return null;
+  }
+  const asOf = parseAnomalyAsOf(text);
+  if (asOf === null && text.includes('"anomalyAsOf"')) {
+    logger?.warn(
+      { event: 'demo-guide-unreadable', reason: 'invalid-anomaly-as-of' },
+      'demo-guide-unreadable',
+    );
+  }
+  return asOf;
+}
+
 /** BR58.2: the snapshot holds the app repository's own records. */
 export const isSelfIncluded = (snapshot: Snapshot): boolean =>
   snapshot.sources.some((s) => s.sourceId === SELF_SOURCE_ID && s.status === 'ok');
