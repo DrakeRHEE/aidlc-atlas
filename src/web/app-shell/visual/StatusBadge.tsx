@@ -5,9 +5,15 @@
 // U37 (BR375.3, Q4 A, Q5 A): a meaning whose sign was an emoji (deferred / unverified: pause,
 // unit not found: warning) draws a small Cloudscape status icon in the glyph's place; a caller
 // may give the same icon to a badge of its own (the trace tab's read issues).
+// U38 (BR385.1, C61 Badge.weight; SG-22, SG-23): tinted by default - the meaning's tint behind
+// its tint text colour, no border; trace.cannot-judge alone keeps a 1px dotted border in its
+// graphic colour. `weight="filled"` draws the graphic colour behind the fill text colour, but
+// only for a meaning that has a fill text colour (hasFillText); any other meaning falls back to
+// tinted, so a filled badge never lacks a readable text colour (NFR6.381). No screen passes
+// "filled" yet: the unit that first draws an error or blocked state adds its fill text colour.
 import Icon from '@cloudscape-design/components/icon';
 import { useT } from '../messages.ts';
-import { semanticColor, type SemanticMeaning, type StatusIconName } from './colors.ts';
+import { hasFillText, semanticColor, type SemanticMeaning, type StatusIconName } from './colors.ts';
 import './visual-kit.css';
 
 export interface StatusBadgeProps {
@@ -16,6 +22,8 @@ export interface StatusBadgeProps {
   readonly text: string;
   /** U37: a status icon before the text when the meaning has no glyph or icon of its own. */
   readonly icon?: StatusIconName;
+  /** U38 (C61): 'tinted' (default) or 'filled' (a person has to act). */
+  readonly weight?: 'filled' | 'tinted';
 }
 
 export function StatusBadge(props: StatusBadgeProps) {
@@ -24,17 +32,31 @@ export function StatusBadge(props: StatusBadgeProps) {
   const known = color.meaning === props.meaning;
   const name = t(color.labelKey);
   const text = known ? props.text || name : props.text ? `${name}: ${props.text}` : name;
-  const dotted = props.meaning === 'trace.cannot-judge';
+  const dotted = color.meaning === 'trace.cannot-judge';
   const icon = color.glyph ? null : (color.icon ?? props.icon ?? null);
+  const filled = props.weight === 'filled' && hasFillText(color.meaning);
+  const className = [
+    'atlas-badge',
+    filled ? 'atlas-badge--filled' : 'atlas-badge--tinted',
+    ...(dotted ? ['atlas-badge--dotted'] : []),
+  ].join(' ');
+  const style = filled
+    ? { backgroundColor: color.graphic, color: color.text }
+    : {
+        backgroundColor: color.tint,
+        color: color.tintText,
+        ...(dotted ? { borderColor: color.graphic } : {}),
+      };
   return (
     <span
-      className={dotted ? 'atlas-badge atlas-badge--dotted' : 'atlas-badge'}
-      style={{ color: color.text, borderColor: color.graphic }}
+      className={className}
+      style={style}
       data-testid="status-badge"
       data-meaning={color.meaning}
+      data-weight={filled ? 'filled' : 'tinted'}
     >
       {color.glyph && (
-        // The glyph takes the text colour (4.5:1), the border the graphic colour (3:1).
+        // The glyph takes the text colour (4.5:1 on the tint).
         <span className="atlas-badge__glyph" aria-hidden="true">
           {color.glyph}
         </span>

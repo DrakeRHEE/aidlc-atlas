@@ -9,6 +9,9 @@
   model and agent colours come STYLE_THEME_VALUES (top bar, tooltip, drawing neutrals, neutral
   data, person lanes, focus ring, demo highlight); a value the same in both modes is defined
   once, in :root.
+  U38 (BR385.1, BR385.3): then TINT_THEME_VALUES - the tinted badge backgrounds
+  (--atlas-tint-<m>, 14% of the graphic colour on the container background, precomputed per
+  mode) and the eleven own tint text colours (--atlas-tint-text-<m>), in both blocks.
 */
 :root {
   --atlas-g-phase-initialization: #e07941;
@@ -117,6 +120,39 @@
   --atlas-g-person-8: #892407;
   --atlas-focus-ring: #006ce0;
   --atlas-demo-highlight: #ec7211;
+  --atlas-tint-kind-A: #dce7e6;
+  --atlas-tint-kind-a: #e1e4f2;
+  --atlas-tint-kind-RV: #ede2dc;
+  --atlas-tint-kind-autonomous: #efeff0;
+  --atlas-tint-neutral: #efeff0;
+  --atlas-tint-delta-good: #eaf2e7;
+  --atlas-tint-delta-bad: #f5e2dd;
+  --atlas-tint-delta-neutral: #efeff0;
+  --atlas-tint-trace-linked: #eaf2e7;
+  --atlas-tint-trace-partial: #eaf2e7;
+  --atlas-tint-trace-broken: #f5e2dd;
+  --atlas-tint-trace-deferred: #f4f0df;
+  --atlas-tint-trace-not-applicable: #efeff0;
+  --atlas-tint-trace-cannot-judge: #efeff0;
+  --atlas-tint-trace-in-progress: #e2eef6;
+  --atlas-tint-trace-unknown: #f8e9e0;
+  --atlas-tint-trace-unit-not-found: #f8e9e0;
+  --atlas-tint-verdict-met: #eaf2e7;
+  --atlas-tint-verdict-not-met: #f5e2dd;
+  --atlas-tint-verdict-unverified: #f4f0df;
+  --atlas-tint-verdict-not-applicable: #efeff0;
+  --atlas-tint-verdict-unknown: #f8e9e0;
+  --atlas-tint-text-kind-A: #03524a;
+  --atlas-tint-text-kind-a: #273ea5;
+  --atlas-tint-text-kind-RV: #7e3103;
+  --atlas-tint-text-delta-good: #176702;
+  --atlas-tint-text-delta-bad: #ba2e0f;
+  --atlas-tint-text-trace-linked: #176702;
+  --atlas-tint-text-trace-partial: #176702;
+  --atlas-tint-text-trace-broken: #ba2e0f;
+  --atlas-tint-text-trace-in-progress: #015b9d;
+  --atlas-tint-text-verdict-met: #176702;
+  --atlas-tint-text-verdict-not-met: #ba2e0f;
 }
 
 body.awsui-dark-mode {
@@ -212,4 +248,37 @@ body.awsui-dark-mode {
   --atlas-g-person-7: #00b09b;
   --atlas-g-person-8: #ffc4c0;
   --atlas-focus-ring: #42b4ff;
+  --atlas-tint-kind-A: #28383e;
+  --atlas-tint-kind-a: #2e3644;
+  --atlas-tint-kind-RV: #373538;
+  --atlas-tint-kind-autonomous: #272d35;
+  --atlas-tint-neutral: #272d35;
+  --atlas-tint-delta-good: #223128;
+  --atlas-tint-delta-bad: #362831;
+  --atlas-tint-delta-neutral: #272d35;
+  --atlas-tint-trace-linked: #223128;
+  --atlas-tint-trace-partial: #223128;
+  --atlas-tint-trace-broken: #362831;
+  --atlas-tint-trace-deferred: #323227;
+  --atlas-tint-trace-not-applicable: #272d35;
+  --atlas-tint-trace-cannot-judge: #272d35;
+  --atlas-tint-trace-in-progress: #14313e;
+  --atlas-tint-trace-unknown: #362d2d;
+  --atlas-tint-trace-unit-not-found: #362d2d;
+  --atlas-tint-verdict-met: #223128;
+  --atlas-tint-verdict-not-met: #362831;
+  --atlas-tint-verdict-unverified: #323227;
+  --atlas-tint-verdict-not-applicable: #272d35;
+  --atlas-tint-verdict-unknown: #362d2d;
+  --atlas-tint-text-kind-A: #94e0d0;
+  --atlas-tint-text-kind-a: #c3d1ff;
+  --atlas-tint-text-kind-RV: #ffc6a4;
+  --atlas-tint-text-delta-good: #2bb534;
+  --atlas-tint-text-delta-bad: #ff7a7a;
+  --atlas-tint-text-trace-linked: #2bb534;
+  --atlas-tint-text-trace-partial: #2bb534;
+  --atlas-tint-text-trace-broken: #ff7a7a;
+  --atlas-tint-text-trace-in-progress: #42b4ff;
+  --atlas-tint-text-verdict-met: #2bb534;
+  --atlas-tint-text-verdict-not-met: #ff7a7a;
 }

@@ -4,6 +4,8 @@ import type { Lang, MessageBundle } from '../app-shell/registry.ts';
 export const U1_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
   ko: {
     'u1.menu.explorer': '조직 탐색',
+    // U38 (AC6.1.1): the explorer's one-line page description (a fixed text).
+    'u1.explorer.description': '조직, 프로젝트, 팀, 인텐트 순서로 기록을 찾아봅니다.',
     'u1.dash': '—',
     // U14 (BR101.2): the catalog's language, for the date format of parts drawn on their own.
     'u1.lang': 'ko',
@@ -71,6 +73,7 @@ export const U1_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
   // Filled by U2 (BR13.5). Record values (intent names, stages) are never translated.
   en: {
     'u1.menu.explorer': 'Explore organizations',
+    'u1.explorer.description': 'Browse the records by organization, project, team and intent.',
     'u1.dash': '—',
     'u1.lang': 'en',
     'u1.breadcrumb.all': 'All',

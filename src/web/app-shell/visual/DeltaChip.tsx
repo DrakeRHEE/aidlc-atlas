@@ -8,6 +8,10 @@
 // Esc closes, focus stays on the trigger (BR201.5, AC5.1.2, NFR3.222). Every string renders
 // as React text children only (NFR2.221).
 // U25 (BR235.4): a percentage-point figure goes into its message template ("+2.3%p" / "+2.3 pp").
+// U38 (BR386.3, BR386.4; SG-20, SG-21): the chip is tinted (the delta tint behind its tint text
+// colour, no border) and its figure carries no sign. A big change shows its words ("▲ 크게
+// 늘어남") and its signed exact value in the same info-icon popover as the note: the exact line
+// first, then the note line when there is one. The period label stays last.
 import Button from '@cloudscape-design/components/button';
 import Popover from '@cloudscape-design/components/popover';
 import { useT } from '../messages.ts';
@@ -29,13 +33,14 @@ export function DeltaChip(props: DeltaChipProps) {
   const display = deltaDisplay(props.delta);
   const color = semanticColor(display.meaning);
   const stateWords = t(display.stateKey);
+  const hasPopover = Boolean(props.noteText) || display.exactText !== null;
   return (
     <span className="atlas-delta" data-testid="delta-chip" data-state={props.delta.state}>
       <span
         className="atlas-delta__chip"
         data-testid="delta-chip-body"
         data-meaning={display.meaning}
-        style={{ color: color.text, borderColor: color.graphic }}
+        style={{ color: color.tintText, backgroundColor: color.tint }}
       >
         <span aria-hidden="true">{display.symbol}</span>
         {display.pctText !== null && (
@@ -53,12 +58,21 @@ export function DeltaChip(props: DeltaChipProps) {
         </span>
         {props.periodLabel && <span data-testid="delta-chip-period">({props.periodLabel})</span>}
       </span>
-      {props.noteText && (
+      {hasPopover && (
         <Popover
           triggerType="custom"
           dismissButton={false}
           size="medium"
-          content={<span data-testid="delta-chip-note">{props.noteText}</span>}
+          content={
+            <div data-testid="delta-chip-popover">
+              {display.exactText !== null && (
+                <div className="atlas-number" data-testid="delta-chip-exact">
+                  {t('u10.visual.delta.exact', { value: display.exactText })}
+                </div>
+              )}
+              {props.noteText && <div data-testid="delta-chip-note">{props.noteText}</div>}
+            </div>
+          }
         >
           <Button
             variant="inline-icon"

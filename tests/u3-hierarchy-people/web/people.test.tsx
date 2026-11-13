@@ -58,10 +58,12 @@ describe('people screen', () => {
       within(table)
         .getAllByTestId('u3-attribution')
         .map((a) => a.textContent),
+      // U38 (BR385.2): the people table's source badges lose their parentheses (tinted badge); the
+      // attribution text keeps "(git)" / "(매핑표)".
     ).toEqual(['미확인', 'Ann (git)', 'Kim Minji (매핑표)']);
     const people = screen.getByTestId('people-table');
-    expect(within(people).getAllByText('(매핑표)')).toHaveLength(2);
-    expect(within(people).getByText('(git)')).toBeTruthy();
+    expect(within(people).getAllByText('매핑표')).toHaveLength(2);
+    expect(within(people).getByText('git')).toBeTruthy();
   });
 
   it('links an unresolved clone to an existing person and sends the whole table (AC2.9.1)', async () => {

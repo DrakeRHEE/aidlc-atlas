@@ -69,5 +69,19 @@ export {
 export { Skeleton, type SkeletonProps, type SkeletonShape } from './Skeleton.tsx';
 export { Sparkline, type SparklineProps } from './Sparkline.tsx';
 export { StatusBadge, type StatusBadgeProps } from './StatusBadge.tsx';
+// U38 (C61, BR384.2-BR384.5, BR385.1, BR387.1): the tinted name-tag badge, the table cell parts
+// (number cell and header, the empty mark, the one-line gauge cell) and the chart / table toggle.
+export { TintedBadge, type TintedBadgeProps } from './TintedBadge.tsx';
+export {
+  cellNode,
+  EmptyCell,
+  NumberCell,
+  NumberHeader,
+  numberCell,
+  numberColumn,
+} from './NumberCell.tsx';
+export { cellText, EMPTY_CELL } from './table-cells.ts';
+export { GaugeCell, type GaugeCellProps } from './GaugeCell.tsx';
+export { TableViewToggle, type TableViewToggleProps } from './TableViewToggle.tsx';
 export { TraceGauge, type TraceGaugeProps } from './TraceGauge.tsx';
 export { hoursWithDays, moneyWhole } from './value-format.ts';

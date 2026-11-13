@@ -53,7 +53,8 @@ test('opens the side panel on a wide screen with the project values and full-det
   // The values repeat their sources: teams = the tree's team links, intents = the list total.
   const spaceLinks = await tree(page).getByTestId('explorer-tree-space-link').count();
   await expect(cardValue(page, 'explorer-panel-spaces')).toHaveText(String(spaceLinks));
-  const counter = await page.locator('h1:has-text("인텐트")').textContent();
+  // U38 (BR381.2): the list header is an h2 under the explorer's page head (was the h1).
+  const counter = await page.locator('h2:has-text("인텐트")').textContent();
   const total = /\((\d+)\)/.exec(counter ?? '')?.[1] ?? '?';
   await expect(cardValue(page, 'explorer-panel-intents')).toHaveText(total);
   await expect(cardValue(page, 'explorer-panel-in-flight')).toHaveText(/^\d+$/);

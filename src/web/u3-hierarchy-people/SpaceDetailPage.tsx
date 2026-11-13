@@ -1,6 +1,7 @@
 // Team detail S3 (BR20.3, US2.5): the team name with its project (same-name teams of other
 // projects stay apart, FR2.6), the organization, and the intent list (20 per page) with the
 // C13 columns elapsed, cost and participants when a unit fills them.
+// U38 (BR381.2): the title is the shared PageHeader; its description line is unchanged.
 import Box from '@cloudscape-design/components/box';
 import Header from '@cloudscape-design/components/header';
 import Link from '@cloudscape-design/components/link';
@@ -11,6 +12,7 @@ import { useCallback } from 'react';
 import { PAGE_SIZE, UNASSIGNED_ORG_KEY } from '../../shared/contracts/index.ts';
 import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
+import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { followHandler, navigate, routeParam, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout, type Crumb } from '../app-shell/ShellLayout.tsx';
 import { fetchSpace } from './api.ts';
@@ -61,8 +63,12 @@ export function SpaceDetailPage() {
           <Box>{t('u3.loading')}</Box>
         ) : (
           <SpaceBetween size="l">
-            <Header
-              variant="h1"
+            <PageHeader
+              title={
+                <span data-testid="space-title">
+                  {space.name} ({space.projectName})
+                </span>
+              }
               description={
                 <SpaceBetween direction="horizontal" size="m">
                   <span>
@@ -80,11 +86,7 @@ export function SpaceDetailPage() {
                   </span>
                 </SpaceBetween>
               }
-            >
-              <span data-testid="space-title">
-                {space.name} ({space.projectName})
-              </span>
-            </Header>
+            />
             {/* U32 (C59): the team's anomalies, under the header and above the intent table. */}
             <NumberSlot id="space-detail.briefing" context={{ spaceKey: space.spaceKey }} />
             <div data-testid="space-intents">

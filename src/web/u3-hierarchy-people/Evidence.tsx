@@ -23,7 +23,9 @@ export function evidenceText(t: Translate, a: CloneAttribution): string {
 export function attributionLabel(t: Translate, a: CloneAttribution): string {
   if (a.basis === 'unresolved' || a.displayName === null) return t('u3.people.unresolvedLabel');
   const suffix = a.basis === 'mapping' ? t('u3.people.origin.mapping') : t('u3.people.origin.git');
-  return `${a.displayName} ${suffix}`;
+  // U38 (BR385.2): the source words lost their parentheses for the source badge; the label
+  // text keeps them ("Ann (git)").
+  return `${a.displayName} (${suffix})`;
 }
 
 export function AttributionText({ attribution }: { attribution: CloneAttribution }) {

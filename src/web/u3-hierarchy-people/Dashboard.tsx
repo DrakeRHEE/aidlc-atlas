@@ -11,6 +11,9 @@
 // organization table, moved there unchanged (FD review R-07). The content is at most 1440 px
 // wide (ShellLayout maxContentWidth, the dashboard only). Nothing of U18 is rebuilt - places
 // only move; the value parts come through registered slots (this folder never imports them).
+// U38 (BR381.1, BR381.2): the 1440 px width is now the shell's default for every screen, so the
+// dashboard passes none of its own; the title is the shared PageHeader with a one-line
+// description.
 import ColumnLayout from '@cloudscape-design/components/column-layout';
 import Container from '@cloudscape-design/components/container';
 import Header from '@cloudscape-design/components/header';
@@ -20,10 +23,11 @@ import Table from '@cloudscape-design/components/table';
 import { useCallback } from 'react';
 import type { DashboardCounts, OrgSummary } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
+import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { followHandler } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
-import { Skeleton } from '../app-shell/visual/index.ts';
+import { NumberCell, NumberHeader, Skeleton } from '../app-shell/visual/index.ts';
 import { useU2State } from '../u2-ingestion/store.ts';
 import { fetchDashboard } from './api.ts';
 import { DetailedNumbers } from './DetailedNumbers.tsx';
@@ -32,9 +36,6 @@ import { orgExplorerHref } from './paths.ts';
 import { ListSlot, NumberSlot } from './slots.tsx';
 import { SummaryLine } from './SummaryLine.tsx';
 import { useRequest } from './use-request.ts';
-
-/** U24 (BR225.2, mockup 0.4): the dashboard content's maximum width. */
-const DASHBOARD_MAX_WIDTH = 1440;
 
 /** U14: one skeleton per card place while the counts load. */
 const cardsOfLoading = ['orgs', 'projects', 'spaces', 'intents', 'in-flight', 'unassigned'];
@@ -63,15 +64,16 @@ function OrgTable({ orgs }: { orgs: readonly OrgSummary[] }) {
               </Link>
             ),
           },
+          // U38 (BR384.2): the two counts are end-aligned number cells.
           {
             id: 'projects',
-            header: t('u3.dashboard.orgs.column.projects'),
-            cell: (o) => o.projectCount,
+            header: <NumberHeader>{t('u3.dashboard.orgs.column.projects')}</NumberHeader>,
+            cell: (o) => <NumberCell>{o.projectCount}</NumberCell>,
           },
           {
             id: 'intents',
-            header: t('u3.dashboard.orgs.column.intents'),
-            cell: (o) => o.intentCount,
+            header: <NumberHeader>{t('u3.dashboard.orgs.column.intents')}</NumberHeader>,
+            cell: (o) => <NumberCell>{o.intentCount}</NumberCell>,
           },
         ]}
       />
@@ -110,13 +112,10 @@ export function DashboardPage() {
   const data = request.stale?.data ?? null;
   const empty = data !== null && data.intentCount === 0 && data.projectCount === 0;
   return (
-    <ShellLayout
-      breadcrumbs={[{ text: t('u3.crumb.dashboard'), href: '/' }]}
-      maxContentWidth={DASHBOARD_MAX_WIDTH}
-    >
+    <ShellLayout breadcrumbs={[{ text: t('u3.crumb.dashboard'), href: '/' }]}>
       <div data-testid="dashboard" aria-busy={request.loading}>
         <SpaceBetween size="l">
-          <Header variant="h1">{t('u3.dashboard.title')}</Header>
+          <PageHeader title={t('u3.dashboard.title')} description={t('u3.dashboard.description')} />
           {data === null ? (
             // U14 (BR103.2): the card places while /dashboard loads.
             <div data-testid="dashboard-loading">

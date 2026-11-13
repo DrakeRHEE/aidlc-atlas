@@ -73,6 +73,8 @@ export function TrendLine(props: TrendLineProps) {
                 points={sparkPoints(weekly, metric)}
                 currentWeekPartial={last?.partial ?? false}
                 label={t(TREND_LABEL_KEYS[metric])}
+                // U38: this wrapper is the named image and hides the part, so it takes no focus.
+                focusable={false}
               />
             </div>
           </div>

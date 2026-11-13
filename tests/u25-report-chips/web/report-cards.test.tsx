@@ -48,14 +48,15 @@ describe('U25 report trend cards (BR233)', () => {
         { current: 12, previous: 10, change: 0.2 },
         FACTS,
         'chip',
-        '▲+20%증가(전주)',
+        // U38 (BR386.3): no sign before the figure.
+        '▲20%증가(전주)',
       ],
       [
         'decisionCount',
         { current: 9, previous: 12, change: -0.25 },
         FACTS,
         'chip',
-        '▼-25%감소(전주)',
+        '▼25%감소(전주)',
       ],
       ['inFlightIntents', { current: 3, previous: 0, isNew: true }, FACTS, 'chip', '—신규(전주)'],
       ['elapsedHours', { current: 0, previous: 0 }, FACTS, 'chip', '—변화 없음(전주)'],
@@ -83,7 +84,9 @@ describe('U25 report trend cards (BR233)', () => {
     const number = value().closest('.atlas-number')!;
     const valueBox = number.parentElement!;
     expect(valueBox.nextElementSibling?.contains(change())).toBe(true);
-    expect(change().textContent).toBe('▲+2685%증가(전주)');
+    // U38 (BR386.4, AC6.2.5): 2685% rounds to 1000 or more, so the chip says "크게 늘어남"; the
+    // exact "+2685%" is in its popover (tests/u38-shared-components/web/delta-chip.test.tsx).
+    expect(change().textContent).toBe('▲크게 늘어남(전주)');
     // The difference amount ("▲ $2,869.31") is no longer drawn (BR233.5).
     expect(screen.getByTestId('u8-trend-line').textContent).not.toContain('2869');
   });
@@ -103,8 +106,8 @@ describe('U25 report trend cards (BR233)', () => {
     fireEvent.keyDown(trigger, { key: 'Escape', keyCode: 27 });
     expect(screen.queryByTestId('delta-chip-note')).toBeNull();
     expect(document.activeElement).toBe(trigger);
-    // The note is in the popover, not on the line.
-    expect(change().textContent).toBe('▲+20%증가(전주)');
+    // The note is in the popover, not on the line. U38: no sign before the figure.
+    expect(change().textContent).toBe('▲20%증가(전주)');
   });
 
   it('puts the cost note behind its own icon beside "직전 자료 없음", never beside "—"', async () => {

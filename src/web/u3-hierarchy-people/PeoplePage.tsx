@@ -3,8 +3,11 @@
 // [Not a bot], [Mark as bot] for people made from Git, "may be the same person" suggestions
 // with [Merge], and [Reset the demo mapping table] in demo mode. Every change sends the
 // whole table; 409 and 400 answers keep the previous table and say what happened.
+// U38 (BR381.2, BR384.2, BR385.2; AC6.3.3): the title is the shared PageHeader (its count line
+// and demo action unchanged); the two source badges ("매핑표", "git" - no parentheses) and "봇"
+// are the same tinted neutral badge, so the same kind always looks the same; the clone count is
+// a number cell.
 import Alert from '@cloudscape-design/components/alert';
-import Badge from '@cloudscape-design/components/badge';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import Container from '@cloudscape-design/components/container';
@@ -28,10 +31,11 @@ import {
 import { ApiClientError } from '../api/client.ts';
 import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
+import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { navigate, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
-import { Avatar } from '../app-shell/visual/index.ts';
+import { Avatar, NumberCell, NumberHeader, TintedBadge } from '../app-shell/visual/index.ts';
 import { fetchMapping, fetchPeople, resetDemoMapping, saveMapping } from './api.ts';
 import { AttributionText } from './Evidence.tsx';
 import {
@@ -252,13 +256,15 @@ function PeopleTable(props: {
             id: 'origin',
             header: t('u3.people.column.origin'),
             cell: (p) => (
-              <Badge color={p.origin === 'mapping' ? 'blue' : 'grey'}>
-                {t(`u3.people.origin.${p.origin}`)}
-              </Badge>
+              <TintedBadge text={t(`u3.people.origin.${p.origin}`)} testId="people-origin-badge" />
             ),
           },
           { id: 'emails', header: t('u3.people.column.emails'), cell: (p) => p.emails.join(', ') },
-          { id: 'clones', header: t('u3.people.column.clones'), cell: (p) => p.cloneCount },
+          {
+            id: 'clones',
+            header: <NumberHeader>{t('u3.people.column.clones')}</NumberHeader>,
+            cell: (p) => <NumberCell>{p.cloneCount}</NumberCell>,
+          },
           {
             id: 'actions',
             header: t('u3.people.column.actions'),
@@ -327,7 +333,9 @@ function UnresolvedTable(props: {
             cell: (c) => (
               <SpaceBetween direction="horizontal" size="xxs">
                 <AttributionText attribution={c} />
-                {c.isBot && <Badge color="red">{t('u3.people.botBadge')}</Badge>}
+                {c.isBot && (
+                  <TintedBadge text={t('u3.people.botBadge')} testId="people-bot-badge" />
+                )}
               </SpaceBetween>
             ),
           },
@@ -462,8 +470,8 @@ export function PeoplePage() {
     >
       <div data-testid="people-page" aria-busy={saving}>
         <SpaceBetween size="l">
-          <Header
-            variant="h1"
+          <PageHeader
+            title={t('u3.people.title')}
             description={
               meta ? (
                 <span data-testid="people-counts">
@@ -486,9 +494,7 @@ export function PeoplePage() {
                 </Button>
               ) : undefined
             }
-          >
-            {t('u3.people.title')}
-          </Header>
+          />
           {meta?.demoMappingBroken && (
             <Alert type="warning" data-testid="people-demo-broken">
               {t('u3.people.demoBroken')}

@@ -21,6 +21,12 @@ import './top-bar.css';
 /** U14: the position of the shell's data mode text among the top-bar slots. */
 const DATA_MODE_ORDER = 15;
 
+/**
+ * U38 (BR381.1, SG-14): every screen's content is at most 1440 px wide, centred with side margins
+ * beyond it (the dashboard's earlier own value, now the default of every screen).
+ */
+export const CONTENT_MAX_WIDTH = 1440;
+
 export interface Crumb {
   readonly text: string;
   readonly href: string;
@@ -32,7 +38,8 @@ export interface ShellLayoutProps {
   readonly breadcrumbs?: readonly Crumb[];
   /**
    * U24 (BR225.2, FD review R-06): the content's maximum width in pixels, centred with side
-   * margins beyond it. Only the dashboard passes it (1440); without it the layout is as before.
+   * margins beyond it. U38 (BR381.1): defaults to CONTENT_MAX_WIDTH (1440) for every screen; no
+   * screen passes its own value.
    */
   readonly maxContentWidth?: number;
   readonly children: ReactNode;
@@ -202,7 +209,7 @@ export function initialNavigationOpen(): boolean {
 export function ShellLayout({
   navigation,
   breadcrumbs,
-  maxContentWidth,
+  maxContentWidth = CONTENT_MAX_WIDTH,
   children,
 }: ShellLayoutProps) {
   const t = useT();
@@ -262,7 +269,7 @@ export function ShellLayout({
       <AppLayout
         headerSelector="#atlas-top-bar"
         toolsHide
-        {...(maxContentWidth !== undefined ? { maxContentWidth } : {})}
+        maxContentWidth={maxContentWidth}
         {...splitPanelProps}
         navigationOpen={navigationOpen}
         onNavigationChange={(e) => setNavigationOpen(e.detail.open)}

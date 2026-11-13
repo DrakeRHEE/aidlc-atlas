@@ -19,6 +19,11 @@
 // value line (the hero delta chip) in the states that show a value - default, partial-gap and
 // zero-cost - and `secondary` widens from a string to a ReactNode (a string is still taken as
 // before) so the human-share line can carry a visible short form and its screen-reader sentence.
+// U38 (BR386.1, BR386.2; AC6.2.1-AC6.2.3; SG-17-SG-19): the order is label -> number + chip ->
+// one secondary line -> sparkline, in a fixed 136 px frame (MetricCard `hero`) in EVERY state,
+// so a row of cards is one height with or without a sparkline. The meaning line leaves the card
+// face: it stays as screen-reader text (testid hero-metric-meaning kept) that the region names
+// through aria-describedby. The props and the seven states are unchanged (C61).
 import Box from '@cloudscape-design/components/box';
 import Container from '@cloudscape-design/components/container';
 import { useId, type ReactNode } from 'react';
@@ -61,39 +66,58 @@ export function heroMetricState(props: HeroMetricCardProps): HeroMetricState {
 
 const HERO_IDS = { body: 'hero-metric-value' } as const;
 
+/** The states whose card face is drawn without the MetricCard body (no number, no meaning). */
+const FRAME_ONLY: ReadonlySet<HeroMetricState> = new Set(['loading', 'error']);
+
+/** U38: the loading / error face inside the same fixed hero frame as the other states. */
+function Frame({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <div className="atlas-metric-box">
+      <div className="atlas-metric atlas-metric--hero">
+        <Box variant="small" fontWeight="bold" color="text-label" display="block">
+          {label}
+        </Box>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 /** U14 (BR103.1): the hero card is the shared MetricCard frame plus its sparkline and meaning. */
-function Body(props: HeroMetricCardProps & { state: HeroMetricState; labelId: string }) {
+function Body(
+  props: HeroMetricCardProps & { state: HeroMetricState; labelId: string; meaningId: string },
+) {
   const t = useT();
   const label = <span id={props.labelId}>{props.label}</span>;
   switch (props.state) {
     case 'loading':
       return (
-        <>
-          <Box variant="awsui-key-label">{label}</Box>
+        <Frame label={label}>
           <Skeleton shape="card" busyLabel={t('u10.visual.hero.loading')} />
-        </>
+        </Frame>
       );
     case 'error':
       return (
-        <>
-          <Box variant="awsui-key-label">{label}</Box>
+        <Frame label={label}>
           <Box data-testid="hero-metric-error">{t('u10.visual.hero.error')}</Box>
-        </>
+        </Frame>
       );
     case 'no-cost':
       return (
         <MetricCard
+          hero
           label={label}
           value={t('u10.visual.hero.noCost')}
           secondary={props.secondary}
           testids={HERO_IDS}
         >
-          <Meaning text={props.meaning} />
+          <Meaning id={props.meaningId} text={props.meaning} />
         </MetricCard>
       );
     default:
       return (
         <MetricCard
+          hero
           label={label}
           value={props.value ?? '—'}
           secondary={props.secondary}
@@ -109,32 +133,35 @@ function Body(props: HeroMetricCardProps & { state: HeroMetricState; labelId: st
               label={props.label}
             />
           )}
-          <Meaning text={props.meaning} />
+          <Meaning id={props.meaningId} text={props.meaning} />
         </MetricCard>
       );
   }
 }
 
-function Meaning({ text }: { text: string }) {
+/** U38 (BR386.1): the meaning, read through the region's aria-describedby, not drawn. */
+function Meaning({ id, text }: { id: string; text: string }) {
   return (
-    <Box color="text-body-secondary" fontSize="body-s" data-testid="hero-metric-meaning">
+    <span id={id} className="atlas-visually-hidden" data-testid="hero-metric-meaning">
       {text}
-    </Box>
+    </span>
   );
 }
 
 export function HeroMetricCard(props: HeroMetricCardProps) {
   const labelId = useId();
+  const meaningId = useId();
   const state = heroMetricState(props);
   return (
     <section
       aria-labelledby={labelId}
+      aria-describedby={FRAME_ONLY.has(state) ? undefined : meaningId}
       aria-busy={state === 'loading' ? true : undefined}
       data-testid="hero-metric-card"
       data-state={state}
     >
       <Container>
-        <Body {...props} state={state} labelId={labelId} />
+        <Body {...props} state={state} labelId={labelId} meaningId={meaningId} />
       </Container>
     </section>
   );

@@ -118,10 +118,12 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // NFR9.371).
   // U32: fifty-three -> fifty-five, because U32 added anomalies/detect.ts and
   // record-reader/deferred-backlog.ts (AC1.5.3, NFR9.321).
-  it('applies all fifty-five targets at 95% to a full run', () => {
+  // U38: fifty-five -> fifty-seven, because U38 added table-cells.ts and gauge-text.ts
+  // (NFR9.381).
+  it('applies all fifty-seven targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(55);
+    expect(Object.keys(targets)).toHaveLength(57);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 

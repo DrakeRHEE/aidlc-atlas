@@ -5,6 +5,8 @@
 // open('u1-explorer'); URL restores and history moves open the panel only while the demo
 // guide is not the active owner (BR119.5). F6 moves the focus between the tree and the panel
 // (BR120.2) through one page-level keydown - no global listener.
+// U38 (BR381.2, AC6.1.1): the page head (the shared PageHeader h1 and its one-line description)
+// sits above the tree and the list; the list's own header is an h2 now.
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import SpaceBetween from '@cloudscape-design/components/space-between';
@@ -13,6 +15,7 @@ import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
 import { UNASSIGNED_ORG_KEY } from '../../shared/contracts/index.ts';
 import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
+import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { useLocationState } from '../app-shell/router.ts';
 import { useSplitPanel } from '../app-shell/shell-context.tsx';
 import { ShellLayout, type Crumb } from '../app-shell/ShellLayout.tsx';
@@ -210,36 +213,39 @@ export function ExplorerPage() {
   return (
     <div className="u1-explorer-keys" ref={pageRef} onKeyDown={onKeyDown}>
       <ShellLayout breadcrumbs={crumbs}>
-        {noDemo ? (
-          <Box variant="h2" textAlign="center" padding="xxl" data-testid="explorer-no-demo">
-            {t('u1.noDemo')}
-          </Box>
-        ) : (
-          <div className="u1-explorer-body">
-            <TreePane data={data} scope={scope} onSelect={onUserSelect} />
-            <div className="u1-explorer-main">
-              <SpaceBetween size="s">
-                {verification.kind === 'not-found' && (
-                  <Box data-testid="explorer-not-found">{t('u1.panel.notFound')}</Box>
-                )}
-                {verification.kind === 'none' && (
-                  // U28 (BR263.1): the explorer's first screen draws the empty-state kit.
-                  <LazyEmptyState
-                    place="explorer.first"
-                    fallback={t('u1.panel.noSelection')}
-                    testId="explorer-no-selection"
+        <SpaceBetween size="l">
+          <PageHeader title={t('u1.menu.explorer')} description={t('u1.explorer.description')} />
+          {noDemo ? (
+            <Box variant="h2" textAlign="center" padding="xxl" data-testid="explorer-no-demo">
+              {t('u1.noDemo')}
+            </Box>
+          ) : (
+            <div className="u1-explorer-body">
+              <TreePane data={data} scope={scope} onSelect={onUserSelect} />
+              <div className="u1-explorer-main">
+                <SpaceBetween size="s">
+                  {verification.kind === 'not-found' && (
+                    <Box data-testid="explorer-not-found">{t('u1.panel.notFound')}</Box>
+                  )}
+                  {verification.kind === 'none' && (
+                    // U28 (BR263.1): the explorer's first screen draws the empty-state kit.
+                    <LazyEmptyState
+                      place="explorer.first"
+                      fallback={t('u1.panel.noSelection')}
+                      testId="explorer-no-selection"
+                    />
+                  )}
+                  <IntentList
+                    scope={scope}
+                    response={data.list}
+                    loading={data.listLoading}
+                    onSelect={onUserSelect}
                   />
-                )}
-                <IntentList
-                  scope={scope}
-                  response={data.list}
-                  loading={data.listLoading}
-                  onSelect={onUserSelect}
-                />
-              </SpaceBetween>
+                </SpaceBetween>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </SpaceBetween>
       </ShellLayout>
     </div>
   );

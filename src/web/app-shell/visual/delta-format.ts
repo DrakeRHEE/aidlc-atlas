@@ -12,6 +12,11 @@
 // half-up to one decimal, the state's sign goes in front ("+2.3", a rounded 0 stays "+0.0" as
 // U22's "0%") and the chip puts it into the u10.visual.delta.ppValue template ("+2.3%p" /
 // "+2.3 pp"). A missing or unknown unit reads as 'pct': the integer rule above, unchanged.
+// U38 (BR386.3, BR386.4; SG-20, SG-21): the figure carries no sign any more ("12%", "4.6%p") -
+// the arrow and the state words give the direction. A relative percent whose ROUNDED absolute
+// value is 1000 or more is drawn as words only ("크게 늘어남" / "크게 줄어듦", stateKey bigUp /
+// bigDown, no pctText); its signed exact value ("+5285%") goes in exactText for the chip's
+// popover. Percentage points never take the big rule. The server's state and C43 are unchanged.
 import type { SemanticMeaning } from './colors.ts';
 
 /** C43: the server-judged delta states; new = no valid previous-period denominator. */
@@ -20,7 +25,7 @@ export type DeltaState = 'up' | 'down' | 'none' | 'new';
 /** C43 Delta: the shape the chip receives as given - it never re-judges (BR201.1). */
 export interface Delta {
   readonly state: DeltaState;
-  /** Signed percent value (+12 -> "▲ +12%"), only meaningful for up / down. */
+  /** Signed percent value (+12 -> "▲ 12%" since U38), only meaningful for up / down. */
   readonly pct?: number;
   /** The metric's good direction; missing -> neutral colour (BR201.3). */
   readonly goodDirection?: 'up' | 'down';
@@ -41,14 +46,20 @@ export interface DeltaDisplay {
   /** The decorative state symbol (aria-hidden; the words carry the meaning, BR201.4). */
   readonly symbol: '▲' | '▼' | '—';
   /**
-   * '+12%' / '-52%', or null when the state has no percent (none / new / missing / NaN). U25:
-   * for unit 'pp' the signed one-decimal figure ('+2.3'), to be put into pctTemplateKey.
+   * '12%' / '52%' (U38: no sign), or null when the state has no percent (none / new / missing /
+   * NaN) or the change is big (U38, BR386.4). U25: for unit 'pp' the one-decimal figure ('2.3'),
+   * to be put into pctTemplateKey.
    */
   readonly pctText: string | null;
   /** U25: the message template the figure goes into ({value}); null = pctText as it is. */
   readonly pctTemplateKey: string | null;
-  /** Message key of the state words ('u10.visual.delta.up' ...). */
+  /**
+   * Message key of the state words ('u10.visual.delta.up' ...; U38: 'u10.visual.delta.bigUp' /
+   * 'bigDown' for a big change).
+   */
   readonly stateKey: string;
+  /** U38 (BR386.4): the signed exact percent of a big change ('+5285%'); null otherwise. */
+  readonly exactText: string | null;
   /** none / new and a missing percent show the words; beside a percent they are SR-only. */
   readonly stateTextVisible: boolean;
   /** The colour meaning; colors.ts turns it into the var() references (BR204.1). */
@@ -62,17 +73,24 @@ const SYMBOLS: Readonly<Record<DeltaState, '▲' | '▼' | '—'>> = {
   new: '—',
 };
 
-/**
- * BR201.2 percent text: absolute value, half-up integer rounding, sign from the state. U25
- * (BR235.4): percentage points round half-up to one decimal and carry no '%' (the template adds
- * the unit).
- */
-function pctText(state: DeltaState, pct: number | undefined, points: boolean): string | null {
+/** U38 (BR386.4): a relative percent whose rounded absolute value reaches this is "big". */
+export const BIG_CHANGE_PCT = 1000;
+
+/** BR201.2: the rounded absolute figure of an up / down delta; null when it has none. */
+function roundedFigure(state: DeltaState, pct: number | undefined, points: boolean): number | null {
   if (state !== 'up' && state !== 'down') return null; // none / new ignore pct
   if (typeof pct !== 'number' || !Number.isFinite(pct)) return null; // omit, never throw
-  const sign = state === 'up' ? '+' : '-';
-  if (points) return `${sign}${(Math.round(Math.abs(pct) * 10) / 10).toFixed(1)}`;
-  return `${sign}${Math.round(Math.abs(pct))}%`;
+  return points ? Math.round(Math.abs(pct) * 10) / 10 : Math.round(Math.abs(pct));
+}
+
+/**
+ * BR201.2 percent text: absolute value, half-up integer rounding. U25 (BR235.4): percentage
+ * points round half-up to one decimal and carry no '%' (the template adds the unit). U38
+ * (BR386.3): no sign in front - the arrow and the state words give the direction.
+ */
+function pctText(figure: number | null, points: boolean): string | null {
+  if (figure === null) return null;
+  return points ? figure.toFixed(1) : `${figure}%`;
 }
 
 /** BR201.3: colour by good/bad, not by direction; missing goodDirection is neutral. */
@@ -84,12 +102,19 @@ function meaning(state: DeltaState, goodDirection: 'up' | 'down' | undefined): D
 /** The full display of one server-judged Delta (the NFR6.221 input-to-display table). */
 export function deltaDisplay(delta: Delta): DeltaDisplay {
   const points = delta.unit === 'pp';
-  const pct = pctText(delta.state, delta.pct, points);
+  const figure = roundedFigure(delta.state, delta.pct, points);
+  // U38 (BR386.4): relative percents only, judged on the rounded figure (999.5 -> 1000 -> big).
+  const big = !points && figure !== null && figure >= BIG_CHANGE_PCT;
+  const pct = big ? null : pctText(figure, points);
+  const sign = delta.state === 'up' ? '+' : '-';
   return {
     symbol: SYMBOLS[delta.state],
     pctText: pct,
     pctTemplateKey: points && pct !== null ? PP_VALUE_KEY : null,
-    stateKey: `u10.visual.delta.${delta.state}`,
+    stateKey: big
+      ? `u10.visual.delta.${delta.state === 'up' ? 'bigUp' : 'bigDown'}`
+      : `u10.visual.delta.${delta.state}`,
+    exactText: big ? `${sign}${figure}%` : null,
     stateTextVisible: pct === null,
     meaning: meaning(delta.state, delta.goodDirection),
   };

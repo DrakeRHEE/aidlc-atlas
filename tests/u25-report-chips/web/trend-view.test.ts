@@ -43,15 +43,17 @@ describe('periodDeltaToDelta decision table (BR233.2)', () => {
     const d = delta({ metric: 'completedIntents', current: 12, previous: 10, change: 0.2 });
     const view = periodDeltaToDelta(d, FACTS);
     expect(view).toEqual({ kind: 'chip', delta: { state: 'up', pct: 20 } });
-    expect(shown(view)).toBe('▲ +20%');
+    // U38 (BR386.3): the figure carries no sign ("▲ +20%" -> "▲ 20%"); the arrow gives the way.
+    expect(shown(view)).toBe('▲ 20%');
     expect(view.kind === 'chip' && view.delta.unit).toBe(undefined);
   });
 
   it('row 6: a fall is a down chip with a minus sign (was "▼ 3건 (-25%)")', () => {
     const d = delta({ metric: 'decisionCount', current: 9, previous: 12, change: -0.25 });
-    expect(shown(periodDeltaToDelta(d, FACTS))).toBe('▼ -25%');
+    // U38 (BR386.3): no sign before the figure ("▼ -25%" -> "▼ 25%", "▲ +23%" -> "▲ 23%").
+    expect(shown(periodDeltaToDelta(d, FACTS))).toBe('▼ 25%');
     const cost = delta({ metric: 'costUsd', current: '12.34', previous: '10.00', change: 0.234 });
-    expect(shown(periodDeltaToDelta(cost, FACTS))).toBe('▲ +23%');
+    expect(shown(periodDeltaToDelta(cost, FACTS))).toBe('▲ 23%');
   });
 
   it('row 4: a number that was 0 before is a new chip (was "새로 생김", AC6.3.2)', () => {

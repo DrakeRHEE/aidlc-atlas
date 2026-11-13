@@ -16,7 +16,7 @@ import Table from '@cloudscape-design/components/table';
 import { useRef, useState } from 'react';
 import type { OrgSummaryRow, PeriodSummary } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
-import { MetricCard, Skeleton } from '../app-shell/visual/index.ts';
+import { MetricCard, numberColumn, Skeleton } from '../app-shell/visual/index.ts';
 import { summaryCsv } from './export/csv.ts';
 import { downloadBlob } from './export/download.ts';
 import {
@@ -119,32 +119,37 @@ function ReportArea({ summary, selfIncluded }: SummaryTabProps) {
               isRowHeader: true,
               cell: (r) => <span data-testid="u8-org-name">{orgText(t, r.orgKey, r.orgName)}</span>,
             },
-            {
+            // U38 (BR384.2): the six figures are end-aligned number columns.
+            numberColumn({
               id: 'completed',
               header: t('u8.card.completed'),
               cell: (r) => r.metrics.completedIntents,
-            },
-            {
+            }),
+            numberColumn({
               id: 'inFlight',
               header: t('u8.card.inFlight'),
               cell: (r) => r.metrics.inFlightIntents,
-            },
-            {
+            }),
+            numberColumn({
               id: 'elapsed',
               header: t('u8.table.elapsed'),
               cell: (r) => hoursText(t, r.metrics.elapsedHours),
-            },
-            {
+            }),
+            numberColumn({
               id: 'wait',
               header: t('u8.table.wait'),
               cell: (r) => hoursText(t, r.metrics.waitHours),
-            },
-            { id: 'cost', header: t('u8.card.cost'), cell: (r) => costText(t, r.metrics.costUsd) },
-            {
+            }),
+            numberColumn({
+              id: 'cost',
+              header: t('u8.card.cost'),
+              cell: (r) => costText(t, r.metrics.costUsd),
+            }),
+            numberColumn({
               id: 'decisions',
               header: t('u8.card.decisions'),
               cell: (r) => r.metrics.decisionCount,
-            },
+            }),
           ]}
         />
       </div>

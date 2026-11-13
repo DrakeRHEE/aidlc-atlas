@@ -103,6 +103,13 @@ export interface SemanticColor {
   /** e.g. 'var(--atlas-g-trace-broken)'. */
   readonly graphic: string;
   readonly text: string;
+  /** U38 (BR385.1): the tinted badge background, 'var(--atlas-tint-trace-broken)'. */
+  readonly tint: string;
+  /**
+   * U38 (BR385.3, security-design.md section 2): the text colour on the tint - its own
+   * 'var(--atlas-tint-text-<m>)' for the TINT_TEXT_OWN meanings, else the meaning's text colour.
+   */
+  readonly tintText: string;
   /** '' when the meaning has no glyph. */
   readonly glyph: string;
   /** U37 (BR375.3): the status icon drawn instead of a glyph, if any. */
@@ -164,9 +171,34 @@ export const AGENT_COLOR_COUNT = 8;
  */
 export const PERSON_COLOR_COUNT = 8;
 
-/** '--atlas-g-trace-broken' for ('g', 'trace.broken'). */
-export const meaningVar = (kind: 'g' | 't', meaning: SemanticMeaning): string =>
-  `--atlas-${kind}-${meaning.replace('.', '-')}`;
+/**
+ * '--atlas-g-trace-broken' for ('g', 'trace.broken'). U38: 'tint' and 'tint-text' name the
+ * tinted badge background and its text colour ('--atlas-tint-trace-broken').
+ */
+export const meaningVar = (
+  kind: 'g' | 't' | 'tint' | 'tint-text',
+  meaning: SemanticMeaning,
+): string => `--atlas-${kind}-${meaning.replace('.', '-')}`;
+
+/**
+ * U38 (BR385.3, security-design.md section 2): the eleven meanings whose text colour on their
+ * tint is a variable of its own (--atlas-tint-text-<m>): the kind text colour is for a filled
+ * badge, and the green / blue / red text colours fall under 4.5:1 on their tint in light. Every
+ * other tinted meaning keeps its --atlas-t-<m> (4.5:1 or more on its tint in both modes).
+ */
+export const TINT_TEXT_OWN: ReadonlySet<SemanticMeaning> = new Set<SemanticMeaning>([
+  'kind.A',
+  'kind.a',
+  'kind.RV',
+  'delta.bad',
+  'trace.broken',
+  'verdict.not-met',
+  'delta.good',
+  'trace.linked',
+  'trace.partial',
+  'verdict.met',
+  'trace.in-progress',
+]);
 /** '--atlas-g-model-1' for index 0. */
 export const modelVar = (index: number): string => `--atlas-g-model-${index + 1}`;
 /** '--atlas-g-agent-1' for index 0. */
@@ -176,6 +208,16 @@ export const personVar = (index: number): string => `--atlas-g-person-${index + 
 /** 'u10.visual.meaning.trace.broken' for 'trace.broken'. */
 export const meaningLabelKey = (meaning: SemanticMeaning): string =>
   `u10.visual.meaning.${meaning}`;
+
+/**
+ * U38 (BR385.1, frontend-components.md section 5): whether a meaning has a fill text colour, so
+ * it can be drawn filled. Only the kind meanings with a fill (not the automatic approval) have
+ * one today (--atlas-t-kind-*, the fixed badge text); a status meaning gets its
+ * --atlas-fill-text-<m> from the unit that first draws it filled.
+ */
+export function hasFillText(meaning: SemanticMeaning): boolean {
+  return SEMANTIC_DEFINITIONS[meaning]?.range === 'kind' && meaning !== 'kind.autonomous';
+}
 
 /** Message key of the text drawn for a meaning that is not in the list (C15 rule). */
 export const UNKNOWN_LABEL_KEY = 'u10.visual.unknown';
@@ -196,6 +238,8 @@ export function semanticColor(meaning: SemanticMeaning): SemanticColor {
     meaning: key,
     graphic: ref(meaningVar('g', key)),
     text: ref(meaningVar('t', key)),
+    tint: ref(meaningVar('tint', key)),
+    tintText: ref(meaningVar(TINT_TEXT_OWN.has(key) ? 'tint-text' : 't', key)),
     glyph: SEMANTIC_DEFINITIONS[key].glyph ?? '',
     icon: SEMANTIC_DEFINITIONS[key].icon,
     labelKey: found ? meaningLabelKey(key) : UNKNOWN_LABEL_KEY,

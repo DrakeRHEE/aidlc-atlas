@@ -69,15 +69,14 @@ describe('U20 not-yet on the list columns (AC7.3.1)', () => {
     await waitFor(() => expect(bodyRows()).toHaveLength(3));
     // cells: toggle, context, top FR, sub FR, NFR, broken
     const [notYet, traced, none] = bodyRows().map(cellsOf);
-    expect(notYet?.slice(2)).toEqual(['아직 추적 전', '아직 추적 전', '아직 추적 전', '']);
+    // U38 (BR384.4, AC6.4.2): the reason ("아직 추적 전" / "추적 정보 없음") is said once, by the
+    // badge beside the name (tests/u38-shared-components/web/tables.test.tsx), and the four
+    // value cells are the empty mark "—" (read "값 없음") - they repeated the reason before.
+    const EMPTY = '—값 없음';
+    expect(notYet?.slice(2)).toEqual([EMPTY, EMPTY, EMPTY, EMPTY]);
     expect(traced?.[2]).toBe('1/2'); // AC7.3.2-style: traced keeps the ratios
     expect(traced?.[5]).toBe('2'); // ... and its broken count
-    expect(none?.slice(2)).toEqual([
-      '추적 정보 없음',
-      '추적 정보 없음',
-      '추적 정보 없음',
-      '추적 정보 없음',
-    ]);
+    expect(none?.slice(2)).toEqual([EMPTY, EMPTY, EMPTY, EMPTY]);
   });
 });
 

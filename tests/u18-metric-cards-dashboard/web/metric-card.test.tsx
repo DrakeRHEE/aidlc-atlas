@@ -185,6 +185,59 @@ describe('U18 HeroMetricCard on the frame (BR118.2)', () => {
   });
 });
 
+// U38 (BR386.1, AC6.2.1, AC6.2.3; NFR9.382): the `hero` frame of MetricCard. Its expectations live
+// in this owner folder, so the U18-scoped run keeps MetricCard.tsx at its path target on its own
+// (team.md owner rule); the frame height itself is measured by the U38 e2e.
+describe('U38 MetricCard hero frame (BR386.1)', () => {
+  it('draws the fixed hero frame, the small bold label and a one-line secondary', () => {
+    renderIn(
+      <MetricCard
+        hero
+        label="사람 차례"
+        value="22%"
+        secondary="대기 3.2h / 경과 14.5h"
+        testids={{ root: 'card', secondary: 'secondary' }}
+      />,
+    );
+    const card = screen.getByTestId('card');
+    expect(card.className).toBe('atlas-metric atlas-metric--hero');
+    expect(card.firstElementChild!.tagName).toBe('SMALL');
+    expect(card.firstElementChild!.textContent).toBe('사람 차례');
+    const line = screen.getByTestId('secondary').querySelector('.atlas-metric__one-line');
+    expect(line?.textContent).toBe('대기 3.2h / 경과 14.5h');
+  });
+
+  it('keeps every other card as before: no hero class, key label, secondary unwrapped', () => {
+    renderIn(
+      <MetricCard
+        label="비용"
+        value="$1"
+        secondary="보조"
+        testids={{ root: 'card', secondary: 's' }}
+      />,
+    );
+    expect(screen.getByTestId('card').className).toBe('atlas-metric');
+    expect(screen.getByTestId('s').querySelector('.atlas-metric__one-line')).toBeNull();
+    expect(screen.getByTestId('s').textContent).toBe('보조');
+  });
+
+  it('fixes the hero frame at 136px as a flex column with the sparkline at the bottom', () => {
+    expect(rule('.atlas-metric--hero')).toContain('block-size: 136px');
+    expect(rule('.atlas-metric--hero')).toContain('flex-direction: column');
+    expect(rule('.atlas-metric--hero > .atlas-sparkline')).toContain('margin-block-start: auto');
+    expect(rule('.atlas-metric__one-line')).toContain('text-overflow: ellipsis');
+    // The 96 px floor of the other cards is unchanged.
+    expect(rule('.atlas-metric')).toContain('min-height: 96px');
+  });
+
+  it('draws the hero card frame through MetricCard with the empty secondary placeholder', () => {
+    renderIn(<MetricCard hero label="x" value="1" testids={{ root: 'card' }} />);
+    const card = screen.getByTestId('card');
+    expect(card.querySelector('.atlas-metric__secondary')).not.toBeNull();
+    expect(card.querySelector('.atlas-metric__one-line')).toBeNull();
+  });
+});
+
 describe('U18 no measuring (NFR1.183)', () => {
   it('constructs no size observer and adds no resize listener when cards render', () => {
     const constructed = vi.fn();

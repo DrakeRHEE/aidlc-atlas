@@ -5,6 +5,7 @@ import Header from '@cloudscape-design/components/header';
 import Table from '@cloudscape-design/components/table';
 import type { OrgComparisonAnalytics, OrgComparisonRow } from '../../shared/contracts/index.ts';
 import { useT, type Translate } from '../app-shell/messages.ts';
+import { numberColumn } from '../app-shell/visual/index.ts';
 import { hoursText, oneDecimal, orgText } from './format.ts';
 
 function adoptionText(t: Translate, r: OrgComparisonRow): string {
@@ -36,22 +37,27 @@ export function OrgComparisonTab({ data }: { data: OrgComparisonAnalytics }) {
               <span data-testid="u8-org-comparison-name">{orgText(t, r.orgKey, r.orgName)}</span>
             ),
           },
-          { id: 'intents', header: t('u8.org.intents'), cell: (r) => r.intentCount },
-          { id: 'completed', header: t('u8.org.completed'), cell: (r) => r.completedCount },
-          {
+          // U38 (BR384.2, BR384.3): the four figures are end-aligned number columns; a missing
+          // rate or elapsed time is the one empty mark (it was u8.org.none).
+          numberColumn({ id: 'intents', header: t('u8.org.intents'), cell: (r) => r.intentCount }),
+          numberColumn({
+            id: 'completed',
+            header: t('u8.org.completed'),
+            cell: (r) => r.completedCount,
+          }),
+          numberColumn({
             id: 'rate',
             header: t('u8.org.rate'),
             cell: (r) =>
               r.completionRate === null
-                ? t('u8.org.none')
+                ? null
                 : t('u8.org.percent', { value: oneDecimal(r.completionRate) }),
-          },
-          {
+          }),
+          numberColumn({
             id: 'elapsed',
             header: t('u8.org.avgElapsed'),
-            cell: (r) =>
-              r.avgElapsedHours === null ? t('u8.org.none') : hoursText(t, r.avgElapsedHours),
-          },
+            cell: (r) => (r.avgElapsedHours === null ? null : hoursText(t, r.avgElapsedHours)),
+          }),
           {
             id: 'adoption',
             header: t('u8.org.adoption'),

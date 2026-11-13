@@ -11,6 +11,7 @@ import Table from '@cloudscape-design/components/table';
 import type { RuleSpaceCount, RuleSpreadAnalytics } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
 import { followHandler } from '../app-shell/router.ts';
+import { numberColumn } from '../app-shell/visual/index.ts';
 import { spaceHref } from './paths.ts';
 
 export function RuleSpreadTab({ data }: { data: RuleSpreadAnalytics }) {
@@ -62,7 +63,8 @@ export function RuleSpreadTab({ data }: { data: RuleSpreadAnalytics }) {
           trackBy="spaceKey"
           columnDefinitions={[
             { id: 'space', header: t('u8.rules.space'), isRowHeader: true, cell: (s) => s.label },
-            { id: 'count', header: t('u8.rules.count'), cell: (s) => s.learnedCount },
+            // U38 (BR384.2): the count is an end-aligned number column.
+            numberColumn({ id: 'count', header: t('u8.rules.count'), cell: (s) => s.learnedCount }),
           ]}
         />
       </div>

@@ -75,7 +75,8 @@ describe('U25 HeroSlot chips (BR234.1, BR234.6)', () => {
     await ready();
     await screen.findAllByTestId('delta-chip');
     const pcts = screen.getAllByTestId('delta-chip-pct').map((p) => p.textContent);
-    expect(pcts).toEqual(['+2.3%p', '-3%']);
+    // U38 (BR386.3): no sign before the figures ("+2.3%p" -> "2.3%p", "-3%" -> "3%").
+    expect(pcts).toEqual(['2.3%p', '3%']);
     const meanings = screen.getAllByTestId('delta-chip-body').map((b) => b.dataset.meaning);
     expect(meanings).toEqual(['delta.bad', 'delta.good', 'delta.neutral', 'delta.neutral']);
     expect(screen.getAllByTestId('delta-chip-state').map((s) => s.textContent)).toEqual([
@@ -100,7 +101,7 @@ describe('U25 HeroSlot chips (BR234.1, BR234.6)', () => {
     expect(screen.getByTestId('hero-period').textContent).toBe(
       'Last 8 weeks · changes vs the prior 8 weeks · sample data · server time zone Asia/Seoul',
     );
-    expect((await screen.findAllByTestId('delta-chip-pct'))[0]!.textContent).toBe('+2.3 pp');
+    expect((await screen.findAllByTestId('delta-chip-pct'))[0]!.textContent).toBe('2.3 pp');
   });
 
   it('writes the human-share leverage line: short form for the eye, the sentence for screen readers', async () => {

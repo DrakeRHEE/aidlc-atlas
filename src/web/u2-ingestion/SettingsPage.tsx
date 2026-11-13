@@ -9,8 +9,10 @@
 // U24 (BR224, ADR-002): the "조직 기준선" section of the value screens, placed directly after
 // the existing sections (the screen-to-screen direction web-u2 is allowed). Its code loads
 // lazily through the U10 place; the existing sections are unchanged.
+// U38 (BR381.2, BR381.3, BR385.2): the breadcrumbs start at the dashboard ("대시보드 › 설정"),
+// the title is the shared PageHeader with a one-line description, and the sample badge is the
+// tinted name-tag badge.
 import Alert from '@cloudscape-design/components/alert';
-import Badge from '@cloudscape-design/components/badge';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import Container from '@cloudscape-design/components/container';
@@ -34,8 +36,10 @@ import {
 import { ApiClientError } from '../api/client.ts';
 import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../app-shell/messages.ts';
+import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
+import { TintedBadge } from '../app-shell/visual/index.ts';
 import { BaselineSettingsPlace } from '../u10-value-insights/boundary.tsx';
 import { addSource, fetchSources, removeSource, saveSettings } from './api.ts';
 import { formatTime, setU2State, useU2State } from './store.ts';
@@ -84,7 +88,7 @@ function SourceTable(props: { sources: readonly Source[]; onRemove: (s: Source) 
                 <SpaceBetween size="xs" direction="horizontal">
                   <span>{t(`u2.settings.kind.${s.kind}`)}</span>
                   <span data-testid="settings-source-sample">
-                    <Badge>{t('u2.settings.sample')}</Badge>
+                    <TintedBadge text={t('u2.settings.sample')} />
                   </span>
                 </SpaceBetween>
               ) : (
@@ -376,9 +380,14 @@ export function SettingsPage() {
   const sources = u2.sources ?? [];
 
   return (
-    <ShellLayout breadcrumbs={[{ text: t('u2.settings.title'), href: '/settings' }]}>
+    <ShellLayout
+      breadcrumbs={[
+        { text: t('u2.crumb.dashboard'), href: '/' },
+        { text: t('u2.settings.title'), href: '/settings' },
+      ]}
+    >
       <SpaceBetween size="l">
-        <Header variant="h1">{t('u2.settings.title')}</Header>
+        <PageHeader title={t('u2.settings.title')} description={t('u2.settings.description')} />
         <Container header={<Header variant="h2">{t('u2.settings.sources.title')}</Header>}>
           <SpaceBetween size="m">
             {sources.length > SOURCE_WARNING_THRESHOLD && (

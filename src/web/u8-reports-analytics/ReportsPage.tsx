@@ -4,10 +4,11 @@
 // one: the server picks the first period (last week, or the sample reference period) in its
 // own time zone and the address is filled with it (replaceState, so Back does not loop). Each
 // tab asks only for its own data; a period change aborts the request it replaces.
+// U38 (BR381.2): the title is the shared PageHeader (its description unchanged; the export
+// button's place is U41's).
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import Container from '@cloudscape-design/components/container';
-import Header from '@cloudscape-design/components/header';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import Tabs from '@cloudscape-design/components/tabs';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -25,6 +26,7 @@ import type {
 } from '../../shared/contracts/index.ts';
 import { apiGet } from '../api/client.ts';
 import { useT } from '../app-shell/messages.ts';
+import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { navigate, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
@@ -258,9 +260,7 @@ export function ReportsPage() {
     >
       <div data-testid="u8-reports-page">
         <SpaceBetween size="l">
-          <Header variant="h1" description={t('u8.description')}>
-            {t('u8.title')}
-          </Header>
+          <PageHeader title={t('u8.title')} description={t('u8.description')} />
           {usesPeriod && (
             <Container>
               <PeriodPicker

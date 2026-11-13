@@ -70,7 +70,8 @@ describe('U26 unknown traceState falls back to the field-absent display (BR243.1
     expect(cellsOf(unknownRow!)).toEqual(cellsOf(absentRow!));
     expect(cellsOf(unknownRow!).slice(2, 4)).toEqual(['1/2', '3/4']);
     expect(cellsOf(unknownRow!)[5]).toBe('3');
-    expect(within(unknownRow!).getByRole('progressbar')).toBeTruthy();
+    // U38 (BR384.5): the NFR cell is the one-line GaugeCell (a meter), as for the absent row.
+    expect(within(unknownRow!).getByRole('meter')).toBeTruthy();
     expect(within(unknownRow!).queryByTestId('u26-before-badge')).toBeNull();
   });
 

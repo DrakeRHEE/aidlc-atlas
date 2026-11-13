@@ -172,7 +172,8 @@ test('draws the four hero chip states after the lazy chunk, with the period line
         .getByTestId('delta-chip')
         .evaluateAll((c) => c.map((e) => e.getAttribute('data-state'))),
     ).toEqual(['up', 'down', 'none', 'new']);
-    await expect(hero.getByTestId('delta-chip-pct')).toHaveText(['+2.3%p', '-3%']);
+    // U38 (BR386.3): no sign before the figures.
+    await expect(hero.getByTestId('delta-chip-pct')).toHaveText(['2.3%p', '3%']);
     await expect(page.getByTestId('hero-period')).toContainText('변화는 직전 8주 대비');
     await expect(hero.getByTestId('hero-leverage-visible')).toContainText('→');
     found.push(...(await settledAxe(page, `hero chips ${theme}`)));
@@ -192,10 +193,11 @@ test('draws the report decision-table rows, opens the cost note by keyboard and 
     await substituteTrend(page, CHIP_ROWS);
     const problems = watchProblems(page);
     await reportReady(page);
-    await expect(changeOf(page, 'completedIntents')).toHaveText('▲+20%증가(직전 31일)');
+    // U38 (BR386.3): no sign before the figures ("▲+20%" -> "▲20%", "▼-20%" -> "▼20%").
+    await expect(changeOf(page, 'completedIntents')).toHaveText('▲20%증가(직전 31일)');
     await expect(changeOf(page, 'inFlightIntents')).toHaveText('—신규(직전 31일)');
     await expect(changeOf(page, 'elapsedHours')).toHaveText('—변화 없음(직전 31일)');
-    await expect(changeOf(page, 'waitHours')).toHaveText('▼-20%감소(직전 31일)');
+    await expect(changeOf(page, 'waitHours')).toHaveText('▼20%감소(직전 31일)');
     await expect(changeOf(page, 'decisionCount')).toHaveText('—');
     // The cost chip's note: Tab reaches the icon, Enter opens, Esc closes, focus stays.
     const trigger = changeOf(page, 'costUsd').getByTestId('delta-chip-note-trigger');
@@ -307,7 +309,8 @@ test('keeps the chips on one line at 900, 1280 and 1600 px in ko and en with the
       const heights = new Set(hero.map((c) => Math.round(c.metric.h)));
       if (heights.size !== 1) problems.push(`${at}: hero heights differ ${[...heights]}`);
       for (const [i, c] of hero.entries()) {
-        if (c.metric.h > 144 + 0.5) problems.push(`${at}: hero ${i} height ${c.metric.h}`);
+        // U38 (BR386.1, requester FD Q1 A): the hero frame is fixed at 136 px (was a 144 cap).
+        if (c.metric.h > 136 + 0.5) problems.push(`${at}: hero ${i} height ${c.metric.h}`);
         if (!c.chip) {
           problems.push(`${at}: hero ${i} has no chip`);
           continue;
@@ -327,7 +330,8 @@ test('keeps the chips on one line at 900, 1280 and 1600 px in ko and en with the
       await substituteTrend(page, longestTrend);
       await reportReady(page);
       if (language === 'en') {
-        await expect(changeOf(page, 'costUsd')).toContainText('+2685%');
+        // U38 (BR386.4): 2685% is a big change - its words, the exact value in the popover.
+        await expect(changeOf(page, 'costUsd')).toContainText('Sharply up');
         await expect(changeOf(page, 'costUsd')).toContainText('(prior 366 days)');
       }
       const report = await reportBoxes(page);

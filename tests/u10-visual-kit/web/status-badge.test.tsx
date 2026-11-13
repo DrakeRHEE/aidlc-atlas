@@ -13,8 +13,9 @@ describe('StatusBadge (BR80.2)', () => {
     const glyph = badge.querySelector('[aria-hidden="true"]')!;
     expect(glyph.textContent).toBe('✕');
     expect(screen.getByTestId('status-badge-text').textContent).toBe('끊김: 코드 생성');
+    // U38 (BR385.1, AC6.3.1): tinted - the tint behind its tint text colour, no border.
     expect(badge.getAttribute('style')).toBe(
-      'color: var(--atlas-t-trace-broken); border-color: var(--atlas-g-trace-broken);',
+      'background-color: var(--atlas-tint-trace-broken); color: var(--atlas-tint-text-trace-broken);',
     );
   });
 

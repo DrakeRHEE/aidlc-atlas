@@ -4,6 +4,10 @@
 // past the last one. A start-date range whose start is after its end is a field error and
 // no request is sent. U14 (BR100.2, BR101.1): the filters fold into one section (closed with
 // no filter set) and the complete rows of the page show their stage progress (C29).
+// U38 (BR381.2, BR381.4, BR384.1): the shared PageHeader (h1 + description) comes first and is
+// drawn apart from the table, so it stays while the list loads; the filter section stays between
+// it and the table; the table is the full-page variant with an h2 header ("목록", count and
+// range), and its name column stays put while it scrolls sideways.
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
@@ -28,6 +32,7 @@ import {
 } from '../../shared/contracts/index.ts';
 import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
+import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { navigate, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import {
@@ -265,18 +270,20 @@ export function IntentListPage() {
       ]}
     >
       <SpaceBetween size="l">
-        <Header variant="h1">{t('u3.intents.title')}</Header>
+        <PageHeader title={t('u3.intents.title')} description={t('u3.intents.description')} />
         <Filters facets={facets.value?.data ?? null} parsed={parsed} />
         <div data-testid="u3-intent-list" aria-busy={list.loading}>
           <Table
-            variant="container"
+            variant="full-page"
             trackBy="intentKey"
             items={[...items]}
             columnDefinitions={columns}
+            stickyColumns={{ first: 1 }}
             loading={list.loading && response === null}
             loadingText={t('u3.loading')}
             header={
               <Header
+                variant="h2"
                 counter={`(${meta.total})`}
                 description={
                   meta.total > 0 && !beyond ? (
@@ -286,7 +293,7 @@ export function IntentListPage() {
                   ) : undefined
                 }
               >
-                {t('u3.intents.title')}
+                {t('u3.intents.listHeader')}
               </Header>
             }
             empty={

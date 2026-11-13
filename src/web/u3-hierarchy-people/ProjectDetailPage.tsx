@@ -2,6 +2,8 @@
 // (NFR7.7), [Change organization] and, for administrator assignments, [Revert to automatic];
 // repositories, sources, harnesses; then the team list, or the only team's summary, or
 // "no teams yet". C13 slots: elapsed, cost, plugins, versions; U7 adds the header badges.
+// U38 (BR381.2, BR384.2): the h1 and its actions move out of the overview container into the
+// shared PageHeader; the team table's intent count is a number cell.
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import Container from '@cloudscape-design/components/container';
@@ -18,9 +20,11 @@ import {
   type UnassignedReason,
 } from '../../shared/contracts/index.ts';
 import { useT, type Translate } from '../app-shell/messages.ts';
+import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { followHandler, routeParam, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout, type Crumb } from '../app-shell/ShellLayout.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
+import { NumberCell, NumberHeader } from '../app-shell/visual/index.ts';
 import { fetchProject, fetchSpace, removeAssignment } from './api.ts';
 import { useTitleTarget } from '../app-shell/document-title.tsx';
 import { useIntentColumns } from './IntentTable.tsx';
@@ -129,51 +133,67 @@ function Spaces({ spaces }: { spaces: readonly SpaceSummary[] }) {
               </Link>
             ),
           },
-          { id: 'intents', header: t('u3.project.column.intents'), cell: (s) => s.intentCount },
+          {
+            id: 'intents',
+            header: <NumberHeader>{t('u3.project.column.intents')}</NumberHeader>,
+            cell: (s) => <NumberCell>{s.intentCount}</NumberCell>,
+          },
         ]}
       />
     </div>
   );
 }
 
-function Overview(props: { project: ProjectDetail; onChange: () => void; onRevert: () => void }) {
+/**
+ * U38 (BR381.2, functional-spec.md section 3): the project's page head - the shared PageHeader
+ * h1 with its description and the two actions, outside the overview container - with the U7
+ * header badges place right under the h1, as before.
+ */
+function ProjectHead(props: {
+  project: ProjectDetail;
+  onChange: () => void;
+  onRevert: () => void;
+}) {
+  const t = useT();
+  const { project } = props;
+  return (
+    <div>
+      <PageHeader
+        title={project.name}
+        description={t('u3.project.description')}
+        actions={
+          <SpaceBetween direction="horizontal" size="xs">
+            {project.orgSource === 'admin' && (
+              <Button onClick={props.onRevert} data-testid="project-revert-org">
+                {t('u3.project.revert')}
+              </Button>
+            )}
+            <Button onClick={props.onChange} data-testid="project-change-org">
+              {t('u3.project.changeOrg')}
+            </Button>
+          </SpaceBetween>
+        }
+      />
+      {/* U7 (C13, BR58.2): header badges; the slot draws nothing when no unit fills it. */}
+      <NumberSlot
+        id="project.header.badges"
+        context={{
+          projectKey: project.projectKey,
+          sourceIds: project.sources.map((s) => s.sourceId).join(','),
+        }}
+      />
+    </div>
+  );
+}
+
+function Overview(props: { project: ProjectDetail }) {
   const t = useT();
   const { project } = props;
   const filled = useFilledSlots(SUMMARY_SLOTS);
   const orgHref = orgExplorerHref(project.orgKey);
   const orgLabel = project.orgKey === UNASSIGNED_ORG_KEY ? t('u3.unassigned') : project.orgName;
   return (
-    <Container
-      header={
-        <>
-          <Header
-            variant="h1"
-            actions={
-              <SpaceBetween direction="horizontal" size="xs">
-                {project.orgSource === 'admin' && (
-                  <Button onClick={props.onRevert} data-testid="project-revert-org">
-                    {t('u3.project.revert')}
-                  </Button>
-                )}
-                <Button onClick={props.onChange} data-testid="project-change-org">
-                  {t('u3.project.changeOrg')}
-                </Button>
-              </SpaceBetween>
-            }
-          >
-            {project.name}
-          </Header>
-          {/* U7 (C13, BR58.2): header badges; the slot draws nothing when no unit fills it. */}
-          <NumberSlot
-            id="project.header.badges"
-            context={{
-              projectKey: project.projectKey,
-              sourceIds: project.sources.map((s) => s.sourceId).join(','),
-            }}
-          />
-        </>
-      }
-    >
+    <Container>
       <KeyValuePairs
         columns={3}
         items={[
@@ -255,7 +275,8 @@ export function ProjectDetailPage() {
           <Box>{t('u3.loading')}</Box>
         ) : (
           <SpaceBetween size="l">
-            <Overview project={project} onChange={() => setChanging(true)} onRevert={revert} />
+            <ProjectHead project={project} onChange={() => setChanging(true)} onRevert={revert} />
+            <Overview project={project} />
             <Spaces spaces={project.spaces} />
           </SpaceBetween>
         )}

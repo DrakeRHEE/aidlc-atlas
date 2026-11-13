@@ -160,18 +160,17 @@ describe('U26 before-tracing list row (BR242)', () => {
       expect(within(row!).queryByTestId('u26-before-ratio')).toBeNull();
       expect(within(row!).queryByTestId('u26-before-broken')).toBeNull();
     }
-    // traced: ratios, the NFR progress bar and the plain broken count (as U9/U20 draw it).
+    // traced: ratios, the NFR gauge and the plain broken count (as U9/U20 draw it). U38
+    // (BR384.5): the NFR ProgressBar is the one-line GaugeCell, a named meter.
     expect(cellsOf(traced!).slice(2, 4)).toEqual(['1/2', '3/4']);
-    expect(within(traced!).getByRole('progressbar')).toBeTruthy();
+    expect(within(traced!).getByRole('meter')).toBeTruthy();
     expect(cellsOf(traced!)[5]).toBe('12');
     expect(headerOf(traced!).textContent).toBe('orders✓ 완료');
-    expect(cellsOf(notYet!).slice(2)).toEqual(['아직 추적 전', '아직 추적 전', '아직 추적 전', '']);
-    expect(cellsOf(none!).slice(2)).toEqual([
-      '추적 정보 없음',
-      '추적 정보 없음',
-      '추적 정보 없음',
-      '추적 정보 없음',
-    ]);
+    // U38 (BR384.4): not-yet and none say their reason once (the badge beside the name) and
+    // their four value cells are the empty mark.
+    const EMPTY = '—값 없음';
+    expect(cellsOf(notYet!).slice(2)).toEqual([EMPTY, EMPTY, EMPTY, EMPTY]);
+    expect(cellsOf(none!).slice(2)).toEqual([EMPTY, EMPTY, EMPTY, EMPTY]);
   });
 
   it('keeps the expanded detail of a before-tracing row: gauges and broken count stay (BR243.2)', async () => {

@@ -2,6 +2,9 @@
 // project, team, stage, kind, dates) kept in the address query, results newest first 20 per
 // page, and a result opens the intent detail with that event open (?event=, BR32.2). Record
 // text is text only; the answer shows its first 120 characters.
+// U38 (BR381.2, BR384.1, BR384.3): the title is the shared PageHeader with a one-line
+// description; the result table stays the container variant (it is the result under the search
+// form, not a list screen); a hit without an answer shows the one empty mark.
 import Button from '@cloudscape-design/components/button';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
 import Container from '@cloudscape-design/components/container';
@@ -23,8 +26,10 @@ import {
 } from '../../shared/contracts/index.ts';
 import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
+import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { followHandler, navigate, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
+import { cellNode } from '../app-shell/visual/index.ts';
 import { fetchFacets, fetchPeople } from '../u3-hierarchy-people/api.ts';
 import { useRequest } from '../u3-hierarchy-people/use-request.ts';
 import { fetchSearch } from './api.ts';
@@ -117,7 +122,7 @@ export function DecisionSearchPage() {
     >
       <div data-testid="u4-search">
         <SpaceBetween size="l">
-          <Header variant="h1">{t('u4.search.title')}</Header>
+          <PageHeader title={t('u4.search.title')} description={t('u4.search.description')} />
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -282,7 +287,8 @@ export function DecisionSearchPage() {
                 {
                   id: 'answer',
                   header: t('u4.search.column.answer'),
-                  cell: (h) => preview(h.answerText ?? h.feedback),
+                  // U38 (BR384.3): no answer text is the one empty mark.
+                  cell: (h) => cellNode(preview(h.answerText ?? h.feedback)),
                 },
               ]}
             />

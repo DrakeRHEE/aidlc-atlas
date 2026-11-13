@@ -112,7 +112,9 @@ test('shows the sample not-yet intent with the waiting wording and no broken cou
   const refund = rowOf(page, 'refund-automation');
   await expect(refund).toContainText('아직 추적 전');
   const cells = refund.getByRole('cell');
-  await expect(cells.last()).toHaveText(''); // the broken column shows nothing
+  // U38 (BR384.3, BR384.4): the broken column is the empty mark "—" (read "값 없음"); the
+  // waiting wording is said once, by the badge beside the name.
+  await expect(cells.last()).toHaveText('—값 없음');
   // A completed intent keeps its broken count (AC7.3.2).
   await expect(rowOf(page, 'order-history-export').getByRole('cell').last()).toHaveText('2');
   // The expanded area shows the waiting message instead of the gauges, and no broken count.

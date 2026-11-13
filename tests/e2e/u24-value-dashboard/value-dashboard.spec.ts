@@ -133,11 +133,11 @@ test('keeps the dashboard content at most 1440 px wide and centred, other screen
   const rightMargin = 1920 - (box.x + box.width);
   expect(leftMargin).toBeGreaterThan(40);
   expect(Math.abs(leftMargin - rightMargin)).toBeLessThan(60);
-  // Another screen keeps the layout's own default width (Cloudscape's 1280 px content width):
-  // the 1440 px property is the dashboard's only.
+  // U38 (BR381.1, AC6.1.2): every screen now takes the same 1440 px maximum (the shell's
+  // default; it was the dashboard's only, other screens at Cloudscape's 1280 px).
   await page.goto('/intents');
   const other = (await page.getByTestId('u3-intent-list').boundingBox({ timeout: 15_000 }))!;
-  expect(other.width).toBeLessThanOrEqual(1280);
+  expect(other.width).toBeLessThanOrEqual(1440);
 });
 
 test('writes the lead sentence with strong figures in Korean and English, links the assurance rows (AC3.1.1, AC3.1.3, AC4.2.1)', async ({

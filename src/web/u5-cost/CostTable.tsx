@@ -8,6 +8,7 @@ import { UNASSIGNED_ORG_KEY, type CostRow } from '../../shared/contracts/index.t
 import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
 import { followHandler } from '../app-shell/router.ts';
+import { NumberCell, NumberHeader, numberCell } from '../app-shell/visual/index.ts';
 import { EstimateAmount } from './EstimateAmount.tsx';
 
 export interface CostTableProps {
@@ -52,24 +53,30 @@ export function CostTable(props: CostTableProps) {
               );
             },
           },
+          // U38 (BR384.2, BR384.3): cost and excluded are end-aligned number cells; no excluded
+          // intent is the one empty mark ("가격 모름"-style reason texts stay values).
           {
             id: 'cost',
-            header: t('u5.table.column.cost'),
+            header: <NumberHeader>{t('u5.table.column.cost')}</NumberHeader>,
             cell: (row) => (
-              <span data-testid="u5-table-cost">
-                {row.usd === null ? t('u5.noInfo') : <EstimateAmount usd={row.usd} />}
-                {row.inProgress ? ` ${t('u5.inProgress')}` : ''}
-                {row.hasUnpriced ? ` ${t('u5.partlyUnpriced')}` : ''}
-              </span>
+              <NumberCell>
+                <span data-testid="u5-table-cost">
+                  {row.usd === null ? t('u5.noInfo') : <EstimateAmount usd={row.usd} />}
+                  {row.inProgress ? ` ${t('u5.inProgress')}` : ''}
+                  {row.hasUnpriced ? ` ${t('u5.partlyUnpriced')}` : ''}
+                </span>
+              </NumberCell>
             ),
           },
           {
             id: 'excluded',
-            header: t('u5.table.column.excluded'),
+            header: <NumberHeader>{t('u5.table.column.excluded')}</NumberHeader>,
             cell: (row) =>
-              row.excludedIntentCount > 0
-                ? t('u5.table.excluded', { count: row.excludedIntentCount })
-                : '',
+              numberCell(
+                row.excludedIntentCount > 0
+                  ? t('u5.table.excluded', { count: row.excludedIntentCount })
+                  : null,
+              ),
           },
         ]}
       />

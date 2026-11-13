@@ -57,7 +57,8 @@ describe('U13 report charts', () => {
     const texts = screen.getAllByTestId('u8-trend-text').map((e) => e.textContent);
     expect(texts[0]).toBe('12');
     const changes = screen.getAllByTestId('u8-trend-change').map((e) => e.textContent);
-    expect(changes[0]).toBe('▲+20%증가(직전 31일)');
+    // U38 (BR386.3): the chip figure carries no sign ("▲+20%..." -> "▲20%...").
+    expect(changes[0]).toBe('▲20%증가(직전 31일)');
     expect(changes[1]).toBe('—신규(직전 31일)');
     expect(changes[3]).toBe('—변화 없음(직전 31일)');
     const label = screen.getAllByTestId('u8-trend-spark')[0]!.getAttribute('aria-label')!;

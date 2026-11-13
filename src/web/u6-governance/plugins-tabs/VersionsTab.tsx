@@ -10,6 +10,7 @@ import Table from '@cloudscape-design/components/table';
 import { useCallback } from 'react';
 import type { VersionGroup } from '../../../shared/contracts/index.ts';
 import { useT } from '../../app-shell/messages.ts';
+import { EmptyCell } from '../../app-shell/visual/index.ts';
 import { followHandler } from '../../app-shell/router.ts';
 import { useRequest } from '../../u3-hierarchy-people/use-request.ts';
 import { fetchVersionSummary } from '../api.ts';
@@ -63,7 +64,8 @@ function GroupRow({ group }: { group: VersionGroup }) {
                 group.newestVersion === group.frameworkVersion ? (
                 t('u6.version.latest')
               ) : (
-                ''
+                // U38 (BR384.3): no state to say is the one empty mark.
+                <EmptyCell />
               ),
           },
         ]}

@@ -194,7 +194,8 @@ describe('U18 card replacements (BR118.3)', () => {
     const text = screen.getByTestId('u8-trend-text');
     expect(text.textContent).toBe('12');
     expect(inFrame(text)).toBe(true);
-    expect(screen.getByTestId('delta-chip-body').textContent).toBe('▲+20%증가(직전 31일)');
+    // U38 (BR386.3): no sign before the chip figure ("▲+20%..." -> "▲20%...").
+    expect(screen.getByTestId('delta-chip-body').textContent).toBe('▲20%증가(직전 31일)');
     const spark = screen.getByTestId('u8-trend-spark');
     expect(spark.closest('.atlas-metric')).not.toBeNull();
     expect(spark.closest('.atlas-number')).toBeNull();

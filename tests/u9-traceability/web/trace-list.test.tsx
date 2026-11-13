@@ -63,12 +63,14 @@ describe('U9 TraceListPage', () => {
     expect(first?.slice(1, 3)).toEqual(['demo-x · shop · default', '1/2']);
     expect(first?.[3]).toBe('3/4');
     expect(first?.[5]).toBe('2');
+    // U38 (BR384.4, AC6.4.2): "추적 정보 없음" is said once, by the badge beside the name; the four
+    // value cells are the empty mark "—" (read "값 없음").
     expect(second?.slice(1)).toEqual([
       '미분류 · shop · default',
-      '추적 정보 없음',
-      '추적 정보 없음',
-      '추적 정보 없음',
-      '추적 정보 없음',
+      '—값 없음',
+      '—값 없음',
+      '—값 없음',
+      '—값 없음',
     ]);
     // The menu item "추적" (FR1.6).
     expect(
@@ -123,7 +125,7 @@ describe('U9 TraceListPage', () => {
     ]);
   });
 
-  it('draws NFR Met as a ProgressBar with its value text', async () => {
+  it('draws NFR Met as a one-line gauge with its value text (U38: was a ProgressBar)', async () => {
     vi.mocked(fetchTraceList).mockResolvedValue(
       env([
         listRow({
@@ -140,8 +142,10 @@ describe('U9 TraceListPage', () => {
     );
     await openList();
     await waitFor(() => expect(bodyRows()).toHaveLength(1));
-    const bar = within(bodyRows()[0]!).getByRole('progressbar') as HTMLProgressElement;
-    expect(bar.value).toBe(75);
+    // U38 (BR384.5, AC6.4.3): the ProgressBar is the one-line GaugeCell, a meter with the same
+    // value (round(3/4 x 100) = 75) and the text "3/4 · 75%".
+    const bar = within(bodyRows()[0]!).getByRole('meter');
+    expect(bar.getAttribute('aria-valuenow')).toBe('75');
     // U20: the toggle column moved the NFR cell from index 3 to 4 (value-only).
     const cell = within(bodyRows()[0]!).getAllByRole('cell')[4]!;
     expect(cell.textContent).toContain('3/4');

@@ -163,7 +163,11 @@ export function ExplorerTree({
 
   return (
     <Box padding={{ horizontal: 'l', vertical: 's' }} data-testid="explorer-tree">
-      <Header variant="h3">{t('u1.tree.header')}</Header>
+      {/* U38 (BR381.2): the page h1 is the explorer's page head now, so the tree title is an h2
+          (heading order); the look stays h3. */}
+      <Header variant="h3" headingTagOverride="h2">
+        {t('u1.tree.header')}
+      </Header>
       <div onKeyDown={onKeyDown}>
         <TreeView<TreeNode>
           ariaLabel={t('u1.tree.ariaLabel')}

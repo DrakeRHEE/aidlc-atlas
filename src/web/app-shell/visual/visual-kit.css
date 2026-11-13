@@ -22,6 +22,48 @@
   border-style: dotted;
 }
 
+/* U38 (BR385.1, SG-22): the two badge weights. Filled = the meaning's graphic colour behind its
+   fill text colour (a person has to act); tinted = the meaning's tint behind its tint text
+   colour, no border (trace.cannot-judge keeps its 1px dotted graphic-colour border). The
+   colours come through the style prop as var() references only. */
+.atlas-badge--filled,
+.atlas-badge--tinted {
+  border-color: transparent;
+}
+
+/* U38 (BR384.2, SG-25): a number cell and its header - end-aligned, tabular figures. Cloudscape
+   column definitions have no horizontal alignment, so the cell content is this block. */
+.atlas-num-cell {
+  display: block;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* U38 (BR384.5, SG-27): the table gauge cell - an 80 x 6 px bar and its "n/m · p%" on one line,
+   centred on each other. Neutral track, trace.linked graphic fill (3:1 graphic). */
+.atlas-gauge-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--atlas-space-xs);
+  white-space: nowrap;
+}
+
+.atlas-gauge-cell__track {
+  display: inline-block;
+  flex: none;
+  width: 80px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background-color: var(--atlas-tint-neutral);
+}
+
+.atlas-gauge-cell__fill {
+  display: block;
+  height: 100%;
+  background-color: var(--atlas-g-trace-linked);
+}
+
 .atlas-badge__glyph {
   display: inline-flex;
   font-size: var(--atlas-font-small-size);
@@ -55,12 +97,13 @@
   white-space: nowrap;
 }
 
+/* U38 (BR386.3, SG-20): the chip is a tinted badge - its tint behind, no border. */
 .atlas-delta__chip {
   display: inline-flex;
   align-items: center;
   gap: var(--atlas-space-xxs);
   padding: 0 6px;
-  border: 1px solid;
+  border: 1px solid transparent;
   border-radius: 4px;
   font-size: var(--atlas-font-small-size);
   line-height: 20px;
@@ -80,11 +123,37 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* U38 (BR386.2, SG-18): full card width, 32 px, two stacked SVG layers (lines, dots). Only the
+   last point with a value shows until the sparkline is hovered or keyboard-focused; the focus
+   ring is the app's own 2 px ring. No animation or transition. */
 .atlas-sparkline {
+  position: relative;
   display: block;
   width: 100%;
-  max-width: 160px;
   height: 32px;
+  border-radius: 2px;
+}
+
+.atlas-sparkline:focus-visible {
+  outline: 2px solid var(--atlas-focus-ring);
+  outline-offset: 2px;
+}
+
+.atlas-sparkline__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.atlas-sparkline__dot[data-last='false'] {
+  opacity: 0;
+}
+
+.atlas-sparkline:hover .atlas-sparkline__dot,
+.atlas-sparkline:focus-visible .atlas-sparkline__dot {
+  opacity: 1;
 }
 
 .atlas-gauge {
@@ -200,6 +269,31 @@
    card is at least as tall as the card skeleton, so loading -> value does not move the page. */
 .atlas-metric {
   min-height: 96px;
+}
+
+/* U38 (BR386.1, SG-17, SG-19, requester FD Q1 A): the hero card frame - a fixed 136 px flex
+   column, so every card in a row has the same height whatever its state (with or without a
+   sparkline). Label 16 + number 40 + secondary 16 + sparkline 32 + gaps stay under it; the
+   sparkline is pushed to the bottom. The secondary line is one line, cut with an ellipsis (the
+   whole text stays in the DOM for screen readers). */
+.atlas-metric--hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--atlas-space-xxs);
+  block-size: 136px;
+  min-height: 0;
+}
+
+.atlas-metric--hero > .atlas-sparkline {
+  flex: none;
+  margin-block-start: auto;
+}
+
+.atlas-metric__one-line {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* U18 (BR118.1, NFR1.183, NFR1.184), U37 (BR373.3): the value line never wraps and steps

@@ -10,6 +10,7 @@ import Header from '@cloudscape-design/components/header';
 import Table from '@cloudscape-design/components/table';
 import type { PluginSpreadAnalytics, PluginSpreadRow } from '../../../shared/contracts/index.ts';
 import { useT } from '../../app-shell/messages.ts';
+import { numberColumn } from '../../app-shell/visual/index.ts';
 
 /** BR131.2: the rate cell text from the three integers (percent rounded to a whole number). */
 export function spreadRateText(
@@ -49,13 +50,14 @@ export function PluginSpreadTab({ data }: { data: PluginSpreadAnalytics }) {
             header: t('u8.spread.plugin'),
             cell: (row) => <span data-testid="u8-spread-plugin">{row.plugin}</span>,
           },
-          {
+          // U38 (BR384.2): the rate "n/m (p%)" is an end-aligned number column.
+          numberColumn({
             id: 'rate',
             header: t('u8.spread.rate'),
             cell: (row) => (
               <span data-testid="u8-spread-rate">{spreadRateText(row, t('u8.spread.zero'))}</span>
             ),
-          },
+          }),
           {
             id: 'unknown',
             header: t('u8.spread.unknownHeader'),

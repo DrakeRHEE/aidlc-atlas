@@ -40,7 +40,11 @@ import type { Lang } from '../app-shell/registry.ts';
 import { useT } from '../app-shell/messages.ts';
 import type { SlotProps } from '../app-shell/registry.ts';
 import { useShell } from '../app-shell/shell-context.tsx';
-import { HeroMetricCard, type HeroMetricCardProps } from '../app-shell/visual/index.ts';
+import {
+  HeroMetricCard,
+  numberColumn,
+  type HeroMetricCardProps,
+} from '../app-shell/visual/index.ts';
 import { fetchHeroMetrics, type ReportEnvelope } from './api.ts';
 import { heroChipDelta, heroPeriodKey, leverageTexts } from './hero-chips.ts';
 import {
@@ -224,11 +228,15 @@ function WeeksTable({ data }: { data: HeroMetricsData }) {
               isRowHeader: true,
               cell: (row) => row.week,
             },
-            ...kinds.map((kind: HeroMetricKind) => ({
-              id: kind,
-              header: heroLabel(kind, t),
-              cell: (row: (typeof rows)[number]) => row.cells[kind] ?? '',
-            })),
+            // U38 (BR384.2, BR384.3): every metric column is an end-aligned number column; a
+            // week without a value is the one empty mark.
+            ...kinds.map((kind: HeroMetricKind) =>
+              numberColumn({
+                id: kind,
+                header: heroLabel(kind, t),
+                cell: (row: (typeof rows)[number]) => row.cells[kind] ?? null,
+              }),
+            ),
           ]}
         />
       </ExpandableSection>

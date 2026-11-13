@@ -13,21 +13,22 @@ import { nonVarStyles, renderIn, styleCount } from './render.tsx';
 const badge = () => screen.getByTestId('decision-kind-badge');
 
 describe('DecisionKindBadge', () => {
-  it('draws "● A 승인" on the kind colour with the badge text colour', () => {
+  // U38 (BR385.1, AC6.3.1): A is tinted now - its tint behind its tint text colour, no border.
+  it('draws "● A 승인" on the kind tint with its tint text colour', () => {
     renderIn(<DecisionKindBadge letter="A" autonomous={false} />);
     expect(badge().textContent).toBe('● A 승인');
     expect(badge().querySelector('[aria-hidden="true"]')!.textContent).toBe('●');
     expect(badge().getAttribute('style')).toBe(
-      'background-color: var(--atlas-g-kind-A); border-color: var(--atlas-g-kind-A); ' +
-        'color: var(--atlas-t-kind-A);',
+      'background-color: var(--atlas-tint-kind-A); color: var(--atlas-tint-text-kind-A);',
     );
   });
 
-  it('draws an automatic approval with a border only and "○ 자동 승인"', () => {
+  // U38 (BR385.2): the automatic approval is the neutral tint (was a border only).
+  it('draws an automatic approval tinted, with no border and "○ 자동 승인"', () => {
     renderIn(<DecisionKindBadge letter="A" autonomous />);
     expect(badge().textContent).toBe('○ 자동 승인');
     expect(badge().getAttribute('data-meaning')).toBe('kind.autonomous');
-    expect(badge().getAttribute('style')).not.toContain('background-color');
+    expect(badge().getAttribute('style')).not.toContain('border-color');
   });
 
   it('names all five kinds with their own glyph', () => {
@@ -54,7 +55,8 @@ describe('DecisionKindBadge', () => {
 
   it('puts only var() references in its style', () => {
     const { container } = renderIn(<DecisionKindBadge letter="D" autonomous={false} />);
-    expect(styleCount(container)).toBe(3);
+    // U38 (BR385.1): a filled badge is background + text colour, no border colour (3 -> 2).
+    expect(styleCount(container)).toBe(2);
     expect(nonVarStyles(container)).toEqual([]);
   });
 });

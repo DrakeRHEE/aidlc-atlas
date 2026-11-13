@@ -7,6 +7,7 @@ import { createElement } from 'react';
 import { useT } from '../app-shell/messages.ts';
 import { slotListItems, type SlotComponent } from '../app-shell/registry.ts';
 import { useShell } from '../app-shell/shell-context.tsx';
+import { NumberCell, NumberHeader } from '../app-shell/visual/index.ts';
 
 /** Slot ids of the C13 number-slots table, with the unit that fills each. */
 export const SLOT_OWNERS = {
@@ -119,10 +120,17 @@ export function useSlotColumns<T>(
   for (const id of ids) {
     const Slot = registrations.map((r) => r.slots?.[id]).find((s) => s !== undefined);
     if (!Slot) continue;
+    // U38 (BR384.2): every slot column of the intent tables is a number (elapsed, cost,
+    // participant count), so its header and cells are end-aligned number cells.
     columns.push({
       id: `slot:${id}`,
-      header: Slot.headerKey ? t(Slot.headerKey) : id,
-      cell: (item) => createElement(Slot, { slotId: id, context: contextOf(item) }),
+      header: createElement(NumberHeader, null, Slot.headerKey ? t(Slot.headerKey) : id),
+      cell: (item) =>
+        createElement(
+          NumberCell,
+          null,
+          createElement(Slot, { slotId: id, context: contextOf(item) }),
+        ),
     });
   }
   return columns;

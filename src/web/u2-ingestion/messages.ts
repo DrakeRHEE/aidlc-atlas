@@ -38,6 +38,9 @@ export const U2_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
     'u2.mode.real': '실제',
     'u2.never': '없음',
     'u2.settings.title': '설정',
+    // U38 (BR381.3, AC6.1.1): the first breadcrumb and the page's one-line description.
+    'u2.crumb.dashboard': '대시보드',
+    'u2.settings.description': '기록을 읽을 출처, 표시 언어와 테마, 데이터 모드를 정합니다.',
     'u2.settings.sources.title': '기록 출처',
     'u2.settings.sources.empty': '등록한 출처가 없습니다',
     'u2.settings.sources.tooMany': '출처가 많아 다시 읽기가 느려질 수 있습니다',
@@ -131,6 +134,9 @@ export const U2_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
     'u2.mode.real': 'real',
     'u2.never': 'none',
     'u2.settings.title': 'Settings',
+    'u2.crumb.dashboard': 'Dashboard',
+    'u2.settings.description':
+      'Choose the record sources, the language and theme, and the data mode.',
     'u2.settings.sources.title': 'Record sources',
     'u2.settings.sources.empty': 'No sources registered',
     'u2.settings.sources.tooMany': 'Many sources can make re-reading slow',

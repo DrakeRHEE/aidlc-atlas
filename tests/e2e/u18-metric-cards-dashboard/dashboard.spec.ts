@@ -91,7 +91,11 @@ async function measureCards(page: Page): Promise<CardMeasure[]> {
         valueFont: Number.parseFloat(getComputedStyle(span).fontSize),
         valueOverflow: span.getBoundingClientRect().width - valueRow.getBoundingClientRect().width,
         height: rect.height,
-        label: `${labelStyle.fontSize}/${labelStyle.lineHeight}`,
+        // U38 (BR386.1, AC6.2.1): the hero frame has its own small bold label (12/16), so the
+        // label style is compared within each card kind (hero / other number card).
+        label: `${card.classList.contains('atlas-metric--hero') ? 'hero' : 'card'} ${
+          labelStyle.fontSize
+        }/${labelStyle.lineHeight}`,
         secondary,
         width: rect.width,
       });
@@ -103,9 +107,13 @@ async function measureCards(page: Page): Promise<CardMeasure[]> {
 function assertCardSpec(cards: CardMeasure[], screen: string): string[] {
   const problems: string[] = [];
   if (cards.length === 0) problems.push(`${screen}: no card measured`);
-  // (a) one label style and one secondary style per screen.
+  // (a) one label style per card kind and one secondary style per screen (U38: per kind, the
+  // hero frame's label is its own small bold line).
   const labels = new Set(cards.map((c) => c.label));
-  if (labels.size > 1) problems.push(`${screen}: label styles differ: ${[...labels].join(' vs ')}`);
+  const kinds = new Set(cards.map((c) => c.label.split(' ')[0]));
+  if (labels.size > kinds.size) {
+    problems.push(`${screen}: label styles differ: ${[...labels].join(' vs ')}`);
+  }
   const secondaries = new Set(cards.flatMap((c) => (c.secondary === null ? [] : [c.secondary])));
   if (secondaries.size > 1) {
     problems.push(`${screen}: secondary styles differ: ${[...secondaries].join(' vs ')}`);

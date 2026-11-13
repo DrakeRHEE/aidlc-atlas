@@ -152,6 +152,11 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // tests import and call each file directly, so a U32-scoped run covers both whole.
   ['src/server/u11-briefing/anomalies/detect.ts', ['u32-anomalies']],
   ['src/server/record-reader/deferred-backlog.ts', ['u32-anomalies']],
+  // U38 path targets (NFR9.381, nfr-design/logical-components.md section 3): the pure table
+  // cell helpers and the pure gauge cell text. Owned by U38 only: its own tests import and call
+  // each file directly, so a U38-scoped run covers both whole.
+  ['src/web/app-shell/visual/table-cells.ts', ['u38-shared-components']],
+  ['src/web/app-shell/visual/gauge-text.ts', ['u38-shared-components']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -242,6 +247,9 @@ export default defineConfig({
             // U32: contract, parse, read, judgement, scope, service, route, log, lint and bundle
             // tests are plain .ts; the timings run in the perf group (excluded below).
             'tests/u32-anomalies/server/**/*.test.ts',
+            // U38: the tint colour, contrast, table cell, gauge text and description tests are
+            // plain .ts (no DOM).
+            'tests/u38-shared-components/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -366,6 +374,7 @@ export default defineConfig({
             'tests/u30-shared-helpers/web/**/*.test.tsx',
             'tests/u37-style-foundation/web/**/*.test.tsx',
             'tests/u32-anomalies/web/**/*.test.tsx',
+            'tests/u38-shared-components/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

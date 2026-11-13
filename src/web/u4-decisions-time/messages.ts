@@ -121,6 +121,9 @@ const ko: MessageBundle = {
   'u4.panel.truncated': '앞 1MB만 보입니다',
   'u4.panel.image': '[이미지: {alt}]',
   'u4.search.title': '의사결정 찾기',
+  // U38 (AC6.1.1, NFR2.382): the one-line page descriptions (fixed texts).
+  'u4.search.description': '승인, 변경 요청, 지적 처리를 사람, 기간, 종류로 찾습니다.',
+  'u4.detail.description': '이 인텐트의 단계 진행, 의사결정, 추적과 비용입니다.',
   'u4.search.q': '단어',
   'u4.search.qPlaceholder': '질문·답·변경 요청·리뷰어·사람 이름',
   'u4.search.person': '사람 ID',
@@ -337,6 +340,9 @@ const en: MessageBundle = {
   'u4.panel.truncated': 'Only the first 1 MB is shown',
   'u4.panel.image': '[image: {alt}]',
   'u4.search.title': 'Find decisions',
+  'u4.search.description':
+    'Search approvals, change requests and finding handling by person, period and kind.',
+  'u4.detail.description': 'Stage progress, decisions, traceability and cost of this intent.',
   'u4.search.q': 'Words',
   'u4.search.qPlaceholder': 'Question, answer, change request, reviewer, person name',
   'u4.search.person': 'Person ID',

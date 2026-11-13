@@ -68,6 +68,17 @@ const PARTS: Readonly<Record<string, readonly [ko: string, en: string]>> = {
   'delta.noteLabel': ['단서 보기', 'Show note'],
   // U25 (BR235.4, NFR8.251): the percentage-point figure of a chip ("+2.3%p" / "+2.3 pp").
   'delta.ppValue': ['{value}%p', '{value} pp'],
+  // U38 (BR386.4, NFR4.381): a big change in words, and its exact value in the chip's popover.
+  'delta.bigUp': ['크게 늘어남', 'Sharply up'],
+  'delta.bigDown': ['크게 줄어듦', 'Sharply down'],
+  'delta.exact': ['정확한 값: {value}', 'Exact value: {value}'],
+  // U38 (BR384.3, NFR3.385): what screen readers hear for the empty mark "—".
+  'cell.empty': ['값 없음', 'No value'],
+  // U38 (BR387.1): the chart / table toggle and its one live line after a switch.
+  'tableView.showTable': ['표로 보기', 'Show as table'],
+  'tableView.showChart': ['차트로 보기', 'Show as chart'],
+  'tableView.nowTable': ['표로 바뀜', 'Now showing the table'],
+  'tableView.nowChart': ['차트로 바뀜', 'Now showing the chart'],
   'empty.positive': ['좋은 소식', 'Good news'],
   // U22 (NFR8.221): the hour texts of value-format.ts - with and without the day aside.
   'format.hours': ['{hours}h', '{hours}h'],

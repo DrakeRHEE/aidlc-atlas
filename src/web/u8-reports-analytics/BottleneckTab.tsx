@@ -8,6 +8,7 @@ import Table from '@cloudscape-design/components/table';
 import { useState } from 'react';
 import type { BottleneckAnalytics, BottleneckRow } from '../../shared/contracts/index.ts';
 import { useT, type Translate } from '../app-shell/messages.ts';
+import { numberColumn } from '../app-shell/visual/index.ts';
 import { hoursText, orgText } from './format.ts';
 
 type SortKey = 'wait' | 'changes';
@@ -42,19 +43,29 @@ function RowsTable(props: {
               </span>
             ),
           },
-          {
+          // U38 (BR384.2, BR384.3): the five figures are end-aligned number columns; no average
+          // wait is the one empty mark (it was a hand-written dash).
+          numberColumn({
             id: 'avg',
             header: t('u8.bottleneck.avg'),
-            cell: (r) => (r.avgWaitHours === null ? '—' : hoursText(t, r.avgWaitHours)),
-          },
-          { id: 'closed', header: t('u8.bottleneck.closed'), cell: (r) => r.closedWaits },
-          { id: 'open', header: t('u8.bottleneck.open'), cell: (r) => r.openWaits },
-          { id: 'other', header: t('u8.bottleneck.other'), cell: (r) => r.otherClosedWaits },
-          {
+            cell: (r) => (r.avgWaitHours === null ? null : hoursText(t, r.avgWaitHours)),
+          }),
+          numberColumn({
+            id: 'closed',
+            header: t('u8.bottleneck.closed'),
+            cell: (r) => r.closedWaits,
+          }),
+          numberColumn({ id: 'open', header: t('u8.bottleneck.open'), cell: (r) => r.openWaits }),
+          numberColumn({
+            id: 'other',
+            header: t('u8.bottleneck.other'),
+            cell: (r) => r.otherClosedWaits,
+          }),
+          numberColumn({
             id: 'changes',
             header: t('u8.bottleneck.changes'),
             cell: (r) => <span data-testid="u8-bottleneck-changes">{r.changeRequests}</span>,
-          },
+          }),
         ]}
       />
     </div>

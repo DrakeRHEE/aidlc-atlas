@@ -195,6 +195,8 @@ const ko: MessageBundle = {
   'u6.documents.title': '사내 문서',
   'u6.documents.description':
     '스페이스의 문서 지식 카탈로그에 등록된 문서입니다. 문서 내용은 읽거나 보여주지 않습니다.',
+  // U38 (BR381.2, BR384.1): the h2 of the full-page document table.
+  'u6.documents.listHeader': '문서 목록',
   'u6.documents.space': '스페이스',
   'u6.documents.allSpaces': '모든 스페이스',
   'u6.documents.col.title': '제목',
@@ -420,6 +422,7 @@ const en: MessageBundle = {
   'u6.documents.title': 'Documents',
   'u6.documents.description':
     "Documents registered in each space's document catalog. Their contents are never read or shown.",
+  'u6.documents.listHeader': 'Document list',
   'u6.documents.space': 'Space',
   'u6.documents.allSpaces': 'All spaces',
   'u6.documents.col.title': 'Title',

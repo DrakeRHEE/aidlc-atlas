@@ -8,6 +8,7 @@ import Header from '@cloudscape-design/components/header';
 import Table from '@cloudscape-design/components/table';
 import type { ShareRow } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
+import { cellNode, NumberCell, NumberHeader } from '../app-shell/visual/index.ts';
 import { EstimateAmount } from './EstimateAmount.tsx';
 import { diffText, shareName } from './format.ts';
 import { shareColors, type ShareSide } from './share-colors.ts';
@@ -61,23 +62,33 @@ export function ShareBars(props: ShareBarsProps) {
               </div>
             ),
           },
+          // U38 (BR384.2, BR384.3): amount and share are end-aligned number cells (the bar cell
+          // is not); a share without a percent is the one empty mark.
           {
             id: 'amount',
-            header: t('u5.share.column.amount'),
+            header: <NumberHeader>{t('u5.share.column.amount')}</NumberHeader>,
             cell: (r) => (
-              <span data-testid="u5-share-amount">
-                {r.usd === null ? t('u5.unpriced') : <EstimateAmount usd={r.usd} />}
-                {r.usd !== null && r.partlyUnpriced ? ` ${t('u5.partlyUnpriced')}` : ''}
-              </span>
+              <NumberCell>
+                <span data-testid="u5-share-amount">
+                  {r.usd === null ? t('u5.unpriced') : <EstimateAmount usd={r.usd} />}
+                  {r.usd !== null && r.partlyUnpriced ? ` ${t('u5.partlyUnpriced')}` : ''}
+                </span>
+              </NumberCell>
             ),
           },
           {
             id: 'percent',
-            header: t('u5.share.column.percent'),
+            header: <NumberHeader>{t('u5.share.column.percent')}</NumberHeader>,
             cell: (r) => (
-              <span data-testid="u5-share-percent">
-                {r.percent === null ? '' : t('u5.share.percent', { percent: r.percent.toFixed(1) })}
-              </span>
+              <NumberCell>
+                <span data-testid="u5-share-percent">
+                  {cellNode(
+                    r.percent === null
+                      ? null
+                      : t('u5.share.percent', { percent: r.percent.toFixed(1) }),
+                  )}
+                </span>
+              </NumberCell>
             ),
           },
         ]}

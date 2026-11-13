@@ -10,7 +10,7 @@ import Table from '@cloudscape-design/components/table';
 import { useEffect, useRef, useState } from 'react';
 import type { CostDaily, DailyCostPoint } from '../../../shared/contracts/index.ts';
 import { useT, type Translate } from '../../app-shell/messages.ts';
-import { semanticColor } from '../../app-shell/visual/index.ts';
+import { NumberCell, NumberHeader, semanticColor } from '../../app-shell/visual/index.ts';
 import { usdText } from '../format.ts';
 
 const DAY_MS = 86_400_000;
@@ -107,8 +107,17 @@ function DailyTable(props: { points: readonly DailyCostPoint[]; title: string })
             isRowHeader: true,
             cell: (p) => p.date,
           },
-          { id: 'amount', header: t('u5.charts.col.amount'), cell: (p) => usdText(p.usd) },
-          { id: 'unknown', header: t('u5.charts.col.unknown'), cell: (p) => p.unknownCount },
+          // U38 (BR384.2): amount and unknown count are end-aligned number cells.
+          {
+            id: 'amount',
+            header: <NumberHeader>{t('u5.charts.col.amount')}</NumberHeader>,
+            cell: (p) => <NumberCell>{usdText(p.usd)}</NumberCell>,
+          },
+          {
+            id: 'unknown',
+            header: <NumberHeader>{t('u5.charts.col.unknown')}</NumberHeader>,
+            cell: (p) => <NumberCell>{p.unknownCount}</NumberCell>,
+          },
         ]}
       />
     </div>

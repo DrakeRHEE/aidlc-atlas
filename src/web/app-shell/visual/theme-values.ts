@@ -310,6 +310,114 @@ export const STYLE_THEME_VALUES: readonly ThemeColorValue[] = [
 ];
 
 /**
+ * U38 (BR385.1, BR385.3; security-design.md section 2): the 22 meanings drawn as a tinted badge -
+ * the kinds A, a, RV and autonomous, neutral, the three delta colours, the nine trace states and
+ * the five verdicts. R and D stay filled (a person has to act), so they have no tint.
+ */
+export const TINT_MEANINGS: readonly SemanticMeaning[] = [
+  'kind.A',
+  'kind.a',
+  'kind.RV',
+  'kind.autonomous',
+  'neutral',
+  'delta.good',
+  'delta.bad',
+  'delta.neutral',
+  'trace.linked',
+  'trace.partial',
+  'trace.broken',
+  'trace.deferred',
+  'trace.not-applicable',
+  'trace.cannot-judge',
+  'trace.in-progress',
+  'trace.unknown',
+  'trace.unit-not-found',
+  'verdict.met',
+  'verdict.not-met',
+  'verdict.unverified',
+  'verdict.not-applicable',
+  'verdict.unknown',
+];
+
+/** U38: the share of the graphic colour mixed into the container background (14%, sRGB). */
+export const TINT_SHARE = 0.14;
+
+/**
+ * U38: the tint of every TINT_MEANINGS row, precomputed per channel as
+ * round(bg + 0.14 x (graphic - bg)) on colorBackgroundContainerContent (light #ffffff, dark
+ * #161d26) - one hex per mode, because a color-mix() in :root would be computed once there and
+ * give the light tint in dark too. A test recomputes every value from the graphic colour.
+ */
+const TINT_HEX: Readonly<Record<string, readonly [light: string, dark: string]>> = {
+  'kind.A': ['#dce7e6', '#28383e'],
+  'kind.a': ['#e1e4f2', '#2e3644'],
+  'kind.RV': ['#ede2dc', '#373538'],
+  'kind.autonomous': ['#efeff0', '#272d35'],
+  neutral: ['#efeff0', '#272d35'],
+  'delta.good': ['#eaf2e7', '#223128'],
+  'delta.bad': ['#f5e2dd', '#362831'],
+  'delta.neutral': ['#efeff0', '#272d35'],
+  'trace.linked': ['#eaf2e7', '#223128'],
+  'trace.partial': ['#eaf2e7', '#223128'],
+  'trace.broken': ['#f5e2dd', '#362831'],
+  'trace.deferred': ['#f4f0df', '#323227'],
+  'trace.not-applicable': ['#efeff0', '#272d35'],
+  'trace.cannot-judge': ['#efeff0', '#272d35'],
+  'trace.in-progress': ['#e2eef6', '#14313e'],
+  'trace.unknown': ['#f8e9e0', '#362d2d'],
+  'trace.unit-not-found': ['#f8e9e0', '#362d2d'],
+  'verdict.met': ['#eaf2e7', '#223128'],
+  'verdict.not-met': ['#f5e2dd', '#362831'],
+  'verdict.unverified': ['#f4f0df', '#323227'],
+  'verdict.not-applicable': ['#efeff0', '#272d35'],
+  'verdict.unknown': ['#f8e9e0', '#362d2d'],
+};
+
+/**
+ * U38 (security-design.md section 2 "새 판 글자 변수 11개의 값"): the text colour on the tint of the
+ * TINT_TEXT_OWN meanings (colors.ts). The kinds take their graphic colour in both modes; the red
+ * family its graphic colour in light and its --atlas-t-* in dark; the green family Cloudscape's
+ * colorChartsGreen700 light value and its --atlas-t-* in dark; trace.in-progress
+ * colorChartsBlue1700's light value and its --atlas-t-* in dark. A test checks every repeated hex
+ * against the variable it repeats, so the two cannot drift apart.
+ */
+const TINT_TEXT_HEX: Readonly<Record<string, readonly [light: string, dark: string]>> = {
+  'kind.A': ['#03524a', '#94e0d0'],
+  'kind.a': ['#273ea5', '#c3d1ff'],
+  'kind.RV': ['#7e3103', '#ffc6a4'],
+  'delta.bad': ['#ba2e0f', '#ff7a7a'],
+  'trace.broken': ['#ba2e0f', '#ff7a7a'],
+  'verdict.not-met': ['#ba2e0f', '#ff7a7a'],
+  'delta.good': ['#176702', '#2bb534'],
+  'trace.linked': ['#176702', '#2bb534'],
+  'trace.partial': ['#176702', '#2bb534'],
+  'verdict.met': ['#176702', '#2bb534'],
+  'trace.in-progress': ['#015b9d', '#42b4ff'],
+};
+
+const tintValue = (
+  kind: 'tint' | 'tint-text',
+  meaning: SemanticMeaning,
+  hex: readonly [string, string],
+): ThemeColorValue => fixed(meaningVar(kind, meaning), hex[0], hex[1]);
+
+/** U38: the tints, --atlas-tint-<m>, in TINT_MEANINGS order. */
+export const TINT_COLORS: readonly ThemeColorValue[] = TINT_MEANINGS.map((m) =>
+  tintValue('tint', m, TINT_HEX[m]!),
+);
+
+/** U38: the own tint text colours, --atlas-tint-text-<m>, in TINT_MEANINGS order. */
+export const TINT_TEXT_COLORS: readonly ThemeColorValue[] = TINT_MEANINGS.filter(
+  (m) => TINT_TEXT_HEX[m] !== undefined,
+).map((m) => tintValue('tint-text', m, TINT_TEXT_HEX[m]!));
+
+/**
+ * U38: every variable semantic-colors.css adds after STYLE_THEME_VALUES, in file order - the 22
+ * tints then the 11 tint text colours, in :root (light) and again in body.awsui-dark-mode (dark).
+ */
+export const TINT_THEME_VALUES: readonly ThemeColorValue[] = [...TINT_COLORS, ...TINT_TEXT_COLORS];
+
+/**
  * U37 (BR374.1, functional-spec.md section 4): the white page background of picture exports.
  * The export renderer (lazy chunk) needs a real colour value, and colour values live only here
  * and in semantic-colors.css.

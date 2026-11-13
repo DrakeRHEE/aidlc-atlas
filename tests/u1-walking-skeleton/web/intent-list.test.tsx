@@ -77,7 +77,14 @@ describe('intent list', () => {
     expect(first?.[1]).toBe('poc');
     expect(first?.[3]).toBe('requirements-analysis');
     expect(first?.[5]).toBe('미분류 › sandbox › default');
-    expect(second?.slice(1)).toEqual(['—', '진행 중', '—', '—', '미분류 › sandbox › default']);
+    // U38 (BR384.3): an empty cell is the one mark "—" with the screen-reader text "값 없음".
+    expect(second?.slice(1)).toEqual([
+      '—값 없음',
+      '진행 중',
+      '—값 없음',
+      '—값 없음',
+      '미분류 › sandbox › default',
+    ]);
   });
 
   it('shows each status group with its own icon and text, not color alone (BR5.6, NFR7.2)', () => {

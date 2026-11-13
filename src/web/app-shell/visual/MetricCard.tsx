@@ -14,6 +14,11 @@
 // the `.atlas-number` text, on the same line (no wrap, 6 px before it - visual-kit.css). The
 // value Box's next sibling stays the secondary line, and without the slot the drawing is
 // exactly as before.
+// U38 (BR386.1; AC6.2.1, AC6.2.3; SG-17, SG-19): one optional `hero` flag for HeroMetricCard - the
+// frame `.atlas-metric--hero` is a 136 px flex column (the same height in every state, the
+// sparkline child pushed to the bottom), the label is the small bold line (12/16) and the
+// secondary line is one line cut with an ellipsis. Without the flag every other number card is
+// drawn exactly as before (min-height 96 px).
 import Box from '@cloudscape-design/components/box';
 import Link, { type LinkProps } from '@cloudscape-design/components/link';
 import type { ReactNode } from 'react';
@@ -43,18 +48,35 @@ export interface MetricCardProps {
   readonly testids?: MetricCardTestIds;
   /** Lines under the card body (notes, a sparkline). */
   readonly children?: ReactNode;
+  /** U38 (BR386.1): the hero card frame - fixed 136 px, small bold label, one-line secondary. */
+  readonly hero?: boolean;
+}
+
+/** U38: the label line - the hero's small bold line, else Cloudscape's key label. */
+function Label({ hero, children }: { hero: boolean; children: ReactNode }) {
+  return hero ? (
+    <Box variant="small" fontWeight="bold" color="text-label" display="block">
+      {children}
+    </Box>
+  ) : (
+    <Box variant="awsui-key-label">{children}</Box>
+  );
 }
 
 export function MetricCard(props: MetricCardProps) {
   const ids = props.testids ?? {};
+  const hero = props.hero === true;
   const hasSecondary =
     props.secondary !== undefined && props.secondary !== null && props.secondary !== '';
   const hasAside =
     props.valueAside !== undefined && props.valueAside !== null && props.valueAside !== false;
   return (
     <div className="atlas-metric-box">
-      <div className="atlas-metric" data-testid={ids.root}>
-        <Box variant="awsui-key-label">
+      <div
+        className={hero ? 'atlas-metric atlas-metric--hero' : 'atlas-metric'}
+        data-testid={ids.root}
+      >
+        <Label hero={hero}>
           {props.href !== undefined ? (
             <Link
               href={props.href}
@@ -66,7 +88,7 @@ export function MetricCard(props: MetricCardProps) {
           ) : (
             props.label
           )}
-        </Box>
+        </Label>
         <div data-testid={ids.body}>
           <Box variant="awsui-value-large" data-testid={ids.value}>
             <span className="atlas-number">
@@ -88,7 +110,11 @@ export function MetricCard(props: MetricCardProps) {
               color="text-body-secondary"
               data-testid={ids.secondary}
             >
-              {props.secondary}
+              {hero ? (
+                <span className="atlas-metric__one-line">{props.secondary}</span>
+              ) : (
+                props.secondary
+              )}
             </Box>
           ) : (
             <div className="atlas-metric__secondary" aria-hidden="true" />

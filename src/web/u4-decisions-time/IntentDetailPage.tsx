@@ -7,6 +7,8 @@
 // tab contents read them from DetailContext. The stage selection, the opened event and the
 // opened output live in the address; every move inside the page keeps the open tab, and a tab
 // change replaces the history entry and drops ?focus=.
+// U38 (BR381.2, AC6.1.1): the intent name is the page head (shared PageHeader h1 with a one-line
+// description) above the key-value container, no longer the container's own header.
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import Grid from '@cloudscape-design/components/grid';
@@ -208,7 +210,9 @@ export function IntentDetailPage() {
   useTitleTarget(notFound ? null : (intent.value?.data.label ?? null));
   const main = (
     <SpaceBetween size="l">
-      {detail && <IntentDetailHeader intent={detail} />}
+      {detail && (
+        <IntentDetailHeader intent={detail} pageDescription={t('u4.detail.description')} />
+      )}
       <DetailTabs
         tab={tab}
         hasTraceSlot={hasTraceSlot}

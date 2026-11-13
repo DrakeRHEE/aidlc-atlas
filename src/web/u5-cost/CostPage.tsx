@@ -4,14 +4,15 @@
 // two empty screens are told apart by hasCostEver (BR41.5). Every name is text only. U13
 // (BR98.1) adds the chart row under the total: a lazy place (LazyCostCharts.tsx) whose chunk
 // draws the two share donuts and the daily line; the tables and their test ids are unchanged.
+// U38 (BR381.2): the title is the shared PageHeader (its description unchanged).
 import Box from '@cloudscape-design/components/box';
 import Container from '@cloudscape-design/components/container';
-import Header from '@cloudscape-design/components/header';
 import Link from '@cloudscape-design/components/link';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import { useCallback, useState } from 'react';
 import type { CostLevel, CostPeriod, CostRow, CostSummary } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
+import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { followHandler, navigate, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import { MetricCard, Skeleton } from '../app-shell/visual/index.ts';
@@ -272,9 +273,7 @@ export function CostPage() {
     >
       <div data-testid="u5-cost-page">
         <SpaceBetween size="l">
-          <Header variant="h1" description={t('u5.description')}>
-            {t('u5.title')}
-          </Header>
+          <PageHeader title={t('u5.title')} description={t('u5.description')} />
           <Container>
             <SpaceBetween size="m">
               <PeriodPicker

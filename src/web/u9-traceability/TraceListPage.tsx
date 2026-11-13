@@ -18,14 +18,21 @@
 // broken cell shows the count in secondary text (shown, not hidden - FR6.3). No other wording.
 // Only the known value changes the row: any other value (traced, not-yet, none, or one this
 // screen does not know) draws exactly as before, and the expanded detail is unchanged.
-import Badge from '@cloudscape-design/components/badge';
+// U38 (BR381.2, BR381.4, BR384.1-BR384.5, BR385.2; AC6.4.2, AC6.4.3): the shared PageHeader is
+// drawn apart from the table, so the page keeps its one h1 when the list fails; the list is the
+// full-page table with an h2 header, its toggle and intent columns stay put while it scrolls
+// sideways (first: 2). A row whose cells are all empty for one reason says that reason once, as
+// a tinted badge beside the name - "추적 정보 없음" (trace.not-applicable) and "아직 추적 전"
+// (trace.in-progress) - and its four value cells are the empty mark. The before-tracing row keeps
+// its values (U26 BR242.2); only its badge becomes the tinted trace.deferred badge. The NFR Met
+// cell is the one-line GaugeCell (same percent as the ProgressBar it replaces); the number
+// columns are end-aligned number cells.
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
 import Header from '@cloudscape-design/components/header';
 import Link from '@cloudscape-design/components/link';
 import Pagination from '@cloudscape-design/components/pagination';
-import ProgressBar from '@cloudscape-design/components/progress-bar';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import Spinner from '@cloudscape-design/components/spinner';
 import Table, { type TableProps } from '@cloudscape-design/components/table';
@@ -33,9 +40,18 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Envelope, TraceListRow, TraceView } from '../../shared/contracts/index.ts';
 import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../app-shell/messages.ts';
+import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { navigate } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
-import { TraceGauge } from '../app-shell/visual/index.ts';
+import {
+  EmptyCell,
+  GaugeCell,
+  NumberCell,
+  NumberHeader,
+  StatusBadge,
+  TraceGauge,
+  type SemanticMeaning,
+} from '../app-shell/visual/index.ts';
 import { fetchTrace, fetchTraceList, fetchTraceNodes, traceTabHref, useLoad } from './api.ts';
 import { TraceTree } from './TraceTree.tsx';
 
@@ -57,13 +73,10 @@ function columns(
   expandedKey: string | null,
   onToggle: (intentKey: string) => void,
 ): TableProps.ColumnDefinition<TraceListRow>[] {
-  const none = (row: TraceListRow) =>
-    row.hasTrace ? null : <Box color="text-body-secondary">{t('u9.none')}</Box>;
-  // BR124.4 (FD section 2 per-surface table): ratio columns say "아직 추적 전" while not-yet.
-  const notYet = (row: TraceListRow) =>
-    row.traceState === 'not-yet' ? (
-      <Box color="text-body-secondary">{t('u9.state.notYet')}</Box>
-    ) : null;
+  // U38 (BR384.4): a row without trace or not yet traced says its reason once (the badge beside
+  // the name, rowReason) and its four value cells are the empty mark. BR124.4's "아직 추적 전"
+  // stays the not-yet row's words, now in that one badge.
+  const emptyRow = (row: TraceListRow) => rowReason(row) !== null;
   // BR242.2: before-tracing ratio cells - the plain ratio in secondary text, never a bar.
   const beforeRatio = (
     row: TraceListRow,
@@ -74,6 +87,14 @@ function columns(
         {ratio(t, g)}
       </Box>
     ) : null;
+  const ratioCell = (
+    row: TraceListRow,
+    g: { numerator: number; denominator: number } | undefined,
+  ) => (
+    <NumberCell>
+      {emptyRow(row) || !g ? <EmptyCell /> : (beforeRatio(row, g) ?? ratio(t, g))}
+    </NumberCell>
+  );
   return [
     {
       id: 'toggle',
@@ -110,10 +131,17 @@ function columns(
       isRowHeader: true,
       cell: (row) => (
         <SpaceBetween direction="horizontal" size="xs">
-          {/* BR242.1: the badge leads, in front of the name; BR242.3: the badge text only. */}
+          {/* BR242.1: the badge leads, in front of the name; BR242.3: the badge text only.
+              U38 (BR385.2): the tinted trace.deferred status badge. */}
           {row.traceState === 'before-tracing' && (
             <span data-testid="u26-before-badge">
-              <Badge color="grey">{t('u9.state.beforeTracing')}</Badge>
+              <StatusBadge meaning="trace.deferred" text={t('u9.state.beforeTracing')} />
+            </span>
+          )}
+          {/* U38 (BR384.4): the one reason of an all-empty row. */}
+          {rowReason(row) !== null && (
+            <span data-testid="u38-row-reason">
+              <StatusBadge meaning={rowReason(row)!.meaning} text={t(rowReason(row)!.key)} />
             </span>
           )}
           <Link
@@ -138,49 +166,64 @@ function columns(
     },
     {
       id: 'topFr',
-      header: t('u9.list.col.topFr'),
-      cell: (row) => none(row) ?? notYet(row) ?? beforeRatio(row, row.topFr) ?? ratio(t, row.topFr),
+      header: <NumberHeader>{t('u9.list.col.topFr')}</NumberHeader>,
+      cell: (row) => ratioCell(row, row.topFr),
     },
     {
       id: 'subFr',
-      header: t('u9.list.col.subFr'),
-      cell: (row) => none(row) ?? notYet(row) ?? beforeRatio(row, row.subFr) ?? ratio(t, row.subFr),
+      header: <NumberHeader>{t('u9.list.col.subFr')}</NumberHeader>,
+      cell: (row) => ratioCell(row, row.subFr),
     },
     {
       id: 'nfr',
       header: t('u9.list.col.nfr'),
+      // U38 (BR384.5): the one-line gauge cell, named like the ProgressBar it replaces.
       cell: (row) => {
-        const empty = none(row) ?? notYet(row) ?? beforeRatio(row, row.nfrMet);
-        if (empty || !row.nfrMet) return empty;
-        const { numerator, denominator } = row.nfrMet;
-        const value = denominator === 0 ? 0 : Math.round((numerator / denominator) * 100);
+        if (emptyRow(row) || !row.nfrMet) return <EmptyCell />;
+        const before = beforeRatio(row, row.nfrMet);
+        if (before) return before;
         return (
-          <ProgressBar
-            value={value}
-            additionalInfo={ratio(t, row.nfrMet)}
-            ariaLabel={`${t('u9.list.col.nfr')} ${row.label}`}
+          <GaugeCell
+            numerator={row.nfrMet.numerator}
+            denominator={row.nfrMet.denominator}
+            label={`${t('u9.list.col.nfr')} ${row.label}`}
           />
         );
       },
     },
     {
       id: 'broken',
-      header: t('u9.list.col.broken'),
-      // BR124.4: the broken column shows nothing while not-yet. U26 BR242.2: before-tracing
-      // shows the count in plain secondary text (no emphasis, no badge).
-      cell: (row) =>
-        none(row) ??
-        (row.traceState === 'not-yet' ? (
-          ''
-        ) : row.traceState === 'before-tracing' ? (
-          <Box color="text-body-secondary" data-testid="u26-before-broken">
-            {String(row.brokenCount)}
-          </Box>
-        ) : (
-          String(row.brokenCount)
-        )),
+      header: <NumberHeader>{t('u9.list.col.broken')}</NumberHeader>,
+      // U26 BR242.2: before-tracing shows the count in plain secondary text (no emphasis, no
+      // badge). U38 (BR384.4): no trace and not-yet rows show the empty mark.
+      cell: (row) => (
+        <NumberCell>
+          {emptyRow(row) ? (
+            <EmptyCell />
+          ) : row.traceState === 'before-tracing' ? (
+            <Box color="text-body-secondary" data-testid="u26-before-broken">
+              {String(row.brokenCount)}
+            </Box>
+          ) : (
+            String(row.brokenCount)
+          )}
+        </NumberCell>
+      ),
     },
   ];
+}
+
+/**
+ * U38 (BR384.4): the one reason of a row whose value cells are all empty for it - no trace at all
+ * (trace.not-applicable, "추적 정보 없음") or not traced yet (trace.in-progress, "아직 추적 전") -
+ * or null for a row with values (traced, before-tracing, or a state this screen does not know).
+ */
+export function rowReason(
+  row: Pick<TraceListRow, 'hasTrace' | 'traceState'>,
+): { meaning: SemanticMeaning; key: string } | null {
+  if (!row.hasTrace) return { meaning: 'trace.not-applicable', key: 'u9.none' };
+  if (row.traceState === 'not-yet') return { meaning: 'trace.in-progress', key: 'u9.state.notYet' };
+  return null;
 }
 
 /** One expansion's C15 answer: exactly one request per epoch, one again on retry. */
@@ -337,10 +380,8 @@ export function TraceListPage() {
       ]}
     >
       <div data-testid="u9-list-page">
-        <SpaceBetween size="m">
-          <Header variant="h1" description={t('u9.list.description')}>
-            {t('u9.list.title')}
-          </Header>
+        <SpaceBetween size="l">
+          <PageHeader title={t('u9.list.title')} description={t('u9.list.description')} />
           {list.phase === 'error' ? (
             <SpaceBetween direction="horizontal" size="s" alignItems="center">
               <Box color="text-status-error" data-testid="u9-list-error">
@@ -354,7 +395,9 @@ export function TraceListPage() {
             <>
               <Table
                 data-testid="u9-list-table"
-                variant="container"
+                variant="full-page"
+                header={<Header variant="h2">{t('u9.list.table')}</Header>}
+                stickyColumns={{ first: 2 }}
                 trackBy="intentKey"
                 items={shown}
                 loading={list.phase === 'loading'}

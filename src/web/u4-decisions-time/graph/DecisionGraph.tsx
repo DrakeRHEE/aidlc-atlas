@@ -28,7 +28,7 @@ import Table from '@cloudscape-design/components/table';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { TABLE_PAGE_SIZE } from '../../../shared/contracts/index.ts';
 import { useT, type Translate } from '../../app-shell/messages.ts';
-import { formatDateTime } from '../../app-shell/visual/index.ts';
+import { formatDateTime, NumberCell, NumberHeader } from '../../app-shell/visual/index.ts';
 import { inSelection, useDetail } from '../detail-context.tsx';
 import {
   browserTimeZone,
@@ -438,18 +438,25 @@ export function DecisionGraph() {
                       header: t('u4.table.time'),
                       cell: (p) => localDateTime(p.event.occurredAt, lang),
                     },
+                    // U38 (BR384.2): elapsed and wait are end-aligned number cells.
                     {
                       id: 'elapsed',
-                      header: t('u4.table.elapsed'),
+                      header: <NumberHeader>{t('u4.table.elapsed')}</NumberHeader>,
                       cell: (p) => {
                         const times = pointTimes(p.event, detail.segments);
-                        return hoursText(t, times.workHours + times.waitHours);
+                        return (
+                          <NumberCell>{hoursText(t, times.workHours + times.waitHours)}</NumberCell>
+                        );
                       },
                     },
                     {
                       id: 'wait',
-                      header: t('u4.table.wait'),
-                      cell: (p) => hoursText(t, pointTimes(p.event, detail.segments).waitHours),
+                      header: <NumberHeader>{t('u4.table.wait')}</NumberHeader>,
+                      cell: (p) => (
+                        <NumberCell>
+                          {hoursText(t, pointTimes(p.event, detail.segments).waitHours)}
+                        </NumberCell>
+                      ),
                     },
                   ]}
                 />

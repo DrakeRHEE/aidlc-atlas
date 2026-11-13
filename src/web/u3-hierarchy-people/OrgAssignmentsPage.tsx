@@ -2,6 +2,7 @@
 // [Assign organization], and every saved assignment of the current mode - those whose project
 // is not in the records read now are marked so and can be removed (they are never removed on
 // their own, BR16.5).
+// U38 (BR381.2): the title is the shared PageHeader with a one-line description.
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import Header from '@cloudscape-design/components/header';
@@ -12,6 +13,7 @@ import Table from '@cloudscape-design/components/table';
 import { useCallback, useState } from 'react';
 import { UNASSIGNED_ORG_KEY } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
+import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { followHandler } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
@@ -47,7 +49,7 @@ export function OrgAssignmentsPage() {
       ]}
     >
       <SpaceBetween size="l">
-        <Header variant="h1">{t('u3.orgs.title')}</Header>
+        <PageHeader title={t('u3.orgs.title')} description={t('u3.orgs.description')} />
         <div data-testid="orgs-unassigned">
           <Table
             variant="container"

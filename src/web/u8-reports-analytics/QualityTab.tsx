@@ -8,7 +8,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
 import type { QualityAnalytics, QualityBucket } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
-import { semanticColor } from '../app-shell/visual/index.ts';
+import { numberColumn, semanticColor } from '../app-shell/visual/index.ts';
 
 /**
  * U37 (BR374.4): the reviews are neutral data (no interactive blue); NOT-READY takes the "bad"
@@ -94,24 +94,37 @@ export function QualityTab({ data }: { data: QualityAnalytics }) {
           empty={t('u8.quality.empty')}
           columnDefinitions={[
             { id: 'bucket', header: t('u8.quality.bucket'), isRowHeader: true, cell: bucketText },
-            { id: 'reviews', header: t('u8.quality.reviews'), cell: (b) => b.reviews },
-            {
+            // U38 (BR384.2): the six counts are end-aligned number columns.
+            numberColumn({
+              id: 'reviews',
+              header: t('u8.quality.reviews'),
+              cell: (b) => b.reviews,
+            }),
+            numberColumn({
               id: 'notReady',
               header: t('u8.quality.notReady'),
               cell: (b) => <span data-testid="u8-quality-not-ready">{b.notReady}</span>,
-            },
-            { id: 'critical', header: t('u8.quality.critical'), cell: (b) => b.findingsCritical },
-            {
+            }),
+            numberColumn({
+              id: 'critical',
+              header: t('u8.quality.critical'),
+              cell: (b) => b.findingsCritical,
+            }),
+            numberColumn({
               id: 'major',
               header: t('u8.quality.major'),
               cell: (b) => <span data-testid="u8-quality-major">{b.findingsMajor}</span>,
-            },
-            {
+            }),
+            numberColumn({
               id: 'minor',
               header: t('u8.quality.minor'),
               cell: (b) => <span data-testid="u8-quality-minor">{b.findingsMinor}</span>,
-            },
-            { id: 'other', header: t('u8.quality.other'), cell: (b) => b.findingsOther },
+            }),
+            numberColumn({
+              id: 'other',
+              header: t('u8.quality.other'),
+              cell: (b) => b.findingsOther,
+            }),
           ]}
         />
       </div>

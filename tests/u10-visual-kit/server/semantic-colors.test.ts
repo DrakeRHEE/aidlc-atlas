@@ -20,6 +20,7 @@ import {
   PERSON_COLORS,
   SEMANTIC_COLORS,
   STYLE_THEME_VALUES,
+  TINT_THEME_VALUES,
 } from '../../../src/web/app-shell/visual/theme-values.ts';
 import { contrastRatio } from '../../../src/web/u5-cost/format.ts';
 import { APP_ROOT } from '../../u1-walking-skeleton/server/helpers/demo.ts';
@@ -184,12 +185,18 @@ describe('semantic-colors.css (BR80.5)', () => {
       [':root', []],
       ['body.awsui-dark-mode', []],
     ]);
+    // U38 (BR385.1, S3): the tints and tint text colours (TINT_THEME_VALUES) come last, in both
+    // blocks (no tint is the same in both modes).
     expect(blocks[0]!.declarations).toEqual(
-      [...ALL_THEME_VALUES, ...STYLE_THEME_VALUES].map((v) => [v.cssVar, v.light]),
+      [...ALL_THEME_VALUES, ...STYLE_THEME_VALUES, ...TINT_THEME_VALUES].map((v) => [
+        v.cssVar,
+        v.light,
+      ]),
     );
     expect(blocks[1]!.declarations).toEqual([
       ...ALL_THEME_VALUES.map((v) => [v.cssVar, v.dark]),
       ...STYLE_THEME_VALUES.filter((v) => v.dark !== v.light).map((v) => [v.cssVar, v.dark]),
+      ...TINT_THEME_VALUES.filter((v) => v.dark !== v.light).map((v) => [v.cssVar, v.dark]),
     ]);
     const main = readFileSync(join(APP_ROOT, 'src/web/main.tsx'), 'utf8');
     const imports = main.split('\n').filter((l) => l.startsWith('import '));
@@ -226,10 +233,13 @@ describe('contrast in light and dark (BR80.4, NFR3.1, AC3.2.2)', () => {
 
 describe('semanticColor and modelAgentColor (C25, BR80.6)', () => {
   it('gives var() references, the glyph and the key; unknown values become neutral + unknown', () => {
+    // U38 (BR385.1): the tint and its text colour join the references.
     expect(semanticColor('trace.broken')).toEqual({
       meaning: 'trace.broken',
       graphic: 'var(--atlas-g-trace-broken)',
       text: 'var(--atlas-t-trace-broken)',
+      tint: 'var(--atlas-tint-trace-broken)',
+      tintText: 'var(--atlas-tint-text-trace-broken)',
       glyph: '✕',
       labelKey: 'u10.visual.meaning.trace.broken',
     });

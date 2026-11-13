@@ -7,6 +7,7 @@ import Table from '@cloudscape-design/components/table';
 import type { Page, RankRow } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
 import { followHandler } from '../app-shell/router.ts';
+import { NumberCell, NumberHeader } from '../app-shell/visual/index.ts';
 import { EstimateAmount } from './EstimateAmount.tsx';
 import { paginationLabels } from './format.ts';
 import { intentHref } from './paths.ts';
@@ -25,6 +26,8 @@ export function Ranking(props: {
         header={<Header variant="h2">{t('u5.ranking.title')}</Header>}
         items={[...props.rows]}
         trackBy="intentKey"
+        // U38 (BR381.4): the rank and intent columns stay put while the table scrolls sideways.
+        stickyColumns={{ first: 2 }}
         pagination={
           <Pagination
             currentPageIndex={props.page.page}
@@ -34,7 +37,12 @@ export function Ranking(props: {
           />
         }
         columnDefinitions={[
-          { id: 'rank', header: t('u5.ranking.column.rank'), cell: (r) => r.rank },
+          // U38 (BR384.2): rank and cost are end-aligned number cells.
+          {
+            id: 'rank',
+            header: <NumberHeader>{t('u5.ranking.column.rank')}</NumberHeader>,
+            cell: (r) => <NumberCell>{r.rank}</NumberCell>,
+          },
           {
             id: 'intent',
             header: t('u5.ranking.column.intent'),
@@ -51,13 +59,15 @@ export function Ranking(props: {
           { id: 'context', header: t('u5.ranking.column.context'), cell: (r) => r.context },
           {
             id: 'cost',
-            header: t('u5.ranking.column.cost'),
+            header: <NumberHeader>{t('u5.ranking.column.cost')}</NumberHeader>,
             cell: (r) => (
-              <span data-testid="u5-ranking-cost">
-                <EstimateAmount usd={r.usd} />
-                {r.inProgress ? ` ${t('u5.inProgress')}` : ''}
-                {r.hasUnpriced ? ` ${t('u5.partlyUnpriced')}` : ''}
-              </span>
+              <NumberCell>
+                <span data-testid="u5-ranking-cost">
+                  <EstimateAmount usd={r.usd} />
+                  {r.inProgress ? ` ${t('u5.inProgress')}` : ''}
+                  {r.hasUnpriced ? ` ${t('u5.partlyUnpriced')}` : ''}
+                </span>
+              </NumberCell>
             ),
           },
         ]}

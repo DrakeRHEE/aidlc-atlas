@@ -3,6 +3,8 @@
 // the linked intents as links to their detail ('스페이스 전체' when none, '찾지 못한 연결 n건'
 // for links not found) and the last sync in this computer's time zone. The space filter stays
 // in the address (?spaceKey=). Document contents are never read or shown (C14).
+// U38 (BR381.2, BR384.1): the shared PageHeader, then the list as the full-page table with an h2
+// header (its space filter unchanged).
 import Box from '@cloudscape-design/components/box';
 import Header from '@cloudscape-design/components/header';
 import Link from '@cloudscape-design/components/link';
@@ -12,6 +14,7 @@ import Table from '@cloudscape-design/components/table';
 import { useCallback, useEffect, useState } from 'react';
 import type { ReferenceDocument } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
+import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { followHandler, navigate, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
@@ -101,12 +104,11 @@ export function DocumentsPage() {
     >
       <div data-testid="u6-documents-page">
         <SpaceBetween size="l">
-          <Header variant="h1" description={t('u6.documents.description')}>
-            {t('u6.documents.title')}
-          </Header>
+          <PageHeader title={t('u6.documents.title')} description={t('u6.documents.description')} />
           <Table
             data-testid="u6-documents-table"
-            variant="container"
+            variant="full-page"
+            header={<Header variant="h2">{t('u6.documents.listHeader')}</Header>}
             wrapLines
             loading={!answer}
             loadingText={t('u6.loading')}
