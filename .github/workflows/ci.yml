@@ -19,7 +19,11 @@ jobs:
   verify:
     name: verify (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # A whole-job safety net, not a test limit (team.md keeps every timed test's limit as it
+    # is). The job ran 21-29 minutes and Node 22 was cancelled at 30 on d78968d; 45 covers the
+    # remaining units of this intent at +0.5-1 minute each. Past 38 minutes, split the job
+    # instead of raising this again (U32 infrastructure-design/cicd-pipeline.md section 2).
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
