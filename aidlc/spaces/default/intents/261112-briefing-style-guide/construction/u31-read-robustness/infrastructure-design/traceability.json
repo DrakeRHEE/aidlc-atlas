@@ -1,0 +1,290 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u31-read-robustness",
+  "upstream_ids": [
+    "NFR1.311",
+    "NFR8.311",
+    "NFR1.318",
+    "NFR1.320",
+    "NFR1.316",
+    "NFR1.312",
+    "NFR1.314",
+    "NFR8.312",
+    "NFR9.312",
+    "NFR1.315",
+    "NFR2.311",
+    "NFR6.316",
+    "NFR11.311",
+    "NFR2.312",
+    "NFR2.314",
+    "NFR2.317",
+    "NFR6.323",
+    "NFR2.315",
+    "NFR2.316",
+    "NFR2.313",
+    "NFR2.318",
+    "NFR9.311",
+    "NFR1.319",
+    "NFR1.321",
+    "NFR6.311",
+    "NFR6.314",
+    "NFR6.313",
+    "NFR6.315",
+    "NFR6.318",
+    "NFR6.312",
+    "NFR6.317",
+    "NFR8.313",
+    "NFR1.313",
+    "NFR1.317",
+    "NFR6.324",
+    "NFR6.319",
+    "NFR6.320",
+    "NFR6.321",
+    "NFR6.322",
+    "NFR3.311",
+    "NFR4.311",
+    "NFR5.311",
+    "NFR7.311",
+    "NFR12.311",
+    "NFR5.1",
+    "NFR5.2",
+    "NFR11.1"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.311",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (perf row: existing timings unchanged)"
+    },
+    {
+      "id": "NFR8.311",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (entry measurement 2 and bundle row), infrastructure-specification.md section 3"
+    },
+    {
+      "id": "NFR1.318",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: fake file system large files)"
+    },
+    {
+      "id": "NFR1.320",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 2 (64 MiB per source cache, disk writes)"
+    },
+    {
+      "id": "NFR1.316",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (perf row: parse+validate and stringify 1 s, CI 2 s)"
+    },
+    {
+      "id": "NFR1.312",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: fake clock on-time point)"
+    },
+    {
+      "id": "NFR1.314",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: largest allocation)"
+    },
+    {
+      "id": "NFR8.312",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (bundle row band rule)"
+    },
+    {
+      "id": "NFR9.312",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (CI row: under one extra minute), section 4"
+    },
+    {
+      "id": "NFR1.315",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (perf row: cache start 2 s, CI 4 s)"
+    },
+    {
+      "id": "NFR2.311",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 2 (writes only under the app data folder)"
+    },
+    {
+      "id": "NFR6.316",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 2 (temporary files cleaned at start)"
+    },
+    {
+      "id": "NFR11.311",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (lint row: boundaries 47 -> 50; the existing record-reader fs, entry-file and write boundaries still fire)"
+    },
+    {
+      "id": "NFR2.312",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 2 (0700 folder, 0600 files)"
+    },
+    {
+      "id": "NFR2.314",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: cache validation tests S3)"
+    },
+    {
+      "id": "NFR2.317",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: limit boundary tests S10)"
+    },
+    {
+      "id": "NFR6.323",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: write and clear overlap tests S5 and R9)"
+    },
+    {
+      "id": "NFR2.315",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 1 (new POST routes under the same Host and Origin checks)"
+    },
+    {
+      "id": "NFR2.316",
+      "status": "OK",
+      "target": "monitoring-design.md section 'what is not kept' (errors as name, code and kind only)"
+    },
+    {
+      "id": "NFR2.313",
+      "status": "OK",
+      "target": "monitoring-design.md section 'what is not kept'"
+    },
+    {
+      "id": "NFR2.318",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 1 (binding, CSP unchanged)"
+    },
+    {
+      "id": "NFR9.311",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: five new pure files at 95 percent, shared paths at 95 percent)"
+    },
+    {
+      "id": "NFR1.319",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row)"
+    },
+    {
+      "id": "NFR1.321",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: response shapes)"
+    },
+    {
+      "id": "NFR6.311",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: R1)"
+    },
+    {
+      "id": "NFR6.314",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: R4)"
+    },
+    {
+      "id": "NFR6.313",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: R3)"
+    },
+    {
+      "id": "NFR6.315",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 2 (disk full: write fails, reading stays)"
+    },
+    {
+      "id": "NFR6.318",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: R8)"
+    },
+    {
+      "id": "NFR6.312",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: R2)"
+    },
+    {
+      "id": "NFR6.317",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: R7)"
+    },
+    {
+      "id": "NFR8.313",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 3 (read-settings chunk, vite name group, check-bundle limit)"
+    },
+    {
+      "id": "NFR1.313",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: progress values in GET /status)"
+    },
+    {
+      "id": "NFR1.317",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 2 (an unchanged 5-minute reread writes nothing)"
+    },
+    {
+      "id": "NFR6.324",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 2 (start sweep deletes orphan cache files)"
+    },
+    {
+      "id": "NFR6.319",
+      "status": "OK",
+      "target": "monitoring-design.md signal table (notices, badge, large-file list)"
+    },
+    {
+      "id": "NFR6.320",
+      "status": "OK",
+      "target": "monitoring-design.md signal table (server log lines)"
+    },
+    {
+      "id": "NFR6.321",
+      "status": "OK",
+      "target": "monitoring-design.md section 'what is not kept' (progress values never logged)"
+    },
+    {
+      "id": "NFR6.322",
+      "status": "OK",
+      "target": "monitoring-design.md section 'what is not kept' (errors as name, code and kind only)"
+    },
+    {
+      "id": "NFR3.311",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (e2e row: axe 0 light and dark)"
+    },
+    {
+      "id": "NFR4.311",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: ko/en wording pairs)"
+    },
+    {
+      "id": "NFR5.311",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: changed expectations keep assertion counts)"
+    },
+    {
+      "id": "NFR7.311",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 1 (no new runtime dependency)"
+    },
+    {
+      "id": "NFR12.311",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (test row: U37 static style tests stay at 0)"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "N/A",
+      "target": "name of an existing ESLint boundary from an earlier intent (record-reader fs), cited by security-design.md; not a requirement of this unit; it stays unchanged and the lint row checks it still fires"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "N/A",
+      "target": "name of an existing ESLint boundary from an earlier intent (write-capable fs only in app-settings and source-registry/git), cited by security-design.md; not a requirement of this unit; cache I/O lives in app-settings to honour it"
+    },
+    {
+      "id": "NFR11.1",
+      "status": "N/A",
+      "target": "name of an existing ESLint boundary from an earlier intent (record-reader entry file only), cited by security-design.md; not a requirement of this unit; it stays unchanged"
+    }
+  ]
+}

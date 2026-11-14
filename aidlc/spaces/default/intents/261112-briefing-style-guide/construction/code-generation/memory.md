@@ -17,6 +17,12 @@
 - 2026-11-13T05:30:00Z — [unit u32-anomalies] 계획 밖 편차가 다섯 생겼다(code-summary 2절). (1) 판정이 지적 처분 전부를 받는다. (2) U28 빈 상태에 12번째 자리 `anomalies.none`을 더했다. (3) 비용 특이점은 인텐트 대상이다. (4) readState는 작업공간 출처의 읽기 실패만 센다. (5) 화면 세부: 링크 대상, Cloudscape 배지 색, ariaLabel, 119자+…. 검토(READY)는 다섯 모두 승인된 요구를 바꾸지 않았다고 봤다. 검토 Minor 2(낡은 U28 시험 이름)는 판정 뒤에 고쳤다(단언 수 그대로).
 - 2026-11-13T08:30:00Z — [unit u38-shared-components] 계획 밖 편차가 아홉 생겼다(code-summary 2절). 측정 2의 순서, 인텐트 상세 머리 위치, 문서 표 머리 문구, 스파크라인 `focusable`(보고 추세 줄의 axe aria-hidden-focus), 조직 탐색 트리 제목 h2, 출처 글자 괄호, `numberColumn`, u18 e2e 라벨 규칙, 진입 구간 규칙 적용이다. 검토는 READY였다. 덧붙인 기록 다섯은 code-summary 5-1절에 있다.
 - 2026-11-14T12:20:00Z — [unit u46-empty-states] 계획 밖 편차가 여섯이다(code-summary 2절). (1) `DailyCostLine`은 점이 하나도 없을 때만 계열을 빈 배열로 넘긴다. Cloudscape `LineChart`는 계열이 빌 때만 `empty` 칸을 그려서, 바꾸기 전부터 일별 빈 칸이 나온 적이 없었다. (2) 도입 표와 사내 상태 표의 "프로젝트 없음"이 같은 test id를 쓴다. 두 표는 다른 탭에 있다. (3) 링크가 있는 두 자리는 기존 `SpaceBetween` 감싸개를 남겼다. (4) ✓ 화면 읽기 문구는 실제 키 값 "좋은 소식"이다. (5) 셸 없이 그리는 기존 시험 둘은 기대값을 그대로 두었다. 검토(READY, Minor 3) 뒤에 두 시험 머리에 주석을 달았다. 일별 [표로 보기] 단언 하나도 더했다. 커버리지 없는 전체 실행에서 이름이 남지 않은 시험 1건이 한 번 실패했고, 다시 돌리자 통과했다. 새 시험 다섯 파일은 청크 첫 대기 시간을 1초에서 4초로 늘렸다. 체크포인트 verify에서 다시 실패하면 측정을 안정시켜 고친다. (6) 작업 규칙 위반이 둘이다. 하나는 `perl -pi` 편집 한 번이고, 다른 하나는 verify 출력을 `test-results/`로 보낸 것이다. 그 파일은 Playwright가 지웠다. 추적 파일의 NFR2.462 대상이 폴더여서 감지기가 막았다. 이 대상은 `static-styles.test.ts`로 고쳤다.
+- 2026-11-15T01:20:00Z — [unit u31-read-robustness] 계획 밖 편차가 열하나다(code-summary 2절). 큰 것은 넷이다.
+  - (1) 실제 모드 시작 순서를 listen → 캐시 불러오기 → 첫 읽기로 바꿨다. 샘플 모드는 그대로다.
+  - (2) 진행 막대를 진입에 넣자 +2,183B가 늘었다. 구간 규칙대로 출처별 줄을 `read-settings` 청크로 옮겼고, 알림 틀은 web-u2 알림에 두었다.
+  - (3) ProgressBar로는 청크가 4,899B라 한도를 넘었다. U38 선례대로 `GaugeCell`로 그렸다.
+  - (4) 캐시에는 감사 커서만 넣는다. 작은 텍스트 파일은 다시 켤 때 다시 읽는다.
+  - 작업 규칙 어긋남이 둘이다. 하나는 `npx prettier --write` 한 번이고, 다른 하나는 빈 heredoc을 `/dev/null`로 보낸 명령 한 번이다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->

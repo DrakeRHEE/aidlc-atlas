@@ -44,6 +44,7 @@
 | US7.2 | U31 | u31-read-robustness |
 | US7.3 | U31 | u31-read-robustness |
 | US7.4 | U31 | u31-read-robustness |
+| US7.5 | U31 | u31-read-robustness |
 | US8.1 | U30 | u30-shared-helpers |
 | US9.1 | U39 | u39-screens-shell-dashboard |
 | US9.2 | U39 | u39-screens-shell-dashboard |
@@ -103,4 +104,4 @@ Delivery Planning이 정하는 단위 사이의 순서와 따로, 각 단위 안
 ## 빠짐 확인
 
 - 스토리 56개가 모두 단위 하나씩에 배정됐다(위 표 56줄). 묶음별로 US1 5, US2 4, US3 8, US4 6, US5 4, US6 5, US7 4, US8 1, US9 13, US10 1, US11 2, US12 1, US13 2다. 우선순위로는 Must 38, Should 14, Could 4다. 앞 단계 대화에서 "55개"라고 한 것은 잘못 센 수다.
-- 단위 17개가 모두 줄을 가진다: U30 1, U31 4, U32 5, U33 6, U34 3, U35 4, U36 5, U37 4, U38 4, U39 2, U40 4, U41 2, U42 5, U43 3, U44 1, U45 2, U46 1(합 56).
+- 단위 17개가 모두 줄을 가진다: U30 1, U31 5, U32 5, U33 6, U34 3, U35 4, U36 5, U37 4, U38 4, U39 2, U40 4, U41 2, U42 5, U43 3, U44 1, U45 2, U46 1(합 57). U31의 다섯째 줄 US7.5는 2026-11-14 U31 기능 설계(Q7 B)에서 더한 새 스토리다.

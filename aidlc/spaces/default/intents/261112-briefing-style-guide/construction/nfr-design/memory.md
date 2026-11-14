@@ -8,6 +8,20 @@
 - 2026-11-13T01:05:00Z — [unit u32-anomalies] 서비스 시도 본문은 U23 `insights()`를, 목록 넣기 조건은 U8 `rememberChart`를, 크기를 정한 읽기는 `plugins.ts` `readLimitedJson`을, 지연 문구는 U24 `part-messages.ts`를 그대로 따랐다. 질문은 두지 않았다.
 - 2026-11-13T06:30:00Z — [unit u38-shared-components] 엷은 판 대비를 이 단계에서 계산했다. 라이트의 초록 계열 넷(4.45)과 진행 중 파랑(4.22)이 기준에 못 미쳐, 판 글자를 Green700 `#176702`(6.16)와 Blue1700 `#015b9d`(5.96)로 정했다. 둘 다 이미 theme-values.ts에 있는 Cloudscape 차트 색이다. 최솟값은 라이트 4.82, 다크 5.05다.
 - 2026-11-14T09:10:00Z — [unit u46-empty-states] 진입 몫은 진입 화면 호출 15곳뿐이다(약 600~900B). 자리 표와 문구는 지연 청크에 있다. `empty-states` 청크는 다 넣으면 약 3.7~4.0KB로 한도 4,096B에 아주 가깝다. 그래서 절반 시점에 재고, 줄이는 방법 셋과 요청자에게 물을 선택지 둘(한도 조정, 청크 나누기)을 미리 적었다.
+- 2026-11-14T14:20:00Z — [unit u31-read-robustness] 캐시 파일 입출력을 `app-settings/read-cache.ts`에 두었다. 지금 경계 NFR5.2는 쓰기 가능한 fs 함수를 app-settings·source-registry/git만 가져오게 한다. 경계를 고치는 대신 이 경계를 따랐다. 형식·검증은 순수 `reread/cache-codec.ts`에 두었다. 실측(이 저장소, Node 26)은 다음과 같다. 캐시 크기는 원본 감사 파일의 1.04배다. 64 MiB JSON은 parse 97ms, stringify 60ms다. 1초 한도에 여유가 크다. 잰 스크립트는 git이 무시하는 `coverage/u31-measure/`에 두었다. 질문은 두지 않았다.
+- 2026-11-14T14:45:00Z — [unit u31-read-robustness] 자문 검토가 NOT-READY였다(Major 3·Minor 6). 판정 뒤 모두 반영했다(Guard Policy off, 다시 검토하지 않음).
+  - (1) reviver를 뺐다. 검토자가 잰 값이 64 MiB에서 1.1~1.8초였다. 검증기는 알려진 필드만 복사하고, 자유 키 맵만 금지 키를 검사한다. 넘으면 캐시 상한을 32 MiB로 낮춘다.
+  - (2) ESLint 경계를 flat config에 넣는 법을 적었다. B1·B3은 기존 블록에 합치고, B2는 새 블록에 기존 값을 되풀이하며 기존 `clockSelectorsWith`를 쓴다.
+  - (3) 같은 틱 순서는 질의 `isStalled(at)`로 정했다. 제때 시점 처리는 한 번의 동기 단계다.
+  - Minor 반영:
+    - `vite.config.ts` 청크 이름 묶음
+    - vitest include 세 줄
+    - 출처 삭제는 출처별 표식으로 하고 `isCurrent` 콜백 계약을 둠
+    - 구조 시험을 `this.current =`와 표 변경 위치로 바꿈
+    - 1 MiB 하위 읽기로 진척을 셈(약 100 KB/s 미만 저장소 위험 기록)
+    - 최대 순간 메모리 어림(출처당 약 64 MiB)
+    - `read-cache/` 0700 좁히기와 sweep의 이름·링크 처리
+  - 기능 설계 BR312.2·312.7·313.1도 같이 고쳤다.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->

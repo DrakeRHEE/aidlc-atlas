@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u31-read-robustness",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.311, NFR1.312, NFR1.313, NFR1.314, NFR1.315, NFR1.316, NFR1.317, NFR1.318, NFR1.319, NFR1.320, NFR1.321" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.311, NFR2.312, NFR2.313, NFR2.314, NFR2.315, NFR2.316, NFR2.317, NFR2.318" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.311" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.311" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.311" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.311, NFR6.312, NFR6.313, NFR6.314, NFR6.315, NFR6.316, NFR6.317, NFR6.318, NFR6.319, NFR6.320, NFR6.321, NFR6.322, NFR6.323, NFR6.324" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.311" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.311, NFR8.312, NFR8.313" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.311, NFR9.312" },
+    { "id": "NFR10", "status": "N/A", "target": "no external model call in this unit (tech-stack-decisions.md section 3)" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.311" },
+    { "id": "NFR12", "status": "OK", "target": "NFR12.311" }
+  ]
+}

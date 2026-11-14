@@ -11,7 +11,7 @@
 | Unit ID | Directory | Kind | 크기 | 우선순위 | 스토리 | 주요 구성 요소 |
 |---|---|---|---|---|---|---|
 | U30 | u30-shared-helpers | library | M | Must | US8.1 | snapshot(withStableSnapshot), app-shell(useResource), server-u3·u4·u5·u6·u10, web-u4·u5·u6·u8 |
-| U31 | u31-read-robustness | service | M | Must | US7.1, US7.2, US7.3, US7.4 | reread-manager, snapshot(SourceFreshness), record-reader, server-entry, AnomalyDetector(시간 기준) |
+| U31 | u31-read-robustness | service | L(2026-11-14 M에서 바뀜, U31 기능 설계 Q10 A) | Must | US7.1, US7.2, US7.3, US7.4, US7.5 | reread-manager, snapshot(SourceFreshness), record-reader, server-entry, AnomalyDetector(시간 기준) |
 | U32 | u32-anomalies | service | L | Must | US1.1, US1.2, US1.3, US1.4, US1.5 | AnomalyDetector, record-reader(DeferredDecisionRow), AnomalyApiReader, BriefingScreens(특이점 목록), web-u3·u4 자리 |
 | U33 | u33-briefing-thread | service | L | Must | US2.1, US3.1, US3.2, US3.3, US3.4, US4.6 | FactPackBuilder, BriefingVerifier, BedrockGateway(포트 + 가짜), BriefingService, BriefingScreens(기본 카드), app-settings(캐시 폴더) |
 | U34 | u34-briefing-privacy | service | M | Must | US2.2, US2.3, US2.4 | FactPackBuilder(허용 목록·정리·가명·오래됨), BriefingService(실명 되돌리기) |

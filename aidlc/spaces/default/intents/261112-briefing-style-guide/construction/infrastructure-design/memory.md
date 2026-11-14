@@ -13,6 +13,12 @@
 - 2026-11-13T01:10:00Z — [unit u32-anomalies] CI 제한 변경(30→45분)을 처음에는 작업 단위 커밋에 넣으려 했다. 검토(READY, Major 2·Minor 3)를 따라 따로 `CI fixes:` 커밋 `9514f8e`로 먼저 푸시했다. 그래서 U32를 되돌려도 제한은 그대로다. traceability에는 빠진 상위 5개를 더했다.
 - 2026-11-13T06:40:00Z — [unit u38-shared-components] 검토는 READY였고 Minor 3건을 고쳤다. 묶음 행에 가운데 구간 동작과 한도를 적었다. 측정 2는 Node 26·22로 잰다. 푸시 뒤에 잰 CI 시간은 다음 단위 기록 커밋에 넣는다(푸시한 커밋은 고치지 않음). 1분 넘게 늘면 까닭을 적는다.
 - 2026-11-14T09:15:00Z — [unit u46-empty-states] 검토는 READY였고 Minor 3건을 고쳤다. 묶음 단계에 세 구간을 옮겼다. 절반 측정에 '가까움' 기준(2,801~2,950B)과 Node 22 판정을 적었다. 청크가 넘쳤을 때 CI에 미치는 영향과 커밋 전 Node 22 측정을 적었다.
+- 2026-11-14T15:00:00Z — [unit u31-read-robustness] 검토는 READY였고(Major 1·Minor 4) 판정 뒤 모두 반영했다.
+  - (Major) 추적 파일에 상위 ID 12개를 더했다. NFR5.1·5.2·11.1은 지우려 했지만, 감지기가 NFR 설계 문서에서 그 이름을 읽어 상위 ID로 요구해 N/A 행으로 남겼다. N/A 행에는 "앞 인텐트의 경계 이름이고 이 단위의 요구가 아님"이라고 이유를 적었다.
+  - CI 시간 비교는 두 구간으로 정했다. 기준은 U46 Vitest Duration 749.9초와 e2e 12.7분이다.
+  - 기록 커밋 목록과 넣지 않는 파일을 적고, README 안내를 작업 단위 커밋에 넣었다.
+  - sweep, 0700 좁히기, `large-files.broken-*`를 적고, 묶음 등록 단계를 더했다.
+  - 작업 방식 어긋남: 추적 파일을 셸 `python3`로 고쳤다(파일 도구 대신).
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->

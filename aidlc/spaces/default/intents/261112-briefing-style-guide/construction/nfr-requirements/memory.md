@@ -19,6 +19,13 @@
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
 - 2026-11-13T00:20:00Z — [unit u37-style-foundation] 사람 레인 8색은 여유가 두 곳 작다. 대비 3.0101(Blue1300)과 인셉션 색 ΔE 10.079(Pink700)다. 같은 점수의 대안 12개 모두 이 두 색을 품어서 피할 수 없다. 모델·에이전트와는 ΔE 10 미만 쌍이 11개라, 사람 레인 색은 의사결정 탭 전용으로 못박는다.
+- 2026-11-14T13:55:00Z — [unit u31-read-robustness] 진입 몫 목표를 +800B로 작게 잡았다. 설정 화면이 진입에 있어서, 큰 파일 목록과 [읽기 캐시 지우기]는 새 지연 청크 `read-settings`로 뺐다. 지금 여유 4,692B를 뒤 단위 열 개(U33~U36, U39~U45)가 나눠 써야 하기 때문이다. 요청자에게 묻지 않았다. U46이 +900B 목표를 둔 선례와 같은 판단이다. 캐시는 암호화하지 않는다. 원본 기록이 같은 디스크에 평문으로 있고, 로컬 앱에는 열쇠를 둘 곳이 없다. 사내 AWS 웹앱으로 옮길 때 다시 정한다(security-requirements.md 2절).
+- 2026-11-14T14:30:00Z — [unit u31-read-robustness] 자문 검토가 NOT-READY였다(Major 3·Minor 6). 판정 뒤 모두 반영했다(Guard Policy off, 다시 검토하지 않음).
+  - (1) 통째로 해석하는 파일의 절대 상한을 512 MiB에서 256 MiB로 낮췄다. 512 MiB는 V8 문자열 한계에 걸리기 때문이다. 대상 파일 넷을 적었고, 경계 시험은 가짜 stat으로 한다. 기능 설계의 BR314.2와 4.4절도 같이 고쳤다.
+  - (2) 캐시를 정리한다. 시작 때 `read-cache/`의 임시 파일과 고아 파일을 지우고, 깨진 캐시는 이름을 바꿔 남기지 않고 지운다(NFR6.316·6.324, NFR2.314).
+  - (3) 캐시 쓰기는 세대를 쥔다. 이름을 바꾸기 직전에 다시 확인하고, 지우기·출처 삭제는 쓰기 줄이 빌 때까지 기다린다(NFR6.323, BR315.5).
+  - Minor: perf 새 1파일에 NFR1.315·1.316을 함께 두고 로컬 한도와 CI 2배를 밝혔다. 가짜 시계는 주입한 시계로 정했다. 시작·종료 오류 줄도 로그 규칙에 넣었고, 출처 id가 해시임을 적었다. POST 본문은 1 KiB·JSON만 받고, 경로는 정규화 없이 정확히 비교한다. `isInsideRepo`를 근거로 적었다. 공유 경로 95% 문장과 `reread/` 경계 확인, 되돌리기 확인 기록, check-bundle 상수 작업, 남는 여유 계산을 더했다.
+  - 작업 방식 어긋남: 기능 설계 두 파일의 "512 MiB"를 셸 `perl -pi`로 바꿨다(파일 도구 대신). 바뀐 것은 그 글자뿐이다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

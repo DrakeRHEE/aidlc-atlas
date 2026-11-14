@@ -499,6 +499,12 @@ ReadIssueReason:                # 기존 열거에 값 하나 더함
 
 - 기존 `meta.partial`·`failedSources`는 그대로다. 오래된 출처는 `failedSources`에도 있고(이번 읽기는 실패), 그 데이터는 `staleSources`의 시각 기준으로 남아 있다.
 - 화면의 오래됨 배지는 `meta.staleSources`와 C48·C50의 `stale` 필드로 그린다.
+- **변경(2026-11-14, U31 기능 설계 Q1~Q10)**: 요구 변경(FR7.2~FR7.4 바뀜, FR7.6 새)에 따라 이 계약은 아래처럼 더해지고 바뀐다. 모두 선택 필드·새 열거 값·새 경로라 기존 응답 모양은 그대로다. 근거는 `construction/u31-read-robustness/functional-design/functional-spec.md` 2절·4.0절이다.
+  - `staleSources[]`에 `cause: failed | reading | cached`를 더한다. 오래된 출처가 없으면 필드가 없다.
+  - `ReadIssueReason`의 `over-cap`은 쓰지 않는다(감사 파일은 조각으로 끝까지 읽음). 64 MiB를 넘는 파일은 기존 `too-large`다.
+  - "오래된 출처는 `failedSources`에도 있다"는 cause failed일 때만 맞다. 읽는 중·캐시 출처는 `failedSources`에 없다. `meta.partial`은 스냅샷이 계산하며, failedSources가 있거나 읽는 중 출처가 있으면 true다.
+  - `SourceStatus`에 `reading`을 더한다. `ReadStatus.progress?`(출처별 진행), `Source.largeFiles?`(뺀 큰 파일)를 더한다.
+  - 새 경로: `POST /api/v1/sources/:sourceId/large-files` `{ relPath }`(202·400), `POST /api/v1/read-cache/clear`(202·409). Origin·Host 검사는 지금 쓰기 경로와 같다.
 
 ## C58 — 공통 헬퍼 시그니처 (U30)
 
