@@ -375,6 +375,8 @@ export default defineConfig({
             'tests/u37-style-foundation/web/**/*.test.tsx',
             'tests/u32-anomalies/web/**/*.test.tsx',
             'tests/u38-shared-components/web/**/*.test.tsx',
+            // U46: the screen tests of the remaining empty states (jsdom).
+            'tests/u46-empty-states/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

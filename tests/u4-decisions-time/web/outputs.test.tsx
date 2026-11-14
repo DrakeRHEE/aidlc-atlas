@@ -98,9 +98,11 @@ describe('outputs', () => {
 
   it('says so when the chosen stage has no outputs (AC3.2.3)', async () => {
     const area = await openDetail({ query: '?tab=outputs&stage=user-stories' });
-    expect(within(area).getByTestId('u4-outputs-empty').textContent).toBe(
-      '이 단계에는 산출물이 없습니다',
-    );
+    // U46 (BR461.1): the sentence is the empty-state kit's title now.
+    expect(
+      (await within(within(area).getByTestId('u4-outputs-empty')).findByTestId('empty-state-title'))
+        .textContent,
+    ).toBe('이 단계에는 산출물이 없습니다');
   });
 
   it('closes the panel with Esc and gives the focus back to [Open] (NFR7.10)', async () => {

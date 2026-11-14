@@ -18,6 +18,7 @@ import {
   UNASSIGNED_ORG_KEY,
   type PluginStatusRow,
 } from '../../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../../app-shell/messages.ts';
 import { followHandler, navigate } from '../../app-shell/router.ts';
 import { useShell } from '../../app-shell/shell-context.tsx';
@@ -93,8 +94,10 @@ export function InternalStatusTable({ location }: { location: PluginsLocation })
 
   if (data.entries.length === 0) {
     return (
+      // U46 (BR461.1, BR463.2, NFR3.464): the empty-state kit, and the catalog link right
+      // under it as the link it was.
       <SpaceBetween size="s" data-testid="u6-status-empty">
-        <Box>{t('u6.status.empty')}</Box>
+        <LazyEmptyState place="governance.statusInternal" fallback={t('u6.status.empty')} />
         <Link
           href={pluginsHref({ tab: 'internal' })}
           onFollow={followHandler(pluginsHref({ tab: 'internal' }))}
@@ -171,7 +174,14 @@ export function InternalStatusTable({ location }: { location: PluginsLocation })
         items={[...data.rows]}
         trackBy="projectKey"
         columnDefinitions={columns}
-        empty={<Box data-testid="u6-status-no-projects">{t('u6.status.noProjects')}</Box>}
+        // U46 (BR461.1): the same place as the AI-DLC adoption table (the same sentence).
+        empty={
+          <LazyEmptyState
+            place="governance.statusProjects"
+            fallback={t('u6.status.noProjects')}
+            testId="u6-status-no-projects"
+          />
+        }
         header={<Header variant="h2">{t('u6.internal.statusTitle')}</Header>}
         filter={
           <SpaceBetween direction="horizontal" size="s">

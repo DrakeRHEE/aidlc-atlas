@@ -7,6 +7,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
 import { useState } from 'react';
 import type { BottleneckAnalytics, BottleneckRow } from '../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../app-shell/messages.ts';
 import { numberColumn } from '../app-shell/visual/index.ts';
 import { hoursText, orgText } from './format.ts';
@@ -31,7 +32,14 @@ function RowsTable(props: {
         header={<Header variant="h2">{props.title}</Header>}
         items={[...props.rows]}
         trackBy="key"
-        empty={t('u8.bottleneck.empty')}
+        // U46 (BR461.1, BR463.2): one place drawn by both tables, told apart by the table id.
+        empty={
+          <LazyEmptyState
+            place="reports.bottleneck"
+            fallback={t('u8.bottleneck.empty')}
+            testId={`${props.testId}-empty`}
+          />
+        }
         columnDefinitions={[
           {
             id: 'name',

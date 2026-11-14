@@ -9,6 +9,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
 import { useCallback } from 'react';
 import type { VersionGroup } from '../../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../../app-shell/messages.ts';
 import { EmptyCell } from '../../app-shell/visual/index.ts';
 import { followHandler } from '../../app-shell/router.ts';
@@ -84,7 +85,12 @@ export function VersionsTab() {
     <Container header={<Header variant="h2">{t('u6.versions.title')}</Header>}>
       <div data-testid="u6-versions">
         {answer.data.length === 0 ? (
-          <Box>{t('u6.versions.empty')}</Box>
+          // U46 (BR461.1): the empty-state kit, today's sentence as its title.
+          <LazyEmptyState
+            place="governance.versions"
+            fallback={t('u6.versions.empty')}
+            testId="u6-versions-empty"
+          />
         ) : (
           <SpaceBetween size="xs">
             {answer.data.map((g) => (

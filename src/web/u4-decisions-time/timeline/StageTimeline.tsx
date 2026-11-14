@@ -13,6 +13,7 @@ import StatusIndicator, {
 } from '@cloudscape-design/components/status-indicator';
 import ToggleButton from '@cloudscape-design/components/toggle-button';
 import { useMemo } from 'react';
+import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../../app-shell/messages.ts';
 import { useDetail } from '../detail-context.tsx';
 import { elapsedText } from '../format.ts';
@@ -92,7 +93,12 @@ export function StageTimeline({ embedded = false }: { embedded?: boolean }) {
         }
       >
         {rows.length === 0 ? (
-          <Box data-testid="u4-timeline-empty">{t('u4.timeline.empty')}</Box>
+          // U46 (BR461.1): the empty-state kit, today's sentence as its title.
+          <LazyEmptyState
+            place="intent.timeline"
+            fallback={t('u4.timeline.empty')}
+            testId="u4-timeline-empty"
+          />
         ) : (
           <SpaceBetween size="xxs">
             {rows.map((row, i) => {

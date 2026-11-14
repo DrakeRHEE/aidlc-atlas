@@ -17,7 +17,6 @@
 // label layer is one more Tab stop (role group): ←→ move between all labels (roving tabindex),
 // hover or focus opens the name as a tooltip, Esc closes it. A range change closes the tooltip
 // and a roving label that left the range falls back to the first one in it.
-import Box from '@cloudscape-design/components/box';
 import Container from '@cloudscape-design/components/container';
 import Header from '@cloudscape-design/components/header';
 import LiveRegion from '@cloudscape-design/components/live-region';
@@ -27,6 +26,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { TABLE_PAGE_SIZE } from '../../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../../app-shell/messages.ts';
 import { formatDateTime, NumberCell, NumberHeader } from '../../app-shell/visual/index.ts';
 import { inSelection, useDetail } from '../detail-context.tsx';
@@ -382,7 +382,13 @@ export function DecisionGraph() {
         }
       >
         {empty ? (
-          <Box data-testid="u4-graph-empty">{t('u4.graph.empty')}</Box>
+          // U46 (BR461.1): the empty-state kit, today's sentence as its title (the kit comes from
+          // the entry's LazyEmptyState, never statically from another lazy chunk).
+          <LazyEmptyState
+            place="intent.graph"
+            fallback={t('u4.graph.empty')}
+            testId="u4-graph-empty"
+          />
         ) : (
           <SpaceBetween size="s">
             <div className="u4-graph-bar">

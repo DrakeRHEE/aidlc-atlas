@@ -7,6 +7,7 @@ import Box from '@cloudscape-design/components/box';
 import Header from '@cloudscape-design/components/header';
 import Table from '@cloudscape-design/components/table';
 import type { ShareRow } from '../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
 import { cellNode, NumberCell, NumberHeader } from '../app-shell/visual/index.ts';
 import { EstimateAmount } from './EstimateAmount.tsx';
@@ -38,7 +39,14 @@ export function ShareBars(props: ShareBarsProps) {
         header={<Header variant="h2">{t(props.titleKey)}</Header>}
         items={[...props.rows]}
         trackBy="name"
-        empty={t('u5.share.empty')}
+        // U46 (BR461.1, BR463.2): one place drawn by both tables, told apart by the table id.
+        empty={
+          <LazyEmptyState
+            place="cost.share"
+            fallback={t('u5.share.empty')}
+            testId={`${props.testId}-empty`}
+          />
+        }
         columnDefinitions={[
           {
             id: 'name',

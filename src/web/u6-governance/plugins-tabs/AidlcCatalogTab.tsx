@@ -13,6 +13,7 @@ import Link from '@cloudscape-design/components/link';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import { useCallback } from 'react';
 import type { AidlcPluginView } from '../../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../../app-shell/messages.ts';
 import { followHandler } from '../../app-shell/router.ts';
 import { useRequest } from '../../u3-hierarchy-people/use-request.ts';
@@ -48,8 +49,10 @@ export function AidlcCatalogTab() {
 
   if (data.folders.length === 0) {
     return (
+      // U46 (BR461.1, BR463.2, NFR3.464): the empty-state kit, and the settings link right
+      // under it as the link it was (an action would be a button without its href).
       <SpaceBetween size="s" data-testid="u6-aidlc-no-folders">
-        <Box>{t('u6.aidlc.noFolders')}</Box>
+        <LazyEmptyState place="governance.aidlcFolders" fallback={t('u6.aidlc.noFolders')} />
         {settingsLink}
       </SpaceBetween>
     );
@@ -105,7 +108,14 @@ export function AidlcCatalogTab() {
             {t('u6.aidlc.title')}
           </Header>
         }
-        empty={<Box data-testid="u6-aidlc-no-plugins">{t('u6.aidlc.noFolders')}</Box>}
+        // U46 (BR461.1): the same place as no folder (the same sentence).
+        empty={
+          <LazyEmptyState
+            place="governance.aidlcFolders"
+            fallback={t('u6.aidlc.noFolders')}
+            testId="u6-aidlc-no-plugins"
+          />
+        }
         cardDefinition={{
           header: (plugin) => (
             <span data-testid="u6-aidlc-card-name">

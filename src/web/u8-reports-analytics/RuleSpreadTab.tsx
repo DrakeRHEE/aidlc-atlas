@@ -9,6 +9,7 @@ import Link from '@cloudscape-design/components/link';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
 import type { RuleSpaceCount, RuleSpreadAnalytics } from '../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
 import { followHandler } from '../app-shell/router.ts';
 import { numberColumn } from '../app-shell/visual/index.ts';
@@ -20,7 +21,12 @@ export function RuleSpreadTab({ data }: { data: RuleSpreadAnalytics }) {
   if (data.groups.length === 0) {
     return (
       <Container>
-        <Box data-testid="u8-rules-empty">{t('u8.rules.empty')}</Box>
+        {/* U46 (BR461.1): the empty-state kit, today's sentence as its title. */}
+        <LazyEmptyState
+          place="reports.rules"
+          fallback={t('u8.rules.empty')}
+          testId="u8-rules-empty"
+        />
       </Container>
     );
   }

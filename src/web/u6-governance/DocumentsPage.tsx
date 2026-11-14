@@ -13,6 +13,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
 import { useCallback, useEffect, useState } from 'react';
 import type { ReferenceDocument } from '../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
 import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { followHandler, navigate, useLocationState } from '../app-shell/router.ts';
@@ -126,10 +127,13 @@ export function DocumentsPage() {
                 />
               </div>
             }
+            // U46 (BR461.1, BR462.1): the empty-state kit; the screen still picks the sentence.
             empty={
-              <Box data-testid="u6-documents-empty">
-                {spaceKey ? t('u6.documents.empty') : t('u6.documents.emptyAll')}
-              </Box>
+              <LazyEmptyState
+                place="governance.documents"
+                fallback={spaceKey ? t('u6.documents.empty') : t('u6.documents.emptyAll')}
+                testId="u6-documents-empty"
+              />
             }
             columnDefinitions={[
               {

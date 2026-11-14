@@ -23,6 +23,7 @@ import {
   type ActivityHeatmap as Heatmap,
   type DateRange,
 } from '../../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../../app-shell/messages.ts';
 import { semanticColor } from '../../app-shell/visual/index.ts';
 import { fetchReportActivity } from '../api.ts';
@@ -250,7 +251,12 @@ export function ActivityHeatmap({ period }: { period: DateRange }) {
         {request.failed ? (
           <Button onClick={request.reload}>{t('u8.retry')}</Button>
         ) : heat === null ? null : heat.total === 0 ? (
-          <Box data-testid="u8-heatmap-empty">{t('u8.heat.empty')}</Box>
+          // U46 (BR461.1): the empty-state kit, today's sentence as its title.
+          <LazyEmptyState
+            place="reports.heatmap"
+            fallback={t('u8.heat.empty')}
+            testId="u8-heatmap-empty"
+          />
         ) : (
           <>
             <Grid heat={heat} active={active} onActive={setActive} />

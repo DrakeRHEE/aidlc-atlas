@@ -106,7 +106,9 @@ describe('app shell', () => {
     data.intents = [];
     mockedGet.mockImplementation(fakeApi(data).apiGet as typeof apiGet);
     renderApp();
-    expect((await screen.findByTestId('explorer-no-demo')).textContent).toBe(
+    // U46 (BR461.1): the sentence is the empty-state kit's title now.
+    const empty = await screen.findByTestId('explorer-no-demo');
+    expect((await within(empty).findByTestId('empty-state-title')).textContent).toBe(
       '샘플 기록을 찾지 못했습니다',
     );
     expect(screen.queryByTestId('intent-list')).toBeNull();

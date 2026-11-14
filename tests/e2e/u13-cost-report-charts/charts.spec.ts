@@ -104,7 +104,10 @@ test('draws the report change lines and the heatmap within 1 s of opening the sc
   await expect(page.getByTestId('u8-trend-change').first()).toContainText('(직전 31일)');
   const changed = Date.now();
   await page.goto(EMPTY_REPORT_URL);
-  await expect(page.getByTestId('u8-heatmap-empty')).toHaveText('이 기간에는 활동이 없습니다');
+  // U46 (BR461.1): the sentence is the empty-state kit's title now.
+  await expect(page.getByTestId('u8-heatmap-empty').getByTestId('empty-state-title')).toHaveText(
+    '이 기간에는 활동이 없습니다',
+  );
   await expect(page.getByTestId('u8-trend-text')).toHaveCount(6);
   expect(Date.now() - changed).toBeLessThan(SCREEN_MS * 2);
 });
@@ -301,7 +304,8 @@ async function reportStates(
   await check(`${theme} report heatmap failed`);
   await page.unrouteAll();
   await page.goto(EMPTY_REPORT_URL);
-  await expect(page.getByTestId('u8-heatmap-empty')).toBeVisible();
+  // U46: wait for the lazy empty-state kit, so axe measures the kit.
+  await expect(page.getByTestId('u8-heatmap-empty').getByTestId('empty-state-title')).toBeVisible();
   await check(`${theme} report empty`);
 }
 

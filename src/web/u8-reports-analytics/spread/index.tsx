@@ -4,11 +4,11 @@
 // judgeable > 0 -> 'adopted/judgeable (p%)' with a whole-number percent, judgeable 0 ->
 // '— (분모 0)'. Empty rows show the '합성된 플러그인 없음' state. This folder is the lazy
 // `plugin-spread` chunk, reached only through SpreadTabBoundary's import().
-import Box from '@cloudscape-design/components/box';
 import Container from '@cloudscape-design/components/container';
 import Header from '@cloudscape-design/components/header';
 import Table from '@cloudscape-design/components/table';
 import type { PluginSpreadAnalytics, PluginSpreadRow } from '../../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../../app-shell/messages.ts';
 import { numberColumn } from '../../app-shell/visual/index.ts';
 
@@ -27,7 +27,12 @@ export function PluginSpreadTab({ data }: { data: PluginSpreadAnalytics }) {
   if (data.rows.length === 0) {
     return (
       <Container>
-        <Box data-testid="u8-spread-empty">{t('u8.spread.empty')}</Box>
+        {/* U46 (BR461.1): the empty-state kit, today's sentence as its title. */}
+        <LazyEmptyState
+          place="reports.spread"
+          fallback={t('u8.spread.empty')}
+          testId="u8-spread-empty"
+        />
       </Container>
     );
   }

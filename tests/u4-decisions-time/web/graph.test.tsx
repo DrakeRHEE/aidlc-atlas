@@ -1,4 +1,6 @@
 // Participant graph (BR29, AC2.12.1-AC2.12.4, AC2.13.1-AC2.13.5, NFR7.9, NFR2.25).
+// Rendered without the shell provider, so the U46 empty place stays on its error-boundary line
+// (today's sentence); the kit itself is checked inside the shell in tests/u46-empty-states.
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';

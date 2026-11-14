@@ -284,10 +284,11 @@ async function axeTabStates(
   );
   await check(`${theme} unit rows`);
   await page.goto(detailUrl(EMPTY_INTENT, '?tab=decisions'));
-  await expect(page.getByTestId('u4-graph-empty')).toBeVisible();
+  // U46 (BR461.1): wait for the lazy empty-state kit, so axe measures the kit.
+  await expect(page.getByTestId('u4-graph-empty').getByTestId('empty-state-title')).toBeVisible();
   await check(`${theme} no decisions`);
   await page.getByRole('tab', { name: '타임라인' }).click();
-  await expect(page.getByTestId('u4-gantt-empty')).toBeVisible();
+  await expect(page.getByTestId('u4-gantt-empty').getByTestId('empty-state-title')).toBeVisible();
   await check(`${theme} no runs`);
   expect(findings).toEqual([]);
   expect(await violations()).toEqual([]);

@@ -3,7 +3,6 @@
 // is not in the records read now are marked so and can be removed (they are never removed on
 // their own, BR16.5).
 // U38 (BR381.2): the title is the shared PageHeader with a one-line description.
-import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import Header from '@cloudscape-design/components/header';
 import Link from '@cloudscape-design/components/link';
@@ -12,6 +11,7 @@ import StatusIndicator from '@cloudscape-design/components/status-indicator';
 import Table from '@cloudscape-design/components/table';
 import { useCallback, useState } from 'react';
 import { UNASSIGNED_ORG_KEY } from '../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
 import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { followHandler } from '../app-shell/router.ts';
@@ -58,7 +58,14 @@ export function OrgAssignmentsPage() {
             loading={unassigned.loading && unassigned.stale === null && !unassigned.notFound}
             loadingText={t('u3.loading')}
             header={<Header counter={`(${projects.length})`}>{t('u3.orgs.unassigned')}</Header>}
-            empty={<Box textAlign="center">{t('u3.orgs.unassignedEmpty')}</Box>}
+            // U46 (BR461.1, BR462.2): no unassigned project is good news (the ✓ tone).
+            empty={
+              <LazyEmptyState
+                place="orgs.unassigned"
+                fallback={t('u3.orgs.unassignedEmpty')}
+                testId="orgs-unassigned-empty"
+              />
+            }
             columnDefinitions={[
               {
                 id: 'name',
@@ -100,7 +107,14 @@ export function OrgAssignmentsPage() {
             trackBy="projectKey"
             items={[...list]}
             header={<Header counter={`(${list.length})`}>{t('u3.orgs.assignments')}</Header>}
-            empty={<Box textAlign="center">{t('u3.orgs.assignmentsEmpty')}</Box>}
+            // U46 (BR461.1): the empty-state kit, today's sentence as its title.
+            empty={
+              <LazyEmptyState
+                place="orgs.assignments"
+                fallback={t('u3.orgs.assignmentsEmpty')}
+                testId="orgs-assignments-empty"
+              />
+            }
             columnDefinitions={[
               {
                 id: 'project',

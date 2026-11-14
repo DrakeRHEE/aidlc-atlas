@@ -4,6 +4,7 @@
 import Header from '@cloudscape-design/components/header';
 import Table from '@cloudscape-design/components/table';
 import type { OrgComparisonAnalytics, OrgComparisonRow } from '../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../app-shell/messages.ts';
 import { numberColumn } from '../app-shell/visual/index.ts';
 import { hoursText, oneDecimal, orgText } from './format.ts';
@@ -27,7 +28,10 @@ export function OrgComparisonTab({ data }: { data: OrgComparisonAnalytics }) {
         header={<Header variant="h2">{t('u8.org.title')}</Header>}
         items={[...data.rows]}
         trackBy="orgKey"
-        empty={t('u8.org.empty')}
+        // U46 (BR461.1): the empty-state kit, today's sentence as its title.
+        empty={
+          <LazyEmptyState place="reports.org" fallback={t('u8.org.empty')} testId="u8-org-empty" />
+        }
         columnDefinitions={[
           {
             id: 'org',

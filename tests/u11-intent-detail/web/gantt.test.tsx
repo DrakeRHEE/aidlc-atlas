@@ -158,7 +158,11 @@ describe('Gantt (BR85)', () => {
 
   it("says '아직 시작한 단계가 없습니다' without runs and still offers the table (AC3.1.4)", async () => {
     await renderGantt([], CHECKLIST);
-    expect(screen.getByTestId('u4-gantt-empty').textContent).toBe('아직 시작한 단계가 없습니다');
+    // U46 (BR461.1): the sentence is the empty-state kit's title now.
+    expect(
+      (await within(screen.getByTestId('u4-gantt-empty')).findByTestId('empty-state-title'))
+        .textContent,
+    ).toBe('아직 시작한 단계가 없습니다');
     expect(screen.queryByTestId('u4-gantt-bar')).toBeNull();
     fireEvent.click(screen.getByTestId('u4-gantt-table-toggle'));
     expect(screen.getAllByTestId('u4-timeline-row')).toHaveLength(4);

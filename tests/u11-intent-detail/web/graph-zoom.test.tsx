@@ -1,7 +1,7 @@
 // U11 graph zoom (BR86.1, BR86.2, BR86.5, BR86.6, NFR6.11; AC4.1.1, AC4.1.2, AC4.2.2, AC4.2.5):
 // the five buttons, the shortcuts, Enter on a cluster, the focus after a zoom, the roving stop
 // moving into a cluster, the minimap sliders, the live-region sentence and the empty graph.
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DecisionEvent } from '../../../src/shared/contracts/index.ts';
 import { apiGet, apiSend } from '../../../src/web/api/client.ts';
@@ -140,9 +140,11 @@ describe('graph zoom (BR86.2)', () => {
 
   it('shows the empty sentence instead of the graph, buttons and minimap (AC4.2.5)', async () => {
     await renderGraph([]);
-    expect(screen.getByTestId('u4-graph-empty').textContent).toBe(
-      '이 인텐트에는 의사결정 기록이 없습니다',
-    );
+    // U46 (BR461.1): the sentence is the empty-state kit's title now.
+    expect(
+      (await within(screen.getByTestId('u4-graph-empty')).findByTestId('empty-state-title'))
+        .textContent,
+    ).toBe('이 인텐트에는 의사결정 기록이 없습니다');
     expect(screen.queryByTestId('u4-graph-toolbar')).toBeNull();
     expect(screen.queryByTestId('u4-graph-minimap')).toBeNull();
   });

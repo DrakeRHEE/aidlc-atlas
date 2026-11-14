@@ -81,9 +81,11 @@ test.describe('plugin-spread tab (AC10.1.1, AC10.1.2)', () => {
       await route.fulfill({ response: answer, json: body });
     });
     await page.goto(SPREAD_TAB);
-    await expect(page.getByTestId('u8-spread-empty')).toHaveText('합성된 플러그인 없음', {
-      timeout: 15_000,
-    });
+    // U46 (BR461.1): the sentence is the empty-state kit's title now.
+    await expect(page.getByTestId('u8-spread-empty').getByTestId('empty-state-title')).toHaveText(
+      '합성된 플러그인 없음',
+      { timeout: 15_000 },
+    );
     await page.unroute('**/api/v1/analytics/plugin-spread*');
   });
 });
@@ -192,7 +194,10 @@ for (const shade of ['light', 'dark'] as const) {
       await route.fulfill({ response: answer, json: body });
     });
     await page.goto(SPREAD_TAB);
-    await expect(page.getByTestId('u8-spread-empty')).toBeVisible({ timeout: 15_000 });
+    // U46: wait for the lazy empty-state kit, so axe measures the kit.
+    await expect(page.getByTestId('u8-spread-empty').getByTestId('empty-state-title')).toBeVisible({
+      timeout: 15_000,
+    });
     found.push(...(await axeViolations(page, `${shade} spread empty`)));
     await page.unroute('**/api/v1/analytics/plugin-spread*');
     // 900px dashboard and intent list with the collapsed sidebar (a fresh page, width BEFORE goto).

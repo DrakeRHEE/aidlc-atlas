@@ -152,7 +152,9 @@ describe('U13 report charts', () => {
       return { ...empty, cells: empty.cells.map((row) => row.map(() => 0)), max: 0, total: 0 };
     };
     renderApp(URL_SAMPLE);
-    expect((await screen.findByTestId('u8-heatmap-empty', {}, WAIT)).textContent).toBe(
+    // U46 (BR461.1): the sentence is the empty-state kit's title now.
+    const empty = await screen.findByTestId('u8-heatmap-empty', {}, WAIT);
+    expect((await within(empty).findByTestId('empty-state-title', {}, WAIT)).textContent).toBe(
       '이 기간에는 활동이 없습니다',
     );
     expect(screen.queryByTestId('u8-heatmap-grid')).toBeNull();

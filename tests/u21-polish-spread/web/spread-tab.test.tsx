@@ -120,7 +120,11 @@ describe('U21 plugin-spread tab (BR131.4)', () => {
   it('shows the empty state for no rows (C39)', async () => {
     fake.analytics = { ...fake.analytics, 'plugin-spread': { rows: [] } };
     renderApp('/reports?tab=plugin-spread');
-    expect((await screen.findByTestId('u8-spread-empty')).textContent).toBe('합성된 플러그인 없음');
+    // U46 (BR461.1): the sentence is the empty-state kit's title now.
+    expect(
+      (await within(await screen.findByTestId('u8-spread-empty')).findByTestId('empty-state-title'))
+        .textContent,
+    ).toBe('합성된 플러그인 없음');
   });
 
   it('keeps the failure inside the tab and loads on retry', async () => {

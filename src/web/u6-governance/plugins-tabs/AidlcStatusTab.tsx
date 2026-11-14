@@ -17,6 +17,7 @@ import {
   UNASSIGNED_ORG_KEY,
   type PluginStatusRow,
 } from '../../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../../app-shell/messages.ts';
 import { followHandler, navigate } from '../../app-shell/router.ts';
 import Link from '@cloudscape-design/components/link';
@@ -63,9 +64,12 @@ export function AidlcStatusTab({ location }: { location: PluginsLocation }) {
 
   if (data.entries.length === 0) {
     return (
-      <SpaceBetween size="s" data-testid="u6-adoption-empty">
-        <Box>{t('u6.adoption.empty')}</Box>
-      </SpaceBetween>
+      // U46 (BR461.1): the empty-state kit, today's sentence as its title.
+      <LazyEmptyState
+        place="governance.adoption"
+        fallback={t('u6.adoption.empty')}
+        testId="u6-adoption-empty"
+      />
     );
   }
 
@@ -133,7 +137,14 @@ export function AidlcStatusTab({ location }: { location: PluginsLocation }) {
         items={[...data.rows]}
         trackBy="projectKey"
         columnDefinitions={columns}
-        empty={<Box data-testid="u6-status-no-projects">{t('u6.status.noProjects')}</Box>}
+        // U46 (BR461.1): the empty-state kit, today's sentence as its title.
+        empty={
+          <LazyEmptyState
+            place="governance.statusProjects"
+            fallback={t('u6.status.noProjects')}
+            testId="u6-status-no-projects"
+          />
+        }
         header={<Header variant="h2">{t('u6.adoption.title')}</Header>}
         filter={
           <TextFilter

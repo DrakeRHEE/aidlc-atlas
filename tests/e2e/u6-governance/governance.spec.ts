@@ -228,7 +228,8 @@ test('lists documents, groups them on the intent detail and says an empty space 
   await expect(page.getByTestId('u6-slot-intent-version-value')).toHaveText(/\(추정\)$/);
 
   await page.goto(`/documents?spaceKey=${enc(`${ORDERS}/payments`)}`);
-  await expect(page.getByTestId('u6-documents-empty')).toHaveText(
+  // U46 (BR461.1): the sentence is the empty-state kit's title now.
+  await expect(page.getByTestId('u6-documents-empty').getByTestId('empty-state-title')).toHaveText(
     '이 스페이스에는 등록된 사내 문서가 없습니다',
   );
 });

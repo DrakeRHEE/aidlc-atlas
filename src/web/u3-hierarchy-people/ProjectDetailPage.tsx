@@ -19,6 +19,7 @@ import {
   type SpaceSummary,
   type UnassignedReason,
 } from '../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../app-shell/messages.ts';
 import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { followHandler, routeParam, useLocationState } from '../app-shell/router.ts';
@@ -79,7 +80,14 @@ function SpaceSummaryBox({ space }: { space: SpaceSummary }) {
         loading={request.loading}
         loadingText={t('u3.loading')}
         columnDefinitions={columns}
-        empty={<Box textAlign="center">{t('u3.space.empty')}</Box>}
+        // U46 (BR461.1): the team detail's own place (U28 space.intents), the same sentence.
+        empty={
+          <LazyEmptyState
+            place="space.intents"
+            fallback={t('u3.space.empty')}
+            testId="project-space-summary-empty"
+          />
+        }
         header={
           <Header
             counter={`(${space.intentCount})`}
@@ -106,7 +114,12 @@ function Spaces({ spaces }: { spaces: readonly SpaceSummary[] }) {
   if (spaces.length === 0) {
     return (
       <Container header={<Header variant="h2">{t('u3.project.spaces')}</Header>}>
-        <Box data-testid="project-no-spaces">{t('u3.project.noSpaces')}</Box>
+        {/* U46 (BR461.1): the empty-state kit, today's sentence as its title. */}
+        <LazyEmptyState
+          place="project.noSpaces"
+          fallback={t('u3.project.noSpaces')}
+          testId="project-no-spaces"
+        />
       </Container>
     );
   }

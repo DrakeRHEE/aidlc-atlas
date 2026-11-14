@@ -93,7 +93,9 @@ describe('project and team details', () => {
     const p = project({ spaces: [] });
     fake.projects[p.projectKey] = p;
     openProject(p.projectKey);
-    expect((await screen.findByTestId('project-no-spaces')).textContent).toBe(
+    // U46 (BR461.1): the sentence is the empty-state kit's title now.
+    const empty = await screen.findByTestId('project-no-spaces');
+    expect((await within(empty).findByTestId('empty-state-title')).textContent).toBe(
       '이 프로젝트에는 아직 팀이 없습니다',
     );
   });

@@ -17,6 +17,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
 import { useCallback, useRef, useState } from 'react';
 import { HARNESS_LABELS, HARNESSES, type CatalogEntry } from '../../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../../app-shell/messages.ts';
 import { useShell } from '../../app-shell/shell-context.tsx';
 import { useRequest } from '../../u3-hierarchy-people/use-request.ts';
@@ -121,7 +122,14 @@ export function InternalCatalogSection() {
           {t('u6.catalog.title')}
         </Header>
       }
-      empty={<Box data-testid="u6-catalog-empty">{t('u6.catalog.empty')}</Box>}
+      // U46 (BR461.1): the empty-state kit, today's sentence as its title.
+      empty={
+        <LazyEmptyState
+          place="governance.catalog"
+          fallback={t('u6.catalog.empty')}
+          testId="u6-catalog-empty"
+        />
+      }
       columnDefinitions={[
         {
           id: 'name',

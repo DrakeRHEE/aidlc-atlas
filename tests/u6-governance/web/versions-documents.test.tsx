@@ -109,7 +109,9 @@ describe('U6 document screen', () => {
 
   it('says a space has no documents (AC4.3.3)', async () => {
     renderApp(`/documents?spaceKey=${encodeURIComponent(`${ORDERS}/payments`)}`);
-    expect((await screen.findByTestId('u6-documents-empty')).textContent).toBe(
+    // U46 (BR461.1): the sentence is the empty-state kit's title now.
+    const empty = await screen.findByTestId('u6-documents-empty');
+    expect((await within(empty).findByTestId('empty-state-title')).textContent).toBe(
       '이 스페이스에는 등록된 사내 문서가 없습니다',
     );
   });

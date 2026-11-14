@@ -17,12 +17,12 @@
 // tooltip, Enter/Space chooses the bar's stage (BR84.4). [표로 보기] opens the stage table of
 // before. Record text is a React text child or an attribute value only (NFR2.12); colours are
 // var(--atlas-*) references (NFR2.13).
-import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import Container from '@cloudscape-design/components/container';
 import Header from '@cloudscape-design/components/header';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../../app-shell/messages.ts';
 import {
   formatDateTime,
@@ -510,7 +510,12 @@ export function GanttTimeline() {
       >
         <SpaceBetween size="m">
           {model.rows.length === 0 ? (
-            <Box data-testid="u4-gantt-empty">{t('u4.gantt.empty')}</Box>
+            // U46 (BR461.1): the empty-state kit, today's sentence as its title.
+            <LazyEmptyState
+              place="intent.gantt"
+              fallback={t('u4.gantt.empty')}
+              testId="u4-gantt-empty"
+            />
           ) : (
             <GanttChart detail={detail} model={model} />
           )}

@@ -216,9 +216,13 @@ export function ExplorerPage() {
         <SpaceBetween size="l">
           <PageHeader title={t('u1.menu.explorer')} description={t('u1.explorer.description')} />
           {noDemo ? (
-            <Box variant="h2" textAlign="center" padding="xxl" data-testid="explorer-no-demo">
-              {t('u1.noDemo')}
-            </Box>
+            // U46 (BR461.1, NFR3.463): the empty-state kit; its title is no heading, so the page
+            // keeps the one h1 of its PageHeader (the old h2 is gone).
+            <LazyEmptyState
+              place="explorer.noDemo"
+              fallback={t('u1.noDemo')}
+              testId="explorer-no-demo"
+            />
           ) : (
             <div className="u1-explorer-body">
               <TreePane data={data} scope={scope} onSelect={onUserSelect} />

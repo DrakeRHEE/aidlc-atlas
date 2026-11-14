@@ -16,8 +16,9 @@ describe('U28 empty-state messages (NFR8.281)', () => {
     const needed = EMPTY_PLACES.flatMap((p) => [p.titleKey, p.descriptionKey]).filter(
       (k): k is string => k !== null,
     );
-    // 4 own titles + 11 descriptions; U32 adds the anomaly place (an own title + a description).
-    expect(needed).toHaveLength(17);
+    // 4 own titles + 11 descriptions; U32 adds the anomaly place (an own title + a description);
+    // U46 adds 24 descriptions (its places keep today's wording as the title).
+    expect(needed).toHaveLength(41);
     expect([...koKeys].sort()).toEqual([...needed].sort());
     expect(Object.keys(EMPTY_STATE_MESSAGES.en).sort()).toEqual([...koKeys].sort());
   });
@@ -43,6 +44,25 @@ describe('U28 empty-state messages (NFR8.281)', () => {
     );
     expect(EMPTY_STATE_MESSAGES.en['u1.shell.empty.space.intents.description']).toBe(
       "This team's first intent appears here once it is recorded",
+    );
+  });
+
+  it('has a fixed ko / en description for each U46 place, with no placeholder (NFR2.461, NFR4.461)', () => {
+    const u46 = EMPTY_PLACES.slice(12);
+    expect(u46).toHaveLength(24);
+    for (const place of u46) {
+      expect(place.titleKey, place.id).toBeNull();
+      for (const lang of ['ko', 'en'] as const) {
+        const text = EMPTY_STATE_MESSAGES[lang][place.descriptionKey];
+        expect(text?.trim(), `${lang} ${place.id}`).toBeTruthy();
+        expect(text?.includes('{'), `${lang} ${place.id}`).toBe(false);
+      }
+    }
+    expect(EMPTY_STATE_MESSAGES.ko['u1.shell.empty.orgs.unassigned.description']).toBe(
+      '새 프로젝트가 생기면 여기에 나타납니다',
+    );
+    expect(EMPTY_STATE_MESSAGES.en['u1.shell.empty.explorer.noDemo.description']).toBe(
+      'Check the data mode and sources in settings',
     );
   });
 

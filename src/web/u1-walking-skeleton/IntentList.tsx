@@ -4,7 +4,6 @@
 // page head now); the name column stays put while the table scrolls sideways; an empty cell is
 // the one empty mark; the "소속" column wraps (wrapLines) and the other columns keep a minimum
 // width, so every column fits beside the 280 px tree at 1440 px.
-import Box from '@cloudscape-design/components/box';
 import Header from '@cloudscape-design/components/header';
 import Link from '@cloudscape-design/components/link';
 import Pagination from '@cloudscape-design/components/pagination';
@@ -15,6 +14,7 @@ import {
   type Envelope,
   type IntentSummary,
 } from '../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
 import { followHandler, navigate } from '../app-shell/router.ts';
 import { cellNode } from '../app-shell/visual/index.ts';
@@ -122,10 +122,13 @@ export function IntentList({ scope, response, loading, onSelect }: IntentListPro
         wrapLines
         loading={loading && !response}
         loadingText={t('u1.list.loading')}
+        // U46 (BR461.1, BR462.1): the empty-state kit; the list still picks the sentence.
         empty={
-          <Box textAlign="center" color="inherit" data-testid="intent-list-empty">
-            {t(emptyKey)}
-          </Box>
+          <LazyEmptyState
+            place="explorer.intents"
+            fallback={t(emptyKey)}
+            testId="intent-list-empty"
+          />
         }
         header={
           <Header

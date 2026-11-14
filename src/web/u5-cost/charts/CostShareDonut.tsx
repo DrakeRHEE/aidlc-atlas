@@ -5,6 +5,7 @@
 import Box from '@cloudscape-design/components/box';
 import PieChart, { type PieChartProps } from '@cloudscape-design/components/pie-chart';
 import type { ShareRow } from '../../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../../app-shell/messages.ts';
 import { shareName, usdText } from '../format.ts';
 import type { ShareSide } from '../share-colors.ts';
@@ -84,7 +85,14 @@ export function CostShareDonut(props: CostShareDonutProps) {
           chartAriaRoleDescription: title,
           segmentAriaRoleDescription: t('u5.charts.col.share'),
         }}
-        empty={<Box>{t('u5.share.empty')}</Box>}
+        // U46 (BR461.1, BR463.2): one place drawn by both donuts, told apart by the donut id.
+        empty={
+          <LazyEmptyState
+            place="cost.share"
+            fallback={t('u5.share.empty')}
+            testId={`${props.testId}-empty`}
+          />
+        }
       />
       {diff !== null && (
         <Box variant="small" data-testid={`${props.testId}-diff`}>

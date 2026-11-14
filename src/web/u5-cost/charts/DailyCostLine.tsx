@@ -9,6 +9,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
 import { useEffect, useRef, useState } from 'react';
 import type { CostDaily, DailyCostPoint } from '../../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../../app-shell/messages.ts';
 import { NumberCell, NumberHeader, semanticColor } from '../../app-shell/visual/index.ts';
 import { usdText } from '../format.ts';
@@ -33,15 +34,21 @@ export function DailyCostLine({ daily }: { daily: CostDaily }) {
       <SpaceBetween size="xs">
         <Box variant="h3">{title}</Box>
         <LineChart<Date>
-          series={[
-            {
-              type: 'line',
-              title,
-              data,
-              color: semanticColor('series.value').graphic,
-              valueFormatter: (y) => usdText(y.toFixed(2)),
-            },
-          ]}
+          // U46 (BR461.1): Cloudscape draws `empty` only for an empty series list, so a line
+          // without any day passes no series (before, its empty slot could never show).
+          series={
+            data.length === 0
+              ? []
+              : [
+                  {
+                    type: 'line',
+                    title,
+                    data,
+                    color: semanticColor('series.value').graphic,
+                    valueFormatter: (y) => usdText(y.toFixed(2)),
+                  },
+                ]
+          }
           xScaleType="time"
           xTickFormatter={(d) => dayText(t, d)}
           yTickFormatter={(y) => usdText(y.toFixed(2))}
@@ -64,7 +71,14 @@ export function DailyCostLine({ daily }: { daily: CostDaily }) {
             xTickFormatter: (d) => dayText(t, d),
             yTickFormatter: (y) => usdText(y.toFixed(2)),
           }}
-          empty={<Box>{t('u5.empty.noneInPeriod')}</Box>}
+          // U46 (BR461.1): the empty-state kit, today's sentence as its title.
+          empty={
+            <LazyEmptyState
+              place="cost.daily"
+              fallback={t('u5.empty.noneInPeriod')}
+              testId="u5-daily-empty"
+            />
+          }
         />
         {daily.clipped && (
           <Box variant="small" data-testid="u5-chart-daily-clipped">

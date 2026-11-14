@@ -11,6 +11,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import StatusIndicator from '@cloudscape-design/components/status-indicator';
 import { useRef } from 'react';
 import type { OutputDocument } from '../../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../../app-shell/messages.ts';
 import { inSelection, useDetail } from '../detail-context.tsx';
 import { stageText } from '../format.ts';
@@ -67,7 +68,12 @@ export function StageOutputs() {
             />
           </div>
           {groups.every((g) => g.documents.length === 0 && g.reviews.length === 0) ? (
-            <Box data-testid="u4-outputs-empty">{t('u4.outputs.empty')}</Box>
+            // U46 (BR461.1): the empty-state kit, today's sentence as its title.
+            <LazyEmptyState
+              place="intent.outputs"
+              fallback={t('u4.outputs.empty')}
+              testId="u4-outputs-empty"
+            />
           ) : (
             groups.map((g) => (
               <div

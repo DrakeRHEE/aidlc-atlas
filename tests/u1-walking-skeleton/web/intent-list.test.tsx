@@ -1,4 +1,6 @@
 // Intent list rendering (BR5.2, BR5.4, BR5.5, BR5.6, NFR2.5, NFR7.2, NFR8.1).
+// Rendered without the shell provider, so the U46 empty place stays on its error-boundary line
+// (today's sentence); the kit itself is checked inside the shell in tests/u46-empty-states.
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';

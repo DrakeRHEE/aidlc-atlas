@@ -7,6 +7,7 @@ import Header from '@cloudscape-design/components/header';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
 import type { QualityAnalytics, QualityBucket } from '../../shared/contracts/index.ts';
+import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
 import { numberColumn, semanticColor } from '../app-shell/visual/index.ts';
 
@@ -91,7 +92,14 @@ export function QualityTab({ data }: { data: QualityAnalytics }) {
           }
           items={[...data.buckets]}
           trackBy="bucketStart"
-          empty={t('u8.quality.empty')}
+          // U46 (BR461.1): the empty-state kit, today's sentence as its title.
+          empty={
+            <LazyEmptyState
+              place="reports.quality"
+              fallback={t('u8.quality.empty')}
+              testId="u8-quality-empty"
+            />
+          }
           columnDefinitions={[
             { id: 'bucket', header: t('u8.quality.bucket'), isRowHeader: true, cell: bucketText },
             // U38 (BR384.2): the six counts are end-aligned number columns.
