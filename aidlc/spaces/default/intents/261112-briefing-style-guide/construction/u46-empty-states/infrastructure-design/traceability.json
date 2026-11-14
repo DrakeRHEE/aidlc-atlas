@@ -1,0 +1,128 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u46-empty-states",
+  "upstream_ids": [
+    "NFR1.461",
+    "NFR8.461",
+    "NFR6.461",
+    "NFR8.463",
+    "NFR2.461",
+    "NFR3.461",
+    "NFR4.461",
+    "NFR2.462",
+    "NFR2.463",
+    "NFR3.462",
+    "NFR3.463",
+    "NFR3.464",
+    "NFR9.461",
+    "NFR8.462",
+    "NFR8.464",
+    "NFR2.464",
+    "NFR5.461",
+    "NFR9.462",
+    "NFR11.461",
+    "NFR12.461"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.461",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (e2e stage keeps timing tests)"
+    },
+    {
+      "id": "NFR8.461",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (entry measuring point 2 and bundle stage, Node 22)"
+    },
+    {
+      "id": "NFR6.461",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage, fallback on chunk failure)"
+    },
+    {
+      "id": "NFR8.463",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (chunk measured at half and in the bundle stage, 4,096B)"
+    },
+    {
+      "id": "NFR2.461",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage wording tests)"
+    },
+    {
+      "id": "NFR3.461",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (e2e stage axe after empty-state appears, light/dark)"
+    },
+    {
+      "id": "NFR4.461",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage key count 41)"
+    },
+    {
+      "id": "NFR2.462",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage U37 static test 0)"
+    },
+    {
+      "id": "NFR2.463",
+      "status": "OK",
+      "target": "infrastructure-specification.md section 1 (server, binding, CSP, dependencies unchanged)"
+    },
+    {
+      "id": "NFR3.462",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage positive tone)"
+    },
+    {
+      "id": "NFR3.463",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (e2e stage explorer h1)"
+    },
+    {
+      "id": "NFR3.464",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (e2e stage links)"
+    },
+    {
+      "id": "NFR9.461",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests stage u28 coverage command)"
+    },
+    {
+      "id": "NFR8.462",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (bundle stage band rule, stop above +1,500B)"
+    },
+    {
+      "id": "NFR8.464",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (bundle stage other chunk limits, no static reach)"
+    },
+    {
+      "id": "NFR2.464",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 4; e2e uses sample mode and fakes"
+    },
+    {
+      "id": "NFR5.461",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (baseline stage expect counts)"
+    },
+    {
+      "id": "NFR9.462",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (tests and e2e stages)"
+    },
+    {
+      "id": "NFR11.461",
+      "status": "OK",
+      "target": "cicd-pipeline.md section 2 (lint stage, 47 messages unchanged)"
+    },
+    {
+      "id": "NFR12.461",
+      "status": "OK",
+      "target": "cicd-pipeline.md sections 2-3 (measurements and CI time recorded)"
+    }
+  ]
+}

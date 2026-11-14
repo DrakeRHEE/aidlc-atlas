@@ -7,6 +7,7 @@
 - 2026-11-12T14:50:00Z — [unit u37-style-foundation] AC5.1.1의 "글자 7단계"는 변수 넷(display·metric·body·small)과 Cloudscape 머리 셋(h1·h2·h3)으로 읽었다. 스타일 가이드 2.2 표가 그렇게 적혀 있고, 검토도 맞다고 했다.
 - 2026-11-12T14:50:00Z — [unit u37-style-foundation] 종류가 ui라 entities.md는 없다. 대신 rules.md(BR371~BR376)를 두었다. 직전 인텐트의 ui 단위(U24·U25)도 그렇게 했다.
 - 2026-11-13T06:10:00Z — [unit u38-shared-components] 시험 대상 화면은 경로 15개로 정했다. 스타일 가이드의 "17개"는 관찰 캡처의 수다. 화면 머리 15개, 표 전부(file:line), 배지, 게이지, "표로 보기" 다섯 곳은 이 단계에서 코드 전수 조사로 확인했다. TableViewToggle은 부품만 만들고, 거는 일은 U39~U42가 한다.
+- 2026-11-14T08:55:00Z — [unit u46-empty-states] U28 빈 상태 규칙(지금 문구 = 제목, 한 줄 설명, 문구는 지연 청크, test id 유지)을 그대로 썼다. 같은 문구를 쓰는 구역은 자리 id 하나로 묶었다(U28 explorer.first 선례). 그래서 자리 25행, 코드 위치 28곳, 그려지는 자리 31곳이 된다. 목록 밖 약 35곳은 조사 결과를 인텐트 끝에 deferred-backlog로 옮긴다(Q3 A).
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
@@ -23,6 +24,7 @@
   - 표시 방식: 대시보드 개수용 counts 선택 필드를 둔다. 빈 상태는 U28 부품으로 그린다.
   - U33 제한: 미룬 항목 라벨은 사실 묶음에 싣지 않는다.
 - 2026-11-13T06:10:00Z — [unit u38-shared-components] 검토는 NOT-READY였다(Major 5·Minor 7). 자문 검토라 판정 뒤 Guard Policy off에서 문서에 모두 반영했다. (1) 엷은 판 색은 color-mix 대신 hex로 계산해 두 모드 블록에 적는다. (2) 스파크라인은 선 겹과 점 겹 두 겹으로 그린다. (3) PageHeader는 표와 따로 늘 그린다(목록 표 머리는 h2). (4) 한 줄에 한 번 이유는 두 상태로 좁히고, 도입 전 값은 그대로 둔다. (5) 표 전부 표를 넣었다. Minor: first 2, U40·U41 번호, 점선·채움 글자 색, meter 이름, aria-pressed 뺌, 반올림 뒤 1000 기준과 periodLabel, AC6.2.5 축소 기록. interaction-spec의 TableViewToggle `aria-pressed`는 뺐다.
+- 2026-11-14T08:55:00Z — [unit u46-empty-states] 검토는 READY였고 Major 2·Minor 3이 나왔다. 판정 뒤 고쳤다. (1) 숫자를 바로잡았다. Q1의 "27곳"은 어림이었고, 코드 위치는 28곳, 그려지는 자리는 31곳이다. (2) 진입 영향을 적었다. 진입 쪽 코드 위치 15곳이 약 +600~900B다. 목표는 NFR 단계가 정한다. (3) 여러 표를 그리는 곳의 test id는 `<표 id>-empty`로 정했다. (4) 링크 둘은 행동으로 옮기지 않는다(href 유지). (5) 조직 탐색 h2가 없어지는 것과 청크 추정 3.4~3.9KB를 적었다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
@@ -40,3 +42,4 @@
   - 알약 모양 조작 요소: U39
   - 절감 카드 display-l: U39
 - 2026-11-13T06:10:00Z — [unit u38-shared-components] NFR 단계로 넘긴다. 진입 묶음에 새 부품 다섯과 문구 약 15쌍이 들어간다(여유 7,579B). 엷은 판 hex 계산 방식과 글자 색 대비 최솟값을 굳힌다. 특이점·거버넌스 심각도 배지는 두 무게 표에서 뺐다(가정). Build and Test 캡처 때 요청자 확인이 필요하다.
+- 2026-11-14T08:55:00Z — [unit u46-empty-states] NFR 단계로 넘긴다. 진입 몫 목표(약 +900B, U38 뒤 여유 4,820B)를 정한다. `empty-states` 청크가 한도 4,096B에 가까우면(추정 3.4~3.9KB), 문구를 줄일지 한도를 요청자와 고칠지 정한다.

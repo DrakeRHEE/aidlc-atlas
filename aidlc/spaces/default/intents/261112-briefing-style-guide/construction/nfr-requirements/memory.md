@@ -7,12 +7,14 @@
 - 2026-11-13T00:20:00Z — [unit u37-style-foundation] 조건 (c)를 "같은 화면"으로 좁혔다(요청자 NFR 요구 Q1 A). 모델·에이전트 비교는 빼고 플러그인 비교는 남겼다. 사람 레인 색은 의사결정 탭 전용이고, 그 탭에는 다른 범주 색이 없다. 검토가 코드로 확인했다.
 - 2026-11-13T00:40:00Z — [unit u32-anomalies] 질문은 두지 않았다. 한도는 요구사항 NFR1·NFR8과 U23 perf 선례(예열 뒤 중앙값, CI ×2)에서, 보안은 project.md Forbidden 세 규칙에서 바로 나온다. 동시 요청은 새 공유 장치 없이 U8 캐시 방식(다 만든 뒤 현재 스냅샷일 때만 넣음)을 따른다.
 - 2026-11-13T06:20:00Z — [unit u38-shared-components] 질문은 두지 않았다. 진입 몫은 목표 +2,500B로 두었다(어림 약 2,400B, 여유 7,579B). 이렇게 하면 뒤 단위들이 쓸 몫이 약 5,000B 남는다. 줄이는 순서는 엷은 판 변수만 대상이다. 문구와 부품 코드는 AC6.1.1 때문에 줄일 수 없다.
+- 2026-11-14T09:00:00Z — [unit u46-empty-states] 질문은 두지 않았다. 진입 몫 목표는 +900B다(여유 4,820B). `empty-states` 청크 한도 4,096B는 바꾸지 않는다. 넘으면 문구를 줄이고, 그래도 넘으면 멈추고 묻는다. 소유 목록은 바꾸지 않는다(`empty-state-places.ts`는 u28 소유).
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
 - 2026-11-13T00:20:00Z — [unit u37-style-foundation] 기능 설계 BR374.2의 (c)는 모델·에이전트·플러그인 셋과 비교하라고 했지만, NFR3.371이 그것을 좁혔다(요청자 결정). rules.md는 고치지 않았다. 코드 생성은 NFR3.371을 따른다.
 - 2026-11-13T00:40:00Z — [unit u32-anomalies] 검토는 READY였고 Minor 5건이 나왔다. Guard Policy off라 판정 뒤에 문서를 고쳤다. (1) NFR1.327의 "판정 1회"를 U8 캐시 방식으로 바꿨다. (2) NFR1.321의 cold를 새 앱·빈 슬롯으로 정하고, 판정 몫은 100ms로 나눴다. (3) 표 해석을 새 파일 `record-reader/deferred-backlog.ts`로 정했다. (4) 선형은 1,000 대비 2,000 인텐트 중앙값 비 2.5 이하로, 메모리는 perf 파일 판정 하나로 정했다. (5) 진입 +600B는 추정이라고 적었고, FR7.1이 U31로 넘어간다는 것을 traceability에 적었다.
 - 2026-11-13T06:20:00Z — [unit u38-shared-components] 검토는 READY였고 Major 2·Minor 4가 나왔다. 판정 뒤 Guard Policy off에서 고쳤다. (1) `delta-format.ts`·`MetricCard.tsx`의 소유 목록은 바꾸지 않는다. 새 분기는 소유 단위 시험에 더한다. (2) 판 hex 표는 `theme-values.ts`에 두어 기존 금지 문자열이 막게 한다. Minor: 진입 구간 규칙(+2,500~3,500B는 진행하고 이유를 적음), R·D 채움 대비 고정, meter 이름 시험, 불러오는 중·오류 상태의 h1 시험, 서버·CSP 변경 없음 한 줄.
+- 2026-11-14T09:00:00Z — [unit u46-empty-states] 검토는 READY였고 Minor 5건을 반영했다. 청크는 절반 시점에도 잰다. 청크를 늦춘 가짜 시험을 더했다. e2e로 닿는 자리와 닿지 않는 자리를 나눈 표를 둔다. 판정 명령은 `vitest --coverage tests/u28-visual-polish`다. 진입 판정은 Node 22로 한다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->

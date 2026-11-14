@@ -1,0 +1,80 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u46-empty-states",
+  "upstream_ids": [
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4",
+    "NFR5",
+    "NFR6",
+    "NFR7",
+    "NFR8",
+    "NFR9",
+    "NFR10",
+    "NFR11",
+    "NFR12"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1",
+      "status": "OK",
+      "target": "NFR1.461"
+    },
+    {
+      "id": "NFR2",
+      "status": "OK",
+      "target": "NFR2.461, NFR2.462, NFR2.463, NFR2.464"
+    },
+    {
+      "id": "NFR3",
+      "status": "OK",
+      "target": "NFR3.461, NFR3.462, NFR3.463, NFR3.464"
+    },
+    {
+      "id": "NFR4",
+      "status": "OK",
+      "target": "NFR4.461"
+    },
+    {
+      "id": "NFR5",
+      "status": "OK",
+      "target": "NFR5.461"
+    },
+    {
+      "id": "NFR6",
+      "status": "OK",
+      "target": "NFR6.461"
+    },
+    {
+      "id": "NFR7",
+      "status": "OK",
+      "target": "tech-stack-decisions.md section 1 (no new runtime dependency; U28/U22 parts reused); NFR2.463"
+    },
+    {
+      "id": "NFR8",
+      "status": "OK",
+      "target": "NFR8.461, NFR8.462, NFR8.463, NFR8.464"
+    },
+    {
+      "id": "NFR9",
+      "status": "OK",
+      "target": "NFR9.461, NFR9.462"
+    },
+    {
+      "id": "NFR10",
+      "status": "N/A",
+      "target": "no external call in this unit; cost control belongs to the briefing units (U35, U36)"
+    },
+    {
+      "id": "NFR11",
+      "status": "OK",
+      "target": "NFR11.461"
+    },
+    {
+      "id": "NFR12",
+      "status": "OK",
+      "target": "NFR12.461"
+    }
+  ]
+}

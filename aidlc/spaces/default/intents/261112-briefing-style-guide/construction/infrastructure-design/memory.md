@@ -6,11 +6,13 @@
 - 2026-11-12T13:16:00Z — [unit u30-shared-helpers] 종류가 library라 cicd-pipeline·traceability만 만들었다. CI 설정은 바꾸지 않고 지금 파이프라인 위에서 확인 단계만 정했다. 물을 것이 없어 질문 파일은 두지 않았다.
 - 2026-11-13T01:10:00Z — [unit u32-anomalies] 로컬 전용이라 새 인프라는 없다. 스페이스마다 deferred-backlog 하나를 더 읽는 것과 main.ts 연결만 적었다. CI 작업 시간 제한은 이 단위에서 다뤘다. U37 Node 22가 30분 제한에 걸렸고, 이 단위가 시험을 더하기 때문이다.
 - 2026-11-13T06:40:00Z — [unit u38-shared-components] 웹 부품만 고치는 단위라 서버·인프라 변화가 없다. 파이프라인의 새 판정은 세 가지다. 진입 측정 세 지점과 구간 규칙, 카드 높이 136px 멈춤 규칙, 소유 단위 한정 커버리지 실행이다. CI 설정은 바꾸지 않는다.
+- 2026-11-14T09:15:00Z — [unit u46-empty-states] 웹 빈 상태만 바꾸는 단위라 인프라 변화가 없다. 파이프라인에는 세 가지를 더했다. 청크를 절반 시점에 재는 단계, 진입·청크 구간 규칙, 커밋 전 Node 22 측정이다. CI 설정은 바꾸지 않는다.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
 - 2026-11-13T01:10:00Z — [unit u32-anomalies] CI 제한 변경(30→45분)을 처음에는 작업 단위 커밋에 넣으려 했다. 검토(READY, Major 2·Minor 3)를 따라 따로 `CI fixes:` 커밋 `9514f8e`로 먼저 푸시했다. 그래서 U32를 되돌려도 제한은 그대로다. traceability에는 빠진 상위 5개를 더했다.
 - 2026-11-13T06:40:00Z — [unit u38-shared-components] 검토는 READY였고 Minor 3건을 고쳤다. 묶음 행에 가운데 구간 동작과 한도를 적었다. 측정 2는 Node 26·22로 잰다. 푸시 뒤에 잰 CI 시간은 다음 단위 기록 커밋에 넣는다(푸시한 커밋은 고치지 않음). 1분 넘게 늘면 까닭을 적는다.
+- 2026-11-14T09:15:00Z — [unit u46-empty-states] 검토는 READY였고 Minor 3건을 고쳤다. 묶음 단계에 세 구간을 옮겼다. 절반 측정에 '가까움' 기준(2,801~2,950B)과 Node 22 판정을 적었다. 청크가 넘쳤을 때 CI에 미치는 영향과 커밋 전 Node 22 측정을 적었다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->

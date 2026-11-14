@@ -16,6 +16,7 @@
 - 2026-11-12T14:05:00Z — [unit u30-shared-helpers] u6 파일은 V1(1136행)과 V3(view·catalogView)를 한 번에 옮긴 뒤 시험을 돌렸다. 계획은 이 둘을 따로 적었다. 같은 파일이라 결과는 같다.
 - 2026-11-13T05:30:00Z — [unit u32-anomalies] 계획 밖 편차가 다섯 생겼다(code-summary 2절). (1) 판정이 지적 처분 전부를 받는다. (2) U28 빈 상태에 12번째 자리 `anomalies.none`을 더했다. (3) 비용 특이점은 인텐트 대상이다. (4) readState는 작업공간 출처의 읽기 실패만 센다. (5) 화면 세부: 링크 대상, Cloudscape 배지 색, ariaLabel, 119자+…. 검토(READY)는 다섯 모두 승인된 요구를 바꾸지 않았다고 봤다. 검토 Minor 2(낡은 U28 시험 이름)는 판정 뒤에 고쳤다(단언 수 그대로).
 - 2026-11-13T08:30:00Z — [unit u38-shared-components] 계획 밖 편차가 아홉 생겼다(code-summary 2절). 측정 2의 순서, 인텐트 상세 머리 위치, 문서 표 머리 문구, 스파크라인 `focusable`(보고 추세 줄의 axe aria-hidden-focus), 조직 탐색 트리 제목 h2, 출처 글자 괄호, `numberColumn`, u18 e2e 라벨 규칙, 진입 구간 규칙 적용이다. 검토는 READY였다. 덧붙인 기록 다섯은 code-summary 5-1절에 있다.
+- 2026-11-14T12:20:00Z — [unit u46-empty-states] 계획 밖 편차가 여섯이다(code-summary 2절). (1) `DailyCostLine`은 점이 하나도 없을 때만 계열을 빈 배열로 넘긴다. Cloudscape `LineChart`는 계열이 빌 때만 `empty` 칸을 그려서, 바꾸기 전부터 일별 빈 칸이 나온 적이 없었다. (2) 도입 표와 사내 상태 표의 "프로젝트 없음"이 같은 test id를 쓴다. 두 표는 다른 탭에 있다. (3) 링크가 있는 두 자리는 기존 `SpaceBetween` 감싸개를 남겼다. (4) ✓ 화면 읽기 문구는 실제 키 값 "좋은 소식"이다. (5) 셸 없이 그리는 기존 시험 둘은 기대값을 그대로 두었다. 검토(READY, Minor 3) 뒤에 두 시험 머리에 주석을 달았다. 일별 [표로 보기] 단언 하나도 더했다. 커버리지 없는 전체 실행에서 이름이 남지 않은 시험 1건이 한 번 실패했고, 다시 돌리자 통과했다. 새 시험 다섯 파일은 청크 첫 대기 시간을 1초에서 4초로 늘렸다. 체크포인트 verify에서 다시 실패하면 측정을 안정시켜 고친다. (6) 작업 규칙 위반이 둘이다. 하나는 `perl -pi` 편집 한 번이고, 다른 하나는 verify 출력을 `test-results/`로 보낸 것이다. 그 파일은 Playwright가 지웠다. 추적 파일의 NFR2.462 대상이 폴더여서 감지기가 막았다. 이 대상은 `static-styles.test.ts`로 고쳤다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
@@ -23,6 +24,7 @@
 - 2026-11-12T14:05:00Z — [unit u30-shared-helpers] 진입 묶음이 Node 22 기준 +161B(708,993B)가 되어 CI 여유가 617B만 남았다. 설계 추정 −67B는 차트 훅이 이미 진입에 있다고 잘못 보았다. 실제로 그 훅은 두 지연 청크 안에 있었다. 지금은 공용 훅이 진입에 있고, 두 청크는 각각 158B·195B 줄었다. 뒤 단위(U32 이후)는 진입에 새로 들어가는 코드를 617B 안에 맞추거나 지연 청크로 빼야 한다.
 - 2026-11-13T05:30:00Z — [unit u32-anomalies] 심각도 배지는 의미 색 표에 새 의미를 더하지 않고 Cloudscape 자체 색을 썼다. 새 의미를 더하면 U28·U37 색 시험의 기대값이 바뀌기 때문이다. 진입 증가는 +243B(Node 22)로 몫 600B 안이다.
 - 2026-11-13T08:30:00Z — [unit u38-shared-components] 진입이 +2,759B(Node 22)로 목표 +2,500B를 넘었다. 구간 규칙의 두 절약 수단은 쓸 것이 없었다. +3,500B 안이라 진행했고, 여유는 4,820B 남았다. 뒤 단위(U33~U36, U39~U46)의 몫이 줄었으니, 다음 화면 단위부터 진입 몫을 더 작게 잡는다.
+- 2026-11-14T12:20:00Z — [unit u46-empty-states] 진입 증가는 +132B(Node 22 704,922B)로 목표 +900B보다 훨씬 작다. 남은 여유는 4,688B다. `empty-states` 청크는 절반에서 2,871B였다. 2,801~2,950B 구간이라 선택지 둘(한도 6,144B, 설명 표 나누기)을 준비해 둔 채 그대로 갔다. 다 넣은 뒤에는 3,311B/4,096B로, 여유 785B가 남았다. 목록 밖 약 35곳을 옮길 때는 이 두 선택지 가운데 하나가 필요하다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

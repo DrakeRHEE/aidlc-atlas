@@ -1,0 +1,32 @@
+{
+  "stage": "functional-design",
+  "unit": "u46-empty-states",
+  "upstream_ids": [
+    "AC12.1.1",
+    "AC12.1.2",
+    "AC12.1.3",
+    "AC12.1.4"
+  ],
+  "coverage": [
+    {
+      "id": "AC12.1.1",
+      "status": "OK",
+      "target": "functional-spec.md sections 1-3 (BR461.1 place table of 25 rows and 33 call sites, BR462.1 fallback titles); frontend-components.md sections 1-2; BR464.1 places outside the backlog list go to the deferred-backlog (Q3 A)"
+    },
+    {
+      "id": "AC12.1.2",
+      "status": "OK",
+      "target": "functional-spec.md section 2 (BR462.2 positive tone for orgs.unassigned, Q2 A); frontend-components.md section 3"
+    },
+    {
+      "id": "AC12.1.3",
+      "status": "OK",
+      "target": "functional-spec.md sections 2 and 4 (BR463.1 wording in the lazy empty-states chunk, fallback line before and on failure; BR463.2 test ids)"
+    },
+    {
+      "id": "AC12.1.4",
+      "status": "OK",
+      "target": "functional-spec.md section 1 (BR461.2 out-of-range page and the three other places stay)"
+    }
+  ]
+}
