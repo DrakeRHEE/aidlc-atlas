@@ -57,6 +57,9 @@ export const PART_MESSAGES = bundlesOf({
   'count.partial': ['일부 읽지 못함', 'some not read'],
   'count.loading': ['특이점 불러오는 중', 'Loading anomalies'],
   'count.link': ['팀 목록 보기', 'View teams'],
+  // U31 (BR317.3): the stale mark of a line from a source shown with its last good data.
+  stale: ['오래됨', 'Stale'],
+  'stale.asOf': ['{time} 기준', 'as of {time}'],
 });
 
 /** Whether a lazy wording exists (unknown kinds and evidence names fall back to raw text). */

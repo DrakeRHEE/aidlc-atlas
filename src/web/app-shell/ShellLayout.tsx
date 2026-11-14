@@ -16,6 +16,7 @@ import { useT } from './messages.ts';
 import { followHandler, useLocationState } from './router.ts';
 import { useShell } from './shell-context.tsx';
 import { activeIndex, otherAvailableIndex, resolveUnavailableActive } from './split-panel-owner.ts';
+import { formatDateTime } from './visual/index.ts';
 import './top-bar.css';
 
 /** U14: the position of the shell's data mode text among the top-bar slots. */
@@ -45,26 +46,40 @@ export interface ShellLayoutProps {
   readonly children: ReactNode;
 }
 
+/** U31 (BR317.2): a UTC instant in the screen language and this computer's time zone. */
+const shownTime = (iso: string, lang: 'ko' | 'en'): string =>
+  formatDateTime(iso, lang, Intl.DateTimeFormat().resolvedOptions().timeZone);
+
 function useNotices(): FlashbarProps.MessageDefinition[] {
   const t = useT();
-  const { statusMeta, errors, dismissError, registrations } = useShell();
+  const { statusMeta, errors, dismissError, registrations, lang } = useShell();
   // Unit notices first (C13; U2: first run, switching, read failures). Registrations are
   // fixed for the app's life, so the hooks run in the same order every render.
   const unitNotices = registrations.flatMap((r) => (r.useNotices ? [...r.useNotices()] : []));
   const items: FlashbarProps.MessageDefinition[] = [...unitNotices];
   const failed = statusMeta?.failedSources ?? [];
-  if (statusMeta?.partial) {
+  const stale = statusMeta?.staleSources ?? [];
+  // U31 (BR311.8): partial is also true while a source is read; this notice is the failed ones.
+  if (failed.length > 0) {
+    const lastGood = new Map(
+      stale.filter((s) => s.cause === 'failed').map((s) => [s.sourceId, s.lastGoodAt] as const),
+    );
     items.push({
       id: 'partial',
       type: 'warning',
       header: t('u1.shell.partial.header', { count: failed.length }),
       content: (
         <ul data-testid="shell-partial-sources">
-          {failed.map((f) => (
-            <li key={f.sourceId}>
-              {f.sourceId} — {t(`u1.shell.partial.reason.${f.reason}`)}
-            </li>
-          ))}
+          {failed.map((f) => {
+            const at = lastGood.get(f.sourceId);
+            return (
+              <li key={f.sourceId}>
+                {f.sourceId} — {t(`u1.shell.partial.reason.${f.reason}`)}
+                {at !== undefined &&
+                  ` · ${t('u1.shell.partial.lastGood', { time: shownTime(at, lang) })}`}
+              </li>
+            );
+          })}
         </ul>
       ),
     });

@@ -157,6 +157,15 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // each file directly, so a U38-scoped run covers both whole.
   ['src/web/app-shell/visual/table-cells.ts', ['u38-shared-components']],
   ['src/web/app-shell/visual/gauge-text.ts', ['u38-shared-components']],
+  // U31 path targets (NFR9.311, nfr-design/logical-components.md section 3): the status table,
+  // the progress clock, the audit piece splitter, the cache codec and the error log fields - five
+  // new pure files. Owned by U31 only: its own tests import and call each file directly, so a
+  // U31-scoped run covers all five whole.
+  ['src/server/snapshot/freshness.ts', ['u31-read-robustness']],
+  ['src/server/record-reader/progress.ts', ['u31-read-robustness']],
+  ['src/server/record-reader/audit-chunks.ts', ['u31-read-robustness']],
+  ['src/server/reread/cache-codec.ts', ['u31-read-robustness']],
+  ['src/server/error-fields.ts', ['u31-read-robustness']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -250,6 +259,9 @@ export default defineConfig({
             // U38: the tint colour, contrast, table cell, gauge text and description tests are
             // plain .ts (no DOM).
             'tests/u38-shared-components/server/**/*.test.ts',
+            // U31: record-reader, status table, cache, manager, route, log and lint tests are
+            // plain .ts; the cache timings run in the perf group (excluded below).
+            'tests/u31-read-robustness/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -273,6 +285,9 @@ export default defineConfig({
             // U32 (NFR1.321-NFR1.325, performance-design.md section 5): the anomaly timings run
             // in the perf group, away from the busy server pool (U23 precedent).
             'tests/u32-anomalies/server/perf/**',
+            // U31 (NFR1.315, NFR1.316, performance-design.md section 5): the cache start and
+            // 64 MiB parse / stringify timings run in the perf group (U23 precedent).
+            'tests/u31-read-robustness/server/perf/**',
             // U16 (team.md "stabilise the measurement, never raise the limit"): the U9 scale
             // test reads 20,800 real files and timed out beside the busy server pool once the
             // suite grew (6.9 s against its unchanged 5 s limit, 4.2 s on its own). It joins
@@ -297,6 +312,7 @@ export default defineConfig({
             'tests/u23-value-server/server/perf/**/*.test.ts',
             'tests/u25-report-chips/server/perf/**/*.test.ts',
             'tests/u32-anomalies/server/perf/**/*.test.ts',
+            'tests/u31-read-robustness/server/perf/**/*.test.ts',
             'tests/u9-traceability/server/trace-scale.test.ts',
           ],
           sequence: { groupOrder: 1 },
@@ -377,6 +393,8 @@ export default defineConfig({
             'tests/u38-shared-components/web/**/*.test.tsx',
             // U46: the screen tests of the remaining empty states (jsdom).
             'tests/u46-empty-states/web/**/*.test.tsx',
+            // U31: the reading notices, the lazy read settings and the stale anomaly badge.
+            'tests/u31-read-robustness/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

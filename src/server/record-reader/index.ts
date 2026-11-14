@@ -2,14 +2,21 @@
 // record files. Other modules import from this file only (ESLint no-restricted-imports).
 //
 // readSources() never throws for a single source: every source ends as `ok` or `failed`
-// (reliability-design.md NFR6.1). Each source has its own 10 s limit and at most two file
-// operations in flight (NFR6.8); results arriving after the limit are discarded.
+// (reliability-design.md NFR6.1). Each source has at most two file operations in flight
+// (NFR6.8); results arriving after its stop are discarded.
 // U2 adds: audit logs through file cursors (BR9, BR10), the other C14 reads (BR15), Git
-// history within a 5 s budget inside the 10 s (BR12.5, BR12.6), and a stop signal that makes
-// every source stop starting new file reads (BR11.2 mode change).
+// history within a 5 s budget (BR12.5, BR12.6), and a stop signal that makes every source stop
+// starting new file reads (BR11.2 mode change).
+// U31 (BR312.1, BR312.5, BR312.6, functional-spec.md 4.0): startSourceReads() gives one read
+// handle per source at once - its promise (never rejecting), its progress, its stall question
+// and its stop. A source's time limit is now 10 s without progress (a settled file operation),
+// so a large source that keeps moving is read to the end. A source that fails keeps its
+// previous cursors joined with the ones it finished (the next read starts from there).
+// readSources() is the thin wrapper that waits for every handle (its callers are unchanged).
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
-import type { HarnessRecord } from '../../shared/contracts/index.ts';
+import type { HarnessRecord, LargeFile } from '../../shared/contracts/index.ts';
+import { errorFields } from '../error-fields.ts';
 import { addIssue, type SourceContext } from './context.ts';
 import { newCursorBook } from './cursor.ts';
 import {
@@ -27,14 +34,10 @@ import {
   type GitHistoryCache,
 } from './git-history.ts';
 import { readSpaceIntents } from './intents.ts';
-import {
-  limitFs,
-  MAX_READS_PER_SOURCE,
-  SOURCE_TIMEOUT_MS,
-  SourceStoppedError,
-  withTimeout,
-} from './limit.ts';
+import { limitFs, MAX_READS_PER_SOURCE, SOURCE_STALL_MS, SourceStoppedError } from './limit.ts';
+import type { SizeAllowance } from './limits.ts';
 import { readPluginSource } from './plugins.ts';
+import { ProgressClock, ProgressCounter, type ClockPort, type ProgressValues } from './progress.ts';
 import { readRemote } from './remote.ts';
 import { readRepoBundle } from './repos-json.ts';
 import { nodeSafeFs, rootedFs, type SafeFs } from './safe-fs.ts';
@@ -50,6 +53,7 @@ import type {
   ReadOutcome,
   SourceInput,
   SourceReadResult,
+  SourceReaderState,
   SpaceRecord,
   WorkspaceReadResult,
   WorkspaceRecord,
@@ -60,12 +64,28 @@ export type * from './types.ts';
 // U15: runtime helpers of the plugin folder result branch (types.ts is otherwise type-only).
 export { isPluginFolderKind, isWorkspaceResult } from './types.ts';
 export type { SafeFs, DirEntry, FileInfo, ReadHandle } from './safe-fs.ts';
-export { SOURCE_TIMEOUT_MS, MAX_READS_PER_SOURCE } from './limit.ts';
+export { SOURCE_TIMEOUT_MS, SOURCE_STALL_MS, MAX_READS_PER_SOURCE } from './limit.ts';
+// U31 (BR312, BR313, BR314): the progress clock and counter, the audit piece splitter, the size
+// limits and the cursor shapes (the read cache stores and checks them).
+export { ProgressClock, ProgressCounter, type ClockPort, type ProgressValues } from './progress.ts';
+export { splitChunk, startState, type ChunkState, type LineSpan } from './audit-chunks.ts';
+export {
+  AUDIT_CHUNK_BYTES,
+  AUDIT_SUB_READ_BYTES,
+  MAX_AUDIT_LINE_BYTES,
+  MAX_RECORD_FILE_BYTES,
+  MAX_WHOLE_PARSE_BYTES,
+  TAIL_DIGEST_BYTES,
+  fileLimit,
+  type SizeAllowance,
+} from './limits.ts';
+export type { AuditCursor, FileCursor, TextCursor } from './cursor.ts';
 export {
   GIT_BUDGET_MS,
   createReadOnlyGitFs,
   ReadOnlyFsError,
   GitReadAborted,
+  type GitHistoryCache,
 } from './git-history.ts';
 export { createSafeFs, OutsideRootError } from './safe-fs.ts';
 export { parseAuditChunk, STAGED_EVENTS, UNIT_EVENTS, UNSTAGED_EVENTS } from './audit.ts';
@@ -128,8 +148,19 @@ export {
 } from './trace-limit.ts';
 
 export interface ReadOptions {
-  /** Per-source time limit in milliseconds (default 10 000, NFR6.8). */
+  /**
+   * Per-source time limit in milliseconds (default 10 000, NFR6.8). U31 (BR312.1): the time
+   * without progress after which a source is stopped as timeout.
+   */
   readonly timeoutMs?: number;
+  /** U31: the clock and timers of the progress clocks (tests drive them by hand). */
+  readonly clock?: ClockPort;
+  /** U31 (BR312.5): each source's own reader state; preferred over `state` when given. */
+  readonly sourceStates?: ReadonlyMap<string, SourceReaderState>;
+  /** U31 (BR313.2): sources whose cursors came from the read cache (opened once first). */
+  readonly verify?: ReadonlySet<string>;
+  /** U31 (BR314.3): allowed large files by sourceId, then by relative path. */
+  readonly allowLarge?: ReadonlyMap<string, ReadonlyMap<string, SizeAllowance>>;
   /** Maximum concurrent file operations per source (default 2). */
   readonly maxConcurrentReads?: number;
   /** File access for a source. Tests inject stalled or counting implementations here. */
@@ -307,9 +338,9 @@ async function readOneSource(run: SourceRun, options: ReadOptions): Promise<Sour
         durationMs: elapsed(),
       };
     }
-    const error = err instanceof Error ? err : new Error(String(err));
+    // U31 (BR318.2): the name, code and kind only; a message may hold record text.
     options.logger?.error(
-      { sourceId: source.sourceId, err: { name: error.name, message: error.message } },
+      { event: 'source-read-failed', sourceId: source.sourceId, ...errorFields(err) },
       'source read failed',
     );
     return {
@@ -322,7 +353,168 @@ async function readOneSource(run: SourceRun, options: ReadOptions): Promise<Sour
   }
 }
 
+/** The real clock of the progress clocks (performance.now and the global timers). */
+export const realClock: ClockPort = {
+  now: () => performance.now(),
+  setTimer: (run, ms) => setTimeout(run, ms),
+  clearTimer: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+};
+
+/** U31: what one source's read ended with. */
+export interface SourceRunOutcome {
+  readonly result: SourceReadResult;
+  /**
+   * The source's reader state for the next read: ok -> the cursors this read kept; failed ->
+   * the previous cursors joined with the ones it finished, the latter winning (BR312.5).
+   */
+  readonly state: SourceReaderState;
+  readonly fileStats: FileStats;
+  /** BR314.1: the files this read left out for their size. */
+  readonly largeFiles: readonly LargeFile[];
+  /** UTC ISO 8601. */
+  readonly finishedAt: string;
+}
+
+/** U31 (functional-spec.md 4.0): one source's running read. */
+export interface SourceReadHandle {
+  readonly source: SourceInput;
+  /** Settles once with the outcome; never rejects. */
+  readonly done: Promise<SourceRunOutcome>;
+  /** True once `done` has settled. */
+  isDone(): boolean;
+  /** The outcome once it is known (synchronously, also right after stall()); else null. */
+  peek(): SourceRunOutcome | null;
+  /** The clock time of the last progress (the start counts). */
+  lastProgressAt(): number;
+  /** BR312.6: how far the read has come. */
+  progress(): ProgressValues;
+  /** BR312.2: true when the source had no progress for the stall time at `at` (clock time). */
+  isStalled(at: number): boolean;
+  /** BR312.2: ends the read now as timeout (the manager's on-time decision). */
+  stall(): void;
+  /** Stops the read (mode change, cache clear, source removal); its result is to be dropped. */
+  abort(): void;
+}
+
 const emptyState: ReaderState = { cursors: new Map(), git: new Map() };
+
+function stateOf(options: ReadOptions, sourceId: string): SourceReaderState {
+  const own = options.sourceStates?.get(sourceId);
+  if (own) return own;
+  const merged = options.state ?? emptyState;
+  return { cursors: merged.cursors, git: merged.git.get(sourceId) };
+}
+
+/** BR312.5: the previous cursors of this source with the ones this read finished on top. */
+function joinedCursors(
+  prev: ReadonlyMap<string, unknown>,
+  next: ReadonlyMap<string, unknown>,
+  sourceId: string,
+): Map<string, unknown> {
+  const own = new Map<string, unknown>();
+  const prefix = `${sourceId}:`;
+  for (const [id, cursor] of prev) if (id.startsWith(prefix)) own.set(id, cursor);
+  for (const [id, cursor] of next) own.set(id, cursor);
+  return own;
+}
+
+function outcomeOf(
+  run: SourceRun,
+  prev: SourceReaderState,
+  result: SourceReadResult,
+  finishedAt: string,
+): SourceRunOutcome {
+  const book = run.ctxCursors;
+  const state: SourceReaderState =
+    result.status === 'ok'
+      ? { cursors: new Map(book.next), git: run.gitResult ?? prev.git }
+      : { cursors: joinedCursors(prev.cursors, book.next, run.source.sourceId), git: prev.git };
+  return {
+    result,
+    state,
+    fileStats: { ...book.stats },
+    largeFiles: [...book.largeFiles],
+    finishedAt,
+  };
+}
+
+/** U31: starts every source's read at once and gives its handle (same order as `sources`). */
+export function startSourceReads(
+  sources: readonly SourceInput[],
+  options: ReadOptions = {},
+): SourceReadHandle[] {
+  return sources.map((source) => startOne(source, options));
+}
+
+function startOne(source: SourceInput, options: ReadOptions): SourceReadHandle {
+  const now = options.now ?? (() => new Date());
+  const clock = options.clock ?? realClock;
+  const prev = stateOf(options, source.sourceId);
+  const counter = new ProgressCounter();
+  let settled: SourceRunOutcome | null = null;
+  let settle!: (outcome: SourceRunOutcome) => void;
+  const done = new Promise<SourceRunOutcome>((resolve) => {
+    settle = resolve;
+  });
+  // BR312.1: the start counts as the first progress; the stall callback runs from a timer only.
+  const progressClock = new ProgressClock(clock, options.timeoutMs ?? SOURCE_STALL_MS, () =>
+    onStall(),
+  );
+  const limited = limitFs(
+    options.fsFor?.(source) ?? nodeSafeFs,
+    options.maxConcurrentReads ?? MAX_READS_PER_SOURCE,
+    () => progressClock.tick(),
+  );
+  const stop = new AbortController();
+  const halt = (): void => {
+    limited.stop();
+    stop.abort();
+  };
+  const run: SourceRun = {
+    source,
+    fs: limited.fs,
+    ctxCursors: newCursorBook(prev.cursors, {
+      verify: options.verify?.has(source.sourceId) ?? false,
+      allow: options.allowLarge?.get(source.sourceId) ?? new Map(),
+      progress: counter,
+    }),
+    gitCache: prev.git as GitHistoryCache | undefined,
+    signal: stop.signal,
+  };
+  const started = performance.now();
+  const finish = (result: SourceReadResult): void => {
+    if (settled !== null) return;
+    progressClock.stop();
+    options.signal?.removeEventListener('abort', halt);
+    settled = outcomeOf(run, prev, result, now().toISOString());
+    settle(settled);
+  };
+  const onStall = (): void => {
+    // BR312.1: no progress for the stall time - stop the source; late operations are ignored.
+    halt();
+    finish({
+      source,
+      status: 'failed',
+      failureReason: 'timeout',
+      issues: [],
+      durationMs: Math.round(performance.now() - started),
+    });
+  };
+  if (options.signal?.aborted) halt();
+  else options.signal?.addEventListener('abort', halt, { once: true });
+  void readOneSource(run, options).then(finish);
+  return {
+    source,
+    done,
+    isDone: () => settled !== null,
+    peek: () => settled,
+    lastProgressAt: () => progressClock.lastProgress,
+    progress: () => counter.values(),
+    isStalled: (at) => settled === null && progressClock.isStalled(at),
+    stall: () => progressClock.markStalled(),
+    abort: halt,
+  };
+}
 
 /** Reads all sources concurrently; results keep the order of `sources`. */
 export async function readSources(
@@ -330,61 +522,23 @@ export async function readSources(
   options: ReadOptions = {},
 ): Promise<ReadOutcome> {
   const now = options.now ?? (() => new Date());
-  const timeoutMs = options.timeoutMs ?? SOURCE_TIMEOUT_MS;
-  const previous = options.state ?? emptyState;
   const readStartedAt = now().toISOString();
-  const runs: SourceRun[] = [];
-  const results = await Promise.all(
-    sources.map((source) => {
-      const limited = limitFs(
-        options.fsFor?.(source) ?? nodeSafeFs,
-        options.maxConcurrentReads ?? MAX_READS_PER_SOURCE,
-      );
-      const stop = new AbortController();
-      const onOuterStop = (): void => {
-        limited.stop();
-        stop.abort();
-      };
-      if (options.signal?.aborted) onOuterStop();
-      else options.signal?.addEventListener('abort', onOuterStop, { once: true });
-      const run: SourceRun = {
-        source,
-        fs: limited.fs,
-        ctxCursors: newCursorBook(previous.cursors),
-        gitCache: previous.git.get(source.sourceId) as GitHistoryCache | undefined,
-        signal: stop.signal,
-      };
-      runs.push(run);
-      const started = performance.now();
-      return withTimeout(readOneSource(run, options), timeoutMs, () => {
-        limited.stop();
-        stop.abort();
-        return {
-          source,
-          status: 'failed',
-          failureReason: 'timeout',
-          issues: [],
-          durationMs: Math.round(performance.now() - started),
-        } satisfies SourceReadResult;
-      }).finally(() => options.signal?.removeEventListener('abort', onOuterStop));
-    }),
-  );
+  const outcomes = await Promise.all(startSourceReads(sources, options).map((h) => h.done));
   const cursors = new Map<string, unknown>();
   const git = new Map<string, unknown>();
   const fileStats: FileStats = { reused: 0, appended: 0, full: 0 };
-  results.forEach((result, i) => {
-    const run = runs[i];
-    if (!run || result.status !== 'ok') return;
-    for (const [id, cursor] of run.ctxCursors.next) cursors.set(id, cursor);
-    if (run.gitResult) git.set(run.source.sourceId, run.gitResult);
-    fileStats.reused += run.ctxCursors.stats.reused;
-    fileStats.appended += run.ctxCursors.stats.appended;
-    fileStats.full += run.ctxCursors.stats.full;
-  });
+  for (const outcome of outcomes) {
+    for (const [id, cursor] of outcome.state.cursors) cursors.set(id, cursor);
+    if (outcome.state.git !== undefined) git.set(outcome.result.source.sourceId, outcome.state.git);
+    if (outcome.result.status !== 'ok') continue;
+    fileStats.reused += outcome.fileStats.reused;
+    fileStats.appended += outcome.fileStats.appended;
+    fileStats.full += outcome.fileStats.full;
+  }
   return {
     readStartedAt,
     readFinishedAt: now().toISOString(),
-    results,
+    results: outcomes.map((o) => o.result),
     state: { cursors, git },
     fileStats,
   };

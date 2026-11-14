@@ -2,10 +2,15 @@
 // - at most `maxConcurrent` file operations in flight per source (default 2), so a stalled
 //   source holds at most two libuv threads;
 // - after `stop()`, no new file operation starts; queued and new ones reject.
-// - `withTimeout` returns the fallback once the limit passes; the late result is discarded.
+// U31 (BR312.1): the time limit is "10 s without progress", not 10 s in all. Every operation
+// that settles (when it releases its place) reports progress through `onSettle`; after stop()
+// nothing is reported any more, so a late operation never counts as progress.
 import { openOf, type ReadHandle, type SafeFs } from './safe-fs.ts';
 
-export const SOURCE_TIMEOUT_MS = 10_000;
+/** U31 (BR312.1): a source with no settled file operation for this long is stopped (timeout). */
+export const SOURCE_STALL_MS = 10_000;
+/** The earlier name of the same limit (kept for the existing callers and tests). */
+export const SOURCE_TIMEOUT_MS = SOURCE_STALL_MS;
 export const MAX_READS_PER_SOURCE = 2;
 
 /** Thrown into the reading code of a source that was stopped after its time limit. */
@@ -27,7 +32,11 @@ interface Waiter {
   cancel: (err: Error) => void;
 }
 
-export function limitFs(base: SafeFs, maxConcurrent: number = MAX_READS_PER_SOURCE): LimitedFs {
+export function limitFs(
+  base: SafeFs,
+  maxConcurrent: number = MAX_READS_PER_SOURCE,
+  onSettle: () => void = () => undefined,
+): LimitedFs {
   if (!Number.isInteger(maxConcurrent) || maxConcurrent < 1) {
     throw new RangeError(`maxConcurrent must be a positive integer, got ${maxConcurrent}`);
   }
@@ -37,6 +46,7 @@ export function limitFs(base: SafeFs, maxConcurrent: number = MAX_READS_PER_SOUR
 
   const release = (): void => {
     active -= 1;
+    if (!stopped) onSettle();
     const next = queue.shift();
     if (next) next.start();
   };
@@ -83,22 +93,4 @@ export function limitFs(base: SafeFs, maxConcurrent: number = MAX_READS_PER_SOUR
     },
     isStopped: () => stopped,
   };
-}
-
-/**
- * Resolves with `work` if it settles within `ms`, otherwise with `onTimeout()`.
- * `work` must not reject; a rejection after the limit is swallowed only because its
- * result is already being discarded by design (the caller logs inside `work`).
- */
-export async function withTimeout<T>(work: Promise<T>, ms: number, onTimeout: () => T): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<T>((resolve) => {
-    timer = setTimeout(() => resolve(onTimeout()), ms);
-  });
-  work.catch(() => undefined);
-  try {
-    return await Promise.race([work, timeout]);
-  } finally {
-    clearTimeout(timer);
-  }
 }

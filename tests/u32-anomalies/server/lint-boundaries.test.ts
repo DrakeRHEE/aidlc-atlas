@@ -118,8 +118,9 @@ describe('U32 lint boundaries (S9)', () => {
     );
   });
 
-  it('counts 47 boundary messages in the config (41 before U32, NFR11.321)', () => {
+  it('counts 50 boundary messages in the config (41 before U32, 47 before U31, NFR11.321)', () => {
     const config = readFileSync(new URL('../../../eslint.config.js', import.meta.url), 'utf8');
-    expect(config.match(/message:/g)).toHaveLength(47);
+    // U31 (B1-B3, NFR11.311) adds three messages.
+    expect(config.match(/message:/g)).toHaveLength(50);
   });
 });

@@ -80,6 +80,57 @@ export interface SectionStore {
   recovered(): readonly RecoveredSection[];
 }
 
+/**
+ * U31 (BR314.3, security-design.md SC-8): the section of the large files a person allowed with
+ * [이 파일 읽기]. Kept apart from the read cache, so clearing the cache keeps the allowances; an
+ * earlier app version never reads this section name.
+ */
+export const LARGE_FILES_SECTION = 'large-files';
+
+/** One allowance (entities.md LargeFileAllowance): the size it was given for and when. */
+export interface LargeFileAllowance {
+  readonly sourceId: string;
+  /** Exactly the LargeFile.relPath text (no normalization). */
+  readonly relPath: string;
+  readonly size: number;
+  /** UTC ISO 8601. */
+  readonly allowedAt: string;
+}
+
+export interface LargeFilesSection {
+  readonly allowances: readonly LargeFileAllowance[];
+}
+
+const SOURCE_ID = /^(?:local|git|plugin)-[0-9a-f]{12}$/;
+
+function parseAllowance(value: unknown): LargeFileAllowance | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+  const a = value as Record<string, unknown>;
+  if (typeof a.sourceId !== 'string' || !SOURCE_ID.test(a.sourceId)) return null;
+  if (typeof a.relPath !== 'string' || a.relPath === '' || a.relPath.length > 4096) return null;
+  if (!Number.isSafeInteger(a.size) || (a.size as number) < 0) return null;
+  if (typeof a.allowedAt !== 'string' || Number.isNaN(Date.parse(a.allowedAt))) return null;
+  return {
+    sourceId: a.sourceId,
+    relPath: a.relPath,
+    size: a.size as number,
+    allowedAt: a.allowedAt,
+  };
+}
+
+/** U31: large-files.json; one invalid allowance makes the section broken (renamed, defaults). */
+export function parseLargeFiles(raw: Record<string, unknown>): LargeFilesSection | null {
+  if (raw.allowances === undefined) return { allowances: [] };
+  if (!Array.isArray(raw.allowances)) return null;
+  const allowances: LargeFileAllowance[] = [];
+  for (const item of raw.allowances) {
+    const allowance = parseAllowance(item);
+    if (allowance === null) return null;
+    allowances.push(allowance);
+  }
+  return { allowances };
+}
+
 const fileOf = (dir: string, name: string): string => join(dir, `${name}.json`);
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);

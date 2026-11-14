@@ -32,7 +32,7 @@ import {
   type SaveCatalogRequest,
 } from '../../shared/contracts/index.ts';
 import { HttpError } from '../http/errors.ts';
-import type { Snapshot } from '../snapshot/index.ts';
+import { metaOf as snapshotMeta, type Snapshot } from '../snapshot/index.ts';
 import { typeOfKeys } from './adoption/judge.ts';
 import type { Governance, GovernanceLogger } from './index.ts';
 
@@ -146,14 +146,9 @@ function found<T>(value: T | null | undefined): T {
   return value;
 }
 
+/** U31 (BR317.1): the shared meta of the snapshot module. */
 export function metaOf(snapshot: Snapshot): Meta {
-  return {
-    dataMode: snapshot.dataMode,
-    snapshotId: snapshot.snapshotId,
-    readAt: snapshot.readAt,
-    partial: snapshot.failedSources.length > 0,
-    failedSources: snapshot.failedSources,
-  };
+  return snapshotMeta(snapshot);
 }
 
 type WriteAction = 'create' | 'update' | 'delete' | 'reset';

@@ -24,7 +24,7 @@ import {
   type Meta,
 } from '../../shared/contracts/index.ts';
 import { HttpError } from '../http/errors.ts';
-import type { Snapshot, SnapshotStore } from '../snapshot/index.ts';
+import { metaOf as snapshotMeta, type Snapshot, type SnapshotStore } from '../snapshot/index.ts';
 import type { DirectoryQuery } from '../u3-hierarchy-people/directory.ts';
 import { OutputNotFoundError, readOutputContent } from './content.ts';
 import {
@@ -47,15 +47,9 @@ export interface U4RouteOptions {
   readonly u4: U4Runtime;
 }
 
+/** U31 (BR317.1): the shared meta of the snapshot module, with this answer's page. */
 function metaOf(snapshot: Snapshot, page?: Meta['page']): Meta {
-  return {
-    dataMode: snapshot.dataMode,
-    snapshotId: snapshot.snapshotId,
-    readAt: snapshot.readAt,
-    partial: snapshot.failedSources.length > 0,
-    failedSources: snapshot.failedSources,
-    ...(page ? { page } : {}),
-  };
+  return { ...snapshotMeta(snapshot), ...(page ? { page } : {}) };
 }
 
 const key = { type: 'string', maxLength: MAX_KEY_LENGTH } as const;

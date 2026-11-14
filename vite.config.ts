@@ -218,6 +218,20 @@ function isAnomaliesModule(id: string): boolean {
   );
 }
 
+/**
+ * U31 `read-settings` (NFR8.311, NFR8.312, performance-design.md section 4): the read settings
+ * (large files, [읽기 캐시 지우기]) and the reading notice's progress rows with their lazy
+ * wordings, reached only through the import() calls of read-settings/load.ts. load.ts itself - the
+ * two places - stays in the entry.
+ */
+const READ_SETTINGS_FOLDER = '/src/web/u2-ingestion/read-settings/';
+const READ_SETTINGS_PLACES = `${READ_SETTINGS_FOLDER}load.ts`;
+
+function isReadSettingsModule(id: string): boolean {
+  const normalized = id.split('\\').join('/');
+  return normalized.includes(READ_SETTINGS_FOLDER) && !normalized.endsWith(READ_SETTINGS_PLACES);
+}
+
 // Web UI build (performance-design.md, security-design.md):
 // - assetsInlineLimit 0: the build generates no data: URIs; the CSP's only image exception
 //   (img-src data:) is for the U8 report export, whose pictures are made in the browser;
@@ -353,6 +367,15 @@ export default defineConfig({
               priority: -2,
               includeDependenciesRecursively: false,
               test: (id: string) => isAnomaliesModule(id),
+            },
+            {
+              // U31 (NFR8.311): the read settings and the reading rows, reached only through the
+              // places' import() in read-settings/load.ts. Below '$initial' (priority -2) like the
+              // other lazy chunks, so modules the first screen loads stay in the entry.
+              name: 'read-settings',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isReadSettingsModule(id),
             },
             {
               // U9 (NFR10.31, NFR10.33): every module the first screen already loads (Rolldown's

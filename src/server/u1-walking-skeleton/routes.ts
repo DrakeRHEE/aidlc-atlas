@@ -3,7 +3,7 @@
 // this folder no longer registers any C2 path (NFR11.3). Requests never touch the file system.
 import type { FastifyPluginAsync } from 'fastify';
 import type { Envelope, Health, Meta, ReadStatus } from '../../shared/contracts/index.ts';
-import type { Snapshot, SnapshotStore } from '../snapshot/index.ts';
+import { metaOf as snapshotMeta, type Snapshot, type SnapshotStore } from '../snapshot/index.ts';
 
 export interface U1RouteOptions {
   readonly store: SnapshotStore;
@@ -18,14 +18,9 @@ export interface U1RouteOptions {
 /** U2 adds automatic re-reading; U1 reports the fixed default interval (BR4.4). */
 const AUTO_INTERVAL_MINUTES = 5;
 
+/** U31 (BR317.1): the shared meta of the snapshot module. */
 function metaOf(snapshot: Snapshot): Meta {
-  return {
-    dataMode: snapshot.dataMode,
-    snapshotId: snapshot.snapshotId,
-    readAt: snapshot.readAt,
-    partial: snapshot.failedSources.length > 0,
-    failedSources: snapshot.failedSources,
-  };
+  return snapshotMeta(snapshot);
 }
 
 export const u1Routes: FastifyPluginAsync<U1RouteOptions> = async (app, options) => {

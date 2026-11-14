@@ -9,7 +9,7 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { MAX_KEY_LENGTH, type Meta } from '../../../shared/contracts/index.ts';
 import { HttpError } from '../../http/errors.ts';
-import type { Snapshot } from '../../snapshot/index.ts';
+import { metaOf as snapshotMeta, type Snapshot } from '../../snapshot/index.ts';
 import type { AnomalyScopeQuery, AnomalyService } from './service.ts';
 
 export interface AnomalyRouteOptions {
@@ -45,14 +45,9 @@ export function scopeOf(req: FastifyRequest): AnomalyScopeQuery {
   return hasSpace ? { kind: 'space', key } : { kind: 'intent', key };
 }
 
+/** U31 (BR317.1): the shared meta of the snapshot module. */
 function metaOf(snapshot: Snapshot): Meta {
-  return {
-    dataMode: snapshot.dataMode,
-    snapshotId: snapshot.snapshotId,
-    readAt: snapshot.readAt,
-    partial: snapshot.failedSources.length > 0,
-    failedSources: snapshot.failedSources,
-  };
+  return snapshotMeta(snapshot);
 }
 
 /** SC-6: every answer says no-store. */

@@ -94,6 +94,11 @@ export interface IntentFacts {
   readonly costHasUnpriced: boolean;
   /** null = no trace records (never zero). */
   readonly brokenTraceLinks: number | null;
+  /**
+   * U31 (BR316.1, BR316.2): when the intent's source is stale, the instant its data stands for
+   * (the source's lastGoodAt). Absent for a fresh source.
+   */
+  readonly staleAsOf?: string;
 }
 
 export interface DecisionRowFacts {
@@ -106,6 +111,8 @@ export interface SpaceFacts {
   readonly spaceKey: string;
   readonly label: string;
   readonly decisionRows: readonly DecisionRowFacts[];
+  /** U31 (BR316.2): the stale source's lastGoodAt; absent for a fresh source. */
+  readonly staleAsOf?: string;
 }
 
 export interface AnomalyInput {
@@ -178,7 +185,13 @@ interface Draft {
   readonly detailPath: string;
   readonly origin?: AnomalyOrigin;
   readonly originKey: string;
+  /** U31 (BR316.2): set for a draft from a stale source. */
+  readonly staleAsOf?: string;
 }
+
+/** U31 (BR316.2): the drafts of a stale target carry its source's lastGoodAt. */
+const markStale = (drafts: readonly Draft[], staleAsOf: string | undefined): Draft[] =>
+  staleAsOf === undefined ? [...drafts] : drafts.map((d) => ({ ...d, staleAsOf }));
 
 /** The latest run of each target key, among the given runs (BR321.1, BR321.8). */
 function latestByTarget(
@@ -394,6 +407,7 @@ function costSpikes(intents: readonly IntentFacts[]): Draft[] {
         ],
         detailPath: intentPath(intent.intentKey, 'summary'),
         originKey: '',
+        ...(intent.staleAsOf !== undefined ? { staleAsOf: intent.staleAsOf } : {}),
       });
     }
   }
@@ -527,8 +541,20 @@ function finish(draft: Draft): DetectedAnomaly {
     evidence: draft.evidence,
     detailPath: draft.detailPath,
     ...(draft.origin ? { origin: draft.origin } : {}),
-    stale: false,
+    // U31 (BR316.2, C57): from a stale source - stale, with the instant its data stands for.
+    stale: draft.staleAsOf !== undefined,
+    ...(draft.staleAsOf !== undefined ? { staleAsOf: draft.staleAsOf } : {}),
   };
+}
+
+/**
+ * U31 (BR316.1): the reference instant of one intent - the earlier of the whole list's instant
+ * and its stale source's lastGoodAt, so a failed read never makes a wait look longer.
+ */
+function asOfOf(intent: IntentFacts, asOf: number): number {
+  if (intent.staleAsOf === undefined) return asOf;
+  const lastGood = msOf(intent.staleAsOf);
+  return lastGood === null ? asOf : Math.min(asOf, lastGood);
 }
 
 /** The whole organization's anomalies, sorted (BR323.3); throws on an id collision. */
@@ -536,16 +562,17 @@ export function detectAnomalies(input: AnomalyInput): DetectedAnomaly[] {
   const asOf = msOf(input.asOf) ?? 0;
   const drafts: Draft[] = [];
   for (const intent of input.intents) {
-    drafts.push(
-      ...timeKinds(intent, asOf),
+    const own = [
+      ...timeKinds(intent, asOfOf(intent, asOf)),
       ...repeatedChangeRequests(intent),
       ...traceBreak(intent),
       ...unnamedApproval(intent),
       ...openFinding(intent),
-    );
+    ];
+    drafts.push(...markStale(own, intent.staleAsOf));
   }
   drafts.push(...costSpikes(input.intents));
-  for (const space of input.spaces) drafts.push(...decisionRows(space));
+  for (const space of input.spaces) drafts.push(...markStale(decisionRows(space), space.staleAsOf));
   const list = drafts.map(finish).sort(compareAnomalies);
   const ids = new Set<string>();
   for (const a of list) {

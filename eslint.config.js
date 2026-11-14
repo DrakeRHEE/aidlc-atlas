@@ -156,6 +156,22 @@ const recordReaderInternals = {
   message: readerMessage,
 };
 
+// U31 (nfr-design/security-design.md section 2, B1, NFR11.311): the record reader reads records
+// only - it never imports the app settings, the re-read manager or the snapshot (large file
+// allowances and cached cursors come in as read options).
+const readerUpstream = {
+  group: [
+    '**/app-settings',
+    '**/app-settings/**',
+    '**/reread',
+    '**/reread/**',
+    '**/snapshot',
+    '**/snapshot/**',
+  ],
+  message:
+    'record-reader reads records only; it does not import app-settings, reread or snapshot (U31 NFR11.311).',
+};
+
 const movedOrgDirectory = {
   group: ['**/org-directory', '**/org-directory/**'],
   message: 'The hierarchy code moved to src/server/u3-hierarchy-people/ (BR24.1).',
@@ -204,6 +220,11 @@ const clockSelectorsWith = (message) => [
   { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message },
 ];
 const clockSelectors = clockSelectorsWith(clockMessage);
+/** U31 B2: performance.now() and other performance members are a clock too. */
+const performanceSelector = (message) => ({
+  selector: "MemberExpression[object.name='performance']",
+  message,
+});
 
 // U5 (nfr-design/logical-components.md boundary rules, security-design.md NFR5.7, NFR11.7).
 const NET_MODULES = [
@@ -429,6 +450,13 @@ const u11Syntax = [
   ...dynamicLoadSelectors([...FS_MODULES, ...NET_MODULES], u11ReadOnlyMessage),
   ...runtimeRegExpSelectors,
 ];
+// U31 (security-design.md section 2, B2, NFR9.311): the five pure files take no file system or
+// network module; the clock selectors keep the time rules' message (the callers pass now).
+const u31PureMessage = 'U31 pure files take no fs or network imports (NFR9.311).';
+const u31PurePaths = [...FS_MODULES, ...NET_MODULES].map((name) => ({
+  name,
+  message: u31PureMessage,
+}));
 const u11PureMessage =
   'The u11-briefing anomaly judgement is pure: no clock and no file system; ' +
   'src/server/u11-briefing/anomalies/service.ts passes the reference instant (AC1.5.2).';
@@ -462,7 +490,15 @@ const u10ScreenBoundary = {
     'The U10 value screens import only the app shell, VisualKit, the api client, the shared ' +
     'contracts and the U3 slot helpers (NFR11.241).',
 };
+// U31 (security-design.md section 2, B3, NFR8.311): the read settings and the reading rows load
+// only through read-settings/load.ts's import(); no web file imports the folder's other files
+// statically (relative imports inside the folder name no folder, so they pass).
+const readSettingsStatic = {
+  group: ['**/read-settings/*', '!**/read-settings/load.ts'],
+  message: 'Load u2 read-settings only through its lazy loader (U31 NFR8.311).',
+};
 const WEB_RESTRICTED_PATTERNS = [
+  readSettingsStatic,
   webServerImports,
   timeRulesInternals,
   markdownFolderStatic,
@@ -1068,7 +1104,8 @@ export default tseslint.config(
         'error',
         {
           paths: [...serverPaths(), ...asPaths(FS_MODULES, fsMessage)],
-          patterns: [movedOrgDirectory],
+          // U31 (B1): merged into this block (flat config would replace a second list).
+          patterns: [movedOrgDirectory, readerUpstream],
         },
       ],
       'no-restricted-syntax': [
@@ -1085,9 +1122,41 @@ export default tseslint.config(
         'error',
         {
           paths: [...serverPaths(), ...fsWriteRestrictions(['open'])],
+          // U31 (B1): the same upstream ban.
+          patterns: [readerUpstream],
         },
       ],
       'no-restricted-syntax': ['error', ...dynamicLoadSelectors(PROCESS_MODULES, processMessage)],
+    },
+  },
+  {
+    // U31 pure files (B2, NFR9.311): the status table, the cache codec, the error fields, the
+    // progress clock and the audit piece splitter. Every earlier block's restriction for these
+    // files again (flat config replaces the lists): the server paths, the record reader door,
+    // the upstream ban of the record reader - plus no file system or network module (static or
+    // dynamic) and no clock (the callers pass now).
+    files: [
+      'src/server/snapshot/freshness.ts',
+      'src/server/reread/cache-codec.ts',
+      'src/server/error-fields.ts',
+      'src/server/record-reader/progress.ts',
+      'src/server/record-reader/audit-chunks.ts',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [...serverPaths(), ...u31PurePaths],
+          patterns: [recordReaderInternals, movedOrgDirectory, timeRulesInternals, readerUpstream],
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        ...dynamicLoadSelectors(PROCESS_MODULES, processMessage),
+        ...dynamicLoadSelectors([...FS_MODULES, ...NET_MODULES], u31PureMessage),
+        ...clockSelectors,
+        performanceSelector(clockMessage),
+      ],
     },
   },
   {

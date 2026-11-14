@@ -3,21 +3,16 @@
 // (NFR2.40). The shared request log keeps the route template.
 import type { FastifyPluginAsync } from 'fastify';
 import type { FeaturedTargets, Meta } from '../../shared/contracts/index.ts';
-import type { Snapshot } from '../snapshot/index.ts';
+import { metaOf as snapshotMeta, type Snapshot } from '../snapshot/index.ts';
 import type { DemoFeatured } from './index.ts';
 
 export interface U7RouteOptions {
   readonly demo: DemoFeatured;
 }
 
+/** U31 (BR317.1): the shared meta of the snapshot module. */
 function metaOf(snapshot: Snapshot): Meta {
-  return {
-    dataMode: snapshot.dataMode,
-    snapshotId: snapshot.snapshotId,
-    readAt: snapshot.readAt,
-    partial: snapshot.failedSources.length > 0,
-    failedSources: snapshot.failedSources,
-  };
+  return snapshotMeta(snapshot);
 }
 
 export const u7Routes: FastifyPluginAsync<U7RouteOptions> = async (app, options) => {

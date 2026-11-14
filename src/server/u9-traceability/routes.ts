@@ -19,7 +19,7 @@ import {
   type TraceView,
 } from '../../shared/contracts/index.ts';
 import { HttpError } from '../http/errors.ts';
-import { lookupKey, type Snapshot } from '../snapshot/index.ts';
+import { lookupKey, metaOf as snapshotMeta, type Snapshot } from '../snapshot/index.ts';
 import type { TraceNode } from './chain/index.ts';
 import { TraceRetryError, type TraceIndex, type TraceLogger } from './index.ts';
 import { decideTraceState } from './trace-state.ts';
@@ -70,14 +70,9 @@ function invalidField(req: FastifyRequest, names: ReadonlySet<string>): string |
   return names.has(name) ? name : 'query';
 }
 
+/** U31 (BR317.1): the shared meta of the snapshot module. */
 function metaOf(snapshot: Snapshot): Meta {
-  return {
-    dataMode: snapshot.dataMode,
-    snapshotId: snapshot.snapshotId,
-    readAt: snapshot.readAt,
-    partial: snapshot.failedSources.length > 0,
-    failedSources: snapshot.failedSources,
-  };
+  return snapshotMeta(snapshot);
 }
 
 /** One row of an answer; `withChildren` for C15 roots (one level, 200 / 100 rule). */

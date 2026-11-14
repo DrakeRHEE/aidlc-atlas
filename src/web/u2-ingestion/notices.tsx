@@ -10,6 +10,7 @@ import type { ShellNotice } from '../app-shell/registry.ts';
 import { navigate } from '../app-shell/router.ts';
 import { useShell } from '../app-shell/shell-context.tsx';
 import { requestReload, saveSettings } from './api.ts';
+import { ReadingRowsPlace } from './read-settings/load.ts';
 import { formatTime, setU2State, switchStateOf, useU2State } from './store.ts';
 
 export function useU2Notices(): readonly ShellNotice[] {
@@ -133,6 +134,20 @@ export function useU2Notices(): readonly ShellNotice[] {
           </SpaceBetween>
         </SpaceBetween>
       ),
+    });
+  }
+  // U31 (BR317.2, NFR8.312): sources still being read, or shown from the read cache before the
+  // first read. The frame and its one line are here; the progress rows load lazily.
+  const progress = status?.progress ?? [];
+  const reading = (statusMeta?.staleSources ?? []).filter((s) => s.cause !== 'failed');
+  if (progress.length > 0 || reading.length > 0) {
+    let shownAt: string | null = null;
+    for (const s of reading) if (shownAt === null || s.lastGoodAt < shownAt) shownAt = s.lastGoodAt;
+    items.push({
+      id: 'u2-reading',
+      type: 'info',
+      header: <span data-testid="u2-notice-reading">{t('u2.notice.reading')}</span>,
+      content: <ReadingRowsPlace progress={progress} shownAt={shownAt} />,
     });
   }
   if (missingAfterSwitch) {

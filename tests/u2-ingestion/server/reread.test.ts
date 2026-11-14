@@ -192,10 +192,16 @@ describe('re-read manager', () => {
     expect(m.status().state).toBe('failed');
     expect(m.get()).toMatchObject({ dataMode: 'real', intents: [], workspaceCount: 0 });
     expect(m.get().failedSources).toEqual([expect.objectContaining({ reason: 'folder-missing' })]);
-    const emptyId = m.get().snapshotId;
+    const empty = m.get();
     m.request('button');
     await m.idle();
-    expect(m.get().snapshotId).toBe(emptyId);
+    // U31 (BR311.7): the same mode rebuilds the snapshot from the same table - a new id over the
+    // same (here empty) data and the same failed source - instead of keeping the old object.
+    expect(m.get()).toMatchObject({
+      dataMode: empty.dataMode,
+      intents: empty.intents,
+      failedSources: empty.failedSources,
+    });
   });
 
   it('drops a source removed during a sync and deletes its clone afterwards (BR8.4)', async () => {

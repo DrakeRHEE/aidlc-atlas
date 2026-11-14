@@ -135,6 +135,20 @@ describe('U32 AnomalyService', () => {
     expect(answer.data.readState).toBe('complete');
   });
 
+  it('U31 first real read: no source yet only because reading -> partial, not unreadable', async () => {
+    // The snapshot of the first real-mode read before any source gave data (snapshotFromTable
+    // leaves a reading source without data out of sources and lists it in readingWithoutData).
+    const empty = { ...alphaSnapshot({ intents: [] }), sources: [], workspaces: [] };
+    const reading = anomalySetup({
+      snapshot: { ...empty, partial: true, readingWithoutData: ['local:alpha'] },
+    });
+    const first = await reading.service.anomalies({ kind: 'org' });
+    expect(first.data.readState).toBe('partial');
+    expect(first.data.items).toEqual([]);
+    const none = anomalySetup({ snapshot: { ...empty, readingWithoutData: [] } });
+    expect((await none.service.anomalies({ kind: 'org' })).data.readState).toBe('unreadable');
+  });
+
   it('reads its material through the doors and the snapshot only (AC1.1.5)', () => {
     const source = readFileSync(
       new URL('../../../src/server/u11-briefing/anomalies/service.ts', import.meta.url),

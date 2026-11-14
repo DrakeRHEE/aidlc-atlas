@@ -24,7 +24,7 @@ import {
   type Page,
 } from '../../shared/contracts/index.ts';
 import { HttpError } from '../http/errors.ts';
-import type { Snapshot } from '../snapshot/index.ts';
+import { metaOf as snapshotMeta, type Snapshot } from '../snapshot/index.ts';
 import type { CostLedger, DailyCents } from './index.ts';
 import { formatUsd } from './ledger/money.ts';
 import type { CostSummaryCents, IntentCostCents } from './ledger/summary.ts';
@@ -72,16 +72,9 @@ const intentsQuery = {
 const invalid = (field: string, reason: string): HttpError =>
   new HttpError(400, 'INVALID_INPUT', { fields: [{ field, reason }] });
 
+/** U31 (BR317.1): the shared meta of the snapshot module, with the page and the cost counts. */
 function metaOf(snapshot: Snapshot, counts: CostMetaExtra, page?: Page): CostMeta {
-  return {
-    dataMode: snapshot.dataMode,
-    snapshotId: snapshot.snapshotId,
-    readAt: snapshot.readAt,
-    partial: snapshot.failedSources.length > 0,
-    failedSources: snapshot.failedSources,
-    ...(page ? { page } : {}),
-    ...counts,
-  };
+  return { ...snapshotMeta(snapshot), ...(page ? { page } : {}), ...counts };
 }
 
 const usdOrNull = (cents: number | null): string | null =>

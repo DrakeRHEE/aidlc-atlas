@@ -29,7 +29,7 @@ import {
   type PeopleView,
 } from '../../shared/contracts/index.ts';
 import { HttpError } from '../http/errors.ts';
-import type { Snapshot, SnapshotStore } from '../snapshot/index.ts';
+import { metaOf as snapshotMeta, type Snapshot, type SnapshotStore } from '../snapshot/index.ts';
 import type { U3Cache } from './cache.ts';
 import type { AssignmentStore } from './directory/assignments.ts';
 import {
@@ -57,15 +57,9 @@ export interface U3RouteOptions {
   readonly u3: U3Runtime;
 }
 
+/** U31 (BR317.1): the shared meta of the snapshot module, with this answer's page. */
 export function metaOf(snapshot: Snapshot, page?: Meta['page']): Meta {
-  return {
-    dataMode: snapshot.dataMode,
-    snapshotId: snapshot.snapshotId,
-    readAt: snapshot.readAt,
-    partial: snapshot.failedSources.length > 0,
-    failedSources: snapshot.failedSources,
-    ...(page ? { page } : {}),
-  };
+  return { ...snapshotMeta(snapshot), ...(page ? { page } : {}) };
 }
 
 const key = { type: 'string', maxLength: MAX_KEY_LENGTH } as const;

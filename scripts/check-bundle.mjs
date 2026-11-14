@@ -293,6 +293,10 @@ export const ANOMALIES_CHUNK = 'anomalies';
  * to be tightened after measurement like U21.
  */
 export const ANOMALIES_LIMIT_BYTES = 16_384;
+/** U31 (NFR8.311): the read settings and the reading rows of the settings screen and notice. */
+export const READ_SETTINGS_CHUNK = 'read-settings';
+/** U31: the read-settings path limit - the 4 KB value of performance-design.md section 4. */
+export const READ_SETTINGS_LIMIT_BYTES = 4_096;
 export const CHART_CHUNKS = [
   { name: COST_CHARTS_CHUNK, limit: COST_CHARTS_LIMIT_BYTES },
   { name: REPORT_CHARTS_CHUNK, limit: REPORT_CHARTS_LIMIT_BYTES },
@@ -304,6 +308,7 @@ export const CHART_CHUNKS = [
   { name: EMPTY_STATES_CHUNK, limit: EMPTY_STATES_LIMIT_BYTES },
   { name: DECISION_GRAPH_CHUNK, limit: DECISION_GRAPH_LIMIT_BYTES },
   { name: ANOMALIES_CHUNK, limit: ANOMALIES_LIMIT_BYTES },
+  { name: READ_SETTINGS_CHUNK, limit: READ_SETTINGS_LIMIT_BYTES },
 ];
 
 const gzipOf = (readFile, file) => gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;

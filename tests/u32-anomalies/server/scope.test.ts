@@ -123,6 +123,16 @@ describe('U32 read states (BR322.3, R1, AC1.2.3)', () => {
     expect(readStateOf({ kind: 'org' }, [ok('s1', 'pk')], [])).toBe('complete');
   });
 
+  it('U31 first read: no source only because sources are still reading -> partial', () => {
+    expect(readStateOf({ kind: 'org' }, [], [], true)).toBe('partial');
+    expect(readStateOf(SPACE_PLACE, [ok('s9', 'other')], [], true)).toBe('partial');
+    // A failed source is a real answer: still unreadable while another is reading.
+    expect(readStateOf({ kind: 'org' }, [failed('s1', null)], [], true)).toBe('unreadable');
+    expect(readStateOf(SPACE_PLACE, [failed('s1', 'pk')], [], true)).toBe('unreadable');
+    // Sources with data keep the decision table as it is.
+    expect(readStateOf({ kind: 'org' }, [ok('s1', 'pk')], [], true)).toBe('complete');
+  });
+
   it('space: its source failed -> unreadable; its own or a source-wide issue -> partial', () => {
     expect(readStateOf(SPACE_PLACE, [failed('s1', 'pk')], [])).toBe('unreadable');
     expect(readStateOf(SPACE_PLACE, [ok('s9', 'other')], [])).toBe('unreadable');

@@ -39,6 +39,8 @@ const EMPTY = 'app-shell/empty-states/EmptyStates.tsx';
 const GRAPH = 'u4-decisions-time/graph/DecisionGraph.tsx';
 // U32 (NFR8.322): and the anomalies chunk of the briefing places' parts.
 const ANOMALIES = 'u11-briefing/AnomalySlot.tsx';
+// U31 (NFR8.311): and the read-settings chunk of the read settings and the reading rows.
+const READ = 'u2-ingestion/read-settings/ReadSettings.tsx';
 
 /** A build shaped like the real one: each dynamic entry and its named chunk import each other. */
 function good(): {
@@ -51,7 +53,19 @@ function good(): {
         file: 'assets/index.js',
         isEntry: true,
         imports: ['_runtime.js'],
-        dynamicImports: [COST, REPORT, PANEL, TABS, SPREAD, VALUE, CHIP, EMPTY, GRAPH, ANOMALIES],
+        dynamicImports: [
+          COST,
+          REPORT,
+          PANEL,
+          TABS,
+          SPREAD,
+          VALUE,
+          CHIP,
+          EMPTY,
+          GRAPH,
+          ANOMALIES,
+          READ,
+        ],
         css: ['assets/index.css'],
       },
       '_runtime.js': { file: 'assets/runtime.js', name: 'rolldown-runtime' },
@@ -157,6 +171,16 @@ function good(): {
         name: 'anomalies',
         imports: ['_runtime.js', 'index.html', ANOMALIES],
       },
+      [READ]: {
+        file: 'assets/ReadSettings.js',
+        isDynamicEntry: true,
+        imports: ['_runtime.js', '_read-settings.js', 'index.html'],
+      },
+      '_read-settings.js': {
+        file: 'assets/read-settings.js',
+        name: 'read-settings',
+        imports: ['_runtime.js', 'index.html', READ],
+      },
     },
     files: {
       'assets/index.js': 'app code',
@@ -184,6 +208,8 @@ function good(): {
       'assets/decision-graph.js': 'graph parts',
       'assets/AnomalySlot.js': 'anomaly slot',
       'assets/anomalies.js': 'anomaly parts',
+      'assets/ReadSettings.js': 'read settings',
+      'assets/read-settings.js': 'read settings parts',
     },
   };
 }
@@ -242,6 +268,7 @@ describe('U13 check:bundle chart chunks', () => {
       EMPTY,
       GRAPH,
       ANOMALIES,
+      READ,
     ];
     expect(run(unreached).errors).toEqual([
       "the report-charts chunk is not loaded through an entry's import()",

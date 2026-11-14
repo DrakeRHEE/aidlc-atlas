@@ -2,14 +2,8 @@
 // Fields read: Project Information (Scope, Start Date, State Version), Phase Progress,
 // Stage Progress. The **Project** description preview is never read.
 import { join } from 'node:path';
-import {
-  addIssue,
-  isOutsideRoot,
-  isStopped,
-  readInsideRoot,
-  type SourceContext,
-} from './context.ts';
-import { cachedFile } from './cursor.ts';
+import { addIssue, isOutsideRoot, isStopped, type SourceContext } from './context.ts';
+import { cachedFile, readInsideCapped, TOO_LARGE } from './cursor.ts';
 import { isNotFound } from './safe-fs.ts';
 import type { PhaseStatus, StageChecklistItem, StateStatus } from './types.ts';
 
@@ -132,15 +126,17 @@ export async function readIntentState(
   const path = join(ctx.root, recordRel, STATE_FILE);
   // BR15.6 (U2): unchanged state files reuse the last result.
   return cachedFile(ctx, fileRel, path, async (): Promise<IntentStateResult> => {
-    let text: string;
+    let text: string | typeof TOO_LARGE;
     try {
-      text = await readInsideRoot(ctx, path);
+      // U31 (BR314.2): at most limit + 1 bytes; a file over 64 MiB is left out (too-large).
+      text = await readInsideCapped(ctx, fileRel, path);
     } catch (err) {
       if (isNotFound(err)) return { stateStatus: 'missing', state: null };
       if (isStopped(err)) throw err;
       addIssue(ctx, fileRel, isOutsideRoot(err) ? 'unsafe-path' : 'unreadable-file');
       return { stateStatus: 'unreadable', state: null };
     }
+    if (text === TOO_LARGE) return { stateStatus: 'unreadable', state: null };
     const state = parseState(text);
     if (state.stateVersion !== SUPPORTED_STATE_VERSION) {
       addIssue(ctx, fileRel, 'unsupported-format');

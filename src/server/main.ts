@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 import type { FastifyInstance } from 'fastify';
 import type { Logger } from 'pino';
 import {
+  createReadCacheStore,
   openAppSettings,
   prepareDataDir,
   resolveDataDir,
@@ -19,6 +20,7 @@ import { BIND_HOST, loadConfig, portInUseMessage, type AppConfig } from './confi
 import { createApp } from './http/app.ts';
 import { createLogger } from './log.ts';
 import type { ReadOptions, SourceInput } from './record-reader/index.ts';
+import { errorLine } from './reread/log-events.ts';
 import { RereadManager } from './reread/manager.ts';
 import type { Snapshot } from './snapshot/index.ts';
 import { createGitSync } from './source-registry/git/sync.ts';
@@ -133,12 +135,19 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
       options.sources ?? (await listDemoSources(appRoot, { includeSelf: config.includeSelf })),
     git,
     logger,
+    // U31 (BR315.1): the read cache store; the manager uses it in real mode only.
+    readCache: createReadCacheStore({ dataDir, logger }),
     ...(options.readOptions ? { readOptions: options.readOptions } : {}),
   });
-  manager.request('startup');
-  await manager.idle();
-  const snapshot = manager.get();
-  logReadSummary(logger, snapshot, Math.round(performance.now() - started));
+  // U31 (BR315.3): in real mode the server opens first, then the read cache is loaded (its data
+  // shows at once, marked stale) and the first read runs. Demo mode keeps the earlier order:
+  // the first snapshot is complete before the server accepts requests (BR4.5).
+  const realStart = settings.getSettings().dataMode === 'real';
+  if (!realStart) {
+    manager.request('startup');
+    await manager.idle();
+    logReadSummary(logger, manager.get(), Math.round(performance.now() - started));
+  }
 
   // U8 (NFR8.8, BR61.3): one time zone decided here and given to U4, U5 and U8, so search
   // dates, cost dates and report periods share the same day boundaries.
@@ -227,16 +236,20 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
     await u9.close();
     const code = (err as { code?: unknown }).code;
     if (code === 'EADDRINUSE') logger.error(portInUseMessage(config.port));
-    else
-      logger.error(
-        { err: { name: (err as Error).name, message: (err as Error).message } },
-        'server failed to start',
-      );
+    // U31 (BR318.2): the name, code and kind only.
+    else logger.error(errorLine('server-start-failed', err), 'server failed to start');
     await app.close();
     return { ok: false, exitCode: 1 };
   }
   const url = `http://${BIND_HOST}:${config.port}`;
   logger.info(`AIDLC Atlas: ${url}`);
+  if (realStart) {
+    await manager.loadCache();
+    manager.request('startup');
+    await manager.idle();
+    logReadSummary(logger, manager.get(), Math.round(performance.now() - started));
+  }
+  const snapshot = manager.get();
   u9.start();
   // BR11.1: Git hosting sources are synced only after binding, so a silent host never
   // delays start-up (NFR6.10).
@@ -272,11 +285,13 @@ async function runAsProcess(): Promise<void> {
     format: process.env.ATLAS_LOG_FORMAT,
     isTTY: Boolean(process.stdout.isTTY),
   });
+  // U31 (BR318.1, BR318.2): the last-resort lines keep the name, code and kind only - never
+  // the message, String(reason) or the stack, which can hold record text.
   process.on('unhandledRejection', (reason) => {
-    logger.error({ err: { message: String(reason) } }, 'unhandled promise rejection');
+    logger.error(errorLine('unhandled-rejection', reason), 'unhandled promise rejection');
   });
   process.on('uncaughtException', (err) => {
-    logger.error({ err: { name: err.name, message: err.message } }, 'uncaught exception');
+    logger.error(errorLine('uncaught-exception', err), 'uncaught exception');
     process.exit(1);
   });
   try {
@@ -291,10 +306,7 @@ async function runAsProcess(): Promise<void> {
     process.once('SIGINT', shutdown);
     process.once('SIGTERM', shutdown);
   } catch (err) {
-    logger.error(
-      { err: { name: (err as Error).name, message: (err as Error).message } },
-      'start-up failed',
-    );
+    logger.error(errorLine('server-start-failed', err), 'start-up failed');
     process.exitCode = 1;
   }
 }

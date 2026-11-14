@@ -235,6 +235,15 @@ export interface ReaderState {
   readonly git: ReadonlyMap<string, unknown>;
 }
 
+/**
+ * U31 (BR312.5, BR315.2): the reader state of one source - its file cursors (ids start with
+ * `${sourceId}:`) and its Git history cache. The re-read manager keeps one per source.
+ */
+export interface SourceReaderState {
+  readonly cursors: ReadonlyMap<string, unknown>;
+  readonly git?: unknown;
+}
+
 /** Minimal logger surface the reader needs (pino-compatible). */
 export interface ReaderLogger {
   error(obj: object, msg: string): void;

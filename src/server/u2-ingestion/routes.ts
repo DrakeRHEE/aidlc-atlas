@@ -2,7 +2,7 @@
 // BR11.2, NFR1.15, NFR2.11, NFR6.18). The U1 Origin hook guards every state-changing route.
 // Saving only validates and writes the section file; the follow-up re-read is scheduled
 // after the response (NFR1.15). Responses carry token variable names, never their values.
-import type { FastifyPluginAsync } from 'fastify';
+import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
 import {
   MAX_AUTO_INTERVAL_MINUTES,
   MAX_LOCATION_LENGTH,
@@ -18,7 +18,7 @@ import {
 import type { AppSettings, SourceRegistration } from '../app-settings/index.ts';
 import { HttpError } from '../http/errors.ts';
 import type { RereadManager } from '../reread/manager.ts';
-import type { Snapshot } from '../snapshot/index.ts';
+import { metaOf as snapshotMeta, type Snapshot } from '../snapshot/index.ts';
 import { validateRegistration } from '../source-registry/register.ts';
 import {
   DEMO_PLUGINS_LOCATION,
@@ -37,14 +37,9 @@ export interface SettingsView extends Settings {
   readonly recoveredSections: readonly string[];
 }
 
+/** U31 (BR317.1): the shared meta of the snapshot module. */
 function metaOf(snapshot: Snapshot): Meta {
-  return {
-    dataMode: snapshot.dataMode,
-    snapshotId: snapshot.snapshotId,
-    readAt: snapshot.readAt,
-    partial: snapshot.failedSources.length > 0,
-    failedSources: snapshot.failedSources,
-  };
+  return snapshotMeta(snapshot);
 }
 
 /**
@@ -98,12 +93,37 @@ const settingsBody = {
 
 const SETTING_KEYS = ['language', 'theme', 'dataMode', 'autoIntervalMinutes'] as const;
 
+/** U31 (SC-7): the two new writing routes take at most 1 KiB of JSON. */
+const WRITE_BODY_LIMIT = 1024;
+
+const largeFileBody = {
+  type: 'object',
+  required: ['relPath'],
+  additionalProperties: false,
+  properties: { relPath: { type: 'string', minLength: 1, maxLength: 1024 } },
+} as const;
+
+/**
+ * U31 (SC-7): a body other than application/json is refused with 415 before validation. A
+ * request without a body passes when the route takes none (`required` false).
+ */
+const jsonOnly =
+  (required: boolean) =>
+  async (req: FastifyRequest): Promise<void> => {
+    const type = (req.headers['content-type'] ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+    const hasBody = type !== '' || Number(req.headers['content-length'] ?? 0) > 0;
+    if (!required && !hasBody) return;
+    if (type !== 'application/json') throw new HttpError(415, 'INVALID_INPUT');
+  };
+
 export const u2Routes: FastifyPluginAsync<U2RouteOptions> = async (app, options) => {
   const { manager, settings } = options;
   const later = options.afterResponse ?? ((task: () => void) => setImmediate(task));
 
   const toSource = (reg: SourceRegistration): Source => {
     const state = manager.sourceState(reg.sourceId);
+    // U31 (C57, BR314.3): the files the latest read left out for their size, when there are any.
+    const largeFiles = manager.largeFilesOf(reg.sourceId);
     return {
       sourceId: reg.sourceId,
       kind: reg.kind,
@@ -116,6 +136,7 @@ export const u2Routes: FastifyPluginAsync<U2RouteOptions> = async (app, options)
       failureMessage: state.failureMessage,
       lastReadAt: state.lastReadAt,
       registeredAt: reg.registeredAt,
+      ...(largeFiles.length > 0 ? { largeFiles: largeFiles.map((f) => ({ ...f })) } : {}),
     };
   };
 
@@ -178,6 +199,47 @@ export const u2Routes: FastifyPluginAsync<U2RouteOptions> = async (app, options)
     later(() => manager.sourceRemoved(sourceId));
     return reply.code(204).send();
   });
+
+  // U31 (BR314.3, security-design.md SC-7): reads one file the automatic read left out for its
+  // size. The relPath must be exactly (character for character, no normalization) one of the
+  // source's LargeFile rows; the allowance is bound to that file's size then.
+  app.post<{ Params: { sourceId: string }; Body: { relPath: string } }>(
+    '/sources/:sourceId/large-files',
+    { bodyLimit: WRITE_BODY_LIMIT, preValidation: jsonOnly(true), schema: { body: largeFileBody } },
+    async (req, reply) => {
+      const { sourceId } = req.params;
+      const registered = settings.listSources().some((s) => s.sourceId === sourceId);
+      if (!SOURCE_ID_PATTERN.test(sourceId) || !registered) throw new HttpError(404, 'NOT_FOUND');
+      if (settings.getSettings().dataMode !== 'real') throw new HttpError(409, 'CONFLICT');
+      const file = manager.largeFilesOf(sourceId).find((f) => f.relPath === req.body.relPath);
+      if (!file) {
+        throw new HttpError(400, 'INVALID_INPUT', {
+          fields: [{ field: 'relPath', reason: 'not-a-large-file' }],
+        });
+      }
+      await settings.allowLargeFile({
+        sourceId,
+        relPath: file.relPath,
+        size: file.size,
+        allowedAt: new Date().toISOString(),
+      });
+      later(() => manager.largeFileAllowed());
+      return reply.code(202).send({ data: { accepted: true }, meta: metaOf(manager.get()) });
+    },
+  );
+
+  // U31 (BR315.5): clears the read cache and reads every source from the start; busy (409)
+  // while a read is in its on-time window, like [다시 읽기].
+  app.post(
+    '/read-cache/clear',
+    { bodyLimit: WRITE_BODY_LIMIT, preValidation: jsonOnly(false) },
+    async (_req, reply) => {
+      // The read cache is real mode only: a sample-mode clear must not create its folder.
+      if (settings.getSettings().dataMode !== 'real') throw new HttpError(409, 'CONFLICT');
+      if ((await manager.clearCache()) === 'busy') throw new HttpError(409, 'READ_IN_PROGRESS');
+      return reply.code(202).send({ data: { accepted: true }, meta: metaOf(manager.get()) });
+    },
+  );
 
   const settingsView = (): SettingsView => ({
     ...settings.getSettings(),

@@ -15,10 +15,13 @@ import {
   type IntentDetail,
   type OrgSummary,
   type PluginFolderRecord,
+  type Meta,
   type ProjectSummary,
   type SourceFailure,
   type SpaceSummary,
+  type StaleSource,
 } from '../../shared/contracts/index.ts';
+import type { FreshnessTable, SourceFreshness } from './freshness.ts';
 import type { Directory } from '../u3-hierarchy-people/directory/base.ts';
 import {
   isHarnessPluginFile,
@@ -88,6 +91,20 @@ export interface Snapshot {
    */
   readonly pluginFolders?: readonly PluginFolderRecord[];
   readonly index: SnapshotIndex;
+  /**
+   * U31 (BR311.8): some source failed or is still being read (meta.partial). Optional in the
+   * type for snapshots built by hand in tests; buildSnapshot always fills it.
+   */
+  readonly partial?: boolean;
+  /** U31 (entities.md SourceFreshness): one row per source with data in this snapshot. */
+  readonly freshness?: readonly SourceFreshness[];
+  /** U31 (C57): the stale rows as meta.staleSources gives them (empty when none). */
+  readonly staleSources?: readonly StaleSource[];
+  /**
+   * U31 (review Minor 5): the sources still being read that have no data in this snapshot yet
+   * (status reading, no row in sources). Server-internal; empty without a status table.
+   */
+  readonly readingWithoutData?: readonly string[];
 }
 
 const collator = new Intl.Collator('ko', { sensitivity: 'base', numeric: true });
@@ -139,6 +156,25 @@ export interface BuildOptions {
   readonly dataMode?: DataMode;
   /** U2: role of each source (BR8.6); sources missing here are primary when ok. */
   readonly roles?: ReadonlyMap<string, SourceRole | null>;
+  /**
+   * U31 (BR311.8): the status table of this snapshot. A source the table marks failed shows
+   * status failed with its reason, even when its last good data is in the outcome.
+   */
+  readonly freshness?: FreshnessTable;
+}
+
+/** The table's reading sources that gave no row to the snapshot's sources (table order). */
+function readingWithoutDataOf(
+  table: FreshnessTable | undefined,
+  sources: readonly SourceSummary[],
+): string[] {
+  if (table === undefined) return [];
+  const shown = new Set(sources.map((s) => s.sourceId));
+  const out: string[] = [];
+  for (const [sourceId, status] of table.statuses) {
+    if (status === 'reading' && !shown.has(sourceId)) out.push(sourceId);
+  }
+  return out;
 }
 
 function roleOf(r: SourceReadResult, options: BuildOptions): SourceRole | null {
@@ -149,13 +185,18 @@ function roleOf(r: SourceReadResult, options: BuildOptions): SourceRole | null {
 }
 
 function summarizeSources(outcome: ReadOutcome, options: BuildOptions): SourceSummary[] {
+  const failed = new Map(
+    (options.freshness?.failedSources ?? []).map((f) => [f.sourceId, f.reason] as const),
+  );
   return outcome.results.map((r) => {
     const workspace = isWorkspaceResult(r) ? r.workspace : null;
+    // U31 (BR311.1): a source whose read failed shows failed even with its last good data.
+    const thisRead = failed.get(r.source.sourceId);
     return {
       sourceId: r.source.sourceId,
       kind: r.source.kind,
-      status: r.status,
-      failureReason: r.status === 'failed' ? r.failureReason : null,
+      status: thisRead !== undefined ? 'failed' : r.status,
+      failureReason: thisRead ?? (r.status === 'failed' ? r.failureReason : null),
       role: roleOf(r, options),
       projectKey: isPluginFolderKind(r.source.kind)
         ? null
@@ -231,16 +272,21 @@ export function buildSnapshot(
     seenKeys.add(key);
     return [{ ...r.workspace, projectKey: key }];
   });
+  const table = options.freshness;
+  const failedSources: readonly SourceFailure[] =
+    table?.failedSources ??
+    sources
+      .filter((s) => s.status === 'failed' && s.failureReason !== null)
+      .map((s) => ({ sourceId: s.sourceId, reason: s.failureReason as SourceFailure['reason'] }));
   const snapshot: Snapshot = {
     snapshotId: options.snapshotId ?? randomUUID(),
     dataMode: options.dataMode ?? 'demo',
     readAt: outcome.readFinishedAt,
     readStartedAt: outcome.readStartedAt,
     sources,
-    failedSources: sources
-      .filter((s) => s.status === 'failed' && s.failureReason !== null)
-      .map((s) => ({ sourceId: s.sourceId, reason: s.failureReason as SourceFailure['reason'] })),
-    workspaceCount: sources.filter((s) => s.status === 'ok' && !isPluginFolderKind(s.kind)).length,
+    failedSources,
+    // U31: every workspace whose data is in the snapshot (a stale one too).
+    workspaceCount: outcome.results.filter(isWorkspaceResult).length,
     orgs,
     projects,
     spaces,
@@ -260,8 +306,39 @@ export function buildSnapshot(
       intentsByProject: group(intents, (i) => i.projectKey),
       intentsBySpace: group(intents, (i) => i.spaceKey),
     },
+    // U31 (BR311.8): without a status table every ok source is fresh as of this read.
+    partial: table?.partial ?? failedSources.length > 0,
+    freshness:
+      table?.freshness ??
+      sources
+        .filter((s) => s.status === 'ok')
+        .map((s) => ({
+          sourceId: s.sourceId,
+          stale: false,
+          lastGoodAt: outcome.readFinishedAt,
+          cause: 'fresh' as const,
+        })),
+    staleSources: table?.staleSources ?? [],
+    readingWithoutData: readingWithoutDataOf(table, sources),
   };
   return deepFreeze(snapshot);
+}
+
+/**
+ * U31 (BR317.1, C57): the meta of every /api/v1 answer, made in this one place. partial is the
+ * snapshot's (BR311.8); staleSources is there only when some source shows its last good data,
+ * so an answer without stale sources is exactly the earlier shape.
+ */
+export function metaOf(snapshot: Snapshot): Meta {
+  const stale = snapshot.staleSources ?? [];
+  return {
+    dataMode: snapshot.dataMode,
+    snapshotId: snapshot.snapshotId,
+    readAt: snapshot.readAt,
+    partial: snapshot.partial ?? snapshot.failedSources.length > 0,
+    failedSources: snapshot.failedSources,
+    ...(stale.length > 0 ? { staleSources: stale } : {}),
+  };
 }
 
 export interface IntentFilter {
@@ -332,9 +409,20 @@ export function emptySnapshot(
     { orgs: [], projects: [], spaces: [], intents: [], issues: [] },
     { dataMode },
   );
-  return Object.freeze({ ...base, failedSources });
+  return Object.freeze({ ...base, failedSources, partial: failedSources.length > 0 });
 }
 
 export { UNASSIGNED_ORG_KEY };
 // U30 (C58, BR301.1): the one same-snapshot retry loop of the server doors.
 export { RETRY, withStableSnapshot, type AttemptResult, type RetryPolicy } from './stable.ts';
+// U31 (BR311.8, BR316): the status table and the freshness rows.
+export {
+  freshnessTableOf,
+  staleAsOfBySource,
+  staleSourcesOf,
+  type FreshnessInput,
+  type FreshnessTable,
+  type ShownStatus,
+  type SourceFreshness,
+  type SourceReadState,
+} from './freshness.ts';

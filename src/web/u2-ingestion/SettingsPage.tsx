@@ -42,6 +42,7 @@ import { useShell } from '../app-shell/shell-context.tsx';
 import { TintedBadge } from '../app-shell/visual/index.ts';
 import { BaselineSettingsPlace } from '../u10-value-insights/boundary.tsx';
 import { addSource, fetchSources, removeSource, saveSettings } from './api.ts';
+import { ReadSettingsPlace } from './read-settings/load.ts';
 import { formatTime, setU2State, useU2State } from './store.ts';
 
 type FieldErrors = Partial<Record<'location' | 'tokenEnvVar', string>>;
@@ -56,7 +57,15 @@ function statusCell(t: Translate, s: Source) {
       </StatusIndicator>
     );
   }
-  const type = s.status === 'ok' ? 'success' : s.status === 'failed' ? 'error' : 'pending';
+  // U31 (C57): reading = still being read, or shown from the read cache before the first read.
+  const type =
+    s.status === 'ok'
+      ? 'success'
+      : s.status === 'failed'
+        ? 'error'
+        : s.status === 'reading'
+          ? 'in-progress'
+          : 'pending';
   return <StatusIndicator type={type}>{t(`u2.settings.status.${s.status}`)}</StatusIndicator>;
 }
 
@@ -367,7 +376,7 @@ function IntervalForm() {
 
 export function SettingsPage() {
   const t = useT();
-  const { reportError, dataVersion } = useShell();
+  const { reportError, dataVersion, statusMeta } = useShell();
   const u2 = useU2State();
   const [pending, setPending] = useState<Source | null>(null);
   const reload = useCallback(() => {
@@ -396,6 +405,10 @@ export function SettingsPage() {
               </Alert>
             )}
             <SourceTable sources={sources} onRemove={setPending} />
+            {/* U31 (BR314.3, BR315.5): the large files and the read cache, real mode only. */}
+            {statusMeta?.dataMode === 'real' && (
+              <ReadSettingsPlace sources={sources} onChanged={reload} />
+            )}
           </SpaceBetween>
         </Container>
         <Container header={<Header variant="h2">{t('u2.settings.add.title')}</Header>}>

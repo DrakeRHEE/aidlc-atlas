@@ -26,14 +26,36 @@ export interface Page {
   readonly total: number;
 }
 
+/**
+ * U31 (C57, BR311.8): why a source's data in the snapshot is not from this read - the read
+ * failed (its last good data stays), it is still being read, or it came from the read cache at
+ * start-up before the first read.
+ */
+export type StaleCause = 'failed' | 'reading' | 'cached';
+
+/** U31 (C57): one source whose last good data is in the snapshot instead of new data. */
+export interface StaleSource {
+  readonly sourceId: string;
+  /** UTC ISO 8601: when that data was read to the end. */
+  readonly lastGoodAt: string;
+  readonly cause: StaleCause;
+}
+
 export interface Meta {
   readonly dataMode: DataMode;
   readonly snapshotId: string;
   /** UTC ISO 8601. */
   readonly readAt: string;
+  /**
+   * True when a source failed or is still being read (U31 BR311.8: the snapshot decides it;
+   * before U31 it was failedSources.length > 0).
+   */
   readonly partial: boolean;
+  /** Sources whose read failed this time (U31: never the reading or cached ones). */
   readonly failedSources: readonly SourceFailure[];
   readonly page?: Page;
+  /** U31 (C57, BR317.1): present only when some source shows its last good data. */
+  readonly staleSources?: readonly StaleSource[];
 }
 
 export interface Envelope<T> {
@@ -64,6 +86,24 @@ export interface ReadStatus {
    * (the snapshot's mode) the screen shows "switching" (reading) or "switch failed" (failed).
    */
   readonly settingsDataMode: DataMode;
+  /** U31 (C57, BR312.6): one line per source still being read; absent when none is. */
+  readonly progress?: readonly ReadProgress[];
+}
+
+/** U31: on-time = within the first 10 s of a re-read, continuing = read on after that point. */
+export type ReadPhase = 'on-time' | 'continuing';
+
+/** U31 (C57, BR312.6, entities.md ReadProgress): how far one source's read has come. */
+export interface ReadProgress {
+  readonly sourceId: string;
+  readonly phase: ReadPhase;
+  readonly filesSeen: number;
+  /** At most filesSeen. */
+  readonly filesDone: number;
+  /** The stat sizes of the record files found so far. */
+  readonly bytesSeen: number;
+  /** At most bytesSeen (cut). */
+  readonly bytesDone: number;
 }
 
 /**

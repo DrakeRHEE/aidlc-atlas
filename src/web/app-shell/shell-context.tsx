@@ -231,11 +231,13 @@ export function ShellProvider(props: {
   }, [reportError, pollTick]);
 
   // While a read runs or the saved mode differs from the snapshot's, ask every second so a
-  // mode switch shows within NFR1.14's 3 s; otherwise every 10 s (C1).
+  // mode switch shows within NFR1.14's 3 s; otherwise every 10 s (C1). U31 (NFR1.313): also
+  // every second while some source is still being read (its progress moves).
   const settling =
     status !== null &&
     statusMeta !== null &&
     (status.state === 'reading' ||
+      (status.progress?.length ?? 0) > 0 ||
       (status.state !== 'failed' && status.settingsDataMode !== statusMeta.dataMode));
   useEffect(() => {
     const timer = setInterval(refreshStatus, settling ? STATUS_FAST_POLL_MS : STATUS_POLL_MS);

@@ -19,6 +19,8 @@ export const SHELL_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
     'u1.shell.partial.reason.timeout': '시간 초과',
     'u1.shell.partial.reason.unsupported-format': '지원하지 않는 형식',
     'u1.shell.partial.reason.read-error': '읽기 오류',
+    // U31 (BR317.2): the time of a failed source's last good data.
+    'u1.shell.partial.lastGood': '마지막 정상 데이터 {time} 기준',
     'u1.shell.error.header': '데이터를 불러오지 못했습니다',
     'u1.shell.error.requestId': '요청 ID: {requestId}',
     'u1.shell.error.dismiss': '알림 닫기',
@@ -51,6 +53,7 @@ export const SHELL_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
     'u1.shell.partial.reason.timeout': 'Timed out',
     'u1.shell.partial.reason.unsupported-format': 'Unsupported format',
     'u1.shell.partial.reason.read-error': 'Read error',
+    'u1.shell.partial.lastGood': 'last good data as of {time}',
     'u1.shell.error.header': 'Could not load the data',
     'u1.shell.error.requestId': 'Request ID: {requestId}',
     'u1.shell.error.dismiss': 'Dismiss notice',

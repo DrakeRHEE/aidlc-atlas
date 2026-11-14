@@ -111,6 +111,8 @@ export async function readIntentExtras(
     const cloneId = name.slice(0, -'.md'.length);
     try {
       const read = await readAuditFile(ctx, rel, join(ctx.root, rel), cloneId);
+      // U31 (BR314.1): a file left out for its size gives no entries and no file row.
+      if (read === null) continue;
       auditEntries.push(...read.entries);
       auditFiles.push({ file: rel, cloneId, firstCommitAuthor: null });
     } catch (err) {

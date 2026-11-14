@@ -12,6 +12,9 @@ import {
 import { secretValues } from './secret-guard.ts';
 import {
   createSectionStore,
+  LARGE_FILES_SECTION,
+  parseLargeFiles,
+  type LargeFileAllowance,
   type Parse,
   type RecoveredSection,
   type SectionLogger,
@@ -27,6 +30,21 @@ export {
 } from './data-dir.ts';
 export { redactSecrets, secretValues, SecretInSettingsError } from './secret-guard.ts';
 export type { Parse, RecoveredSection, SectionStore, WriteOps } from './sections.ts';
+// U31 (BR314.3, BR315): the large file allowances and the read cache store.
+export {
+  LARGE_FILES_SECTION,
+  parseLargeFiles,
+  type LargeFileAllowance,
+  type LargeFilesSection,
+} from './sections.ts';
+export {
+  createReadCacheStore,
+  readCacheFileName,
+  READ_CACHE_DIR,
+  READ_CACHE_MAX_BYTES,
+  type LoadAnswer,
+  type ReadCacheStore,
+} from './read-cache.ts';
 
 /**
  * C10 section owners (contract-summary.md C10): one owner unit per section; a unit never writes
@@ -45,6 +63,8 @@ export const SECTION_OWNERS: Readonly<Record<string, string>> = {
   'catalog-demo': 'u6-governance',
   baseline: 'u10-value-insights',
   'baseline-demo': 'u10-value-insights',
+  // U31 (BR314.3): the large files a person allowed to be read.
+  [LARGE_FILES_SECTION]: 'u31-read-robustness',
 };
 
 /** The saved part of a registered source (entities.md SourceRegistration). */
@@ -156,6 +176,12 @@ export interface AppSettings {
     defaults: T,
     change: (current: T) => T,
   ): Promise<T>;
+  /** U31 (BR314.3): the saved large file allowances. */
+  listLargeFiles(): readonly LargeFileAllowance[];
+  /** U31: saves one allowance (an earlier one for the same file is replaced). */
+  allowLargeFile(allowance: LargeFileAllowance): Promise<void>;
+  /** U31 (BR311.3): drops the allowances of a removed source. */
+  removeLargeFilesOf(sourceId: string): Promise<void>;
 }
 
 export interface OpenOptions {
@@ -165,7 +191,7 @@ export interface OpenOptions {
   readonly ops?: WriteOps;
 }
 
-const OWN_SECTIONS = new Set(['settings', 'sources']);
+const OWN_SECTIONS = new Set(['settings', 'sources', LARGE_FILES_SECTION]);
 
 /** Loads both U2 sections (a broken file starts from defaults) and returns the store. */
 export async function openAppSettings(options: OpenOptions): Promise<AppSettings> {
@@ -183,6 +209,22 @@ export async function openAppSettings(options: OpenOptions): Promise<AppSettings
   });
   let settings = await store.read('settings', parseSettings, { ...DEFAULT_SETTINGS });
   sources = (await store.read('sources', parseSources, { sources: [] })).sources;
+  // U31: a missing file starts empty and is not created until the first allowance.
+  let largeFiles = (await store.read(LARGE_FILES_SECTION, parseLargeFiles, { allowances: [] }))
+    .allowances;
+  const changeLargeFiles = async (
+    change: (current: readonly LargeFileAllowance[]) => readonly LargeFileAllowance[],
+  ): Promise<void> => {
+    const next = await store.update(
+      LARGE_FILES_SECTION,
+      parseLargeFiles,
+      { allowances: [] },
+      (c) => ({
+        allowances: change(c.allowances),
+      }),
+    );
+    largeFiles = next.allowances;
+  };
 
   return {
     dataDir: options.dataDir,
@@ -236,6 +278,18 @@ export async function openAppSettings(options: OpenOptions): Promise<AppSettings
     updateSection: async (name, parse, defaults, change) => {
       if (OWN_SECTIONS.has(name)) throw new Error(`section ${name} is written through AppSettings`);
       return store.update(name, parse, defaults, change);
+    },
+    listLargeFiles: () => largeFiles,
+    allowLargeFile: (allowance) =>
+      changeLargeFiles((current) => [
+        ...current.filter(
+          (a) => a.sourceId !== allowance.sourceId || a.relPath !== allowance.relPath,
+        ),
+        allowance,
+      ]),
+    removeLargeFilesOf: async (sourceId) => {
+      if (!largeFiles.some((a) => a.sourceId === sourceId)) return;
+      await changeLargeFiles((current) => current.filter((a) => a.sourceId !== sourceId));
     },
   };
 }

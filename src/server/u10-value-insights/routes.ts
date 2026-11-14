@@ -16,7 +16,7 @@ import {
   type Meta,
 } from '../../shared/contracts/index.ts';
 import { HttpError } from '../http/errors.ts';
-import type { Snapshot } from '../snapshot/index.ts';
+import { metaOf as snapshotMeta, type Snapshot } from '../snapshot/index.ts';
 import { checkBaseline } from './baseline-store.ts';
 import { InsightsRetryError, type InsightsLogger, type ValueInsights } from './index.ts';
 
@@ -78,14 +78,9 @@ function closedBody(raw: unknown): Record<string, unknown> {
   return body;
 }
 
+/** U31 (BR317.1): the shared meta of the snapshot module. */
 function metaOf(snapshot: Snapshot): Meta {
-  return {
-    dataMode: snapshot.dataMode,
-    snapshotId: snapshot.snapshotId,
-    readAt: snapshot.readAt,
-    partial: snapshot.failedSources.length > 0,
-    failedSources: snapshot.failedSources,
-  };
+  return snapshotMeta(snapshot);
 }
 
 /** NFR5.232: every answer of both paths says no-store. */

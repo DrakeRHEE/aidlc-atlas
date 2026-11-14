@@ -19,7 +19,7 @@ import {
   type ReportMeta,
 } from '../../shared/contracts/index.ts';
 import { HttpError } from '../http/errors.ts';
-import type { Snapshot } from '../snapshot/index.ts';
+import { metaOf as snapshotMeta, type Snapshot } from '../snapshot/index.ts';
 import {
   ReportInputError,
   ReportRetryError,
@@ -73,16 +73,9 @@ interface PeriodQueryString {
   timeZone?: string;
 }
 
+/** U31 (BR317.1): the shared meta of the snapshot module, with the report's time fields. */
 function metaOf(snapshot: Snapshot, timeZone: string, defaultPeriod?: DefaultPeriod): ReportMeta {
-  return {
-    dataMode: snapshot.dataMode,
-    snapshotId: snapshot.snapshotId,
-    readAt: snapshot.readAt,
-    partial: snapshot.failedSources.length > 0,
-    failedSources: snapshot.failedSources,
-    timeZone,
-    ...(defaultPeriod ? { defaultPeriod } : {}),
-  };
+  return { ...snapshotMeta(snapshot), timeZone, ...(defaultPeriod ? { defaultPeriod } : {}) };
 }
 
 /** The name of the first query field the schema refused ('query' when none can be named). */

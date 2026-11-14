@@ -113,19 +113,26 @@ function ownerOf(path: string): { space: string | null; intent: string | null } 
   return { space: parts[2], intent };
 }
 
-/** BR322.3: the read state of one scope (the decision table, line by line). */
+/**
+ * BR322.3: the read state of one scope (the decision table, line by line). `stillReading` says
+ * some source is still being read with no data yet (U31 first real-mode read): a scope that has
+ * no source only for that reason is partial, not unreadable - its data may still arrive.
+ */
 export function readStateOf(
   place: ScopePlace,
   sources: readonly SourceFacts[],
   issues: readonly IssueFacts[],
+  stillReading = false,
 ): AnomalyReadState {
   if (place.kind === 'org') {
-    if (sources.length === 0 || sources.every((s) => s.status === 'failed')) return 'unreadable';
+    if (sources.length === 0) return stillReading ? 'partial' : 'unreadable';
+    if (sources.every((s) => s.status === 'failed')) return 'unreadable';
     if (sources.some((s) => s.status === 'failed') || issues.length > 0) return 'partial';
     return 'complete';
   }
   const own = sources.filter((s) => s.projectKey === place.projectKey);
-  if (own.length === 0 || own.every((s) => s.status === 'failed')) return 'unreadable';
+  if (own.length === 0) return stillReading ? 'partial' : 'unreadable';
+  if (own.every((s) => s.status === 'failed')) return 'unreadable';
   const ids = new Set(own.map((s) => s.sourceId));
   const mine = issues.filter((i) => ids.has(i.sourceId));
   const hit = mine.some((i) => {

@@ -6,7 +6,15 @@ import type { DataMode, SourceFailureReason } from './common.ts';
 /** U15 (C31) adds plugin-folder: a folder of AI-DLC plugins (never a workspace). */
 export type RegisteredSourceKind = 'local' | 'git-hosting' | 'plugin-folder';
 export type SourceRole = 'primary' | 'standby';
-export type SourceStatus = 'ok' | 'failed' | 'not-read-yet';
+/** U31 (C57, BR311.8) adds reading: still being read, or shown from the read cache. */
+export type SourceStatus = 'ok' | 'failed' | 'not-read-yet' | 'reading';
+
+/** U31 (C57, BR314.1): one record file over 64 MiB that the automatic read left out. */
+export interface LargeFile {
+  /** Relative to the source root, POSIX separators. */
+  readonly relPath: string;
+  readonly size: number;
+}
 export type Language = 'ko' | 'en';
 export type Theme = 'light' | 'dark';
 
@@ -44,6 +52,8 @@ export interface Source {
    * (never saved, cannot be removed). Absent on registered sources.
    */
   readonly sample?: boolean;
+  /** U31 (C57, BR314.3): files left out for their size; absent when there are none. */
+  readonly largeFiles?: readonly LargeFile[];
 }
 
 /** Required Source field names in answer order (C3, C31 contract tests). */

@@ -3,7 +3,7 @@
 // Claude Code plugin install record. Contents are not interpreted here (U4, U6 do that).
 import { join } from 'node:path';
 import { addIssue, isOutsideRoot, isStopped, relPath, type SourceContext } from './context.ts';
-import { cachedFile } from './cursor.ts';
+import { cachedFile, readInsideCapped, TOO_LARGE } from './cursor.ts';
 import { DECISION_ROWS_MAX_BYTES, parseDecisionRows } from './deferred-backlog.ts';
 import { stampVersion } from './git-history.ts';
 import { readHarnessPlugins, type HarnessPluginFields } from './harness-plugins.ts';
@@ -107,7 +107,10 @@ export function parseRules(text: string, file: RuleLine['file'], phase: string |
  */
 async function readOptionalText(ctx: SourceContext, rel: string): Promise<string | null | false> {
   try {
-    return await ctx.fs.readInside(join(ctx.root, rel));
+    // U31 (BR314.2): memory files, the DocumentKB index and the harness JSON files are read at
+    // most limit + 1 bytes; one over 64 MiB is left out (its too-large issue is already added).
+    const text = await readInsideCapped(ctx, rel, join(ctx.root, rel));
+    return text === TOO_LARGE ? false : text;
   } catch (err) {
     if (isNotFound(err)) return null;
     if ((err as { name?: unknown }).name === 'SourceStoppedError') throw err;

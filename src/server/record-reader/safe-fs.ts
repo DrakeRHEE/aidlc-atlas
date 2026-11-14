@@ -22,6 +22,11 @@ export interface FileInfo {
   readonly isSymbolicLink: boolean;
   readonly size: number;
   readonly mtimeMs: number;
+  /**
+   * U31 (BR313.2): the inode as decimal text from a bigint stat (no precision loss for large
+   * inodes). '0' or absent = the file system does not tell (then inodes are not compared).
+   */
+  readonly ino?: string;
 }
 
 /** A read-only file handle: size and time from the same handle, then exact byte ranges. */
@@ -48,20 +53,30 @@ type StatLike = {
   isSymbolicLink(): boolean;
   size: number;
   mtimeMs: number;
+  ino: number;
 };
 
-const toInfo = (s: StatLike): FileInfo => ({
-  isDirectory: s.isDirectory(),
-  isFile: s.isFile(),
-  isSymbolicLink: s.isSymbolicLink(),
-  size: s.size,
-  mtimeMs: s.mtimeMs,
-});
+/**
+ * U31 (BR313.2): the inode as decimal text. A number stat holds inodes up to 2^53 exactly; a
+ * larger one is asked again as a bigint stat, so no inode loses precision (size and time keep
+ * the number stat's values, as before).
+ */
+async function withIno(s: StatLike, big: () => Promise<{ ino: bigint }>): Promise<FileInfo> {
+  const ino = Number.isSafeInteger(s.ino) ? String(s.ino) : (await big()).ino.toString();
+  return {
+    isDirectory: s.isDirectory(),
+    isFile: s.isFile(),
+    isSymbolicLink: s.isSymbolicLink(),
+    size: s.size,
+    mtimeMs: s.mtimeMs,
+    ino,
+  };
+}
 
 async function openReadOnly(path: string): Promise<ReadHandle> {
   const handle = await open(path, 'r');
   return {
-    stat: async () => toInfo(await handle.stat()),
+    stat: async () => withIno(await handle.stat(), () => handle.stat({ bigint: true })),
     read: async (position, length) => {
       const buffer = Buffer.alloc(length);
       let done = 0;
@@ -84,8 +99,8 @@ export const nodeSafeFs: SafeFs = {
       isDirectory: e.isDirectory(),
       isFile: e.isFile(),
     })),
-  stat: async (path) => toInfo(await stat(path)),
-  lstat: async (path) => toInfo(await lstat(path)),
+  stat: async (path) => withIno(await stat(path), () => stat(path, { bigint: true })),
+  lstat: async (path) => withIno(await lstat(path), () => lstat(path, { bigint: true })),
   realpath: (path) => realpath(path),
   open: openReadOnly,
 };

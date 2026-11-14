@@ -1,14 +1,7 @@
 // intents.json parsing and record-folder resolution (BR1.3, BR1.4, BR1.8, NFR2.7).
 import { join, sep } from 'node:path';
-import {
-  addIssue,
-  isOutsideRoot,
-  isStopped,
-  readInsideRoot,
-  relPath,
-  type SourceContext,
-} from './context.ts';
-import { cachedFile } from './cursor.ts';
+import { addIssue, isOutsideRoot, isStopped, relPath, type SourceContext } from './context.ts';
+import { cachedFile, readInsideCapped, TOO_LARGE } from './cursor.ts';
 import { readIntentExtras } from './intent-extras.ts';
 import { isNotFound } from './safe-fs.ts';
 import { readIntentState } from './state.ts';
@@ -82,15 +75,17 @@ async function readIntentsList(
   const path = join(ctx.root, fileRel);
   // BR15.6 (U2): an unchanged intents list reuses the last result.
   return cachedFile(ctx, fileRel, path, async () => {
-    let text: string;
+    let text: string | typeof TOO_LARGE;
     try {
-      text = await readInsideRoot(ctx, path);
+      // U31 (BR314.2): at most limit + 1 bytes; a list over 64 MiB is left out (too-large).
+      text = await readInsideCapped(ctx, fileRel, path);
     } catch (err) {
       if (isNotFound(err)) return { present: false, entries: null };
       if (isStopped(err)) throw err;
       addIssue(ctx, fileRel, isOutsideRoot(err) ? 'unsafe-path' : 'unreadable-file');
       return { present: true, entries: null };
     }
+    if (text === TOO_LARGE) return { present: true, entries: null };
     try {
       const parsed: unknown = JSON.parse(text);
       if (Array.isArray(parsed)) return { present: true, entries: parsed };

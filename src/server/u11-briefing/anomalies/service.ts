@@ -26,6 +26,7 @@ import { HttpError } from '../../http/errors.ts';
 import {
   lookupKey,
   RETRY,
+  staleAsOfBySource,
   withStableSnapshot,
   type Snapshot,
   type SnapshotStore,
@@ -323,7 +324,12 @@ export class AnomalyService {
     this.builds += 1;
     // NFR1.327: only the current snapshot's list is kept.
     if (store.get().snapshotId === id) this.memo = { key, snapshotId: id, index };
-    const orgState = readStateOf({ kind: 'org' }, sourcesOf(snapshot), issuesOf(snapshot));
+    const orgState = readStateOf(
+      { kind: 'org' },
+      sourcesOf(snapshot),
+      issuesOf(snapshot),
+      stillReadingOf(snapshot),
+    );
     let high = 0;
     for (const a of all) if (a.severity === 'high') high += 1;
     logLine(this.options.logger, {
@@ -343,7 +349,12 @@ export class AnomalyService {
     place: { readonly ref: AnomalyScopeRef; readonly place: ScopePlace },
     snapshot: Snapshot,
   ): AnomaliesAnswer {
-    const readState = readStateOf(place.place, sourcesOf(snapshot), issuesOf(snapshot));
+    const readState = readStateOf(
+      place.place,
+      sourcesOf(snapshot),
+      issuesOf(snapshot),
+      stillReadingOf(snapshot),
+    );
     const key: ScopeKey = scope;
     return { data: answerOf(place.ref, filterScope(index, key), readState), snapshot };
   }
@@ -383,6 +394,11 @@ function sourcesOf(snapshot: Snapshot): SourceFacts[] {
     .map((s) => ({ sourceId: s.sourceId, status: s.status, projectKey: s.projectKey }));
 }
 
+/** U31: some source is still being read with no data in the snapshot yet (first real read). */
+function stillReadingOf(snapshot: Snapshot): boolean {
+  return (snapshot.readingWithoutData ?? []).length > 0;
+}
+
 /** The read problems of the workspace sources (BR322.3). */
 function issuesOf(snapshot: Snapshot): IssueFacts[] {
   const workspaceSources = new Set(sourcesOf(snapshot).map((s) => s.sourceId));
@@ -391,14 +407,37 @@ function issuesOf(snapshot: Snapshot): IssueFacts[] {
   );
 }
 
+/**
+ * U31 (BR316.1, BR316.2): the lastGoodAt of every stale project, through the source whose
+ * workspace gives that project's records in the snapshot (the snapshot's freshness rows).
+ */
+function staleAsOfByProject(snapshot: Snapshot): Map<string, string> {
+  const bySource = staleAsOfBySource(snapshot.freshness ?? []);
+  const out = new Map<string, string>();
+  for (const ws of snapshot.workspaces) {
+    const at = bySource.get(ws.sourceId);
+    if (at !== undefined) out.set(ws.projectKey, at);
+  }
+  return out;
+}
+
+const staleField = (at: string | undefined): { staleAsOf?: string } =>
+  at === undefined ? {} : { staleAsOf: at };
+
 /** The spaces of the snapshot with their deferred-backlog rows (C60). */
 function spacesOf(snapshot: Snapshot): SpaceFacts[] {
+  const stale = staleAsOfByProject(snapshot);
   const out: SpaceFacts[] = [];
   for (const ws of snapshot.workspaces) {
     for (const space of ws.spaces) {
       const spaceKey = `${ws.projectKey}/${space.name}`;
       if (lookupKey(snapshot.index.spaceByKey, spaceKey) === undefined) continue;
-      out.push({ spaceKey, label: space.name, decisionRows: space.decisionRows ?? [] });
+      out.push({
+        spaceKey,
+        label: space.name,
+        decisionRows: space.decisionRows ?? [],
+        ...staleField(stale.get(ws.projectKey)),
+      });
     }
   }
   return out;
@@ -425,6 +464,9 @@ function inputOf(read: {
   const events = groupBy(view.scopeEvents(keys));
   const costs = new Map(read.costs.items.map((c) => [c.intentKey, c]));
   const traces = new Map(read.traced.rows.map((r) => [r.intentKey, r]));
+  const stale = staleAsOfByProject(read.snapshot);
+  const projectOf = (spaceKey: string): string | undefined =>
+    lookupKey(read.snapshot.index.spaceByKey, spaceKey)?.projectKey;
   const intents: IntentFacts[] = inFlight.map((i) => {
     const dirName = i.intentKey.slice(i.spaceKey.length + 1);
     const cost = costs.get(i.intentKey);
@@ -444,6 +486,8 @@ function inputOf(read: {
       costCents: cost?.cents ?? null,
       costHasUnpriced: cost?.hasUnpriced ?? false,
       brokenTraceLinks: noTrace ? null : row.brokenCount,
+      // U31 (BR316.1): a stale source's intents are judged as of its last good read.
+      ...staleField(stale.get(projectOf(i.spaceKey) ?? '')),
     };
   });
   return { asOf: read.asOf, intents, spaces: spacesOf(read.snapshot) };

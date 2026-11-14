@@ -12,6 +12,8 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import type { Anomaly, AnomalyEvidence } from '../../shared/contracts/index.ts';
 import { followHandler } from '../app-shell/router.ts';
 import type { Translate } from '../app-shell/messages.ts';
+import { useShell } from '../app-shell/shell-context.tsx';
+import { formatDateTime, TintedBadge } from '../app-shell/visual/index.ts';
 import { isAppPath } from './app-path.ts';
 import { hasPartMessage, usePartT } from './part-messages.ts';
 
@@ -42,6 +44,7 @@ export function evidenceText(t: Translate, e: AnomalyEvidence): string {
 
 export function AnomalyRow({ anomaly }: { anomaly: Anomaly }) {
   const t = usePartT();
+  const { lang } = useShell();
   const color = BADGE_COLORS[anomaly.severity] ?? 'grey';
   const known = BADGE_COLORS[anomaly.severity] !== undefined;
   const kind = wordingOr(t, `kind.${anomaly.kind}`, anomaly.kind);
@@ -57,6 +60,20 @@ export function AnomalyRow({ anomaly }: { anomaly: Anomaly }) {
           {kind}
         </Box>
         <span data-testid="anomaly-target">{anomaly.target.label}</span>
+        {/* U31 (BR317.3): from a stale source - the words and the time, never colour alone. */}
+        {anomaly.stale && (
+          <span data-testid="anomaly-stale">
+            <TintedBadge text={t(`${P}stale`)} testId="anomaly-stale-badge" />{' '}
+            {anomaly.staleAsOf !== undefined &&
+              t(`${P}stale.asOf`, {
+                time: formatDateTime(
+                  anomaly.staleAsOf,
+                  lang,
+                  Intl.DateTimeFormat().resolvedOptions().timeZone,
+                ),
+              })}
+          </span>
+        )}
         {anomaly.evidence.map((e) => (
           <Box key={e.name} color="text-body-secondary" data-testid="anomaly-evidence">
             <span className="atlas-number">{evidenceText(t, e)}</span>
