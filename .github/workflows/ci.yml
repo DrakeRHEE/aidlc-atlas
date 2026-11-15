@@ -1,6 +1,13 @@
 # AIDLC Atlas CI (U1 infrastructure-design/cicd-pipeline.md, CI Pipeline stage).
 # Merges happen locally after `npm run verify` passes; this workflow re-runs the same checks
 # on every push to main as a post-merge confirmation (fix-forward when it fails).
+#
+# The checks of `npm run verify` run as two jobs per Node version (U33 code generation, the
+# requester's choice A): `verify` (lint, types, sample records, tests with coverage, build and
+# bundle) and `e2e` (the Playwright suite, which builds through its web servers). The single
+# job had reached 36m28s on Node 24 (run 43617951909) against the 38-minute split line of
+# U32 infrastructure-design/cicd-pipeline.md section 2; the two halves now run side by side.
+# Locally `npm run verify` still runs everything in one go.
 name: CI
 
 on:
@@ -20,9 +27,36 @@ jobs:
     name: verify (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
     # A whole-job safety net, not a test limit (team.md keeps every timed test's limit as it
-    # is). The job ran 21-29 minutes and Node 22 was cancelled at 30 on d78968d; 45 covers the
-    # remaining units of this intent at +0.5-1 minute each. Past 38 minutes, split the job
-    # instead of raising this again (U32 infrastructure-design/cicd-pipeline.md section 2).
+    # is). Unchanged by the split; each half now runs well under it.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: Lint and formatting
+        run: npm run lint
+      - name: Types
+        run: npm run typecheck
+      - name: Sample records
+        run: npm run demo:audit:check
+      - name: Tests with coverage
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Bundle
+        run: npm run check:bundle
+
+  e2e:
+    name: e2e (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    # The same safety net as verify (not a test limit).
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -50,8 +84,8 @@ jobs:
       - name: Install Chromium system libraries
         if: steps.pw-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
-      - name: Lint, types, sample records, tests with coverage, end-to-end, bundle
-        run: npm run verify
+      - name: End-to-end
+        run: npm run test:e2e
       - name: Keep the Playwright report when something fails
         if: failure()
         uses: actions/upload-artifact@v7
