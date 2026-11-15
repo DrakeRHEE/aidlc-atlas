@@ -261,6 +261,7 @@ components:
 - `generating` 동안 화면은 1초 간격으로 다시 조회한다. 서버는 같은 키의 작업을 하나만 돌리고, 다른 탭의 조회도 같은 작업을 본다(AC3.4.4).
 - `failed`는 서버 메모리의 마지막 작업 결과다. 캐시 파일에는 쓰지 않는다(AC3.4.6). 메모리에 두는 시간은 FD다.
 - 샘플 모드: `state`는 `ready` 또는 `done`, `sample: true`, `model: "sample"`, 바깥 호출 없음(US3.7). 꺼짐(`off`)은 실제 모드에만 있다(mockups Q7 A).
+- **변경(2026-11-15, U33 기능 설계 Q3 A)**: U36이 샘플 고정 브리핑과 켜짐을 더하기 전까지는 샘플 모드도 `off`다. e2e만 시험 전용 환경 변수(샘플 모드에서만 들음)로 가짜 클라이언트를 켜고, 그때 `model`은 `"fake"`다. `generating`은 같은 (범위, 언어)의 도는 작업이 있으면 지금 묶음의 키가 달라도 보인다(같은 범위·언어의 작업은 하나). `regenerateAllowed`는 지금 키의 브리핑이 모두 버려졌고 도는 작업이 없을 때 true다. `failed`는 메모리에 15분 남는다.
 - 조직 범위(U44, Could)도 같은 모양이다.
 
 ## C51 — 보내기 직전 미리보기 (U36)
@@ -434,6 +435,7 @@ BriefingModelPort:
 
 - 실제 구현 파일 하나만 Bedrock 클라이언트 패키지를 가져온다(ESLint, ADR-003). 시험·e2e는 가짜 구현이다(NFR9).
 - `stop_reason: "refusal"`은 `code: refusal`이다(FR3.8). 스로틀링·네트워크·접근 권한·5xx는 `service-error`다(스토리 검토 R-02, 이름은 FD).
+- **변경(2026-11-15, U33 NFR Design 검토 Major 2)**: `generate` 입력에 `signal`(AbortSignal) 하나를 더한다. BriefingService가 감시 시간(`timeoutMs` + 5초)에 호출을 끊으려고 쓴다. 나머지 입력·출력은 위 모양 그대로다. `modelId`·`region`·`profileName`·`effort`·토큰 상한·`timeoutMs`는 main.ts가 서비스에 넘기는 모델 설정에서 오고, 캐시 키의 `modelId`는 호출 전에 그 설정에서 정한다. 근거는 `construction/u33-briefing-thread/nfr-design/security-design.md` SC-3이다.
 
 ## C55 — 사실 묶음 (U33, U34·U43·U44가 더함)
 
@@ -480,6 +482,8 @@ BriefingOutput:
 # 검증(BriefingVerifier, FR3.3): factIds가 비었거나, 묶음에 없는 id가 있거나, 문장 속 숫자가 근거 사실의 값과 다르면 그 문장을 버린다.
 # 모양이 이 스키마가 아니면 전체를 invalid-output으로 본다(AC3.6.3).
 ```
+
+- **변경(2026-11-15, U33 기능 설계 Q1 A)**: FD가 정한 값은 이렇다. `verdict`는 `on-track | watch | at-risk | unclear`다. 문장은 `text` 1~200자, `factIds` 1~6개(서로 다른 `f-<n>`)다. 배열은 `items` 3~5, `anomalyNotes` 0~5, `nextDecisions` 0~3이다. 모르는 필드가 있어도 invalid-output이다. 숫자 맞추기 규칙은 `construction/u33-briefing-thread/functional-design/functional-spec.md` 4.6절이다.
 
 ## C57 — 오래됨과 읽기 문제 (U31)
 

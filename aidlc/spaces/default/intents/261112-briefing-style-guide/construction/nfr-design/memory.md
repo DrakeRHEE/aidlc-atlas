@@ -28,12 +28,27 @@
 - 2026-11-13T00:40:00Z — [unit u37-style-foundation] NFR 요구 단계의 두 항목을 고쳤다. NFR4.371의 "새 문구 없음"은 `u4.graph.retry` ko·en 한 쌍이 생기는 것으로 바뀌었다. NFR6의 "N/A"는 그래프 자리의 지연 실패 경로가 생기는 것으로 바뀌었다. 바뀐 내용은 performance-design 1절에 적었다(NFR 요구 검토 Major).
 - 2026-11-13T01:05:00Z — [unit u32-anomalies] 기능 설계와 NFR 요구에서 다섯 가지가 바뀌었다(logical-components 4절). (1) 목록 키에 mappingVersion·dataMode를 더했다. (2) 고정 시각은 U7 `loadAnomalyAsOf`가 읽고 main.ts가 Promise로 넘긴다. (3) ESLint 메시지는 41→47이다(NFR11.321의 43을 고침). (4) 답 하나의 items는 500줄까지다. total·counts는 전체 값이고, 잘리면 안내 한 줄을 둔다(C48 계약 시험에 items ≤ total). (5) NFR1.321의 cold는 U23 정의(자기 목록만 비움)로 고쳤다. 검토는 NOT-READY(Major 3·Minor 7)였다. 자문 검토라 판정 뒤 Guard Policy off에서 모두 문서에 반영했다.
 - 2026-11-13T06:30:00Z — [unit u38-shared-components] 검토는 READY였고 Major 2·Minor 2가 나왔다. 판정 뒤 고쳤다. (1) 새 판 글자 변수 11개의 라이트·다크 hex 표와 colors.ts `TINT_TEXT_OWN` 고르기 규칙을 넣었다. S5는 부품이 실제로 쓰는 변수로 잰다. (2) 포커스 보임 시험을 jsdom 단위(S10a)와 Chromium e2e(S10b)로 나눴다. Minor는 같은 hex를 두 번 적은 쌍의 일치 시험과, 문구 몫을 따로 재는 것이다.
+- 2026-11-15T04:50:00Z — [unit u33-briefing-thread] 기능 설계와 다른 점 일곱(logical-components 4절). (1) U32 특이점 서비스가 목록을 두 칸 든다. 정시 기준(브리핑)과 지금 시각 기준(대시보드)을 번갈아 부를 때 cold가 되풀이되기 때문이다. (2) 웹 브리핑 파일은 `briefing/` 하위 폴더이고 새 청크 `briefing`에 든다. (3) 진입 문구는 새로 만들지 않는다. (4) e2e는 4782의 두 번째 서버에서만 가짜를 켠다. 한 서버에 켜면 기존 U32 e2e의 특이점 목록이 카드로 바뀐다. (5) U6·U10은 구조 타입 문으로만 받는다. (6) 실제 클라이언트 고유의 진입 금지 글자는 U35가 더한다. (7) 감시 시간 시작값은 60초 + 5초다. 질문은 두지 않았다.
+- 2026-11-15T05:20:00Z — [unit u33-briefing-thread] 자문 검토는 READY였다(Major 2·Minor 9). Guard Policy off라 판정 뒤에 모두 반영했다.
+  - (Major 1) 같은 (범위, 언어) POST 둘이 재료 모으기의 await 동안 함께 지나면 작업이 둘 생긴다. 그래서 등록 직전에 await 없이 작업 색인을 다시 찾는다. 시험으로 느린 재료 문과 동시 POST 둘을 보내 호출이 1인지 본다.
+  - (Major 2) 포트를 C54 모양 그대로 둔다(`pack`, `usage`, `stopReason`). `signal` 하나만 더하고 계약에 변경 메모를 남겼다. keyId의 `modelId`는 main.ts가 넘기는 모델 설정에서 호출 전에 온다.
+  - Minor:
+    - Bedrock 바탕 블록을 둔다. `.js`·`.mjs`는 글자 검사 시험이 맡는다.
+    - asOf는 밀리초로 정규화한다. 옛 스냅샷 칸은 지운다.
+    - 작업 중 응답의 `packHash`는 작업의 해시다.
+    - no-store는 `onSend` 훅으로 단다. 본문은 `spaceKey`·`intentKey`다.
+    - PATH_TARGETS를 62 → 67로 바꾼다. tech-stack NFR9.331에도 변경 메모를 남겼다.
+    - `startLoading` 자리, 기다림 2초 상한, `close`, 모드 변경을 정했다.
+    - 꺼짐 상태에서는 목록을 먼저 그린다. `bundlesOf`에 `prefix` 인자를 더한다.
+    - 재료 모으기 첫 측정과 대안(`scopeRuns`)을 정했다.
+    - traceability에 ID 넷을 더했다. 끝 줄에 `key`를 넣었다.
 - 2026-11-14T09:10:00Z — [unit u46-empty-states] 검토는 READY였고 Major 1·Minor 6이 나왔다. 판정 뒤 고쳤다. 비용 화면의 빈 자리는 비용 없는 기간으로는 나타나지 않는다(Major). 그래서 도넛·일별은 `page.route` 가짜로 띄우고, 막대는 화면 시험으로 확인할 수 있다고 적었다. 보고 탭의 선례는 `page.route`로 고쳤다. S7은 부품 test id를 기다린 뒤 axe를 돌린다. cost-charts 값에 출처를 달았고, 진입 표의 `place` 문자열, 추적의 NFR7·NFR10도 고쳤다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
 - 2026-11-12T13:12:00Z — [unit u30-shared-helpers] 진입 묶음 영향을 직전 빌드(`6efaec8` dist)에서 흉내 내 쟀다. 쌍둥이 제거 −109B, 훅 합치기 약 +42B, 합계 약 −67B(gzip)다. 실제 코드가 아니라 ±150B 오차가 있다고 적었다.
 - 2026-11-13T00:40:00Z — [unit u37-style-foundation] 그래프 지연 분리 대가로 의사결정 탭을 처음 열 때 청크를 한 번 받는다. 로컬 앱이라 짧고, 기다리는 동안 기존 u4 문구가 보인다.
+- 2026-11-15T04:50:00Z — [unit u33-briefing-thread] Bedrock 가져오기 경계는 블록 28곳을 손으로 고치지 않는다. 내보내기 직전에 `withBedrockBoundary`가 모든 블록에 덧붙이고, 예외 블록 하나를 맨 뒤에 둔다. 빠뜨림은 `calculateConfigForFile` 설정 시험이 잡는다. 대가로 설정 파일에 후처리 함수가 하나 생긴다. 실측(Node 22, 메모리 안): 사실 150개 묶음 정렬·해시 0.43ms(36,682B), 가장 큰 항목 47,430B, 그 항목 200개 parse 6.39ms. 측정은 `node -e`로만 했고 파일을 쓰지 않았다.
 - 2026-11-13T01:05:00Z — [unit u32-anomalies] 응답 크기는 바이트가 아니라 줄 수(500)로 묶었다. 키가 4,096자에 가까운 비정상 입력은 바이트가 묶이지 않는다. 그 대신 계약 모양(`total`이 따로 있음)을 그대로 쓰고, 화면은 높은 순 500줄을 보인다. perf 문은 U23처럼 가짜로 둔다. 실제 문 슬롯 만들기는 각 문 단위의 perf가 잰다.
 
 ## Open questions

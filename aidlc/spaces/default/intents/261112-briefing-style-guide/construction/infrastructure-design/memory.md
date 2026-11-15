@@ -7,6 +7,7 @@
 - 2026-11-13T01:10:00Z — [unit u32-anomalies] 로컬 전용이라 새 인프라는 없다. 스페이스마다 deferred-backlog 하나를 더 읽는 것과 main.ts 연결만 적었다. CI 작업 시간 제한은 이 단위에서 다뤘다. U37 Node 22가 30분 제한에 걸렸고, 이 단위가 시험을 더하기 때문이다.
 - 2026-11-13T06:40:00Z — [unit u38-shared-components] 웹 부품만 고치는 단위라 서버·인프라 변화가 없다. 파이프라인의 새 판정은 세 가지다. 진입 측정 세 지점과 구간 규칙, 카드 높이 136px 멈춤 규칙, 소유 단위 한정 커버리지 실행이다. CI 설정은 바꾸지 않는다.
 - 2026-11-14T09:15:00Z — [unit u46-empty-states] 웹 빈 상태만 바꾸는 단위라 인프라 변화가 없다. 파이프라인에는 세 가지를 더했다. 청크를 절반 시점에 재는 단계, 진입·청크 구간 규칙, 커밋 전 Node 22 측정이다. CI 설정은 바꾸지 않는다.
+- 2026-11-15T05:40:00Z — [unit u33-briefing-thread] 바깥 호출과 AWS가 없는 단위다. 새 인프라는 앱 데이터 폴더의 `briefings/`(실제 모드에서만, U33 동안은 생기지 않음)와 e2e 두 번째 서버(4782)뿐이다. CI 설정은 바꾸지 않는다. CI 시간 기준은 U31 푸시(실행 43617951909)로 정했다. Node 22는 Vitest 612.9초·e2e 11.0분이고, Node 24는 986.3초·17.3분, 전체 36분 28초였다. 38분 규칙에 가까워서 CI 행에 굵게 적었다. 값은 `gh run view --log`에서 뽑았다. 질문은 두지 않았다.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
@@ -19,6 +20,13 @@
   - 기록 커밋 목록과 넣지 않는 파일을 적고, README 안내를 작업 단위 커밋에 넣었다.
   - sweep, 0700 좁히기, `large-files.broken-*`를 적고, 묶음 등록 단계를 더했다.
   - 작업 방식 어긋남: 추적 파일을 셸 `python3`로 고쳤다(파일 도구 대신).
+- 2026-11-15T05:55:00Z — [unit u33-briefing-thread] 검토는 READY였다(Minor 5). 판정 뒤 모두 반영했다.
+  - 4782 서버의 명령과 설정을 적었다. 데이터 폴더는 따로 쓰고, timeout은 60초다. 검토가 Playwright 1.64.1 코드로 차례 실행을 확인했다.
+  - 새 명세는 `E2E_BRIEFING_PORT`로 만든 ORIGIN만 쓴다.
+  - 커밋은 경로를 하나씩 지정해 만들고, `git diff --cached --name-only`로 대조한다. 넣지 않을 파일들이 추적도 무시도 안 되기 때문이다.
+  - 푸시 전 CI 어림 규칙을 더했다. 어림이 37분을 넘으면 먼저 묻고, 판정은 두 Node 가운데 긴 쪽으로 한다.
+  - perf 표기를 "8 → 9"로 고쳤다.
+  - NFR 설계 LC15의 PATH_TARGETS "+3"을 "+5"로 고쳤다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->

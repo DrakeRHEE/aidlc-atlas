@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u33-briefing-thread",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.331, NFR1.332, NFR1.333, NFR1.334, NFR1.335, NFR1.336, NFR1.337, NFR1.338, NFR1.339" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.331, NFR2.332, NFR2.333, NFR2.334, NFR2.335, NFR2.336, NFR2.337, NFR2.338, NFR2.339" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.331" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.331" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.331" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.331, NFR6.332, NFR6.333, NFR6.334, NFR6.335, NFR6.336, NFR6.337, NFR6.338, NFR6.339, NFR6.340" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.331" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.331, NFR8.332, NFR8.333" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.331, NFR9.332" },
+    { "id": "NFR10", "status": "N/A", "target": "U33 calls only the fake port; token and count limits and the estimated cost are U35 and U36 (tech-stack-decisions.md section 3)" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.331" },
+    { "id": "NFR12", "status": "OK", "target": "NFR12.331" }
+  ]
+}
