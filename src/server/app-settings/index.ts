@@ -45,6 +45,15 @@ export {
   type LoadAnswer,
   type ReadCacheStore,
 } from './read-cache.ts';
+// U33 (BR336.2, SC-5, SC-6): the briefing cache files.
+export {
+  BRIEFING_FILE_MAX_BYTES,
+  BRIEFINGS_DIR,
+  createBriefingCacheStore,
+  isBriefingCacheName,
+  type BriefingCacheStore,
+  type BriefingLoadAnswer,
+} from './briefing-cache.ts';
 
 /**
  * C10 section owners (contract-summary.md C10): one owner unit per section; a unit never writes

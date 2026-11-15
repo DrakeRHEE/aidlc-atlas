@@ -21,11 +21,12 @@ describe('U31 vitest configuration', () => {
     ]);
   });
 
-  it('registers the U31 folders and keeps the timings in the perf group (eight files)', () => {
+  // U33 (NFR9.331): the briefing timings make the perf group nine files.
+  it('registers the U31 folders and keeps the timings in the perf group (nine files)', () => {
     expect(project('server').include).toContain('tests/u31-read-robustness/server/**/*.test.ts');
     expect(project('server').exclude).toContain('tests/u31-read-robustness/server/perf/**');
     expect(project('web').include).toContain('tests/u31-read-robustness/web/**/*.test.tsx');
     expect(project('perf').include).toContain('tests/u31-read-robustness/server/perf/**/*.test.ts');
-    expect(project('perf').include).toHaveLength(8);
+    expect(project('perf').include).toHaveLength(9);
   });
 });

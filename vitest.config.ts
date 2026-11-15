@@ -166,6 +166,15 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   ['src/server/record-reader/audit-chunks.ts', ['u31-read-robustness']],
   ['src/server/reread/cache-codec.ts', ['u31-read-robustness']],
   ['src/server/error-fields.ts', ['u31-read-robustness']],
+  // U33 path targets (BR331.7, BR333.4, NFR9.331, nfr-design/logical-components.md section 3): the
+  // fact pack, the sentence numbers, the verifier, the key and the cache entry codec - five new
+  // pure files. Owned by U33 only: its own tests import and call each file directly, so a
+  // U33-scoped run covers all five whole.
+  ['src/server/u11-briefing/briefing/fact-pack.ts', ['u33-briefing-thread']],
+  ['src/server/u11-briefing/briefing/numbers.ts', ['u33-briefing-thread']],
+  ['src/server/u11-briefing/briefing/verify.ts', ['u33-briefing-thread']],
+  ['src/server/u11-briefing/briefing/key.ts', ['u33-briefing-thread']],
+  ['src/server/u11-briefing/briefing/cache-codec.ts', ['u33-briefing-thread']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -262,6 +271,9 @@ export default defineConfig({
             // U31: record-reader, status table, cache, manager, route, log and lint tests are
             // plain .ts; the cache timings run in the perf group (excluded below).
             'tests/u31-read-robustness/server/**/*.test.ts',
+            // U33: contract, fact pack, numbers, verify, key / codec, cache file, service, route,
+            // log, fake flag and lint tests are plain .ts; the timings run in the perf group.
+            'tests/u33-briefing-thread/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -288,6 +300,9 @@ export default defineConfig({
             // U31 (NFR1.315, NFR1.316, performance-design.md section 5): the cache start and
             // 64 MiB parse / stringify timings run in the perf group (U23 precedent).
             'tests/u31-read-robustness/server/perf/**',
+            // U33 (NFR1.331-NFR1.334, NFR1.338, performance-design.md section 5): the briefing
+            // GET / POST, pure calculation and start index timings run in the perf group.
+            'tests/u33-briefing-thread/server/perf/**',
             // U16 (team.md "stabilise the measurement, never raise the limit"): the U9 scale
             // test reads 20,800 real files and timed out beside the busy server pool once the
             // suite grew (6.9 s against its unchanged 5 s limit, 4.2 s on its own). It joins
@@ -313,6 +328,7 @@ export default defineConfig({
             'tests/u25-report-chips/server/perf/**/*.test.ts',
             'tests/u32-anomalies/server/perf/**/*.test.ts',
             'tests/u31-read-robustness/server/perf/**/*.test.ts',
+            'tests/u33-briefing-thread/server/perf/**/*.test.ts',
             'tests/u9-traceability/server/trace-scale.test.ts',
           ],
           sequence: { groupOrder: 1 },
@@ -395,6 +411,8 @@ export default defineConfig({
             'tests/u46-empty-states/web/**/*.test.tsx',
             // U31: the reading notices, the lazy read settings and the stale anomaly badge.
             'tests/u31-read-robustness/web/**/*.test.tsx',
+            // U33: the briefing card, slot, keyboard and wording tests (jsdom).
+            'tests/u33-briefing-thread/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

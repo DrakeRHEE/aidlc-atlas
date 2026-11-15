@@ -122,10 +122,12 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // (NFR9.381).
   // U31: fifty-seven -> sixty-two, because U31 added freshness.ts, progress.ts,
   // audit-chunks.ts, cache-codec.ts and error-fields.ts (NFR9.311).
-  it('applies all sixty-two targets at 95% to a full run', () => {
+  // U33: sixty-two -> sixty-seven, because U33 added fact-pack.ts, numbers.ts, verify.ts, key.ts
+  // and cache-codec.ts of u11-briefing/briefing (NFR9.331).
+  it('applies all sixty-seven targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(62);
+    expect(Object.keys(targets)).toHaveLength(67);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 

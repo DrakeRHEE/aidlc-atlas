@@ -8,6 +8,14 @@ export const E2E_PORT = 4781;
  * repository, emptied before every run, so the real app data folder is never touched.
  */
 export const E2E_DATA_DIR = join(tmpdir(), 'aidlc-atlas-e2e-data');
+/**
+ * U33 (BR337.2, reliability-design.md section 7, infrastructure-specification.md section 4): the
+ * second end-to-end server, the only one with the test-only fake briefing switch. It serves the
+ * dist/ the first server built, from its own temporary app data folder, in sample mode; only the
+ * U33 spec talks to it. The first server keeps briefings off, so the U32 specs see the list.
+ */
+export const E2E_BRIEFING_PORT = 4782;
+export const E2E_BRIEFING_DATA_DIR = join(tmpdir(), 'aidlc-atlas-e2e-briefing-data');
 
 // The web server is the real production path: build, then `npm run serve` on 127.0.0.1.
 // The live "self" source is switched off so the tests read only the fixed demo records (BR3.3).
@@ -25,14 +33,28 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    command:
-      `rm -rf "${E2E_DATA_DIR}" && npm run build && ` +
-      `ATLAS_DATA_DIR="${E2E_DATA_DIR}" ATLAS_DEMO_SELF=off ATLAS_PORT=${E2E_PORT} npm run serve`,
-    url: `http://127.0.0.1:${E2E_PORT}/api/v1/health`,
-    reuseExistingServer: false,
-    timeout: 180_000,
-    stdout: 'pipe',
-    stderr: 'pipe',
-  },
+  // Playwright starts the servers of the list one after the other (the first one's health answer
+  // comes before the second command runs), so the second one finds the first one's build.
+  webServer: [
+    {
+      command:
+        `rm -rf "${E2E_DATA_DIR}" && npm run build && ` +
+        `ATLAS_DATA_DIR="${E2E_DATA_DIR}" ATLAS_DEMO_SELF=off ATLAS_PORT=${E2E_PORT} npm run serve`,
+      url: `http://127.0.0.1:${E2E_PORT}/api/v1/health`,
+      reuseExistingServer: false,
+      timeout: 180_000,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    },
+    {
+      command:
+        `rm -rf "${E2E_BRIEFING_DATA_DIR}" && ATLAS_DATA_DIR="${E2E_BRIEFING_DATA_DIR}" ` +
+        `ATLAS_DEMO_SELF=off ATLAS_PORT=${E2E_BRIEFING_PORT} ATLAS_E2E_FAKE_BRIEFING=1 npm run serve`,
+      url: `http://127.0.0.1:${E2E_BRIEFING_PORT}/api/v1/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    },
+  ],
 });

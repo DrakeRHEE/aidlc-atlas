@@ -49,12 +49,18 @@ const run = (w: ReturnType<typeof world>) =>
 
 describe('check:bundle entry texts - colour token table out of the entry (NFR10.1)', () => {
   // U37 (NFR8.373): the list gained the spacing and type token table marker, so it holds two.
+  // U33 (BR337.3, SC-8): and the two Bedrock client package names, so it holds four.
   it('registers the token-name marker and passes a build where only a lazy chunk holds it', () => {
-    expect(ENTRY_FORBIDDEN_TEXTS.map((t) => t.text)).toEqual([MARKER, 'atlas-token-table-v1']);
+    expect(ENTRY_FORBIDDEN_TEXTS.map((t) => t.text)).toEqual([
+      MARKER,
+      'atlas-token-table-v1',
+      '@aws-sdk/client-bedrock-runtime',
+      '@anthropic-ai/bedrock-sdk',
+    ]);
     const result = run(world());
     expect(result.errors).toEqual([]);
     expect(result.lines).toEqual([
-      'entry texts index.html: 3 files checked for 2 forbidden texts, 0 found',
+      'entry texts index.html: 3 files checked for 4 forbidden texts, 0 found',
     ]);
   });
 

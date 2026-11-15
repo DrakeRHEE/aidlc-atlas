@@ -58,6 +58,10 @@
 //             process, file system or network module and builds no RegExp at run time; its
 //             anomalies/detect.ts never reads the clock. U1-U10 and the web UI import no file of
 //             it; no web file outside src/web/u11-briefing/ imports that folder (C59 places).
+//   NFR11.331 - (U33) the Bedrock client packages are imported (statically, with import() or
+//             require, sub-paths too) only by src/server/u11-briefing/briefing/bedrock-client.ts,
+//             in every .ts / .tsx file of the repository (a base block + withBedrockBoundary);
+//             the five pure briefing calculation files never read the clock.
 // Flat config replaces (does not merge) a rule set by an earlier block for the same file,
 // so each server block below repeats the full restriction list it needs.
 import tseslint from 'typescript-eslint';
@@ -464,6 +468,104 @@ const u11PureSelectors = [
   ...clockSelectorsWith(u11PureMessage),
   { selector: "MemberExpression[object.name='performance']", message: u11PureMessage },
 ];
+// U33 (nfr-design/security-design.md section 2, BR331.7, BR333.4): the five pure briefing files.
+const u33PureMessage =
+  'briefing calculations are pure: no clock and no file system; the service passes asOfHour ' +
+  '(BR331.7, BR333.4)';
+const u33PureSelectors = [
+  ...clockSelectorsWith(u33PureMessage),
+  { selector: "MemberExpression[object.name='performance']", message: u33PureMessage },
+];
+const BRIEFING_PURE_FILES = ['fact-pack', 'numbers', 'verify', 'key', 'cache-codec'].map(
+  (name) => `src/server/u11-briefing/briefing/${name}.ts`,
+);
+
+/** The u11-briefing server import rule (one function, so the Bedrock exception block matches). */
+const u11ServerImportRule = () => [
+  'error',
+  {
+    paths: [
+      ...serverPaths(),
+      ...fsWriteRestrictions(),
+      ...asPaths(FS_MODULES, u11ReadOnlyMessage),
+      ...asPaths(NET_MODULES, u11ReadOnlyMessage),
+    ],
+    patterns: [
+      recordReaderInternals,
+      movedOrgDirectory,
+      u3Internals,
+      timeRulesInternals,
+      u4Internals,
+      u5Internals,
+      u6Whole,
+      u7Whole,
+      u8Internals,
+      u9Internals,
+      u10Whole,
+    ],
+  },
+];
+/** The u11-briefing server syntax rule (shared with the Bedrock exception block). */
+const u11ServerSyntaxRule = () => ['error', ...u11Syntax];
+
+// U33 (security-design.md section 2, SC-8, NFR2.338, NFR11.331; BR337.3): the Bedrock client
+// packages are imported by src/server/u11-briefing/briefing/bedrock-client.ts only (U35 makes
+// it) - statically, with import() or with require, sub-paths included. A base block gives both
+// rules to every .ts / .tsx file, withBedrockBoundary adds the same group and selectors to every
+// later block that sets either rule (flat config replaces a list), and the exception block at
+// the end gives the client file the u11 server rules without them.
+const BEDROCK_MODULES = ['@aws-sdk/client-bedrock-runtime', '@anthropic-ai/bedrock-sdk'];
+const bedrockMessage =
+  'Bedrock client packages are imported only in src/server/u11-briefing/briefing/bedrock-client.ts ' +
+  '(BR337.3, NFR11.331).';
+const BEDROCK_CLIENT_FILE = 'src/server/u11-briefing/briefing/bedrock-client.ts';
+const bedrockPattern = {
+  group: BEDROCK_MODULES.flatMap((name) => [name, `${name}/**`]),
+  message: bedrockMessage,
+};
+const bedrockSelectors = (() => {
+  const pattern = `/^(${BEDROCK_MODULES.map((n) => n.replace('/', '\\/')).join('|')})(\\/.*)?$/`;
+  const message = bedrockMessage;
+  return [
+    { selector: `ImportExpression[source.value=${pattern}]`, message },
+    { selector: `CallExpression[callee.name='require'][arguments.0.value=${pattern}]`, message },
+  ];
+})();
+
+/** Adds the Bedrock boundary to one rule value ('error' lists; 'off' becomes the boundary only). */
+function withBedrock(ruleName, value) {
+  if (value === 'off' || value === 0) {
+    return ruleName === 'no-restricted-imports'
+      ? ['error', { patterns: [bedrockPattern] }]
+      : ['error', ...bedrockSelectors];
+  }
+  if (!Array.isArray(value)) return value;
+  const [level, ...rest] = value;
+  if (ruleName === 'no-restricted-syntax') {
+    return rest.includes(bedrockSelectors[0]) ? value : [level, ...rest, ...bedrockSelectors];
+  }
+  const options = rest[0] ?? {};
+  const patterns = options.patterns ?? [];
+  if (patterns.includes(bedrockPattern)) return value;
+  return [level, { ...options, patterns: [...patterns, bedrockPattern] }, ...rest.slice(1)];
+}
+
+/** Every block that sets either rule gets the boundary too, except the client's own block. */
+function withBedrockBoundary(blocks, exception) {
+  const isException = (block) =>
+    block === exception || (block.files?.length === 1 && block.files[0] === exception.files[0]);
+  return blocks.map((block) => {
+    if (isException(block) || block.rules === undefined) return block;
+    const rules = { ...block.rules };
+    let changed = false;
+    for (const name of ['no-restricted-imports', 'no-restricted-syntax']) {
+      if (rules[name] === undefined) continue;
+      rules[name] = withBedrock(name, rules[name]);
+      changed = true;
+    }
+    return changed ? { ...block, rules } : block;
+  });
+}
 
 // U10 (nfr-design/security-design.md section 2, BR83.2, NFR2.2, NFR11.1): VisualKit reads only
 // the app shell's messages and context; no router, registry, layout, data requests or other
@@ -622,7 +724,16 @@ const u14PureBoundary = {
   message: u14PureMessage,
 };
 
-export default tseslint.config(
+/** U33: the one file that may import the Bedrock packages (U35) - the u11 server rules without them. */
+const bedrockException = {
+  files: [BEDROCK_CLIENT_FILE],
+  rules: {
+    'no-restricted-imports': u11ServerImportRule(),
+    'no-restricted-syntax': u11ServerSyntaxRule(),
+  },
+};
+
+const blocks = tseslint.config(
   {
     ignores: [
       'node_modules/',
@@ -650,6 +761,15 @@ export default tseslint.config(
         'error',
         { argsIgnorePattern: '^_', ignoreRestSiblings: true },
       ],
+    },
+  },
+  {
+    // U33 (SC-8): the Bedrock base block - every .ts / .tsx file no later block sets these two
+    // rules for (src/shared, tests, ...) keeps the Bedrock boundary from here.
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [bedrockPattern] }],
+      'no-restricted-syntax': ['error', ...bedrockSelectors],
     },
   },
   {
@@ -1027,41 +1147,25 @@ export default tseslint.config(
     // list), plus the earlier units through their doors only - U3 directory.ts, U4, U5, U8 and
     // U9 index.ts, and no U6 or U7 file at all - no record reader internals, no file system or
     // network module, no fetch / XMLHttpRequest / WebSocket, no dynamic fs or network load and
-    // no RegExp built at run time. U35's Bedrock client will get a one-file exception block.
+    // no RegExp built at run time. U33: the list comes from u11ServerImportRule() and
+    // u11ServerSyntaxRule(), which the Bedrock client's exception block at the end reuses.
     files: ['src/server/u11-briefing/**/*.ts'],
     rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            ...serverPaths(),
-            ...fsWriteRestrictions(),
-            ...asPaths(FS_MODULES, u11ReadOnlyMessage),
-            ...asPaths(NET_MODULES, u11ReadOnlyMessage),
-          ],
-          patterns: [
-            recordReaderInternals,
-            movedOrgDirectory,
-            u3Internals,
-            timeRulesInternals,
-            u4Internals,
-            u5Internals,
-            u6Whole,
-            u7Whole,
-            u8Internals,
-            u9Internals,
-            u10Whole,
-          ],
-        },
-      ],
+      'no-restricted-imports': u11ServerImportRule(),
       'no-restricted-globals': ['error', ...u11Globals],
-      'no-restricted-syntax': ['error', ...u11Syntax],
+      'no-restricted-syntax': u11ServerSyntaxRule(),
     },
   },
   {
     // U32 anomaly judgement (AC1.5.2): the same list plus no clock (the service passes asOf).
     files: ['src/server/u11-briefing/anomalies/detect.ts'],
     rules: { 'no-restricted-syntax': ['error', ...u11Syntax, ...u11PureSelectors] },
+  },
+  {
+    // U33 briefing calculations (BR331.7, BR333.4): the same list plus no clock (the service
+    // passes asOfHour); the u11 server block above still keeps fs and network out.
+    files: BRIEFING_PURE_FILES,
+    rules: { 'no-restricted-syntax': ['error', ...u11Syntax, ...u33PureSelectors] },
   },
   {
     // U23 value calculations: the same list plus no clock (index.ts passes now, NFR11.231).
@@ -1358,4 +1462,7 @@ export default tseslint.config(
     },
   },
   prettier,
+  bedrockException,
 );
+
+export default withBedrockBoundary(blocks, bedrockException);

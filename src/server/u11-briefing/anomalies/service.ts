@@ -171,6 +171,24 @@ export const memoKeyOf = (
   asOf: string,
 ): string => [snapshotId, mappingVersion, dataMode, asOf].join('|');
 
+/**
+ * U33 (performance-design.md section 2): the instant in one form before it goes into the key -
+ * its milliseconds - so `...T00:00:00Z` and `...T00:00:00.000Z` are one key. An unreadable value
+ * stays as it is.
+ */
+export const asOfKeyOf = (asOf: string): string => {
+  const ms = Date.parse(asOf);
+  return Number.isNaN(ms) ? asOf : String(ms);
+};
+
+/** U33: lists held at once - the same snapshot at two reference instants. */
+export const MEMO_SLOTS = 2;
+
+/** U33 (BR331.4): the briefing passes its reference instant (asOfHour). */
+export interface AnomalyQueryOptions {
+  readonly asOf?: string;
+}
+
 interface Memo {
   readonly key: string;
   readonly snapshotId: string;
@@ -241,7 +259,12 @@ function logLine(logger: AnomaliesLogger | undefined, line: AnomaliesLog): void 
 
 export class AnomalyService {
   private readonly options: AnomalyServiceOptions;
-  private memo: Memo | null = null;
+  /**
+   * U33 (performance-design.md section 2): up to two held lists by key, the most recently used
+   * last (Map insertion order). Both always belong to one snapshot: a list of another snapshot
+   * id is dropped before a new one goes in.
+   */
+  private readonly memos = new Map<string, Memo>();
   /** How many organization lists were computed (cache and perf tests). */
   builds = 0;
 
@@ -249,19 +272,31 @@ export class AnomalyService {
     this.options = options;
   }
 
+  /** The most recently used held list. */
+  private get latest(): Memo | null {
+    let last: Memo | null = null;
+    for (const memo of this.memos.values()) last = memo;
+    return last;
+  }
+
   /** The snapshot id of the held list, or null (tests: never an older snapshot's list). */
   get memoSnapshotId(): string | null {
-    return this.memo?.snapshotId ?? null;
+    return this.latest?.snapshotId ?? null;
   }
 
   /** The held organization list, before the answer limit (perf tests count its kinds). */
   get memoList(): readonly DetectedAnomaly[] {
-    return (this.memo?.index.all ?? []) as readonly DetectedAnomaly[];
+    return (this.latest?.index.all ?? []) as readonly DetectedAnomaly[];
   }
 
-  /** Drops the held list (cold-path tests). */
+  /** U33: how many lists are held (at most MEMO_SLOTS). */
+  get memoCount(): number {
+    return this.memos.size;
+  }
+
+  /** Drops the held lists (cold-path tests). */
   clearMemo(): void {
-    this.memo = null;
+    this.memos.clear();
   }
 
   /** The current snapshot, for the answer envelope's meta. */
@@ -269,10 +304,31 @@ export class AnomalyService {
     return this.options.store.get();
   }
 
-  /** C48 GET /anomalies for one scope. */
-  async anomalies(scope: AnomalyScopeQuery): Promise<AnomaliesAnswer> {
+  /** Marks a held list as the most recently used one. */
+  private touch(memo: Memo): void {
+    this.memos.delete(memo.key);
+    this.memos.set(memo.key, memo);
+  }
+
+  /** Keeps a new list: other snapshots' lists out, then the least recently used beyond two. */
+  private keep(memo: Memo): void {
+    for (const [key, held] of this.memos) {
+      if (held.snapshotId !== memo.snapshotId) this.memos.delete(key);
+    }
+    this.touch(memo);
+    while (this.memos.size > MEMO_SLOTS) this.memos.delete(this.memos.keys().next().value!);
+  }
+
+  /**
+   * C48 GET /anomalies for one scope. U33 (BR331.4): `options.asOf` judges as of that instant
+   * (the briefing's asOfHour); without it the reference instant is the sample one or readAt.
+   */
+  async anomalies(
+    scope: AnomalyScopeQuery,
+    options: AnomalyQueryOptions = {},
+  ): Promise<AnomaliesAnswer> {
     const sampleAsOf = await this.options.sampleAsOf;
-    return withStableSnapshot(() => this.attempt(scope, sampleAsOf), {
+    return withStableSnapshot(() => this.attempt(scope, sampleAsOf, options.asOf), {
       maxAttempts: RETRY_ATTEMPTS,
       exhausted: () => {
         logLine(this.options.logger, {
@@ -284,19 +340,25 @@ export class AnomalyService {
     });
   }
 
-  private async attempt(scope: AnomalyScopeQuery, sampleAsOf: string | null) {
+  private async attempt(
+    scope: AnomalyScopeQuery,
+    sampleAsOf: string | null,
+    given: string | undefined,
+  ) {
     const { store, decisions, directory, cost, trace } = this.options;
     const first = store.get();
     const id = first.snapshotId;
     const place = placeOf(first, scope);
     const view = await decisions.view();
-    const fellBack = first.dataMode === 'demo' && sampleAsOf === null;
-    const asOf = first.dataMode === 'demo' && sampleAsOf !== null ? sampleAsOf : first.readAt;
-    const key = memoKeyOf(id, view.mappingVersion, first.dataMode, asOf);
-    const held = this.memo?.key === key ? this.memo : null;
+    const fellBack = given === undefined && first.dataMode === 'demo' && sampleAsOf === null;
+    const asOf =
+      given ?? (first.dataMode === 'demo' && sampleAsOf !== null ? sampleAsOf : first.readAt);
+    const key = memoKeyOf(id, view.mappingVersion, first.dataMode, asOfKeyOf(asOf));
+    const held = this.memos.get(key) ?? null;
     if (held !== null) {
       const snapshot = store.get();
       if (snapshot.snapshotId !== id || view.snapshotId !== id) return RETRY;
+      this.touch(held);
       return this.answer(held.index, scope, place, snapshot);
     }
     const listed = await directory.listIntents();
@@ -323,7 +385,7 @@ export class AnomalyService {
     const index = indexOf(all, new Map(inFlight.map((i) => [i.intentKey, i.spaceKey])));
     this.builds += 1;
     // NFR1.327: only the current snapshot's list is kept.
-    if (store.get().snapshotId === id) this.memo = { key, snapshotId: id, index };
+    if (store.get().snapshotId === id) this.keep({ key, snapshotId: id, index });
     const orgState = readStateOf(
       { kind: 'org' },
       sourcesOf(snapshot),

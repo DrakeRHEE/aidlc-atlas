@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 import type { FastifyInstance } from 'fastify';
 import type { Logger } from 'pino';
 import {
+  createBriefingCacheStore,
   createReadCacheStore,
   openAppSettings,
   prepareDataDir,
@@ -28,6 +29,7 @@ import { APP_ROOT, listDemoSources } from './u1-walking-skeleton/demo-sources.ts
 import { u1Routes } from './u1-walking-skeleton/routes.ts';
 import { u2Routes } from './u2-ingestion/routes.ts';
 import type { DirectoryQuery } from './u3-hierarchy-people/directory.ts';
+import { intentProgressRows } from './u3-hierarchy-people/directory/progress.ts';
 import { createU3 } from './u3-hierarchy-people/register.ts';
 import { createU4 } from './u4-decisions-time/register.ts';
 import { createU5 } from './u5-cost/register.ts';
@@ -38,7 +40,15 @@ import { createU8 } from './u8-reports-analytics/register.ts';
 import { createU9 } from './u9-traceability/register.ts';
 import { BaselineStore, ValueInsights } from './u10-value-insights/index.ts';
 import { u10Routes } from './u10-value-insights/routes.ts';
-import { AnomalyService, anomalyRoutes } from './u11-briefing/index.ts';
+import {
+  AnomalyService,
+  anomalyRoutes,
+  BriefingService,
+  briefingRoutes,
+  createFakeBriefingPort,
+  FAKE_MODEL_CONFIG,
+  fakeBriefingPolicy,
+} from './u11-briefing/index.ts';
 
 export interface StartOptions {
   readonly env: NodeJS.ProcessEnv;
@@ -197,13 +207,38 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
   // U32 (nfr-design/logical-components.md LC9, reliability-design.md section 4): the anomaly
   // service after U23, over the same doors. The sample reference instant is read by U7 and
   // passed as a Promise, not awaited here (the reportPeriod way); u11-briefing never imports U7.
+  const sampleAsOf = loadAnomalyAsOf(appRoot, logger);
   const anomalies = new AnomalyService({
     store: manager,
     directory: u3.directory,
     decisions: u4.runtime.index,
     cost: u5.ledger,
     trace: u9.index,
-    sampleAsOf: loadAnomalyAsOf(appRoot, logger),
+    sampleAsOf,
+    logger,
+  });
+  // U33 (nfr-design/logical-components.md LC13, security-design.md SC-7): the briefing service
+  // after the anomaly service, over the same doors (U6 and U10 as plain objects, the U3 progress
+  // rows as a pure function). The test-only fake switch is read here once; it turns briefings on
+  // in sample mode only, with the fake port and the fake model settings. Without it briefings are
+  // off everywhere in U33 (U35 and U36 add the real client and the switch on the screen).
+  const briefings = new BriefingService({
+    store: manager,
+    doors: {
+      directory: u3.directory,
+      decisions: u4.runtime.index,
+      progress: intentProgressRows,
+      cost: u5.ledger,
+      governance: u6.governance,
+      trace: u9.index,
+      value: { insights: (intentKey) => u10.insights(intentKey) },
+      anomalies,
+    },
+    sampleAsOf,
+    port: createFakeBriefingPort(),
+    model: FAKE_MODEL_CONFIG,
+    enabledFor: fakeBriefingPolicy(options.env.ATLAS_E2E_FAKE_BRIEFING === '1', logger),
+    disk: createBriefingCacheStore({ dataDir, logger }),
     logger,
   });
   const app = await createApp({
@@ -227,12 +262,14 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
       u9.routes,
       { plugin: u10Routes, options: { insights: u10, logger } },
       { plugin: anomalyRoutes, options: { anomalies } },
+      { plugin: briefingRoutes, options: { briefings } },
     ],
   });
   try {
     await app.listen({ host: BIND_HOST, port: config.port });
   } catch (err) {
     manager.close();
+    await briefings.close();
     await u9.close();
     const code = (err as { code?: unknown }).code;
     if (code === 'EADDRINUSE') logger.error(portInUseMessage(config.port));
@@ -241,6 +278,9 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
     await app.close();
     return { ok: false, exitCode: 1 };
   }
+  // U33 (reliability-design.md section 5): the briefing cache loads right after listen, before any
+  // other await; requests wait for it at most 2 s.
+  void briefings.startLoading();
   const url = `http://${BIND_HOST}:${config.port}`;
   logger.info(`AIDLC Atlas: ${url}`);
   if (realStart) {
@@ -271,6 +311,7 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
       close: async () => {
         manager.close();
         await manager.idle();
+        await briefings.close();
         await u9.close();
         await app.close();
       },

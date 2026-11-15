@@ -1,0 +1,477 @@
+// U33 material gathering (performance-design.md section 3; rules.md BR331.2-BR331.4;
+// security-design.md SC-2; nfr-design logical-components.md LC8). The doors are structural types
+// (the U32 AnomaliesDecisionsDoor way): main.ts passes the earlier units' objects, so this folder
+// imports no U6 or U10 file. One attempt reads every door, checks that every answer belongs to
+// the first snapshot (else RETRY - the service runs it inside withStableSnapshot) and from the
+// last comparison builds the pack input with no await.
+//   - Time values are recomputed at the reference instant floored to the UTC hour (asOfHour):
+//     U4 aggregateOf(timeline, asOfHour) for elapsed and wait, runTotal of the current stage's
+//     open run for the dwell; anomalies are judged at asOfHour (U32 `{ asOf }`).
+//   - The space rows are the 15 longest-waiting in-flight intents, picked with a size-15 heap.
+//   - Values are copied field by field; no door answer is spread into the input (SC-2).
+import {
+  toStatusGroup,
+  type AnomalyList,
+  type DecisionEvent,
+  type FactUnit,
+  type StageRun,
+} from '../../../shared/contracts/index.ts';
+import { runTotal } from '../../../shared/time-rules/index.ts';
+import { RETRY, type AttemptResult, type Snapshot } from '../../snapshot/index.ts';
+import { aggregateOf, isHumanDecision, type Timeline } from '../../u4-decisions-time/index.ts';
+import type { AnomalyQueryOptions, AnomalyScopeQuery } from '../anomalies/service.ts';
+import type {
+  AnomalyPackInput,
+  CostInput,
+  FactPackInput,
+  IntentPackInput,
+  SpaceIntentRowInput,
+} from './fact-pack.ts';
+
+/** BR331.3: the space rows and the anomalies a pack carries at most. */
+export const SPACE_ROWS = 15;
+export const ANOMALIES_PER_PACK = 20;
+const HOUR_MS = 3_600_000;
+
+/** One listed intent (U3 C11 IntentSummary, the fields used). */
+export interface ListedIntent {
+  readonly intentKey: string;
+  readonly spaceKey: string;
+  readonly projectKey: string;
+  readonly label: string;
+  readonly status: string;
+  readonly currentStage: string | null;
+}
+
+export interface BriefingDirectoryDoor {
+  listIntents(): Promise<readonly ListedIntent[]>;
+}
+
+/** U4 IndexSlot, the part used (C63). */
+export interface BriefingDecisionsDoor {
+  view(): Promise<{
+    readonly snapshotId: string;
+    timeline(intentKey: string): Pick<Timeline, 'runs' | 'events'> | null;
+  }>;
+}
+
+/** U3 C29 progress rows of the given keys (main.ts passes the pure U3 function). */
+export type BriefingProgressDoor = (
+  snapshot: Snapshot,
+  keys: readonly string[],
+) => readonly {
+  readonly intentKey: string;
+  readonly doneStages: number;
+  readonly totalStages: number;
+}[];
+
+export interface BriefingCostDoor {
+  intentCosts(keys: readonly string[]): Promise<{
+    readonly items: readonly {
+      readonly intentKey: string;
+      readonly cents: number | null;
+      readonly hasUnpriced: boolean;
+      readonly noInfoReason: string | null;
+    }[];
+    readonly view: { readonly snapshot: { readonly snapshotId: string } };
+  }>;
+}
+
+/** U6 Governance, the part used (structural: this folder never imports U6). */
+export interface BriefingGovernanceDoor {
+  projectVersions(projectKey: string): Promise<{
+    readonly data: readonly { readonly isOlder: boolean }[];
+    readonly snapshot: { readonly snapshotId: string };
+  } | null>;
+  documents(filter: { spaceKey?: string; intentKey?: string }): Promise<{
+    readonly data: readonly { readonly unresolvedLinks: number }[];
+    readonly snapshot: { readonly snapshotId: string };
+  } | null>;
+}
+
+export interface BriefingTraceDoor {
+  list(): Promise<{
+    readonly rows: readonly {
+      readonly intentKey: string;
+      readonly hasTrace: boolean;
+      readonly brokenCount: number;
+      readonly traceState?: string;
+      readonly topFr?: { readonly numerator: number; readonly denominator: number };
+    }[];
+    readonly snapshot: { readonly snapshotId: string };
+  }>;
+}
+
+/** U10 ValueInsights, the part used (structural: this folder never imports U10). */
+export interface BriefingValueDoor {
+  insights(intentKey: string): Promise<{
+    readonly data: {
+      readonly leverage: {
+        readonly available: boolean;
+        readonly humanHours?: number;
+        readonly totalHours?: number;
+        readonly multiplier?: number;
+      };
+      readonly assurance: {
+        readonly items: readonly { readonly available: boolean; readonly pct?: number }[];
+      };
+    };
+    readonly snapshot: { readonly snapshotId: string };
+  }>;
+}
+
+/** U32 AnomalyService with the U33 `{ asOf }` option. */
+export interface BriefingAnomalyDoor {
+  anomalies(
+    scope: AnomalyScopeQuery,
+    options?: AnomalyQueryOptions,
+  ): Promise<{ readonly data: AnomalyList; readonly snapshot: { readonly snapshotId: string } }>;
+}
+
+export interface BriefingDoors {
+  readonly directory: BriefingDirectoryDoor;
+  readonly decisions: BriefingDecisionsDoor;
+  readonly progress: BriefingProgressDoor;
+  readonly cost: BriefingCostDoor;
+  readonly governance: BriefingGovernanceDoor;
+  readonly trace: BriefingTraceDoor;
+  readonly value: BriefingValueDoor;
+  readonly anomalies: BriefingAnomalyDoor;
+}
+
+export type BriefingScope =
+  | { readonly kind: 'space'; readonly key: string; readonly label: string }
+  | { readonly kind: 'intent'; readonly key: string; readonly label: string };
+
+/** BR331.4: the reference instant floored to the UTC hour, as an ISO text. */
+export function asOfHourOf(instant: string): string {
+  const ms = Date.parse(instant);
+  return new Date(Math.floor(ms / HOUR_MS) * HOUR_MS).toISOString();
+}
+
+type View = Awaited<ReturnType<BriefingDecisionsDoor['view']>>;
+type CostItem = Awaited<ReturnType<BriefingCostDoor['intentCosts']>>['items'][number];
+type TraceRow = Awaited<ReturnType<BriefingTraceDoor['list']>>['rows'][number];
+
+interface TimeFacts {
+  readonly elapsedHours: number;
+  readonly waitHours: number;
+  readonly stageDwellHours: number | null;
+  readonly humanDecisions: number;
+  readonly aiReviews: number;
+  readonly changesRequested: number;
+}
+
+/** The newest open run of the intent's current stage (its dwell), or null. */
+function currentOpenRun(runs: readonly StageRun[], stage: string | null): StageRun | null {
+  let found: StageRun | null = null;
+  for (const run of runs) {
+    if (run.completedAt !== null || (stage !== null && run.stage !== stage)) continue;
+    if (found === null || run.startedAt > found.startedAt) found = run;
+  }
+  return found;
+}
+
+const changesOf = (events: readonly DecisionEvent[]): number =>
+  events.filter((e) => isHumanDecision(e) && e.letter === 'R').length;
+
+/** BR331.4: one intent's time values at asOfHour. */
+function timeFactsOf(view: View, intent: ListedIntent, asOfMs: number): TimeFacts {
+  const timeline = view.timeline(intent.intentKey);
+  if (timeline === null) {
+    return {
+      elapsedHours: 0,
+      waitHours: 0,
+      stageDwellHours: null,
+      humanDecisions: 0,
+      aiReviews: 0,
+      changesRequested: 0,
+    };
+  }
+  const aggregate = aggregateOf(timeline as Timeline, asOfMs);
+  const open = currentOpenRun(timeline.runs, intent.currentStage);
+  return {
+    elapsedHours: aggregate.elapsedHours,
+    waitHours: aggregate.waitHours,
+    stageDwellHours: open === null ? null : runTotal(open, asOfMs).elapsedHours,
+    humanDecisions: aggregate.humanDecisions,
+    aiReviews: aggregate.aiReviews,
+    changesRequested: changesOf(timeline.events),
+  };
+}
+
+const costOf = (item: CostItem | undefined): CostInput => ({
+  cents: item?.cents ?? null,
+  hasUnpriced: item?.hasUnpriced ?? false,
+  noInfoReason: item === undefined || item.cents !== null ? null : item.noInfoReason,
+});
+
+const ANOMALY_UNITS: ReadonlySet<string> = new Set([
+  'hours',
+  'days',
+  'cents',
+  'count',
+  'pct',
+  'ratio',
+  'multiplier',
+]);
+
+/** The pack's anomalies: kind, severity, target and evidence values, highest first. */
+function anomaliesOf(list: AnomalyList): AnomalyPackInput[] {
+  return list.items.slice(0, ANOMALIES_PER_PACK).map((a) => ({
+    kind: a.kind,
+    severity: a.severity,
+    target: { kind: a.target.kind === 'person' ? 'intent' : a.target.kind, label: a.target.label },
+    evidence: a.evidence
+      .filter((e) => ANOMALY_UNITS.has(e.unit))
+      .map((e) => ({ value: e.value, unit: e.unit as FactUnit })),
+  }));
+}
+
+/** Size-15 min-heap pick of the longest waits (O(n log 15)); ties by label for one order. */
+export function longestWaits<T extends { readonly waitHours: number; readonly label: string }>(
+  rows: readonly T[],
+  limit: number,
+): T[] {
+  const less = (a: T, b: T): boolean =>
+    a.waitHours < b.waitHours || (a.waitHours === b.waitHours && a.label > b.label);
+  const heap: T[] = [];
+  const up = (i: number): void => {
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (!less(heap[i]!, heap[p]!)) return;
+      [heap[i], heap[p]] = [heap[p]!, heap[i]!];
+      i = p;
+    }
+  };
+  const down = (i: number): void => {
+    for (;;) {
+      const l = 2 * i + 1;
+      const r = l + 1;
+      let m = i;
+      if (l < heap.length && less(heap[l]!, heap[m]!)) m = l;
+      if (r < heap.length && less(heap[r]!, heap[m]!)) m = r;
+      if (m === i) return;
+      [heap[i], heap[m]] = [heap[m]!, heap[i]!];
+      i = m;
+    }
+  };
+  for (const row of rows) {
+    if (heap.length < limit) {
+      heap.push(row);
+      up(heap.length - 1);
+    } else if (limit > 0 && less(heap[0]!, row)) {
+      heap[0] = row;
+      down(0);
+    }
+  }
+  return heap.sort((a, b) => (less(a, b) ? 1 : less(b, a) ? -1 : 0));
+}
+
+const sumOf = (values: readonly number[]): number => values.reduce((n, v) => n + v, 0);
+
+const ids = (...answers: ({ readonly snapshot: { readonly snapshotId: string } } | null)[]) =>
+  answers.flatMap((a) => (a === null ? [] : [a.snapshot.snapshotId]));
+
+export interface MaterialRequest {
+  readonly scope: BriefingScope;
+  /** The unfloored reference instant (sample instant or readAt). */
+  readonly asOf: string;
+}
+
+/** One attempt: the pack input of the scope, or RETRY when an answer is of another snapshot. */
+export async function gatherMaterials(
+  doors: BriefingDoors,
+  store: { get(): Snapshot },
+  request: MaterialRequest,
+): Promise<AttemptResult<FactPackInput>> {
+  const first = store.get();
+  const id = first.snapshotId;
+  const asOfHour = asOfHourOf(request.asOf);
+  const asOfMs = Date.parse(asOfHour);
+  const { scope } = request;
+  const view = await doors.decisions.view();
+  const listed = await doors.directory.listIntents();
+  const inScope = listed.filter((i) =>
+    scope.kind === 'space' ? i.spaceKey === scope.key : i.intentKey === scope.key,
+  );
+  const keys = inScope.map((i) => i.intentKey);
+  const costs = await doors.cost.intentCosts(keys);
+  const traced = await doors.trace.list();
+  const anomalyAnswer = await doors.anomalies.anomalies(
+    scope.kind === 'space' ? { kind: 'space', key: scope.key } : { kind: 'intent', key: scope.key },
+    { asOf: asOfHour },
+  );
+  const docs = await doors.governance.documents(
+    scope.kind === 'space' ? { spaceKey: scope.key } : { intentKey: scope.key },
+  );
+  const intent = scope.kind === 'intent' ? inScope[0] : undefined;
+  const versions =
+    intent === undefined ? null : await doors.governance.projectVersions(intent.projectKey);
+  const complete = intent !== undefined && toStatusGroup(intent.status) === 'complete';
+  const value = intent === undefined ? null : await doors.value.insights(intent.intentKey);
+  // From here to the return there is no await.
+  const snapshot = store.get();
+  const answered = [
+    view.snapshotId,
+    costs.view.snapshot.snapshotId,
+    ...ids(traced, anomalyAnswer, docs, versions, value),
+  ];
+  if (snapshot.snapshotId !== id || answered.some((other) => other !== id)) return RETRY;
+  const costByKey = new Map(costs.items.map((c) => [c.intentKey, c]));
+  const traceByKey = new Map(traced.rows.map((r) => [r.intentKey, r]));
+  const anomalies = anomaliesOf(anomalyAnswer.data);
+  const unresolvedLinks = docs === null ? null : sumOf(docs.data.map((d) => d.unresolvedLinks));
+  if (intent !== undefined) {
+    const progress = doors.progress(snapshot, [intent.intentKey])[0];
+    const pack: FactPackInput = {
+      scope: { kind: 'intent', label: scope.label },
+      asOfHour,
+      intent: intentInputOf({
+        intent,
+        time: timeFactsOf(view, intent, asOfMs),
+        progress,
+        cost: costByKey.get(intent.intentKey),
+        trace: traceByKey.get(intent.intentKey),
+        versionOlder: versions === null ? null : versions.data.some((v) => v.isOlder),
+        unresolvedLinks,
+        value: value?.data ?? null,
+        complete,
+      }),
+      anomalies,
+    };
+    return pack;
+  }
+  return spaceInputOf({
+    scope,
+    asOfHour,
+    view,
+    asOfMs,
+    inScope,
+    costByKey,
+    traceByKey,
+    unresolvedLinks,
+    anomalies,
+  });
+}
+
+type ValueData = Awaited<ReturnType<BriefingValueDoor['insights']>>['data'];
+
+/** The intent scope's input, field by field. */
+function intentInputOf(parts: {
+  readonly intent: ListedIntent;
+  readonly time: TimeFacts;
+  readonly progress: { readonly doneStages: number; readonly totalStages: number } | undefined;
+  readonly cost: CostItem | undefined;
+  readonly trace: TraceRow | undefined;
+  readonly versionOlder: boolean | null;
+  readonly unresolvedLinks: number | null;
+  readonly value: ValueData | null;
+  readonly complete: boolean;
+}): IntentPackInput {
+  const { intent, time, trace, value } = parts;
+  const leverage = value?.leverage;
+  const timeValues = parts.complete && leverage?.available === true;
+  return {
+    statusGroup: toStatusGroup(intent.status),
+    currentStage: intent.currentStage,
+    doneStages: parts.progress?.doneStages ?? null,
+    totalStages: parts.progress?.totalStages ?? null,
+    elapsedHours: time.elapsedHours,
+    waitHours: time.waitHours,
+    stageDwellHours: time.stageDwellHours,
+    humanDecisions: time.humanDecisions,
+    aiReviews: time.aiReviews,
+    changesRequested: time.changesRequested,
+    cost: costOf(parts.cost),
+    versionOlder: parts.versionOlder,
+    unresolvedLinks: parts.unresolvedLinks,
+    trace: {
+      state: trace?.traceState ?? null,
+      frMet: trace?.topFr?.numerator ?? null,
+      frTotal: trace?.topFr?.denominator ?? null,
+      brokenCount: trace?.brokenCount ?? 0,
+    },
+    value:
+      value === null
+        ? null
+        : {
+            leverage: timeValues ? (leverage?.multiplier ?? null) : null,
+            humanHours: timeValues ? (leverage?.humanHours ?? null) : null,
+            totalHours: timeValues ? (leverage?.totalHours ?? null) : null,
+            assurancePcts: value.assurance.items.flatMap((a) =>
+              a.available && a.pct !== undefined ? [a.pct] : [],
+            ),
+          },
+  };
+}
+
+/** The space scope's input: totals over its intents and the 15 longest-waiting rows. */
+function spaceInputOf(parts: {
+  readonly scope: BriefingScope;
+  readonly asOfHour: string;
+  readonly view: View;
+  readonly asOfMs: number;
+  readonly inScope: readonly ListedIntent[];
+  readonly costByKey: ReadonlyMap<string, CostItem>;
+  readonly traceByKey: ReadonlyMap<string, TraceRow>;
+  readonly unresolvedLinks: number | null;
+  readonly anomalies: readonly AnomalyPackInput[];
+}): FactPackInput {
+  let inProgress = 0;
+  let complete = 0;
+  let elapsed = 0;
+  let wait = 0;
+  let human = 0;
+  let ai = 0;
+  let changes = 0;
+  let cents = 0;
+  let unpriced = false;
+  const states = new Map<string, number>();
+  const rows: SpaceIntentRowInput[] = [];
+  for (const intent of parts.inScope) {
+    const group = toStatusGroup(intent.status);
+    if (group === 'in-progress') inProgress += 1;
+    if (group === 'complete') complete += 1;
+    const time = timeFactsOf(parts.view, intent, parts.asOfMs);
+    elapsed += time.elapsedHours;
+    wait += time.waitHours;
+    human += time.humanDecisions;
+    ai += time.aiReviews;
+    changes += time.changesRequested;
+    const cost = parts.costByKey.get(intent.intentKey);
+    cents += cost?.cents ?? 0;
+    unpriced ||= cost?.hasUnpriced ?? false;
+    const state = parts.traceByKey.get(intent.intentKey)?.traceState;
+    if (state !== undefined) states.set(state, (states.get(state) ?? 0) + 1);
+    if (group === 'in-progress') {
+      rows.push({
+        label: intent.label,
+        statusGroup: group,
+        currentStage: intent.currentStage,
+        waitHours: time.waitHours,
+        stageDwellHours: time.stageDwellHours,
+        cost: costOf(cost),
+      });
+    }
+  }
+  return {
+    scope: { kind: 'space', label: parts.scope.label },
+    asOfHour: parts.asOfHour,
+    space: {
+      inProgress,
+      complete,
+      elapsedHours: elapsed,
+      waitHours: wait,
+      humanDecisions: human,
+      aiReviews: ai,
+      changesRequested: changes,
+      totalCents: cents,
+      hasUnpriced: unpriced,
+      traceStates: [...states].map(([state, count]) => ({ state, count })),
+      unresolvedLinks: parts.unresolvedLinks,
+      rows: longestWaits(rows, SPACE_ROWS),
+    },
+    anomalies: parts.anomalies,
+  };
+}

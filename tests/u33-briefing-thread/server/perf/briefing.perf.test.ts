@@ -1,0 +1,302 @@
+// U33 timings at the design limits (NFR1.331-NFR1.334, NFR1.336, NFR1.338; performance-design.md
+// section 5): the 2,000-intent U32 world through the real BriefingService and AnomalyService over
+// prepared doors, and the same intents in one space. Limits are the design's - GET cold 1,000 ms
+// and warm 300 ms, a cache hit 300 ms, the 202 300 ms warm and 1,000 ms cold with a slow fake, the
+// pack and the verifier 20 ms each, the start-up index of 200 files 200 ms - twice the times on
+// GitHub Actions. Every figure is the MEDIAN of five measured runs after one unmeasured warm-up
+// (team.md: stabilise the measurement, never raise the limit). A cold run uses a new snapshot id,
+// a new BriefingService and an empty anomaly list. In the `perf` group (one file at a time).
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { FACT_LIMITS } from '../../../../src/shared/contracts/index.ts';
+import { createBriefingCacheStore } from '../../../../src/server/app-settings/index.ts';
+import {
+  encodeEntry,
+  type BriefingCacheEntry,
+} from '../../../../src/server/u11-briefing/briefing/cache-codec.ts';
+import { buildFactPack } from '../../../../src/server/u11-briefing/briefing/fact-pack.ts';
+import { fileNameOf, keyIdOf } from '../../../../src/server/u11-briefing/briefing/key.ts';
+import { FAKE_MODEL_CONFIG } from '../../../../src/server/u11-briefing/briefing/port.ts';
+import {
+  BriefingService,
+  type BriefingScopeQuery,
+} from '../../../../src/server/u11-briefing/briefing/service.ts';
+import { verifyBriefing } from '../../../../src/server/u11-briefing/briefing/verify.ts';
+import { memoryLogger } from '../../../u1-walking-skeleton/server/helpers/log.ts';
+import { makeTmpDataDir, type TmpDataDir } from '../../../u2-ingestion/fixtures/tmp-data-dir.ts';
+import { restamp, settle, testPort, type TestPort } from '../../fixtures/briefing-doors.ts';
+import {
+  AS_OF,
+  briefingWorld,
+  oneSpaceWorld,
+  type BriefingWorld,
+} from '../../fixtures/briefing-world.ts';
+import { anomalyInput, packOf, row, spacePackInput } from '../../fixtures/packs.ts';
+
+const FACTOR = process.env.CI === 'true' ? 2 : 1;
+const RUNS = 5;
+
+let world: BriefingWorld;
+let wide: BriefingWorld & { spaceKey: string };
+let tmp: TmpDataDir;
+
+beforeAll(() => {
+  world = briefingWorld();
+  wide = oneSpaceWorld();
+  tmp = makeTmpDataDir();
+  mkdirSync(tmp.dataDir, { mode: 0o700 });
+}, 180_000);
+afterAll(() => tmp.cleanup());
+
+const median = (values: readonly number[]): number => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
+};
+
+async function medianOf(
+  work: () => Promise<unknown> | unknown,
+  before: () => void = () => undefined,
+): Promise<{ median: number; all: number[] }> {
+  before();
+  await work();
+  const all: number[] = [];
+  for (let i = 0; i < RUNS; i += 1) {
+    before();
+    const started = performance.now();
+    await work();
+    all.push(performance.now() - started);
+  }
+  return { median: median(all), all };
+}
+
+const fmt = (r: { median: number; all: number[] }): string =>
+  `median ${r.median.toFixed(1)} ms [${r.all.map((v) => v.toFixed(1)).join(', ')}]`;
+
+function serviceOf(w: BriefingWorld, port: TestPort = testPort()): BriefingService {
+  return new BriefingService({
+    store: w.store,
+    doors: w.doors,
+    sampleAsOf: Promise.resolve(AS_OF),
+    port,
+    model: FAKE_MODEL_CONFIG,
+    enabledFor: () => true,
+    disk: null,
+  });
+}
+
+let round = 0;
+/** Cold: a new snapshot id (every door's slot keyed again), an empty anomaly list, a new service. */
+function coldOf(w: BriefingWorld): () => BriefingService {
+  let service = serviceOf(w);
+  return () => {
+    w.store.set(restamp(w.store.get(), `cold-${(round += 1)}`));
+    w.anomalies.clearMemo();
+    service = serviceOf(w);
+    return service;
+  };
+}
+
+async function coldWarm(name: string, w: BriefingWorld, scope: BriefingScopeQuery) {
+  const fresh = coldOf(w);
+  let service = fresh();
+  const cold = await medianOf(
+    () => service.state(scope, 'ko'),
+    () => {
+      service = fresh();
+    },
+  );
+  const warm = await medianOf(() => service.state(scope, 'ko'));
+  console.info(`u33 perf GET ${name}: cold ${fmt(cold)}, warm ${fmt(warm)}`);
+  expect(cold.median).toBeLessThanOrEqual(1_000 * FACTOR);
+  expect(warm.median).toBeLessThanOrEqual(300 * FACTOR);
+  return service;
+}
+
+describe('U33 briefing timings (NFR1.331-NFR1.334)', () => {
+  // The world's top anomalies are mostly time kinds (two facts each - kind and severity), so the
+  // 2,000-intent space gives about 112 facts: within the limit with all three layers. The cut at
+  // 150 itself is the 152-fact input of the pure timing below and of fact-pack.test.ts.
+  it('fills the one-space pack with anomalies, totals and the 15 rows within 150 facts', async () => {
+    const service = serviceOf(wide);
+    const answer = await service.state({ kind: 'space', key: wide.spaceKey }, 'ko');
+    expect(answer.data.state).toBe('ready');
+    const port = testPort();
+    const probe = serviceOf(wide, port);
+    await probe.generate({
+      scope: { kind: 'space', key: wide.spaceKey },
+      lang: 'ko',
+      packHash: answer.data.packHash,
+      regenerate: false,
+    });
+    await settle();
+    const pack = port.calls[0]!.pack;
+    const bytes = JSON.stringify(pack).length;
+    console.info(`u33 perf one-space pack: ${pack.facts.length} facts, ${bytes} bytes`);
+    expect(pack.facts.length).toBeLessThanOrEqual(FACT_LIMITS.space);
+    expect(pack.facts.filter((f) => f.source === 'u11.anomaly.kind')).toHaveLength(20);
+    const kinds = new Set(pack.facts.map((f) => f.kind));
+    expect(['anomaly', 'cost', 'wait'].filter((k) => kinds.has(k as never))).toHaveLength(3);
+    const rows = pack.facts.filter((f) => f.subject.kind === 'intent' && f.kind === 'wait');
+    expect(rows).toHaveLength(15);
+  });
+
+  it('answers GET for a space and an intent within cold 1,000 ms and warm 300 ms (NFR1.331)', async () => {
+    await coldWarm('space', world, { kind: 'space', key: world.spaceKeys[7]! });
+    await coldWarm('intent', world, { kind: 'intent', key: world.intentKeys[3]! });
+  });
+
+  it('answers GET for one space of 2,000 intents within the same limits (NFR1.336)', async () => {
+    await coldWarm('one space of 2,000', wide, { kind: 'space', key: wide.spaceKey });
+  });
+
+  it('answers a cache hit (GET done and POST 200 done) within 300 ms warm (NFR1.332)', async () => {
+    const scope = { kind: 'space', key: world.spaceKeys[2]! } as const;
+    const service = serviceOf(world);
+    const { packHash } = (await service.state(scope, 'ko')).data;
+    await service.generate({ scope, lang: 'ko', packHash, regenerate: false });
+    await settle();
+    const get = await medianOf(() => service.state(scope, 'ko'));
+    const post = await medianOf(() =>
+      service.generate({ scope, lang: 'ko', packHash, regenerate: false }),
+    );
+    console.info(`u33 perf cache hit: GET ${fmt(get)}, POST ${fmt(post)}`);
+    expect((await service.state(scope, 'ko')).data.state).toBe('done');
+    expect(get.median).toBeLessThanOrEqual(300 * FACTOR);
+    expect(post.median).toBeLessThanOrEqual(300 * FACTOR);
+  });
+
+  it('answers 202 before a slow model (5 s) answers: warm 300 ms, cold 1,000 ms (NFR1.333)', async () => {
+    const scopes = world.spaceKeys.slice(20, 40);
+    let next = 0;
+    let hold: () => void = () => undefined;
+    const until = new Promise<void>((resolve) => (hold = resolve));
+    const slow = () =>
+      testPort(Array.from({ length: 20 }, () => ({ kind: 'wait' as const, until })));
+    const warmService = serviceOf(world, slow());
+    const timed = async (service: BriefingService) => {
+      const scope = { kind: 'space', key: scopes[next++ % scopes.length]! } as const;
+      const { packHash } = (await service.state(scope, 'ko')).data;
+      const started = performance.now();
+      const answer = await service.generate({ scope, lang: 'ko', packHash, regenerate: false });
+      const ms = performance.now() - started;
+      expect(answer.status).toBe(202);
+      return ms;
+    };
+    const warmTimes: number[] = [];
+    await timed(warmService);
+    for (let i = 0; i < RUNS; i += 1) warmTimes.push(await timed(warmService));
+    const coldTimes: number[] = [];
+    for (let i = 0; i < RUNS + 1; i += 1) {
+      const port = slow();
+      world.store.set(restamp(world.store.get(), `cold-post-${i}`));
+      world.anomalies.clearMemo();
+      const service = serviceOf(world, port);
+      const scope = { kind: 'space', key: scopes[(next += 1) % scopes.length]! } as const;
+      const started = performance.now();
+      const { packHash } = (await service.state(scope, 'ko')).data;
+      const answer = await service.generate({ scope, lang: 'ko', packHash, regenerate: false });
+      if (i > 0) coldTimes.push(performance.now() - started);
+      expect(answer.status).toBe(202);
+      await settle();
+      expect([port.calls.length, port.finished.count]).toEqual([1, 0]);
+    }
+    hold();
+    const warm = { median: median(warmTimes), all: warmTimes };
+    const cold = { median: median(coldTimes), all: coldTimes };
+    console.info(`u33 perf POST 202: warm ${fmt(warm)}, cold (state + POST) ${fmt(cold)}`);
+    expect(warm.median).toBeLessThanOrEqual(300 * FACTOR);
+    expect(cold.median).toBeLessThanOrEqual(1_000 * FACTOR);
+  });
+
+  it('builds a 150-fact pack and verifies 14 sentences within 20 ms each (NFR1.334)', async () => {
+    const input = spacePackInput({
+      anomalies: Array.from({ length: 20 }, (_, i) => anomalyInput(i)),
+      space: { rows: Array.from({ length: 15 }, (_, i) => row(i, 100 - i)) },
+    });
+    const build = await medianOf(() => buildFactPack(input));
+    expect(buildFactPack(input).pack.facts.length).toBeGreaterThan(140);
+    const pack = packOf(Array.from({ length: 150 }, (_, i) => [i + 1, 'count'] as const));
+    const sentence = (n: number) => ({
+      text: `${'가'.repeat(150)} ${n}건 ${n}건`,
+      // f-n holds the value n, so every sentence keeps (the full check runs on all 14).
+      factIds: Array.from({ length: 6 }, (_, j) => `f-${((n + j - 1) % 150) + 1}`),
+    });
+    const output = {
+      summary: sentence(1),
+      verdict: 'watch',
+      items: [2, 3, 4, 5, 6].map(sentence),
+      anomalyNotes: [7, 8, 9, 10, 11].map(sentence),
+      nextDecisions: [12, 13, 14].map(sentence),
+    };
+    const verify = await medianOf(() => verifyBriefing(pack, output));
+    const verified = verifyBriefing(pack, output);
+    expect(verified.ok && verified.briefing.droppedCount).toBe(0);
+    console.info(`u33 perf pure: pack ${fmt(build)}, verify ${fmt(verify)}`);
+    expect(build.median).toBeLessThanOrEqual(20 * FACTOR);
+    expect(verify.median).toBeLessThanOrEqual(20 * FACTOR);
+  });
+
+  it('loads a start-up index of 200 files of about 47 KB within 200 ms (NFR1.338)', async () => {
+    const dir = join(tmp.dataDir, 'briefings');
+    mkdirSync(dir, { mode: 0o700 });
+    const long = (n: number) => ({
+      text: '가'.repeat(200),
+      factIds: ['f-1', 'f-2', 'f-3', 'f-4', 'f-5', 'f-6'],
+      evidence: Array.from({ length: 6 }, (_, j) => ({
+        factId: `f-${j + 1}`,
+        label: `${'나'.repeat(110)}${n}`,
+        value: n + j,
+        unit: 'count',
+        source: 'u4.events.humanDecisions',
+      })),
+    });
+    let bytes = 0;
+    for (let n = 0; n < 200; n += 1) {
+      const entry: BriefingCacheEntry = {
+        version: 1,
+        key: {
+          scopeKind: 'space',
+          scopeKey: `github.com/demo-scale/p${n}/s0`,
+          lang: 'ko',
+          packHash: n.toString(16).padStart(64, '0'),
+          modelId: 'fake',
+          promptVersion: 'u33-1',
+        },
+        generatedAt: new Date(Date.now() - n * 60_000).toISOString(),
+        asOf: '2026-11-04T00:00:00.000Z',
+        model: 'fake',
+        usage: { inputTokens: 1, outputTokens: 1 },
+        briefing: {
+          summary: long(n),
+          verdict: 'watch',
+          items: [1, 2, 3, 4, 5].map(long),
+          anomalyNotes: [6, 7, 8, 9, 10].map(long),
+          nextDecisions: [11, 12, 13].map(long),
+          droppedCount: 0,
+          allDropped: false,
+        },
+      };
+      const text = encodeEntry(entry);
+      bytes = Math.max(bytes, Buffer.byteLength(text));
+      writeFileSync(join(dir, fileNameOf(keyIdOf(entry.key))), text, { mode: 0o600 });
+    }
+    const load = await medianOf(async () => {
+      const service = new BriefingService({
+        store: world.store,
+        doors: world.doors,
+        sampleAsOf: Promise.resolve(AS_OF),
+        port: testPort(),
+        model: FAKE_MODEL_CONFIG,
+        enabledFor: () => true,
+        disk: createBriefingCacheStore({ dataDir: tmp.dataDir, logger: memoryLogger().logger }),
+      });
+      await service.startLoading();
+      expect(service.entryCount('real')).toBe(200);
+    });
+    console.info(`u33 perf start index: 200 files (largest ${bytes} bytes) ${fmt(load)}`);
+    expect(bytes).toBeGreaterThan(40_000);
+    expect(load.median).toBeLessThanOrEqual(200 * FACTOR);
+  });
+});

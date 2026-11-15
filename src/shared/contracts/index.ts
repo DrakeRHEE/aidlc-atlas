@@ -1,6 +1,8 @@
 // Public re-exports of the shared API contracts (C1, C2, C3, C4, C9 record shapes).
 // U32 (C48): the anomaly list.
 export * from './anomalies.ts';
+// U33 (C50, C52, C55, C56): the briefing state, request, fact pack and model output.
+export * from './briefings.ts';
 export * from './charts.ts';
 export * from './common.ts';
 export * from './cost.ts';

@@ -1,0 +1,229 @@
+// U33 briefing contracts (contract-summary.md C50, C52, C55, C56; functional-design entities.md,
+// rules.md BR331-BR339; nfr-design logical-components.md LC1). A new contract file: the existing
+// contract files and their *_REQUIRED_FIELDS lists are untouched (NFR5.331). Shared by the
+// server and the web UI; no runtime dependencies.
+//   - C55 FactPack / Fact: what the model receives (numbers, enum values and name texts only);
+//   - C56 BriefingOutput: what the model must answer (five parts, four verdicts);
+//   - C50 BriefingState / BriefingView: GET /api/v1/briefings and the body of every POST answer;
+//   - C52 BriefingRequest: the POST /api/v1/briefings body.
+// U34 (privacy), U35 (the real client, cost) and U36 (consent, counts, sample briefing) add
+// fields; the shapes here stay as they are.
+
+/** C50 states. `blocked` is U36's (before-sending limits); U33 never answers it. */
+export const BRIEFING_STATES = ['off', 'ready', 'generating', 'done', 'failed', 'blocked'] as const;
+export type BriefingStateName = (typeof BRIEFING_STATES)[number];
+
+/** C56 / Q1 A: the four verdicts; the screen draws an unknown value neutral. */
+export const BRIEFING_VERDICTS = ['on-track', 'watch', 'at-risk', 'unclear'] as const;
+export type BriefingVerdict = (typeof BRIEFING_VERDICTS)[number];
+
+/** C50 outcome codes of a sent call that failed (BR335.6, BR339.3). */
+export const BRIEFING_FAILURE_CODES = [
+  'refusal',
+  'timeout',
+  'credentials',
+  'invalid-output',
+  'service-error',
+] as const;
+export type BriefingFailureCode = (typeof BRIEFING_FAILURE_CODES)[number];
+
+/** C50 outcome codes of a call stopped before sending (U36; U33 never answers them). */
+export const BRIEFING_BLOCK_CODES = [
+  'token-limit',
+  'count-limit',
+  'consent-required',
+  'disabled',
+] as const;
+export type BriefingOutcomeCode = BriefingFailureCode | (typeof BRIEFING_BLOCK_CODES)[number];
+
+export const BRIEFING_LANGS = ['ko', 'en'] as const;
+export type BriefingLang = (typeof BRIEFING_LANGS)[number];
+
+/** C55 fact kinds in their sort order (BR331.5). */
+export const FACT_KINDS = [
+  'intent-status',
+  'stage-progress',
+  'elapsed',
+  'wait',
+  'cost',
+  'decisions',
+  'governance',
+  'trace',
+  'value',
+  'anomaly',
+] as const;
+export type FactKind = (typeof FACT_KINDS)[number];
+
+/** C55 subject kinds U33 builds, in their sort order (org is U44's, person U34's). */
+export const FACT_SUBJECT_KINDS = ['space', 'intent', 'stage'] as const;
+export type FactSubjectKind = (typeof FACT_SUBJECT_KINDS)[number];
+
+/** C55 units. */
+export const FACT_UNITS = [
+  'hours',
+  'days',
+  'cents',
+  'count',
+  'pct',
+  'pp',
+  'ratio',
+  'multiplier',
+  'enum',
+  'none',
+] as const;
+export type FactUnit = (typeof FACT_UNITS)[number];
+
+/** BR331.3: the fact limits of the two scopes. */
+export const FACT_LIMITS = { space: 150, intent: 80 } as const;
+
+export type BriefingScopeKind = 'space' | 'intent';
+
+/** C55 one fact. `value` is a number, a boolean or an enum value (never free text). */
+export interface Fact {
+  /** f-<n>, numbered from 1 after sorting (BR331.5). */
+  readonly id: string;
+  readonly kind: FactKind;
+  readonly subject: { readonly kind: FactSubjectKind; readonly label: string };
+  readonly value: number | boolean | string;
+  readonly unit: FactUnit;
+  /** The existing server value (rules.md BR331.2 table). */
+  readonly source: string;
+  readonly stale: boolean;
+}
+
+/** C55 the pack: the same object the model receives. */
+export interface FactPack {
+  readonly schemaVersion: number;
+  readonly scope: { readonly kind: BriefingScopeKind; readonly label: string };
+  /** The reference instant floored to the UTC hour (asOfHour, BR331.4); not in the hash. */
+  readonly asOf: string;
+  /** U34 fills it; always false in U33. */
+  readonly stale: boolean;
+  readonly staleAsOf?: string;
+  readonly facts: readonly Fact[];
+}
+
+/** C56 one sentence of the model output. */
+export interface OutputSentence {
+  readonly text: string;
+  readonly factIds: readonly string[];
+}
+
+/** C56 the model output (the structured output JSON schema follows this shape). */
+export interface BriefingOutput {
+  readonly summary: OutputSentence;
+  readonly verdict: BriefingVerdict;
+  readonly items: readonly OutputSentence[];
+  readonly anomalyNotes: readonly OutputSentence[];
+  readonly nextDecisions: readonly OutputSentence[];
+}
+
+/** C56 / FD: the shape limits. */
+export const OUTPUT_LIMITS = {
+  textMax: 200,
+  factIdsMax: 6,
+  items: [3, 5],
+  anomalyNotes: [0, 5],
+  nextDecisions: [0, 3],
+} as const;
+
+/** C50 one evidence row of a sentence (the fact as it was when the briefing was made). */
+export interface BriefingEvidence {
+  readonly factId: string;
+  readonly label: string;
+  readonly value: number | boolean | string;
+  readonly unit: string;
+  readonly source: string;
+}
+
+/** C50 a sentence of the view. */
+export interface BriefingSentence {
+  readonly text: string;
+  readonly evidence: readonly BriefingEvidence[];
+}
+
+/** C50 the briefing of a done state. */
+export interface BriefingView {
+  readonly packHash: string;
+  /** When it was first made (also when it comes from the cache, AC3.5.3). */
+  readonly generatedAt: string;
+  /** The model id, `fake` for the e2e fake (BR337.2). */
+  readonly model: string;
+  /** U33 addition: the pack's reference instant (asOfHour). */
+  readonly asOf: string;
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+  /** null when the summary sentence was dropped (AC3.3.3). */
+  readonly summary: BriefingSentence | null;
+  readonly verdict: string;
+  readonly items: readonly BriefingSentence[];
+  readonly anomalyNotes: readonly BriefingSentence[];
+  readonly nextDecisions: readonly BriefingSentence[];
+  readonly droppedCount: number;
+  readonly allDropped: boolean;
+}
+
+/** C50 the scope a state answers for. */
+export interface BriefingScopeRef {
+  readonly kind: BriefingScopeKind;
+  readonly key: string;
+  readonly label: string;
+}
+
+/** C50 data of GET /briefings and of every POST answer. */
+export interface BriefingState {
+  readonly scope: BriefingScopeRef;
+  readonly lang: BriefingLang;
+  readonly state: BriefingStateName;
+  /** The current pack's hash ('' when off; the running job's hash while generating). */
+  readonly packHash: string;
+  /** U36's sample briefing; false in U33. */
+  readonly sample: boolean;
+  readonly dataChanged?: boolean;
+  readonly regenerateAllowed?: boolean;
+  readonly briefing?: BriefingView;
+  readonly outcome?: { readonly code: BriefingOutcomeCode };
+}
+
+/** C52 the POST body. Exactly one of spaceKey and intentKey (BR338.1). */
+export interface BriefingRequest {
+  readonly spaceKey?: string;
+  readonly intentKey?: string;
+  readonly lang: BriefingLang;
+  readonly packHash: string;
+  readonly regenerate?: boolean;
+}
+
+/** C52 the reasons of a 409 CONFLICT. */
+export const BRIEFING_CONFLICT_REASONS = ['pack-changed', 'regenerate-not-needed'] as const;
+export type BriefingConflictReason = (typeof BRIEFING_CONFLICT_REASONS)[number];
+
+/** Field names the contracts require (contract tests; NFR5.331). */
+export const BRIEFING_REQUIRED_FIELDS = {
+  BriefingState: ['scope', 'lang', 'state', 'packHash', 'sample'],
+  BriefingView: [
+    'packHash',
+    'generatedAt',
+    'model',
+    'summary',
+    'verdict',
+    'items',
+    'anomalyNotes',
+    'nextDecisions',
+    'droppedCount',
+    'allDropped',
+  ],
+  BriefingSentence: ['text', 'evidence'],
+  BriefingEvidence: ['factId', 'label', 'value', 'unit', 'source'],
+  BriefingRequest: ['lang', 'packHash'],
+} as const;
+
+export const FACT_PACK_REQUIRED_FIELDS = {
+  FactPack: ['schemaVersion', 'scope', 'asOf', 'stale', 'facts'],
+  Fact: ['id', 'kind', 'subject', 'value', 'unit', 'source', 'stale'],
+} as const;
+
+export const BRIEFING_OUTPUT_REQUIRED_FIELDS = {
+  BriefingOutput: ['summary', 'verdict', 'items', 'anomalyNotes', 'nextDecisions'],
+  OutputSentence: ['text', 'factIds'],
+} as const;

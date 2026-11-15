@@ -102,7 +102,9 @@ describe('U32 check:bundle anomalies chunk (NFR8.322)', () => {
     expect(vite).toContain("'/src/web/u11-briefing/'");
     expect(vite).toContain("['register.ts', 'boundary.tsx', 'messages.ts']");
     const boundary = read('src/web/u11-briefing/boundary.tsx');
-    expect(boundary).toContain("import('./AnomalySlot.tsx')");
+    // U33 (performance-design.md section 6): the two briefing places load the briefing chunk,
+    // which draws AnomalySlot while briefings are off; the count place keeps this chunk.
+    expect(boundary).toContain("import('./briefing/BriefingSlot.tsx')");
     expect(boundary).toContain("import('./AnomalyCount.tsx')");
     expect(boundary).not.toMatch(/^import [^;]*from '\.\/(?!\.)[^']*'/m);
     const register = read('src/web/u11-briefing/register.ts');

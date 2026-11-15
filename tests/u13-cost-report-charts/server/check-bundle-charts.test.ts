@@ -41,6 +41,8 @@ const GRAPH = 'u4-decisions-time/graph/DecisionGraph.tsx';
 const ANOMALIES = 'u11-briefing/AnomalySlot.tsx';
 // U31 (NFR8.311): and the read-settings chunk of the read settings and the reading rows.
 const READ = 'u2-ingestion/read-settings/ReadSettings.tsx';
+// U33 (NFR8.333): and the briefing chunk of the briefing card (it imports the anomalies chunk).
+const BRIEFING = 'u11-briefing/briefing/BriefingSlot.tsx';
 
 /** A build shaped like the real one: each dynamic entry and its named chunk import each other. */
 function good(): {
@@ -65,6 +67,7 @@ function good(): {
           GRAPH,
           ANOMALIES,
           READ,
+          BRIEFING,
         ],
         css: ['assets/index.css'],
       },
@@ -181,6 +184,16 @@ function good(): {
         name: 'read-settings',
         imports: ['_runtime.js', 'index.html', READ],
       },
+      [BRIEFING]: {
+        file: 'assets/BriefingSlot.js',
+        isDynamicEntry: true,
+        imports: ['_runtime.js', '_briefing.js', '_anomalies.js', 'index.html'],
+      },
+      '_briefing.js': {
+        file: 'assets/briefing.js',
+        name: 'briefing',
+        imports: ['_runtime.js', 'index.html', '_anomalies.js', BRIEFING],
+      },
     },
     files: {
       'assets/index.js': 'app code',
@@ -210,6 +223,8 @@ function good(): {
       'assets/anomalies.js': 'anomaly parts',
       'assets/ReadSettings.js': 'read settings',
       'assets/read-settings.js': 'read settings parts',
+      'assets/BriefingSlot.js': 'briefing slot',
+      'assets/briefing.js': 'briefing card',
     },
   };
 }
@@ -269,6 +284,7 @@ describe('U13 check:bundle chart chunks', () => {
       GRAPH,
       ANOMALIES,
       READ,
+      BRIEFING,
     ];
     expect(run(unreached).errors).toEqual([
       "the report-charts chunk is not loaded through an entry's import()",

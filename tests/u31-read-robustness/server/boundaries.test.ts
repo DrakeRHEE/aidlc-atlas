@@ -122,8 +122,9 @@ describe('U31 lint boundaries (S11)', () => {
     expect(server).toContain('The web UI imports only from src/shared.');
   });
 
-  it('counts 50 boundary messages in the config (47 before U31)', () => {
+  it('counts 52 boundary messages in the config (47 before U31, 50 before U33)', () => {
     const config = readFileSync(new URL('../../../eslint.config.js', import.meta.url), 'utf8');
-    expect(config.match(/message:/g)).toHaveLength(50);
+    // U33 (NFR11.331): the briefing pure block and the Bedrock boundary add one message each.
+    expect(config.match(/message:/g)).toHaveLength(52);
   });
 });

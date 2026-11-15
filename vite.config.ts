@@ -214,8 +214,21 @@ function isAnomaliesModule(id: string): boolean {
   const normalized = id.split('\\').join('/');
   return (
     normalized.includes(ANOMALIES_FOLDER) &&
+    !normalized.includes(BRIEFING_FOLDER) &&
     !ANOMALIES_ENTRY_FILES.some((file) => normalized.endsWith(file))
   );
+}
+
+/**
+ * U33 `briefing` (NFR8.331, NFR8.333, performance-design.md section 6): the briefing card, its
+ * sentences, the state hook and the lazy wordings, reached only through the briefing places'
+ * import() in boundary.tsx. The chunk imports the `anomalies` chunk statically (the off state
+ * draws AnomalySlot), so its path counts both.
+ */
+const BRIEFING_FOLDER = '/src/web/u11-briefing/briefing/';
+
+function isBriefingModule(id: string): boolean {
+  return id.split('\\').join('/').includes(BRIEFING_FOLDER);
 }
 
 /**
@@ -367,6 +380,15 @@ export default defineConfig({
               priority: -2,
               includeDependenciesRecursively: false,
               test: (id: string) => isAnomaliesModule(id),
+            },
+            {
+              // U33 (NFR8.333): the briefing card parts, reached only through the briefing
+              // places' import(). Below '$initial' (priority -2) like the other lazy chunks, so
+              // modules the first screen loads stay in the entry.
+              name: 'briefing',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isBriefingModule(id),
             },
             {
               // U31 (NFR8.311): the read settings and the reading rows, reached only through the

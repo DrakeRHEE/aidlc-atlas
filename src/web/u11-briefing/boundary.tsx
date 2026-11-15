@@ -1,9 +1,11 @@
 // U32 lazy places of the briefing slots (C59; NFR8.321, NFR6.324; performance-design.md
 // section 6, reliability-design.md section 1). Only these wrappers, the three entry messages and
 // the registration are in the entry bundle; the anomaly parts load with a fixed import() into
-// the `anomalies` chunk the first time a place is drawn. Each place is its own U30 LazyPlace (its
-// own error boundary): a chunk or drawing failure shows the failure text and [다시 시도] in that
-// place only, and the rest of the screen stays.
+// the `anomalies` chunk the first time a place is drawn. U33: the two briefing places load the
+// `briefing` chunk instead (it draws the anomaly list while briefings are off and imports the
+// `anomalies` chunk); the entry texts stay the three u11.anomalies.* ones. Each place is its own
+// U30 LazyPlace (its own error boundary): a chunk or drawing failure shows the failure text and
+// [다시 시도] in that place only, and the rest of the screen stays.
 import type { ComponentType } from 'react';
 import { LazyPlace } from '../app-shell/LazyPlace.tsx';
 import { useT } from '../app-shell/messages.ts';
@@ -16,8 +18,10 @@ export interface BriefingPartProps {
 
 type PartModule = Promise<{ default: ComponentType<BriefingPartProps> }>;
 
+// U33 (performance-design.md section 6): the two briefing places load the briefing chunk, which
+// draws the anomaly list while briefings are off; the count place keeps the anomalies chunk.
 const loadSlot = (): PartModule =>
-  import('./AnomalySlot.tsx').then((m) => ({ default: m.AnomalySlot }));
+  import('./briefing/BriefingSlot.tsx').then((m) => ({ default: m.BriefingSlot }));
 const loadCount = (): PartModule =>
   import('./AnomalyCount.tsx').then((m) => ({ default: m.AnomalyCount }));
 

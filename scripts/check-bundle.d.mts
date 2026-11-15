@@ -47,6 +47,9 @@ export const ANOMALIES_LIMIT_BYTES: number;
 // U31 (NFR8.311): the read-settings chunk of the read settings and the reading rows.
 export const READ_SETTINGS_CHUNK: string;
 export const READ_SETTINGS_LIMIT_BYTES: number;
+// U33 (NFR8.333): the briefing chunk of the briefing card (its path includes anomalies).
+export const BRIEFING_CHUNK: string;
+export const BRIEFING_LIMIT_BYTES: number;
 export const CHART_CHUNKS: readonly { readonly name: string; readonly limit: number }[];
 export function lazyPathGzipBytes(
   manifest: Manifest,

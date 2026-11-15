@@ -297,6 +297,14 @@ export const ANOMALIES_LIMIT_BYTES = 16_384;
 export const READ_SETTINGS_CHUNK = 'read-settings';
 /** U31: the read-settings path limit - the 4 KB value of performance-design.md section 4. */
 export const READ_SETTINGS_LIMIT_BYTES = 4_096;
+/** U33 (NFR8.333): the briefing card of the briefing places (card, sentences, wordings). */
+export const BRIEFING_CHUNK = 'briefing';
+/**
+ * U33: the briefing path limit - the 16 KB starting value of performance-design.md section 6.
+ * The path counts the anomalies chunk too (the off state draws the anomaly list). U36 grows the
+ * card, so the limit is not tightened in U33.
+ */
+export const BRIEFING_LIMIT_BYTES = 16_384;
 export const CHART_CHUNKS = [
   { name: COST_CHARTS_CHUNK, limit: COST_CHARTS_LIMIT_BYTES },
   { name: REPORT_CHARTS_CHUNK, limit: REPORT_CHARTS_LIMIT_BYTES },
@@ -309,6 +317,7 @@ export const CHART_CHUNKS = [
   { name: DECISION_GRAPH_CHUNK, limit: DECISION_GRAPH_LIMIT_BYTES },
   { name: ANOMALIES_CHUNK, limit: ANOMALIES_LIMIT_BYTES },
   { name: READ_SETTINGS_CHUNK, limit: READ_SETTINGS_LIMIT_BYTES },
+  { name: BRIEFING_CHUNK, limit: BRIEFING_LIMIT_BYTES },
 ];
 
 const gzipOf = (readFile, file) => gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;
@@ -378,6 +387,11 @@ export const ENTRY_FORBIDDEN_TEXTS = [
   // U37 (BR371.2, NFR8.373): the spacing and type token table stays in tokens.ts, which only
   // tests read; its marker is a value inside the table, so it is in any bundle the table reaches.
   { what: 'spacing and type token table (tokens.ts)', text: 'atlas-token-table-v1' },
+  // U33 (BR337.3, NFR2.338, security-design.md SC-8): the server-only Bedrock client packages
+  // never reach the browser. A bundler may drop the package name, so U35 adds a text found only
+  // in the real client build when it brings the package in.
+  { what: 'Bedrock runtime client package', text: '@aws-sdk/client-bedrock-runtime' },
+  { what: 'Anthropic Bedrock client package', text: '@anthropic-ai/bedrock-sdk' },
 ];
 
 /** Every file (JS + CSS) the entry loads first holds none of ENTRY_FORBIDDEN_TEXTS. */

@@ -6,13 +6,17 @@ import type { Lang, MessageBundle } from '../app-shell/registry.ts';
 
 export const MESSAGE_PREFIX = 'u11.anomalies.';
 
-/** [ko, en] pairs under the prefix as the two bundles (shared with part-messages.ts). */
+/**
+ * [ko, en] pairs under the prefix as the two bundles (shared with part-messages.ts). U33: the
+ * briefing wordings pass their own `u11.briefing.` prefix.
+ */
 export function bundlesOf(
   pairs: Readonly<Record<string, readonly [string, string]>>,
+  prefix = MESSAGE_PREFIX,
 ): Readonly<Record<Lang, MessageBundle>> {
   const bundle = (index: 0 | 1): MessageBundle =>
     Object.fromEntries(
-      Object.entries(pairs).map(([key, pair]) => [`${MESSAGE_PREFIX}${key}`, pair[index]]),
+      Object.entries(pairs).map(([key, pair]) => [`${prefix}${key}`, pair[index]]),
     );
   return { ko: bundle(0), en: bundle(1) };
 }
