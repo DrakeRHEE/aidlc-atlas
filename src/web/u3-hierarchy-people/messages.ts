@@ -35,14 +35,9 @@ const ko: MessageBundle = {
   'u3.dashboard.orgs.column.projects': '프로젝트 수',
   'u3.dashboard.orgs.column.intents': '인텐트 수',
   'u3.dashboard.empty': '아직 연결된 기록이 없습니다',
-  // U18 (BR117.1, BR116.1): the summary line and the folded detailed numbers.
-  'u3.dashboard.summary.orgs': '조직 {n}',
-  'u3.dashboard.summary.projects': '프로젝트 {n}',
-  'u3.dashboard.summary.spaces': '팀 {n}',
-  'u3.dashboard.summary.intents': '인텐트 {n}',
-  'u3.dashboard.summary.inFlight': '진행 중 {n}',
-  'u3.dashboard.summary.unassigned': '미분류 {n}',
-  'u3.dashboard.summary.explore': '조직 탐색 →',
+  // U18 (BR116.1): the folded detailed numbers. U39 (BR393.2): the summary line is gone; its
+  // explore link heads the organization list.
+  'u3.dashboard.orgs.explore': '조직 탐색 →',
   'u3.dashboard.detailed.header': '자세한 숫자 ({count})',
   // U12 onboarding card (BR89.2); it replaces the earlier empty-guide buttons.
   'u3.onboarding.title': '시작하기',
@@ -224,14 +219,7 @@ const en: MessageBundle = {
   'u3.dashboard.orgs.column.projects': 'Projects',
   'u3.dashboard.orgs.column.intents': 'Intents',
   'u3.dashboard.empty': 'No records are connected yet',
-  // U18 (BR117.1, BR116.1): the summary line and the folded detailed numbers.
-  'u3.dashboard.summary.orgs': 'Organizations {n}',
-  'u3.dashboard.summary.projects': 'Projects {n}',
-  'u3.dashboard.summary.spaces': 'Teams {n}',
-  'u3.dashboard.summary.intents': 'Intents {n}',
-  'u3.dashboard.summary.inFlight': 'In progress {n}',
-  'u3.dashboard.summary.unassigned': 'Unassigned {n}',
-  'u3.dashboard.summary.explore': 'Explore organizations →',
+  'u3.dashboard.orgs.explore': 'Explore organizations →',
   'u3.dashboard.detailed.header': 'Detailed numbers ({count})',
   'u3.onboarding.title': 'Getting started',
   'u3.onboarding.body':

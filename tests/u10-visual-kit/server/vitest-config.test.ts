@@ -124,11 +124,27 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // audit-chunks.ts, cache-codec.ts and error-fields.ts (NFR9.311).
   // U33: sixty-two -> sixty-seven, because U33 added fact-pack.ts, numbers.ts, verify.ts, key.ts
   // and cache-codec.ts of u11-briefing/briefing (NFR9.331).
-  it('applies all sixty-seven targets at 95% to a full run', () => {
+  // U39: sixty-seven -> sixty-nine, because U39 added top-bar-items.ts and
+  // sample-notice-storage.ts (NFR9.391).
+  it('applies all sixty-nine targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(67);
+    expect(Object.keys(targets)).toHaveLength(69);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
+  });
+
+  it('applies only the two U39 targets to a U39-scoped run and includes the U39 globs (NFR9.391)', () => {
+    const U39_FILES = [
+      'src/web/app-shell/top-bar-items.ts',
+      'src/web/u7-demo/sample-notice-storage.ts',
+    ];
+    const targets = pathTargets(scopedUnits(['run', 'tests/u39-screens-shell-dashboard']));
+    expect(Object.keys(targets)).toEqual(U39_FILES);
+    expect(U39_FILES.every((f) => targets[f]?.lines === 95)).toBe(true);
+    // No other unit's scoped run applies the new U39 targets.
+    expect(U39_FILES.some((f) => pathTargets(['u7-demo'])[f] !== undefined)).toBe(false);
+    expect(include('server')).toContain('tests/u39-screens-shell-dashboard/server/**/*.test.ts');
+    expect(include('web')).toContain('tests/u39-screens-shell-dashboard/web/**/*.test.tsx');
   });
 
   it('applies only the five U23 targets to a U23-scoped run and includes the U23 folders (NFR9.231)', () => {

@@ -55,8 +55,23 @@ export interface SlotListItem {
  */
 export const BLOCK_SLOT_IDS: readonly string[] = ['dashboard.lead'];
 
-/** A notice for the shell's Flashbar (the screen reader alert region, NFR7.4). */
-export type ShellNotice = FlashbarProps.MessageDefinition;
+/**
+ * A notice for the shell's Flashbar (the screen reader alert region, NFR7.4). U39 (BR392.4,
+ * SC-6): `placement: 'inline'` draws an `info` notice as an Alert at the top of the content
+ * instead (no alert role); any other type stays in the Flashbar. Absent = 'flashbar'.
+ */
+export type ShellNotice = FlashbarProps.MessageDefinition & {
+  readonly placement?: 'flashbar' | 'inline';
+};
+
+/** U39 (BR391.6): one of several top-bar items a unit may register. */
+export interface TopBarItemRegistration {
+  /** Unique within the unit; the shell keys the item by unit and id. */
+  readonly id: string;
+  readonly component: ComponentType;
+  /** Position among all top-bar items, lower first (the topBarOrder scale). */
+  readonly order: number;
+}
 
 /**
  * U7 (BR59.1): a unit's content for the app layout's split panel. The shell draws it only
@@ -92,6 +107,11 @@ export interface UnitRegistration {
    * order); equal positions keep registration order.
    */
   readonly topBarOrder?: number;
+  /**
+   * U39 (BR391.6): more top-bar items of this unit, sorted together with every `topBar` (ties
+   * keep registration order, then the order within this list).
+   */
+  readonly topBarItems?: readonly TopBarItemRegistration[];
   /**
    * A hook returning this unit's shell notices. Registrations are fixed for the app's life,
    * so the shell calls every unit's hook in the same order on each render.

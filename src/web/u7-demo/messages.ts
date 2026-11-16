@@ -29,9 +29,9 @@ const ko: MessageBundle = {
   'u7.act.governance': '거버넌스',
 
   'u7.scene.1.title': '조직 전체를 한눈에',
-  'u7.scene.1.highlight': '조직 수 카드',
+  'u7.scene.1.highlight': '조직 목록',
   'u7.scene.1.notes':
-    '대시보드는 조직·프로젝트·팀·인텐트 수를 한 화면에 모아 보여 줍니다. 조직 전체가 AI-DLC를 어디까지 쓰는지 숫자로 먼저 봅니다.',
+    '대시보드의 조직 목록은 조직마다 프로젝트와 인텐트 수를 보여 줍니다. 조직 전체가 AI-DLC를 어디까지 쓰는지 숫자로 먼저 봅니다.',
   'u7.scene.2.title': '프로젝트와 팀',
   'u7.scene.2.highlight': '팀 목록',
   'u7.scene.2.notes':
@@ -61,6 +61,9 @@ const ko: MessageBundle = {
   'u7.scene.8.notes': '팀이 AI-DLC에 읽혀 둔 사내 문서와, 그 문서를 쓴 인텐트를 봅니다.',
 
   'u7.notice.self': '샘플 모드에는 이 앱 저장소의 실제 작업 기록(사람 이름 포함)도 함께 보입니다',
+  // U39 (BR392.2, BR392.3): the info button's name and the closable notice's second line.
+  'u7.notice.open': '샘플 안내 보기',
+  'u7.notice.reopenHint': '상단 표시줄의 정보 아이콘으로 다시 볼 수 있습니다.',
   'u7.badge.self': '이 앱의 실제 작업 기록',
 };
 
@@ -86,9 +89,9 @@ const en: MessageBundle = {
   'u7.act.governance': 'Governance',
 
   'u7.scene.1.title': 'The whole organization at a glance',
-  'u7.scene.1.highlight': 'organization count card',
+  'u7.scene.1.highlight': 'organization list',
   'u7.scene.1.notes':
-    'The dashboard puts the organization, project, team and intent counts on one screen. Start with how far the organization uses AI-DLC.',
+    'The organization list on the dashboard shows the project and intent counts of each organization. Start with how far the organization uses AI-DLC.',
   'u7.scene.2.title': 'Projects and teams',
   'u7.scene.2.highlight': 'team list',
   'u7.scene.2.notes':
@@ -120,6 +123,8 @@ const en: MessageBundle = {
 
   'u7.notice.self':
     'Sample mode also shows the real work records of this app repository (with real names)',
+  'u7.notice.open': 'Show the sample notice',
+  'u7.notice.reopenHint': 'You can open it again from the info icon in the top bar.',
   'u7.badge.self': "This app's real work records",
 };
 

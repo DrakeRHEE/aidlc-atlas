@@ -6,6 +6,9 @@ export const U2_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
     'u2.menu.settings': '설정',
     'u2.top.mode.switch': '실제 데이터',
     'u2.top.mode.switchLabel': '실제 데이터 보기',
+    // U39 (BR391.3): the narrow menu's data group and the [설정] name with a count.
+    'u2.top.dataGroup': '데이터',
+    'u2.top.settingsWithUnreadable': '설정 {count}, 읽지 못한 기록 {count}개',
     'u2.top.switching': '전환 중…',
     'u2.top.switchFailed': '전환 실패',
     'u2.top.retry': '다시 시도',
@@ -108,6 +111,8 @@ export const U2_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
     'u2.menu.settings': 'Settings',
     'u2.top.mode.switch': 'Real data',
     'u2.top.mode.switchLabel': 'Show real data',
+    'u2.top.dataGroup': 'Data',
+    'u2.top.settingsWithUnreadable': 'Settings {count}, {count} unreadable records',
     'u2.top.switching': 'Switching…',
     'u2.top.switchFailed': 'Switch failed',
     'u2.top.retry': 'Try again',

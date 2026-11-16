@@ -86,7 +86,7 @@ for (const theme of ['light', 'dark'] as const) {
   }) => {
     const problems = watchProblems(page);
     await page.goto('/');
-    await expect(page.getByTestId('dashboard-summary-line')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('dashboard-org-table')).toBeVisible({ timeout: 15_000 });
     if (theme === 'dark') await chooseSetting(page, 'top-bar-theme');
     if (theme === 'dark') await expect(page.locator('body')).toHaveClass(/awsui-dark-mode/);
     else await expect(page.locator('body')).not.toHaveClass(/awsui-dark-mode/);
@@ -108,7 +108,7 @@ for (const theme of ['light', 'dark'] as const) {
   }) => {
     const problems = watchProblems(page);
     await page.goto('/');
-    await expect(page.getByTestId('dashboard-summary-line')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('dashboard-org-table')).toBeVisible({ timeout: 15_000 });
     if (theme === 'dark') await chooseSetting(page, 'top-bar-theme');
     const findings: string[] = [];
     for (const screen of SCREENS) {

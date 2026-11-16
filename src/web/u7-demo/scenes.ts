@@ -54,9 +54,10 @@ const scene = (
 });
 
 export const SCENES: readonly Scene[] = [
-  // U18 (BR115.4): the org counts card moved into the folded detailed numbers, so scene 1
-  // highlights the first-screen summary line that carries the same org counts.
-  scene(1, 'trace', 'none', DASHBOARD_PATH, '[data-testid="dashboard-summary-line"]'),
+  // U18 (BR115.4): the org counts card moved into the folded detailed numbers. U39 (BR393.2):
+  // the summary line is gone, so scene 1 highlights the organization list, drawn with the
+  // dashboard from /dashboard itself (no slot), the org, project and intent counts on it.
+  scene(1, 'trace', 'none', DASHBOARD_PATH, '[data-testid="dashboard-org-table"]'),
   scene(
     2,
     'trace',

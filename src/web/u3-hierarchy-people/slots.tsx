@@ -42,10 +42,12 @@ export const SLOT_OWNERS = {
   // import U7).
   'dashboard.onboarding.demo': 'u7-demo',
   // U24 (C42, BR225.3, FD review R-01/R-04): the value-screen places, all filled by U10's
-  // screens (u10-value-insights). dashboard.lead is a block (one filler only), right-column a
-  // card list (ListSlot), the other two are lines like the C26 number slots.
+  // screens (u10-value-insights). dashboard.lead is a block (one filler only), the other two are
+  // lines like the C26 number slots. U39 (BR393.4): the right-column card list became the two
+  // cards' own places, the right cells of the dashboard's two grid rows.
   'dashboard.lead': 'u10-value-insights',
-  'dashboard.right-column': 'u10-value-insights',
+  'dashboard.assurance': 'u10-value-insights',
+  'dashboard.savings': 'u10-value-insights',
   'intent-summary.extra-line': 'u10-value-insights',
   'dashboard.detailed.scale-row': 'u10-value-insights',
   // U32 (C59, BR326.1): the briefing places, filled by u11-briefing. The team detail and the

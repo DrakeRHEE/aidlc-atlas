@@ -51,9 +51,10 @@ const REAL: OnboardingCardProps = {
 function renderCard(props: OnboardingCardProps = REAL, withDemo = true) {
   return renderInShell(
     <>
-      <h2 id="dashboard-hero-heading" tabIndex={-1}>
-        핵심 지표
-      </h2>
+      {/* U39 (A-4): the hero section stand-in is the focus target; its heading is hidden. */}
+      <section id="dashboard-hero" tabIndex={-1}>
+        <h2 className="atlas-visually-hidden">핵심 지표</h2>
+      </section>
       <OnboardingCard {...props} />
     </>,
     'ko',
@@ -95,11 +96,12 @@ describe('U12 OnboardingCard', () => {
     expect(screen.queryByTestId('onboarding-card')).toBeNull();
   });
 
-  it('moves the focus to the "핵심 지표" heading after [닫기]', async () => {
+  // U39 (A-4): the target moved from the (now visually hidden) heading to the visible section.
+  it('moves the focus to the hero section named "핵심 지표" after [닫기]', async () => {
     const user = userEvent.setup();
     renderCard();
     await user.click(screen.getByRole('button', { name: '안내 닫기' }));
-    expect(document.activeElement?.id).toBe('dashboard-hero-heading');
+    expect(document.activeElement?.id).toBe('dashboard-hero');
     expect(document.activeElement?.textContent).toBe('핵심 지표');
   });
 

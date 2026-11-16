@@ -1,10 +1,8 @@
-/* U3 top-bar search: a fixed width so the dark top bar keeps its layout. */
+/* U3 top-bar search: 320 px wide by default. U39 (BR391.4): the first thing to give way when the
+   one-line top bar runs short - it shrinks down to 120 px, never below. The large shrink factor
+   makes it take nearly all of the shortfall before the 4em result texts start to shrink. */
 .u3-search {
   width: 320px;
-}
-
-/* U18 (BR117.1): the dashboard summary line - plain text with tabular digits; it wraps at
-   word boundaries on narrow screens (normal white space, no nowrap). */
-.u3-summary-line {
-  font-variant-numeric: tabular-nums;
+  min-width: 120px;
+  flex-shrink: 20;
 }

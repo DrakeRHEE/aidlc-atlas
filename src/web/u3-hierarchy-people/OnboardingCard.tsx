@@ -2,7 +2,7 @@
 // Alert with [출처 등록] (to /settings), [샘플 모드 켜기] (real mode only: saves the sample mode
 // and asks the status again) and [시연 시작] (the number slot dashboard.onboarding.demo, which
 // U7 fills - U3 cannot import U7). [닫기] writes this browser's flag, hides the card and moves
-// the focus to the "핵심 지표" heading. It sends no request of its own (NFR1.25).
+// the focus to the hero section (U39 A-4; its "핵심 지표" heading is visually hidden). It sends no request of its own (NFR1.25).
 import Alert from '@cloudscape-design/components/alert';
 import Button from '@cloudscape-design/components/button';
 import SpaceBetween from '@cloudscape-design/components/space-between';
@@ -14,8 +14,11 @@ import { saveSettings } from '../u2-ingestion/api.ts';
 import { onboardingOf, readDismissed, writeDismissed } from './onboarding.ts';
 import { NumberSlot } from './slots.tsx';
 
-/** The id of the hero heading (U8 HeroSlot draws it; the same literal, U3 cannot import U8). */
-export const HERO_HEADING_ID = 'dashboard-hero-heading';
+/**
+ * U39 (A-4): the id of the hero section (U8 HeroSlot draws it; the same literal, U3 cannot import
+ * U8). The hero heading is visually hidden now, so the focus goes to the visible section.
+ */
+export const HERO_FOCUS_ID = 'dashboard-hero';
 
 export interface OnboardingCardProps {
   readonly dataMode: 'demo' | 'real';
@@ -35,7 +38,7 @@ export function OnboardingCard(props: OnboardingCardProps) {
     // A storage that cannot be written hides the card for this screen only (no error shown).
     writeDismissed();
     setDismissed(true);
-    document.getElementById(HERO_HEADING_ID)?.focus();
+    document.getElementById(HERO_FOCUS_ID)?.focus();
   };
   return (
     <div data-testid="onboarding-card">

@@ -41,7 +41,8 @@ const detailedHeader = (page: Page) =>
 
 async function dashboardReady(page: Page): Promise<void> {
   await page.goto('/');
-  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible({ timeout: 15_000 });
+  // U39 (BR393.2): the ready signal is the organization list (no summary line).
+  await expect(page.getByTestId('dashboard-org-table')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('hero')).toHaveAttribute('data-phase', 'ready', {
     timeout: 15_000,
   });
@@ -136,7 +137,9 @@ function assertCardSpec(cards: CardMeasure[], screen: string): string[] {
   return problems;
 }
 
-test('keeps the acceptance bar: hero + summary line without scrolling at 1600x1000, 2x2 without horizontal overflow at 900x900 (BR115.3, BR115.5)', async ({
+// U39 (BR394.2): the summary line is gone; the hero's own last line (the period and [표로 보기]
+// below the cards) is what must be on the first screen now.
+test('keeps the acceptance bar: hero + its period line without scrolling at 1600x1000, 2x2 without horizontal overflow at 900x900 (BR115.3, BR115.5)', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
@@ -145,11 +148,14 @@ test('keeps the acceptance bar: hero + summary line without scrolling at 1600x10
   await expect(page.getByTestId('onboarding-card')).toHaveCount(0);
   const cards = page.getByTestId('hero-metric-card');
   await expect(cards).toHaveCount(4);
-  const line = page.getByTestId('dashboard-summary-line');
+  const line = page.getByTestId('hero-period');
   await expect(line).toBeVisible();
   const box = (await line.boundingBox())!;
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(box.y + box.height).toBeLessThanOrEqual(1000);
+  // U39 review Minor 7: the folded detailed numbers right under the hero are on the first
+  // screen too.
+  await expect(detailedHeader(page)).toBeInViewport();
 
   // U21: the sidebar decides open/collapsed once at mount (open at 1600 and wider, collapsed
   // from 900 to 1599 - mockups section 10). A resize alone would keep the 1600 sidebar open and
@@ -235,11 +241,14 @@ test('toggles the detailed numbers with Enter and Space and reaches the card lin
   await expect(page).toHaveURL(/\/explore$/);
 });
 
-test('demo scene 1 highlights the visible summary line (BR115.4)', async ({ page }) => {
+// U39 (BR393.2): scene 1 highlights the organization list now.
+test('demo scene 1 highlights the visible organization list (BR115.4, BR393.2)', async ({
+  page,
+}) => {
   await dashboardReady(page);
   await page.getByTestId('u7-demo-start').click();
   await expect(page.getByTestId('u7-guide-panel')).toBeVisible();
-  const line = page.getByTestId('dashboard-summary-line');
+  const line = page.getByTestId('dashboard-org-table');
   await expect(line).toBeVisible();
   await expect
     .poll(() => line.evaluate((el) => (el as HTMLElement).style.outline))

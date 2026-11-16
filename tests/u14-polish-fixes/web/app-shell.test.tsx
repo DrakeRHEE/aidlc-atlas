@@ -84,6 +84,18 @@ describe('U14 app shell', () => {
 
   it('keeps registration order for slots without topBarOrder (default 50, NFR7.52)', async () => {
     window.history.pushState(null, '', '/');
+    // U39 (BR391.6): a unit's topBarItems join the same sorted list - an item at 5 after the
+    // earlier slot at 5 (registration order), an item at 15 after the data mode text (15).
+    const items: UnitRegistration = {
+      unit: 'u91e-items',
+      routes: [],
+      menu: [],
+      messages: { ko: {}, en: {} },
+      topBarItems: [
+        { id: 'late', component: () => <span data-testid="item-late">late</span>, order: 15 },
+        { id: 'early', component: () => <span data-testid="item-early">early</span>, order: 5 },
+      ],
+    };
     render(
       <App
         registrations={[
@@ -92,12 +104,21 @@ describe('U14 app shell', () => {
           slotUnit('1a'),
           slotUnit('1c', 5),
           slotUnit('1d', 50),
+          items,
         ]}
         now={0}
       />,
     );
     await screen.findByTestId('slot-1b');
-    expect(slotOrder()).toEqual(['slot-1c', 'top-bar-data-mode', 'slot-1b', 'slot-1a', 'slot-1d']);
+    expect(slotOrder()).toEqual([
+      'slot-1c',
+      'item-early',
+      'top-bar-data-mode',
+      'item-late',
+      'slot-1b',
+      'slot-1a',
+      'slot-1d',
+    ]);
   });
 
   it('keeps the menu items, their order and the active mark (BR99.4)', async () => {

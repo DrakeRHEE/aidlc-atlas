@@ -149,7 +149,8 @@ describe('U19 guide running state (BR121.5, BR122)', () => {
     window.localStorage.setItem('atlas.role', 'auditor');
     const replace = vi.spyOn(window.history, 'replaceState');
     renderApp('/');
-    await waitFor(() => expect(screen.getByTestId('dashboard-summary-line')).toBeTruthy());
+    // U39 (BR393.2): the ready signal is the organization list (the summary line is gone).
+    await waitFor(() => expect(screen.getByTestId('dashboard-org-table')).toBeTruthy());
     expect(here()).toBe('/');
     // No redirect happened and no error notice appeared.
     expect(replace).not.toHaveBeenCalled();

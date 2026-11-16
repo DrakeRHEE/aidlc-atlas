@@ -11,22 +11,17 @@
 // human-share card's secondary line is the leverage short form (aria-hidden) with the same
 // numbers as a screen-reader sentence, or the earlier line when the leverage cannot be said.
 // Everything comes from the same /metrics/hero answer - no new request.
+// U39 (BR394.1-BR394.3, A-4): the "핵심 지표" heading is visually hidden (still the section's
+// name), the period line moved below the cards in small type with the U38 TableViewToggle on
+// its right, which swaps the four cards and the weekly table in one place (the focus stays on
+// the toggle, one polite line says which view shows). The section itself is the onboarding
+// card's focus target. Cards, values and table columns are unchanged.
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
-import ExpandableSection from '@cloudscape-design/components/expandable-section';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
-import {
-  Component,
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
   HERO_METRIC_KINDS,
   type Delta,
@@ -43,10 +38,12 @@ import { useShell } from '../app-shell/shell-context.tsx';
 import {
   HeroMetricCard,
   numberColumn,
+  TableViewToggle,
   type HeroMetricCardProps,
 } from '../app-shell/visual/index.ts';
 import { fetchHeroMetrics, type ReportEnvelope } from './api.ts';
 import { heroChipDelta, heroPeriodKey, leverageTexts } from './hero-chips.ts';
+import './hero.css';
 import {
   heroCardProps,
   heroLabel,
@@ -121,11 +118,18 @@ function cardOf(
   };
 }
 
-/**
- * The heading's DOM id. The U3 onboarding card moves the focus here after [닫기]; U3 cannot
- * import this file (ESLint), so it names the same literal.
- */
+/** The heading's DOM id (the section's accessible name). */
 export const HERO_HEADING_ID = 'dashboard-hero-heading';
+
+/**
+ * U39 (A-4): the section's DOM id. The U3 onboarding card moves the focus here after [닫기] (the
+ * heading is visually hidden now); U3 cannot import this file (ESLint), so it names the same
+ * literal.
+ */
+export const HERO_FOCUS_ID = 'dashboard-hero';
+
+/** U39 (BR394.2): the switched region the [표로 보기] toggle controls. */
+const HERO_VIEW_ID = 'dashboard-hero-view';
 
 type HeroLoad =
   | { readonly phase: 'loading' }
@@ -187,59 +191,42 @@ function placeholderCards(
   }));
 }
 
+/**
+ * The eight weekly values as one table. U39 (BR394.2): drawn in the cards' place while the
+ * [표로 보기] toggle shows it - no expandable section, the focus stays on the toggle.
+ */
 function WeeksTable({ data }: { data: HeroMetricsData }) {
   const t = useT();
   const { lang } = useShell();
-  const [open, setOpen] = useState(false);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const focusTitle = useRef(false);
-  useEffect(() => {
-    if (open && focusTitle.current) {
-      focusTitle.current = false;
-      titleRef.current?.focus();
-    }
-  }, [open]);
   const rows = heroTableRows(data, t, lang);
   const kinds = knownMetrics(data).map((m) => m.kind);
   const title = t('u8.hero.table.title');
   return (
     <div data-testid="hero-table-section">
-      <ExpandableSection
-        headerText={t('u8.hero.table.show')}
-        expanded={open}
-        onChange={({ detail }) => {
-          focusTitle.current = detail.expanded;
-          setOpen(detail.expanded);
-        }}
-        data-testid="hero-table-toggle"
-      >
-        <h3 ref={titleRef} tabIndex={-1} data-testid="hero-table-title">
-          {title}
-        </h3>
-        <Table
-          variant="embedded"
-          trackBy="weekStart"
-          ariaLabels={{ tableLabel: title }}
-          items={rows}
-          columnDefinitions={[
-            {
-              id: 'week',
-              header: t('u8.hero.table.week'),
-              isRowHeader: true,
-              cell: (row) => row.week,
-            },
-            // U38 (BR384.2, BR384.3): every metric column is an end-aligned number column; a
-            // week without a value is the one empty mark.
-            ...kinds.map((kind: HeroMetricKind) =>
-              numberColumn({
-                id: kind,
-                header: heroLabel(kind, t),
-                cell: (row: (typeof rows)[number]) => row.cells[kind] ?? null,
-              }),
-            ),
-          ]}
-        />
-      </ExpandableSection>
+      <h3 data-testid="hero-table-title">{title}</h3>
+      <Table
+        variant="embedded"
+        trackBy="weekStart"
+        ariaLabels={{ tableLabel: title }}
+        items={rows}
+        columnDefinitions={[
+          {
+            id: 'week',
+            header: t('u8.hero.table.week'),
+            isRowHeader: true,
+            cell: (row) => row.week,
+          },
+          // U38 (BR384.2, BR384.3): every metric column is an end-aligned number column; a
+          // week without a value is the one empty mark.
+          ...kinds.map((kind: HeroMetricKind) =>
+            numberColumn({
+              id: kind,
+              header: heroLabel(kind, t),
+              cell: (row: (typeof rows)[number]) => row.cells[kind] ?? null,
+            }),
+          ),
+        ]}
+      />
     </div>
   );
 }
@@ -250,6 +237,8 @@ export function HeroSlot(_props: SlotProps) {
   const hero = useHeroLoad();
   // U25: one lazy chip component per mount (React.lazy keeps a failed import).
   const [Chip] = useState(() => lazy(loadHeroChip));
+  // U39: component state only, so leaving the screen brings the cards back (as the fold did).
+  const [tableShown, setTableShown] = useState(false);
   const hasData = hero.phase === 'ready' || hero.phase === 'refreshing';
   const metrics = hasData ? knownMetrics(hero.answer.data) : [];
   const chips = metrics.map(heroChipDelta);
@@ -258,37 +247,57 @@ export function HeroSlot(_props: SlotProps) {
         cardOf(m, hero.answer.data.weeks, { delta: chips[i] ?? null, Chip }, { t, lang }),
       )
     : placeholderCards(t, hero.phase === 'error' ? 'error' : 'loading');
+  // U39 (BR394.2): the cards or the weekly table, one at a time in the same place.
+  const showTable = hasData && tableShown;
   return (
     <section
+      id={HERO_FOCUS_ID}
+      tabIndex={-1}
+      className="u8-hero"
       aria-labelledby={HERO_HEADING_ID}
       aria-busy={hero.phase === 'loading' || hero.phase === 'refreshing'}
       data-testid="hero"
       data-phase={hero.phase}
     >
+      {/* U39 (BR394.1, A-4): the section's name for screen readers only; not a focus target. */}
+      <h2 id={HERO_HEADING_ID} className="atlas-visually-hidden" data-testid="hero-heading">
+        {t('u8.hero.title')}
+      </h2>
       <SpaceBetween size="s">
-        <div>
-          <h2 id={HERO_HEADING_ID} tabIndex={-1} data-testid="hero-heading">
-            {t('u8.hero.title')}
-          </h2>
-          {hasData && (
-            <Box color="text-body-secondary" data-testid="hero-period">
+        <div id={HERO_VIEW_ID} data-testid="hero-view">
+          {showTable ? (
+            <WeeksTable data={hero.answer.data} />
+          ) : (
+            // 300 keeps a 1280px collapsed-sidebar viewport at three hero columns (cards ~280px
+            // wide, the pre-collapse width), where the turn-wait secondary line stays under the
+            // 144px card cap on Linux font metrics too; 240 packed four ~242px columns there, one
+            // wrapped line over the cap. 900px keeps 2x2 and a 1600px viewport keeps four.
+            <ColumnLayout columns={4} minColumnWidth={300}>
+              {cards.map((card) => (
+                <HeroMetricCard key={card.label} {...card} />
+              ))}
+            </ColumnLayout>
+          )}
+        </div>
+        {hasData && (
+          // U39 (BR394.2): below the cards - the period (small, secondary) and the toggle.
+          <div className="u8-hero__foot">
+            <Box variant="small" color="text-body-secondary" data-testid="hero-period">
               {t(heroPeriodKey(chips), {
                 mode: t(`u8.hero.mode.${hero.answer.meta.dataMode === 'real' ? 'real' : 'demo'}`),
                 timeZone: hero.answer.meta.timeZone,
               })}
             </Box>
-          )}
-        </div>
-        {/* 300 keeps a 1280px collapsed-sidebar viewport at three hero columns (cards ~280px wide,
-            the pre-collapse width), where the turn-wait secondary line stays under the 144px
-            card cap on Linux font metrics too; 240 packed four ~242px columns there, one
-            wrapped line over the cap. 900px keeps 2x2 and a 1600px viewport keeps four. */}
-        <ColumnLayout columns={4} minColumnWidth={300}>
-          {cards.map((card) => (
-            <HeroMetricCard key={card.label} {...card} />
-          ))}
-        </ColumnLayout>
-        {hasData && <WeeksTable data={hero.answer.data} />}
+            <span data-testid="hero-table-toggle">
+              <TableViewToggle
+                showTable={showTable}
+                onToggle={() => setTableShown((shown) => !shown)}
+                controls={HERO_VIEW_ID}
+                otherView="cards"
+              />
+            </span>
+          </div>
+        )}
         {hero.phase === 'error' && (
           <SpaceBetween direction="horizontal" size="s" alignItems="center">
             <Box color="text-status-error" data-testid="hero-error">

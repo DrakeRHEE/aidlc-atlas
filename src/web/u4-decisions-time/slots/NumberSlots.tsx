@@ -112,14 +112,24 @@ export function RecentDecisions() {
           <ul className="u4-plain-list">
             {value.map((h) => {
               const href = intentDetailHref(h.intentKey, { event: h.eventId });
+              // U39 (BR395.1, SG-38): badge (outside the link) -> person -> stage link and the
+              // intent (small, secondary) -> time at the end; no bold, the stage text wraps to a
+              // second line in a narrow cell instead of an ellipsis.
               return (
-                <li key={h.eventId} data-testid="u4-slot-recent-item">
-                  {localDateTime(h.occurredAt, visualLang(t))} · {personWithBasis(t, h)} ·{' '}
-                  {/* U14 (BR102.1): the kind badge with its full name is the link text. */}
-                  <Link href={href} onFollow={followHandler(href)}>
-                    <DecisionKind event={h} />
-                  </Link>{' '}
-                  · {stageText(t, h.stage, h.unit)} · {h.context.intentLabel}
+                <li key={h.eventId} className="u4-recent" data-testid="u4-slot-recent-item">
+                  <DecisionKind event={h} />
+                  <span>{personWithBasis(t, h)}</span>
+                  <span className="u4-recent__what">
+                    <Link variant="secondary" href={href} onFollow={followHandler(href)}>
+                      {stageText(t, h.stage, h.unit)}
+                    </Link>{' '}
+                    <Box variant="small" color="text-body-secondary" display="inline">
+                      {h.context.intentLabel}
+                    </Box>
+                  </span>
+                  <Box variant="small" color="text-body-secondary" display="inline">
+                    {localDateTime(h.occurredAt, visualLang(t))}
+                  </Box>
                 </li>
               );
             })}

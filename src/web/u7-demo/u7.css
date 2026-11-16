@@ -37,8 +37,22 @@
   outline-offset: 2px;
 }
 
-.u7-top__role {
-  min-width: 150px;
+/* U39 (BR392.2, SC-4): the sample notice info button - a plain button on the dark bar in the bar
+   text colour (the icon follows it through currentColor), with the bar focus ring. */
+.u7-info__button {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--atlas-space-xxs);
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--atlas-shell-text);
+  cursor: pointer;
+}
+
+.u7-info__button:focus-visible {
+  outline: 2px solid var(--atlas-shell-focus);
+  outline-offset: 2px;
 }
 
 /* U37 (BR373.2): the guide title is body size, bold (was 18px). */

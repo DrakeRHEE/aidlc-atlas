@@ -1,6 +1,6 @@
-// U24 registration of the value screens (C13, C42; BR225.3, BR228.2; NFR10.241): the four
-// C42 places this unit fills - dashboard.lead (block), dashboard.right-column (card list:
-// assurance order 10, savings order 20; the slot owner puts its organization table last),
+// U24 registration of the value screens (C13, C42; BR225.3, BR228.2; NFR10.241): the C42 places
+// this unit fills - dashboard.lead (block), the two dashboard cards (U39 BR393.4: the earlier
+// dashboard.right-column card list split into dashboard.assurance and dashboard.savings),
 // intent-summary.extra-line and dashboard.detailed.scale-row (lines) - and the u10.value.*
 // messages. No route and no menu item. Only the place wrappers (boundary.tsx) and the messages
 // are in the entry bundle; every part loads lazily into the `value-insights` chunk. The slot
@@ -22,14 +22,11 @@ const registration: UnitRegistration = {
   messages: U10_MESSAGES,
   slots: {
     'dashboard.lead': LeadPlace,
+    // U39 (BR393.4, BR396.3): the two cards, each the right cell of one dashboard grid row.
+    'dashboard.assurance': AssurancePlace,
+    'dashboard.savings': SavingsPlace,
     'intent-summary.extra-line': LeverageLinePlace,
     'dashboard.detailed.scale-row': ScaleRowPlace,
-  },
-  slotLists: {
-    'dashboard.right-column': [
-      { order: 10, component: AssurancePlace },
-      { order: 20, component: SavingsPlace },
-    ],
   },
 };
 

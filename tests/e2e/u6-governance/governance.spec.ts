@@ -51,7 +51,7 @@ const statusRow = (page: Page, label: string) =>
 
 test('opens the plugin screen and its tabs within 1 s (NFR1.55)', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
+  await expect(page.getByTestId('dashboard-org-table')).toBeVisible();
   // U21 (BR132.2): the navigation starts collapsed at the 1280 default width; open it first
   // (before the clock starts - the measured span stays "from the menu click").
   await ensureNavigationOpen(page);

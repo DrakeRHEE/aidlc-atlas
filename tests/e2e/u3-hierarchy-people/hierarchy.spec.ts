@@ -184,9 +184,10 @@ test('reaches every screen within three steps from the dashboard (AC2.7.3, BR23.
     await page.goto('/');
     await expect(page.getByTestId('dashboard-org-link')).toHaveCount(3);
   };
-  // Explore: 1 step (U18: the summary line's own explore link is the first-screen way).
+  // Explore: 1 step (U18: the first-screen explore link; U39 BR393.2: it heads the organization
+  // list now that the summary line is gone).
   await from();
-  await page.getByTestId('dashboard-summary-explore').click();
+  await page.getByTestId('dashboard-org-explore').click();
   await expect(page.getByTestId('explorer-tree')).toBeVisible();
   // Project and team detail: organization row (1), choose in the tree (same screen), detail (2), team (3).
   await from();

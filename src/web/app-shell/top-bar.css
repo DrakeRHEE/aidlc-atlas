@@ -1,6 +1,9 @@
 /* Top bar above the Cloudscape AppLayout (referenced by AppLayout headerSelector).
    U37 (BR372.1, BR373.2, BR374.1, BR375.2): spacing and type from tokens.css, colours from the
-   shell variables of semantic-colors.css (the same dark band in both modes), no transition. */
+   shell variables of semantic-colors.css (the same dark band in both modes), no transition.
+   U39 (BR391.4): one line from 900 px up - nothing wraps and nothing is clipped (an overflow
+   rule would cut the settings menu and the info popover); the search and the result texts
+   shrink instead. The narrow shape is judged by useTopBarNarrow only, no media query here. */
 .atlas-top-bar {
   position: sticky;
   top: 0;
@@ -21,6 +24,7 @@
   font-weight: 700;
   color: var(--atlas-shell-text);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 /* U14 (BR99.4): the app name is the link to the dashboard. */
@@ -39,13 +43,24 @@
   border-radius: 16px;
   font-size: var(--atlas-font-body-size);
   color: var(--atlas-shell-text);
+  white-space: nowrap;
 }
 
+/* U39 (BR391.4): flex rows never wrap here. min-width 0 lets the slot row take only the room the
+   bar has (the search's 320 px width would otherwise hold it wide), so the search (down to
+   120 px) and the 4em result texts give way first. */
 .atlas-top-bar__slots {
   display: flex;
   align-items: center;
   gap: var(--atlas-space-s);
   margin-left: auto;
+  min-width: 0;
+}
+
+/* U39 (A-7, review Minor 5): the content block takes the focus only as the fallback after an
+   inline notice closes on a screen without h1; it is the whole page, so no ring is drawn. */
+.atlas-shell-content:focus {
+  outline: none;
 }
 
 /* Previous list stays visible but dimmed while the next one loads (NFR1.3). U37 (BR375.2): no

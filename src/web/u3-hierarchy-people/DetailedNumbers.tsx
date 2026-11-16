@@ -1,5 +1,5 @@
 // U18 DetailedNumbers (BR116.1-BR116.3, AC2.3.1, AC2.3.2, US2.3): the folded '자세한 숫자'
-// section at the bottom of the dashboard. It holds every number the first screen gave up: the
+// section (U39 BR393.3: right under the hero, the inline variant). It holds every number the first screen gave up: the
 // six earlier count cards (cardsOf moved here from Dashboard.tsx unchanged - same values, test
 // ids and hrefs) and the filled slot cards (cost with its * footnote from the slot itself,
 // elapsed, decisions; SLOT_OWNERS unchanged). A slot nobody fills renders nothing and the
@@ -78,6 +78,8 @@ export function DetailedNumbers({ data }: { data: DashboardCounts }) {
   return (
     <div data-testid="dashboard-detailed-numbers">
       <ExpandableSection
+        // U39 (BR393.3): the light inline variant, like the hero's [표로 보기] link.
+        variant="inline"
         headerText={t('u3.dashboard.detailed.header', { count })}
         expanded={expanded}
         onChange={({ detail }) => setExpanded(detail.expanded)}

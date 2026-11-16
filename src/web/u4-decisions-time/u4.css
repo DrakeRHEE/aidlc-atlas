@@ -16,6 +16,21 @@
   padding-left: var(--u4-list-indent);
 }
 
+/* U39 (BR395.1, SG-38): one recent decision - badge, person, stage link with the intent, and the
+   time at the end. The stage part takes the room left and wraps (no ellipsis), so the whole text
+   stays readable in a narrow cell. Normal weight throughout. */
+.u4-recent {
+  display: flex;
+  align-items: baseline;
+  gap: var(--atlas-space-xs);
+}
+
+.u4-recent__what {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .u4-raw-text {
   margin: 0;
   white-space: pre-wrap;

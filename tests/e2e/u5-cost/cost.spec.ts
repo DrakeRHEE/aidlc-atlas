@@ -59,7 +59,7 @@ test('opens the cost screen with total, table, ranking and bars within 1 s (NFR1
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
+  await expect(page.getByTestId('dashboard-org-table')).toBeVisible();
   await expandDetailed(page);
   const started = Date.now();
   await page.getByTestId('u5-slot-dashboard-link').click();

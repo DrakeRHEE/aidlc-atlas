@@ -66,7 +66,7 @@ test('draws the cost charts within 1 s of opening the screen and of a period cha
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
+  await expect(page.getByTestId('dashboard-org-table')).toBeVisible();
   await expandDetailed(page);
   const started = Date.now();
   await page.getByTestId('u5-slot-dashboard-link').click();
@@ -90,7 +90,7 @@ test('draws the report change lines and the heatmap within 1 s of opening the sc
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
+  await expect(page.getByTestId('dashboard-org-table')).toBeVisible();
   // U21 (BR132.2): the navigation starts collapsed at the 1280 default width; open it first
   // (before the clock starts - the measured span stays "from the menu click").
   await ensureNavigationOpen(page);

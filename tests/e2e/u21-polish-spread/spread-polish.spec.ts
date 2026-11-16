@@ -94,7 +94,8 @@ test.describe('900px narrow screen (AC11.1.1, AC11.1.2)', () => {
   test.use({ viewport: { width: 900, height: 900 } });
 
   const SCREENS: ReadonlyArray<[path: string, ready: string]> = [
-    ['/', 'dashboard-summary-line'],
+    // U39 (BR393.2): the dashboard's ready signal is the organization list (no summary line).
+    ['/', 'dashboard-org-table'],
     ['/explore', 'intent-list-name-link'],
     ['/plugins?tab=status', 'u6-status-table'],
     [SPREAD_TAB, 'u8-spread-table'],
@@ -122,7 +123,7 @@ test.describe('900px narrow screen (AC11.1.1, AC11.1.2)', () => {
 
   test('keeps [시연 시작] on one line and starts with the sidebar collapsed', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByTestId('dashboard-summary-line')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('dashboard-org-table')).toBeVisible({ timeout: 15_000 });
     const start = page.getByTestId('u7-demo-start');
     await expect(start).toHaveText('시연 시작'); // U37: the play sign is an icon
     const box = (await start.boundingBox())!;
@@ -203,7 +204,7 @@ for (const shade of ['light', 'dark'] as const) {
     // 900px dashboard and intent list with the collapsed sidebar (a fresh page, width BEFORE goto).
     await page.setViewportSize({ width: 900, height: 900 });
     await page.goto('/');
-    await expect(page.getByTestId('dashboard-summary-line')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('dashboard-org-table')).toBeVisible({ timeout: 15_000 });
     found.push(...(await axeViolations(page, `${shade} 900px dashboard`)));
     await page.goto('/explore');
     await expect(page.getByTestId('intent-list-name-link').first()).toBeVisible({

@@ -10,6 +10,9 @@ export const SHELL_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
     'u1.shell.appName': 'AIDLC Atlas',
     'u1.shell.dataMode.demo': '데이터: 샘플',
     'u1.shell.dataMode.real': '데이터: 실제',
+    // U39 (BR391.2): the one-word data mode of the narrow top bar.
+    'u1.shell.dataModeShort.demo': '샘플',
+    'u1.shell.dataModeShort.real': '실제',
     'u1.shell.nav.label': '메뉴',
     'u1.shell.notFound': '이 주소에는 화면이 없습니다.',
     'u1.shell.partial.header': '일부 출처를 읽지 못했습니다 ({count})',
@@ -44,6 +47,8 @@ export const SHELL_MESSAGES: Readonly<Record<Lang, MessageBundle>> = {
     'u1.shell.appName': 'AIDLC Atlas',
     'u1.shell.dataMode.demo': 'Data: Sample',
     'u1.shell.dataMode.real': 'Data: Real',
+    'u1.shell.dataModeShort.demo': 'Sample',
+    'u1.shell.dataModeShort.real': 'Real',
     'u1.shell.nav.label': 'Menu',
     'u1.shell.notFound': 'There is no screen at this address.',
     'u1.shell.partial.header': 'Some sources could not be read ({count})',

@@ -33,6 +33,7 @@ import { navigate } from '../app-shell/router.ts';
 import { useShell, useSplitPanel } from '../app-shell/shell-context.tsx';
 import { fetchFeatured } from './api.ts';
 import { startHighlight, type HighlightHandle } from './highlight.ts';
+import { readSampleNoticeDismissed, writeSampleNoticeDismissed } from './sample-notice-storage.ts';
 import { SCENE_COUNT, SCENES, sceneHref } from './scenes.ts';
 
 /** The owner id of the guide's split panel registration (opaque to the shell). */
@@ -58,6 +59,13 @@ export interface GuideState {
   readonly featured: FeaturedEntry | null;
   readonly highlight: HighlightStatus;
   readonly announcement: string;
+  /**
+   * U39 (BR392.3, SC-2): the inline sample notice was closed - read from the browser flag once
+   * per app run, true for the rest of the run after a close even when the flag write failed.
+   */
+  readonly sampleNoticeDismissed: boolean;
+  /** U39: closes the inline sample notice (writes the browser flag, then this state). */
+  dismissSampleNotice(): void;
   start(): void;
   next(): void;
   prev(): void;
@@ -144,6 +152,12 @@ export function GuideProvider(props: { readonly children: ReactNode }) {
   const [fetchTick, setFetchTick] = useState(0);
   const [highlight, setHighlight] = useState<HighlightStatus>('idle');
   const [announcement, announce] = useAnnouncement();
+  const [sampleNoticeDismissed, setSampleNoticeDismissed] = useState(readSampleNoticeDismissed);
+  // A failed write keeps the notice closed in this state for the app run (BR392.3).
+  const dismissSampleNotice = useCallback(() => {
+    writeSampleNoticeDismissed();
+    setSampleNoticeDismissed(true);
+  }, []);
 
   // The answer belongs to one snapshot of one mode (a mode switch always brings a new one).
   const dataKey = `${dataVersion}|${mode ?? ''}`;
@@ -342,6 +356,8 @@ export function GuideProvider(props: { readonly children: ReactNode }) {
       featured: featured?.key === dataKey ? featured : null,
       highlight,
       announcement,
+      sampleNoticeDismissed,
+      dismissSampleNotice,
       start,
       next: () => move(1),
       prev: () => move(-1),
@@ -362,6 +378,8 @@ export function GuideProvider(props: { readonly children: ReactNode }) {
       dataKey,
       highlight,
       announcement,
+      sampleNoticeDismissed,
+      dismissSampleNotice,
       start,
       move,
       closePanel,

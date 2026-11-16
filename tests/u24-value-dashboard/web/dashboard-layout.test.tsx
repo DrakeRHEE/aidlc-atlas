@@ -57,7 +57,9 @@ const before = (a: Element, b: Element): boolean =>
   (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 
 describe('dashboard rearrangement (BR225.1, AC7.1.1)', () => {
-  it('orders title, lead, onboarding, hero, summary, recent decisions | right column, folded numbers', async () => {
+  // U39 (BR393.1): the summary line is gone, the folded numbers follow the hero, and the right
+  // column became the right cells of the two 8:4 rows.
+  it('orders title, lead, onboarding, hero, folded numbers, recent decisions | assurance, table | savings', async () => {
     const u3 = makeFake();
     // Two intents, so the onboarding card shows in sample mode (BR89.2, unchanged).
     u3.dashboard = { ...u3.dashboard, intentCount: 2, inFlightCount: 1 };
@@ -69,21 +71,24 @@ describe('dashboard rearrangement (BR225.1, AC7.1.1)', () => {
       lead,
       screen.getByTestId('onboarding-card'),
       screen.getByTestId('slot-dashboard.hero'),
-      screen.getByTestId('dashboard-summary-line'),
-      screen.getByTestId('slot-dashboard.recentDecisions'),
-      screen.getByTestId('dashboard-right-column'),
       screen.getByTestId('dashboard-detailed-numbers'),
+      screen.getByTestId('slot-dashboard.recentDecisions'),
+      screen.getByTestId('slot-dashboard.assurance'),
+      screen.getByTestId('dashboard-org-table'),
     ];
     for (let i = 1; i < parts.length; i += 1) expect(before(parts[i - 1]!, parts[i]!)).toBe(true);
   });
 
-  it('stacks assurance, savings and then the unchanged organization table in the right column (BR225.3, AC7.1.2)', async () => {
+  // U39 (BR393.4): assurance is the right cell of the decisions row, savings the right cell of
+  // the organization row - the same parts, now in their own places.
+  it('puts assurance beside recent decisions and savings beside the unchanged organization table (BR393.4, AC7.1.2)', async () => {
     renderApp('/');
-    const column = await screen.findByTestId('dashboard-right-column');
-    const assurance = await within(column).findByTestId('u10-assurance');
-    const savings = await within(column).findByTestId('u10-savings');
-    const table = within(column).getByTestId('dashboard-org-table');
-    expect(before(assurance, savings) && before(savings, table)).toBe(true);
+    const decisionsRow = await screen.findByTestId('dashboard-row-decisions');
+    const orgsRow = screen.getByTestId('dashboard-row-orgs');
+    const assurance = await within(decisionsRow).findByTestId('u10-assurance');
+    const savings = await within(orgsRow).findByTestId('u10-savings');
+    const table = within(orgsRow).getByTestId('dashboard-org-table');
+    expect(before(assurance, savings) && before(table, savings)).toBe(true);
     // The table is moved, not rebuilt: same header, columns and rows as U3/U18 drew them.
     expect(within(table).getByRole('heading', { name: /조직/ })).toBeTruthy();
     expect(

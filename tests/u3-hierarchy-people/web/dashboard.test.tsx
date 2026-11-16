@@ -32,14 +32,15 @@ async function expandDetailed(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('dashboard', () => {
-  it('shows the hierarchy numbers on the summary line and the expanded cards (AC2.1.1)', async () => {
+  it('shows the organization count on the organization list and the expanded cards (AC2.1.1)', async () => {
     const user = userEvent.setup();
     renderApp('/');
-    // U18 (BR117.1): the first-screen numbers are the one-line summary; the cards keep the
-    // same values inside the folded section.
-    const line = await screen.findByTestId('dashboard-summary-line');
-    expect(line.textContent).toContain(
-      '조직 2 · 프로젝트 3 · 팀 5 · 인텐트 6 · 진행 중 4 · 미분류 1',
+    // U39 (BR393.2): the summary line is gone; the first screen shows the organization list with
+    // its row count (two organizations and the unassigned row), and the six cards keep their
+    // values (organizations 2 among them) in the folded section.
+    const table = await screen.findByTestId('dashboard-org-table');
+    expect(within(table).getByRole('heading', { level: 2 }).textContent).toMatch(
+      /조직 목록\s*\(3\)/,
     );
     await expandDetailed(user);
     expect(['orgs', 'projects', 'spaces', 'intents', 'in-flight', 'unassigned'].map(value)).toEqual(

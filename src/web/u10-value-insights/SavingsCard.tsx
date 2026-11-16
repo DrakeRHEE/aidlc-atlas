@@ -1,4 +1,4 @@
-// U24 savings estimate card, right-column order 20 (BR223.1-BR223.2, BR227.1; US2.2; AC2.1.4,
+// U24 savings estimate card, place dashboard.savings since U39 (BR223.1-BR223.2, BR227.1; US2.2; AC2.1.4,
 // AC2.2.1, AC2.2.2, AC2.2.4): the server's savings.state is the only branch signal -
 //   unset              the guide and [설정으로 가기]
 //   estimated          the whole-money amount, an always-on [추정] badge, "계산 근거 보기"
@@ -7,7 +7,6 @@
 //                      hidden), the [추정] badge and the basis kept
 // The basis lists each label with its formatted raw; the scope item by its name only. A failed
 // request or an answer it cannot show says so inside the card (no shell notice).
-import Badge from '@cloudscape-design/components/badge';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import Container from '@cloudscape-design/components/container';
@@ -17,6 +16,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import type { SlotProps } from '../app-shell/registry.ts';
 import { followHandler } from '../app-shell/router.ts';
 import { useShell } from '../app-shell/shell-context.tsx';
+import { TintedBadge } from '../app-shell/visual/index.ts';
 import { FailedInPlace, PlaceSkeleton } from './boundary.tsx';
 import { savingsView, type BasisLine, type SavingsView } from './insights-view.ts';
 // The savings wordings load with this chunk, not the entry (part-messages.ts).
@@ -24,6 +24,13 @@ import { usePartT } from './part-messages.ts';
 import { useValueInsights } from './use-value-insights.ts';
 
 const SETTINGS_PATH = '/settings';
+
+/** U39 (BR396.1, SC-4): the U37 metric type tokens (24/30) in bold - token variables only. */
+const METRIC = {
+  fontSize: 'var(--atlas-font-metric-size)',
+  lineHeight: 'var(--atlas-font-metric-line-height)',
+  fontWeight: 700,
+} as const;
 
 function Basis({ lines }: { lines: readonly BasisLine[] }) {
   const t = usePartT();
@@ -60,9 +67,10 @@ function Body({ view }: { view: SavingsView }) {
     case 'estimated':
       return (
         <SpaceBetween size="s">
-          <Box fontSize="display-l" fontWeight="bold">
-            <span data-testid="u10-savings-amount">{view.amount}</span>
-          </Box>
+          {/* U39 (BR396.1): the metric size (24/30, bold, tabular), below the hero number. */}
+          <span className="atlas-number" style={METRIC} data-testid="u10-savings-amount">
+            {view.amount}
+          </span>
           <Basis lines={view.basis} />
         </SpaceBetween>
       );
@@ -99,10 +107,9 @@ export function SavingsCard(_props: SlotProps) {
           <Header variant="h2">
             <SpaceBetween size="xs" direction="horizontal">
               <span>{t('u10.value.savings.title')}</span>
+              {/* U39 (BR396.2): the tinted (name-tag) badge; the test id stays. */}
               {badge && (
-                <span data-testid="u10-savings-badge">
-                  <Badge>{t('u10.value.savings.badge')}</Badge>
-                </span>
+                <TintedBadge text={t('u10.value.savings.badge')} testId="u10-savings-badge" />
               )}
             </SpaceBetween>
           </Header>

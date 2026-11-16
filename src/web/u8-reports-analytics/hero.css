@@ -1,0 +1,15 @@
+/* U39 dashboard hero (BR394.2, A-4): the period line and [표로 보기] on one row below the cards
+   (period left, toggle right; they wrap only when the row cannot hold both), and the focus ring
+   of the section when the onboarding card hands the focus to it. Token variables only. */
+.u8-hero:focus {
+  outline: 2px solid var(--atlas-focus-ring);
+  outline-offset: 2px;
+}
+
+.u8-hero__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--atlas-space-s);
+}

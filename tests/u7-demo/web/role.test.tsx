@@ -38,7 +38,7 @@ describe('U7 role removal (U19, FR14)', () => {
       const replace = vi.spyOn(window.history, 'replaceState');
       const { unmount } = renderApp('/');
 
-      await waitFor(() => expect(screen.getByTestId('dashboard-summary-line')).toBeTruthy());
+      await waitFor(() => expect(screen.getByTestId('dashboard-org-table')).toBeTruthy());
       expect(here(), stored).toBe('/');
       expect(replace, stored).not.toHaveBeenCalled();
       replace.mockRestore();
@@ -51,7 +51,7 @@ describe('U7 role removal (U19, FR14)', () => {
   it('treats a hostile stored value as inert: no redirect, no error, value untouched', async () => {
     window.localStorage.setItem(ROLE_STORAGE_KEY, 'admin<script>');
     renderApp('/');
-    await waitFor(() => expect(screen.getByTestId('dashboard-summary-line')).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('dashboard-org-table')).toBeTruthy());
     expect(here()).toBe('/');
     expect(screen.queryByTestId('shell-notices')).toBeNull();
     expect(window.localStorage.getItem(ROLE_STORAGE_KEY)).toBe('admin<script>');
@@ -75,7 +75,7 @@ describe('U7 role removal (U19, FR14)', () => {
       throw new Error('blocked');
     });
     renderApp('/');
-    await waitFor(() => expect(screen.getByTestId('dashboard-summary-line')).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('dashboard-org-table')).toBeTruthy());
     expect(here()).toBe('/');
     expect(screen.queryByTestId('shell-notices')).toBeNull();
   });

@@ -111,17 +111,17 @@ describe('U7 highlight on the app', () => {
     vi.mocked(apiSend).mockImplementation(handlers.apiSend as typeof apiSend);
   });
 
-  it('announces "강조됨: 조직 수 카드" for scene 1 on the dashboard', async () => {
+  it('announces "강조됨: 조직 목록" for scene 1 on the dashboard', async () => {
     const user = userEvent.setup();
     renderApp('/explore');
     // U19 (NFR10.191): the explorer screen is a lazy route now, so the layout mounts async.
     await user.click(await screen.findByTestId('u7-demo-start'));
-    // U18 (BR115.4): scene 1 highlights the first-screen summary line (same org counts).
-    const card = await screen.findByTestId('dashboard-summary-line');
+    // U39 (BR393.2): the summary line is gone; scene 1 highlights the organization list.
+    const card = await screen.findByTestId('dashboard-org-table');
     expect(card.textContent).toContain('조직');
     await waitFor(() => expect(card.style.outline).toBe(HIGHLIGHT_OUTLINE));
     await waitFor(() =>
-      expect(screen.getByTestId('u7-guide-live').textContent).toContain('강조됨: 조직 수 카드'),
+      expect(screen.getByTestId('u7-guide-live').textContent).toContain('강조됨: 조직 목록'),
     );
     await user.click(screen.getByTestId('u7-guide-close'));
     await waitFor(() => expect(card.style.outline).toBe(''));

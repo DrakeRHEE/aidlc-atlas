@@ -85,17 +85,20 @@ describe('U12 HeroSlot', () => {
     expect(cards()[3]!.textContent).toContain('—');
   });
 
-  it('opens [표로 보기] as one table of the eight weeks and moves the focus to its title', async () => {
+  // U39 (BR394.2): [표로 보기] is the U38 TableViewToggle now - the table takes the cards' place,
+  // the focus stays on the toggle and one polite line names the table (was: an expandable
+  // section whose title got the focus).
+  it('switches [표로 보기] to one table of the eight weeks in the cards place, the focus kept', async () => {
     const user = userEvent.setup();
     renderHero();
     await ready();
     const toggle = screen.getByRole('button', { name: '표로 보기' });
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-controls')).toBe('dashboard-hero-view');
     await user.click(toggle);
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    await waitFor(() =>
-      expect(document.activeElement).toBe(screen.getByTestId('hero-table-title')),
-    );
+    expect(screen.queryAllByTestId('hero-metric-card')).toHaveLength(0);
+    await waitFor(() => expect(document.activeElement).toBe(toggle));
+    expect(screen.getByTestId('table-view-toggle-live').textContent).toBe('표로 바뀜');
+    expect(screen.getByTestId('hero-table-title').textContent).toBe('핵심 지표 주별 값');
     const table = screen.getByRole('table');
     const rows = within(table).getAllByRole('row');
     expect(rows).toHaveLength(9);

@@ -79,6 +79,9 @@ const PARTS: Readonly<Record<string, readonly [ko: string, en: string]>> = {
   'tableView.showChart': ['차트로 보기', 'Show as chart'],
   'tableView.nowTable': ['표로 바뀜', 'Now showing the table'],
   'tableView.nowChart': ['차트로 바뀜', 'Now showing the chart'],
+  // U39 (BR394.2, review Minor 3): the same toggle where the other view is cards (the hero).
+  'tableView.showCards': ['카드로 보기', 'View as cards'],
+  'tableView.nowCards': ['카드로 바뀜', 'Now showing cards'],
   'empty.positive': ['좋은 소식', 'Good news'],
   // U22 (NFR8.221): the hour texts of value-format.ts - with and without the day aside.
   'format.hours': ['{hours}h', '{hours}h'],

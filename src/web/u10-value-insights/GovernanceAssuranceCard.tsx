@@ -1,4 +1,4 @@
-// U24 governance assurance card, right-column order 10 (BR222.1-BR222.3, BR227.1; US4;
+// U24 governance assurance card, place dashboard.assurance since U39 (BR222.1-BR222.3, BR227.1; US4;
 // AC4.1.1, AC4.1.3, AC4.2.1): a positive-claim title ("감사 가능성") over the four C40 assurance
 // items - "label p% (period)" and a link to the screen behind it (decision search x3, the
 // trace list x1). An empty denominator drops that row to "집계 대상 없음" alone; a failed

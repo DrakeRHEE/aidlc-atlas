@@ -166,13 +166,16 @@ test('shows the four hero cards with eight weekly values and their meaning on th
   await expect(page.getByTestId('dashboard-card-intents-value')).toHaveText('10');
 });
 
-test('opens [표로 보기] with the keyboard and moves the focus to the table title', async ({
+// U39 (BR394.2): [표로 보기] is the U38 toggle - the table takes the cards' place and the focus
+// stays on the toggle (was: the expandable section moved it to the table title).
+test('switches [표로 보기] with the keyboard to the weekly table, the focus kept on the toggle', async ({
   page,
 }) => {
   await heroReady(page);
   await tabTo(page, 'hero-table-toggle');
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('hero-table-title')).toBeFocused();
+  await expect(page.getByTestId('hero-table-title')).toBeVisible();
+  await expect(page.getByTestId('table-view-toggle-button')).toBeFocused();
   const rows = page.getByTestId('hero-table-section').getByRole('row');
   await expect(rows).toHaveCount(9);
   // The current week, or (at Monday 00:00 exactly) the week just finished.
@@ -192,7 +195,9 @@ test('shows the onboarding card with three buttons in real mode and keeps it clo
   await expect(card.getByTestId('u7-onboarding-demo-start')).toBeVisible();
   await card.getByRole('button', { name: '안내 닫기' }).click();
   await expect(card).toHaveCount(0);
-  await expect(page.getByTestId('hero-heading')).toBeFocused();
+  // U39 (A-4): the visible hero section takes the focus (its heading is visually hidden).
+  await expect(hero(page)).toBeFocused();
+  expect(((await hero(page).boundingBox())?.height ?? 0) > 0).toBe(true);
   await page.reload();
   await expect(hero(page)).toBeVisible();
   await expandDetailed(page);
@@ -236,7 +241,8 @@ test('has no axe findings of any impact over the hero states in light and dark, 
     if (theme === 'dark') await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
     await check(`${theme} hero`);
     await page.getByRole('button', { name: '표로 보기' }).click();
-    await expect(page.getByTestId('hero-table-title')).toBeFocused();
+    // U39 (BR394.2): the table shows in the cards' place; the focus stays on the toggle.
+    await expect(page.getByTestId('hero-table-title')).toBeVisible();
     await check(`${theme} hero table`);
     // The hero error state.
     await page.route('**/api/v1/metrics/hero', (route) =>

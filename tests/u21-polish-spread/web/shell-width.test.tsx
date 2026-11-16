@@ -23,16 +23,21 @@ interface SpyHandle {
   readonly listeners: ReturnType<typeof vi.fn>;
 }
 
-/** Replaces matchMedia with a spy answering `matches` for the width query, false otherwise. */
+/**
+ * Replaces matchMedia with a spy answering `matches` for the width query, false otherwise. U39:
+ * every listener call records the query of its list, because the top bar's own narrow judgement
+ * ('(max-width: 1023.98px)', BR391.1) subscribes to ITS list; the navigation's list must still
+ * get none.
+ */
 function spyMatchMedia(matches: boolean): SpyHandle {
   const listeners = vi.fn();
   const media = vi.fn((query: string): MediaQueryList => ({
     matches: query === WIDTH_QUERY ? matches : false,
     media: query,
     onchange: null,
-    addListener: listeners,
+    addListener: () => listeners(query),
     removeListener: () => undefined,
-    addEventListener: listeners,
+    addEventListener: () => listeners(query),
     removeEventListener: () => undefined,
     dispatchEvent: () => false,
   }));
@@ -61,7 +66,7 @@ describe('U21 shell width judgement (BR132.2)', () => {
     const widthCalls = spy.media.mock.calls.filter(([query]) => query === WIDTH_QUERY);
     expect(widthCalls).toHaveLength(1);
     // The judged media list itself got no change listener (the value follows the person only).
-    expect(spy.listeners).not.toHaveBeenCalled();
+    expect(spy.listeners.mock.calls.filter(([query]) => query === WIDTH_QUERY)).toEqual([]);
     expect(menuLinkCount()).toBe(0);
   });
 

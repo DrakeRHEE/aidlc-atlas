@@ -70,7 +70,8 @@ test.afterEach(async ({ request }) => reset(request));
 /** The dashboard with every value part shown (the lead, both cards). */
 async function dashboardReady(page: Page): Promise<void> {
   await page.goto('/');
-  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible({ timeout: 15_000 });
+  // U39 (BR393.2): the ready signal is the organization list (no summary line).
+  await expect(page.getByTestId('dashboard-org-table')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('u10-assurance')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('u10-savings')).toBeVisible();
 }
@@ -90,7 +91,10 @@ async function settledAxe(page: Page, label: string): Promise<string[]> {
 const top = async (page: Page, testId: string): Promise<number> =>
   (await page.getByTestId(testId).first().boundingBox())!.y;
 
-test('orders lead, hero, summary, recent decisions beside the right column, folded numbers (AC7.1.1, BR225.1)', async ({
+// U39 (BR393.1, BR393.4): lead -> hero -> folded numbers -> [recent decisions | assurance] ->
+// [organization table | savings]; at 1280 px the assurance cell sits beside recent decisions and
+// savings beside the table (the earlier right column split into the two rows' right cells).
+test('orders lead, hero, folded numbers, recent decisions beside assurance, the table beside savings (AC7.1.1, BR225.1, BR393.1)', async ({
   page,
 }) => {
   const problems = watchProblems(page);
@@ -99,22 +103,22 @@ test('orders lead, hero, summary, recent decisions beside the right column, fold
   const order = [
     'u10-lead',
     'slot-dashboard.hero',
-    'dashboard-summary-line',
-    'slot-dashboard.recentDecisions',
     'dashboard-detailed-numbers',
+    'slot-dashboard.recentDecisions',
+    'dashboard-org-table',
   ];
   const tops = [];
   for (const id of order) tops.push(await top(page, id));
   for (let i = 1; i < tops.length; i += 1) expect(tops[i]!).toBeGreaterThan(tops[i - 1]!);
-  // Two columns at 1280 px: the right column sits beside recent decisions, cards then the table.
+  // Two cells at 1280 px: assurance sits beside recent decisions, top edges aligned.
   const left = (await page.getByTestId('slot-dashboard.recentDecisions').boundingBox())!;
-  const right = (await page.getByTestId('dashboard-right-column').boundingBox())!;
+  const right = (await page.getByTestId('slot-dashboard.assurance').boundingBox())!;
   expect(right.x).toBeGreaterThan(left.x + left.width - 1);
   expect(Math.abs(right.y - left.y)).toBeLessThan(2);
   const assurance = await top(page, 'u10-assurance');
   const savings = await top(page, 'u10-savings');
   const table = await top(page, 'dashboard-org-table');
-  expect(assurance < savings && savings < table).toBe(true);
+  expect(assurance < savings && Math.abs(savings - table) < 2).toBe(true);
   expect(problems()).toEqual([]);
 });
 

@@ -14,8 +14,14 @@
 // U38 (BR381.1, BR381.2): the 1440 px width is now the shell's default for every screen, so the
 // dashboard passes none of its own; the title is the shared PageHeader with a one-line
 // description.
+// U39 (BR393.1-BR393.6): title, lead area, onboarding, hero, the folded detailed numbers right
+// under the hero, then two 8:4 grid rows - recent decisions | assurance, the organization list |
+// savings (stacked below the grid's 912 px s breakpoint, top edges aligned, nothing stretched).
+// The summary line is gone; its "조직 탐색 →" link heads the organization list. The right column
+// card list is split into the two U10 places dashboard.assurance and dashboard.savings.
 import ColumnLayout from '@cloudscape-design/components/column-layout';
 import Container from '@cloudscape-design/components/container';
+import Grid, { type GridProps } from '@cloudscape-design/components/grid';
 import Header from '@cloudscape-design/components/header';
 import Link from '@cloudscape-design/components/link';
 import SpaceBetween from '@cloudscape-design/components/space-between';
@@ -28,27 +34,50 @@ import { followHandler } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
 import { NumberCell, NumberHeader, Skeleton } from '../app-shell/visual/index.ts';
+import { scopeHref } from '../u1-walking-skeleton/scope.ts';
 import { useU2State } from '../u2-ingestion/store.ts';
 import { fetchDashboard } from './api.ts';
 import { DetailedNumbers } from './DetailedNumbers.tsx';
 import { OnboardingCard } from './OnboardingCard.tsx';
 import { orgExplorerHref } from './paths.ts';
-import { ListSlot, NumberSlot } from './slots.tsx';
-import { SummaryLine } from './SummaryLine.tsx';
+import { NumberSlot } from './slots.tsx';
 import { useRequest } from './use-request.ts';
 
 /** U14: one skeleton per card place while the counts load. */
 const cardsOfLoading = ['orgs', 'projects', 'spaces', 'intents', 'in-flight', 'unassigned'];
 
+/** U39 (BR393.4): 8 of 12 columns and 4 of 12 from the grid's s breakpoint, full width below. */
+export const DASHBOARD_ROW: readonly GridProps.ElementDefinition[] = [
+  { colspan: { default: 12, s: 8 } },
+  { colspan: { default: 12, s: 4 } },
+];
+
 function OrgTable({ orgs }: { orgs: readonly OrgSummary[] }) {
   const t = useT();
+  const explore = scopeHref({});
   return (
     <div data-testid="dashboard-org-table">
       <Table
         variant="container"
         trackBy="orgKey"
         items={[...orgs]}
-        header={<Header counter={`(${orgs.length})`}>{t('u3.dashboard.orgs.header')}</Header>}
+        header={
+          <Header
+            counter={`(${orgs.length})`}
+            actions={
+              // U39 (BR393.2): the summary line's explore link, same target and wording.
+              <Link
+                href={explore}
+                onFollow={followHandler(explore)}
+                data-testid="dashboard-org-explore"
+              >
+                {t('u3.dashboard.orgs.explore')}
+              </Link>
+            }
+          >
+            {t('u3.dashboard.orgs.header')}
+          </Header>
+        }
         columnDefinitions={[
           {
             id: 'name',
@@ -96,11 +125,10 @@ function Onboarding({ data, empty }: { data: DashboardCounts; empty: boolean }) 
 }
 
 /**
- * U18 BR115.1 layout, rearranged by U24 (BR225.1): title, the lead sentence (slot
- * dashboard.lead), the onboarding card when BR89.2 holds (above the metrics), the hero numbers
- * (slot dashboard.hero), the one-line count summary, recent decisions beside the right column
- * (the dashboard.right-column cards, then the organization table; stacked on narrow screens),
- * then the folded detailed numbers (BR116).
+ * U18 BR115.1 layout, rearranged by U24 (BR225.1) and U39 (BR393.1): title, the lead sentence
+ * (slot dashboard.lead) and the anomaly count, the onboarding card when BR89.2 holds (above the
+ * metrics), the hero numbers (slot dashboard.hero), the folded detailed numbers (BR116), then
+ * [recent decisions | assurance] and [organization table | savings] (8:4, stacked below 912 px).
  * With no records at all (BR19.3) the onboarding card replaces the earlier "no records" guide
  * and nothing else is drawn (no hero request). The page itself waits for /dashboard only; the
  * hero slot loads on its own (NFR1.24).
@@ -136,20 +164,26 @@ export function DashboardPage() {
               {/* U32 (C59): the organization's anomaly count right under the lead sentence. */}
               <NumberSlot id="dashboard.lead-anomalies" />
               <Onboarding data={data} empty={false} />
-              <NumberSlot id="dashboard.hero" />
-              <SummaryLine data={data} />
-              {/* Side by side on wide screens, stacked below 900 px (BR115.1), left first. */}
-              <ColumnLayout columns={2} minColumnWidth={450}>
-                <NumberSlot id="dashboard.recentDecisions" />
-                {/* U24 (BR225.3): the registered cards in order, the organization table last. */}
-                <div data-testid="dashboard-right-column">
-                  <SpaceBetween size="l">
-                    <ListSlot id="dashboard.right-column" />
-                    <OrgTable orgs={data.orgs} />
-                  </SpaceBetween>
+              {/* U39 (BR393.6): the hero, the folded numbers and the two rows are always drawn,
+                  20 px apart (one SpaceBetween item each, so no two containers touch). */}
+              <SpaceBetween size="l">
+                <NumberSlot id="dashboard.hero" />
+                {/* U39 (BR393.3): right under the hero, folded. */}
+                <DetailedNumbers data={data} />
+                {/* U39 (BR393.4): two 8:4 rows, left first in the DOM and on the screen. */}
+                <div data-testid="dashboard-row-decisions">
+                  <Grid gridDefinition={DASHBOARD_ROW}>
+                    <NumberSlot id="dashboard.recentDecisions" />
+                    <NumberSlot id="dashboard.assurance" />
+                  </Grid>
                 </div>
-              </ColumnLayout>
-              <DetailedNumbers data={data} />
+                <div data-testid="dashboard-row-orgs">
+                  <Grid gridDefinition={DASHBOARD_ROW}>
+                    <OrgTable orgs={data.orgs} />
+                    <NumberSlot id="dashboard.savings" />
+                  </Grid>
+                </div>
+              </SpaceBetween>
             </>
           )}
         </SpaceBetween>

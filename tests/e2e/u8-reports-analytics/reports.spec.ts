@@ -72,7 +72,7 @@ test('opens the summary for the sample reference period from the menu within 1 s
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
+  await expect(page.getByTestId('dashboard-org-table')).toBeVisible();
   // U21 (BR132.2): the navigation starts collapsed at the 1280 default width; open it first
   // (before the clock starts - the measured span stays "from the menu click").
   await ensureNavigationOpen(page);

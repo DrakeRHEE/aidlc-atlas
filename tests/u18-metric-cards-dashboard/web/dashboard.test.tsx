@@ -58,7 +58,9 @@ function fewIntents(): FakeU3 {
 }
 
 describe('U18 dashboard layout (BR115.1, BR115.2)', () => {
-  it('orders title, onboarding, hero, summary line, recent decisions beside the table, folded numbers', async () => {
+  // U39 (BR393.1): the summary line is gone and the folded numbers moved under the hero, before
+  // [recent decisions | assurance] and [organization table | savings].
+  it('orders title, onboarding, hero, folded numbers, recent decisions, then the organization table', async () => {
     install(fake, fewIntents());
     renderApp('/');
     const onboarding = await screen.findByTestId('onboarding-card');
@@ -66,17 +68,18 @@ describe('U18 dashboard layout (BR115.1, BR115.2)', () => {
       screen.getByRole('heading', { level: 1, name: '조직 대시보드' }),
       onboarding,
       screen.getByTestId('slot-dashboard.hero'),
-      screen.getByTestId('dashboard-summary-line'),
-      screen.getByTestId('slot-dashboard.recentDecisions'),
-      screen.getByTestId('dashboard-org-table'),
       screen.getByTestId('dashboard-detailed-numbers'),
+      screen.getByTestId('slot-dashboard.recentDecisions'),
+      screen.getByTestId('slot-dashboard.assurance'),
+      screen.getByTestId('dashboard-org-table'),
     ];
     for (let i = 1; i < parts.length; i += 1) expect(before(parts[i - 1]!, parts[i]!)).toBe(true);
   });
 
   it('keeps the six count cards off the first screen: they live only in the folded section (AC2.1.2)', async () => {
     renderApp('/');
-    await screen.findByTestId('dashboard-summary-line');
+    // U39: the ready signal is the organization list (the summary line is gone).
+    await screen.findByTestId('dashboard-org-table');
     const detailed = screen.getByTestId('dashboard-detailed-numbers');
     for (const id of CARD_IDS) {
       const card = screen.getByTestId(`dashboard-card-${id}`);
@@ -93,15 +96,19 @@ describe('U18 dashboard layout (BR115.1, BR115.2)', () => {
   });
 });
 
-describe('U18 summary line (BR117.1, AC2.2.1)', () => {
-  it('collapses the counts to one line with the same values and links to the explorer', async () => {
+// U39 (BR393.2, Q3 A): the summary line is gone. Its six counts are the folded detailed cards'
+// values (the same /dashboard numbers), and its explore link heads the organization list.
+describe('U18 summary line moved (BR117.1, AC2.2.1; U39 BR393.2)', () => {
+  it('keeps the six counts in the detailed numbers and the explorer link on the organization list', async () => {
     const user = userEvent.setup();
     renderApp('/');
-    const line = await screen.findByTestId('dashboard-summary-line');
-    expect(within(line).getByTestId('dashboard-summary-counts').textContent).toBe(
-      '조직 2 · 프로젝트 3 · 팀 5 · 인텐트 6 · 진행 중 4 · 미분류 1',
-    );
-    const explore = within(line).getByTestId('dashboard-summary-explore');
+    const table = await screen.findByTestId('dashboard-org-table');
+    expect(
+      CARD_IDS.map((id) => screen.getByTestId(`dashboard-card-${id}-value`).textContent).join(
+        ' · ',
+      ),
+    ).toBe('2 · 3 · 5 · 6 · 4 · 1');
+    const explore = within(table).getByTestId('dashboard-org-explore');
     expect(explore.textContent).toBe('조직 탐색 →');
     expect(explore.getAttribute('href')).toBe('/explore');
     await user.click(explore);
@@ -192,7 +199,7 @@ describe('U18 no store, no extra request (NFR1.181, NFR1.182, NFR5.181)', () => 
 
   it('asks /dashboard once on mount (NFR1.181)', async () => {
     renderApp('/');
-    await screen.findByTestId('dashboard-summary-line');
+    await screen.findByTestId('dashboard-org-table');
     expect(
       vi.mocked(apiGet).mock.calls.filter(([p]) => String(p).startsWith('/dashboard')),
     ).toHaveLength(1);

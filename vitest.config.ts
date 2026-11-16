@@ -175,6 +175,11 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   ['src/server/u11-briefing/briefing/verify.ts', ['u33-briefing-thread']],
   ['src/server/u11-briefing/briefing/key.ts', ['u33-briefing-thread']],
   ['src/server/u11-briefing/briefing/cache-codec.ts', ['u33-briefing-thread']],
+  // U39 path targets (BR391.6, BR392.3, NFR9.391, nfr-design/logical-components.md section 2): the
+  // top-bar item list and the sample notice flag - two new pure files. Owned by U39 only: its own
+  // server tests import and call each file directly, so a U39-scoped run covers both whole.
+  ['src/web/app-shell/top-bar-items.ts', ['u39-screens-shell-dashboard']],
+  ['src/web/u7-demo/sample-notice-storage.ts', ['u39-screens-shell-dashboard']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -274,6 +279,9 @@ export default defineConfig({
             // U33: contract, fact pack, numbers, verify, key / codec, cache file, service, route,
             // log, fake flag and lint tests are plain .ts; the timings run in the perf group.
             'tests/u33-briefing-thread/server/**/*.test.ts',
+            // U39: the top-bar item order, sample notice storage, bar contrast and wording tests
+            // are plain .ts (no DOM).
+            'tests/u39-screens-shell-dashboard/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -413,6 +421,9 @@ export default defineConfig({
             'tests/u31-read-robustness/web/**/*.test.tsx',
             // U33: the briefing card, slot, keyboard and wording tests (jsdom).
             'tests/u33-briefing-thread/web/**/*.test.tsx',
+            // U39: the top bar, sample notice, dashboard, hero, recent decisions and savings
+            // screen tests (jsdom).
+            'tests/u39-screens-shell-dashboard/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

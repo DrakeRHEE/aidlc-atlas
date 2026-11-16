@@ -1,17 +1,13 @@
 /* U2 top-bar controls on the dark top bar (contrast AA in light and dark themes).
    U37 (BR372.1, BR372.3, BR373.2, BR374.1, BR374.3, BR375.2): spacing and type from
    tokens.css, colours from the shell variables, the switch "on" colour is the bar's
-   interactive blue (no phase colour), no transition on the knob. */
+   interactive blue (no phase colour), no transition on the knob.
+   U39 (BR391.4, BR391.5): no wrapping - the bar is one line from 900 px up; the controls keep
+   their width and only the result and unreadable texts shrink (to 4em, with an ellipsis). */
 .u2-top {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--atlas-space-xs);
-}
-
-.u2-top__group {
-  display: inline-flex;
-  gap: var(--atlas-space-xxs);
 }
 
 .u2-top__control {
@@ -27,6 +23,7 @@
   font: inherit;
   font-size: var(--atlas-font-body-size);
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .u2-top__control[aria-pressed='true'] {
@@ -37,6 +34,12 @@
 .u2-top__control:focus-visible {
   outline: 2px solid var(--atlas-shell-focus);
   outline-offset: 2px;
+}
+
+/* U39 (BR391.4): [설정] never shrinks into two lines. */
+.u2-top__settings {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .u2-top__switch {
@@ -66,17 +69,34 @@
   left: 14px;
 }
 
+/* U39 (BR391.4, A-5): the whole text stays in the DOM (its accessible name); only the drawing
+   is cut with an ellipsis, never below 4em. */
 .u2-top__text {
+  min-width: 4em;
+  overflow: hidden;
   font-size: var(--atlas-font-body-size);
   color: var(--atlas-shell-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* U14 (BR99.1): the last read time and the unreadable count are small text beside the settings
-   button. */
+/* U14 (BR99.1): the unreadable count is small text beside the settings button. */
 .u2-top__text--small {
   font-size: var(--atlas-font-small-size);
 }
 
 .u2-top__text--warn {
   color: var(--atlas-shell-warn-text);
+}
+
+/* U39 (BR391.3, SC-4): the unreadable count on [설정] - an outlined count, not a filled badge.
+   It sits inside the Cloudscape button, so it takes that button's own text colour
+   (currentColor), whose contrast Cloudscape keeps in both themes; aria-hidden, the button name
+   carries the count. */
+.u2-top__badge {
+  margin-left: var(--atlas-space-xxs);
+  padding: 0 var(--atlas-space-xxs);
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  font-size: var(--atlas-font-small-size);
 }

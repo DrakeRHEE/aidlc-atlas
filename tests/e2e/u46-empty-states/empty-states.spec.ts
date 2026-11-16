@@ -96,7 +96,7 @@ for (const theme of THEMES) {
     const problems = watchProblems(page);
     const findings: string[] = [];
     await page.goto('/');
-    await expect(page.getByTestId('dashboard-summary-line')).toBeVisible();
+    await expect(page.getByTestId('dashboard-org-table')).toBeVisible();
     await ensureNavigationOpen(page);
     await substitute(page, path('/analytics/bottleneck'), () => ({
       data: { byStage: [], byOrg: [] },

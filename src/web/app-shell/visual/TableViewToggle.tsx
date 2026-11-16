@@ -17,15 +17,28 @@ export interface TableViewToggleProps {
   readonly onToggle: () => void;
   /** The id of the region the toggle switches. */
   readonly controls: string;
+  /**
+   * U39 (review Minor 3): what the non-table view is - a chart (default, every earlier caller) or
+   * cards (the dashboard hero); it names the button and the live line while the table shows.
+   */
+  readonly otherView?: 'chart' | 'cards';
 }
 
-export function TableViewToggle({ showTable, onToggle, controls }: TableViewToggleProps) {
+export function TableViewToggle({
+  showTable,
+  onToggle,
+  controls,
+  otherView = 'chart',
+}: TableViewToggleProps) {
   const t = useT();
   // Empty until the first switch, so the live line never speaks on the first draw.
   const [announce, setAnnounce] = useState('');
+  const other = otherView === 'cards' ? 'Cards' : 'Chart';
   const toggle = () => {
     // The switch shows the other view: name that one.
-    setAnnounce(t(showTable ? 'u10.visual.tableView.nowChart' : 'u10.visual.tableView.nowTable'));
+    setAnnounce(
+      t(showTable ? `u10.visual.tableView.now${other}` : 'u10.visual.tableView.nowTable'),
+    );
     onToggle();
   };
   return (
@@ -36,7 +49,7 @@ export function TableViewToggle({ showTable, onToggle, controls }: TableViewTogg
         nativeButtonAttributes={{ 'aria-controls': controls }}
         data-testid="table-view-toggle-button"
       >
-        {t(showTable ? 'u10.visual.tableView.showChart' : 'u10.visual.tableView.showTable')}
+        {t(showTable ? `u10.visual.tableView.show${other}` : 'u10.visual.tableView.showTable')}
       </Button>
       <span
         className="atlas-visually-hidden"

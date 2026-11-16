@@ -103,7 +103,7 @@ test.describe('first screen', () => {
       if (/\/assets\/favicon-[\w-]+\.svg$/.test(res.url())) icons.push(res.status());
     });
     await page.goto('/');
-    await expect(page.getByTestId('dashboard-summary-line')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('dashboard-org-table')).toBeVisible({ timeout: 15_000 });
     await page.waitForLoadState('networkidle');
     expect(problems()).toEqual([]);
     const href = await page.locator('link[rel="icon"]').getAttribute('href');
@@ -130,7 +130,7 @@ test('opens [⚙ 설정] with the keyboard within 100 ms and Esc gives the focus
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('dashboard-org-table')).toBeVisible({ timeout: 15_000 });
   await tabTo(page, 'top-bar-settings');
   await timeInPage(page, 'keydown', '[data-testid="top-bar-lang-ko"]');
   await page.keyboard.press('Enter');
@@ -173,7 +173,7 @@ test('opens the filters within 100 ms and shows the progress within 1 s (AC8.1.2
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('dashboard-org-table')).toBeVisible({ timeout: 15_000 });
   await ensureNavigationOpen(page);
   const started = Date.now();
   await page.getByTestId('shell-navigation').getByRole('link', { name: '인텐트' }).click();
@@ -239,7 +239,7 @@ async function stateViolations(page: Page, label: string): Promise<string[]> {
   await expect(page.getByTestId('dashboard-loading').getByTestId('skeleton').first()).toBeVisible();
   found.push(...(await axeViolations(page, `${label} dashboard skeleton`)));
   release();
-  await expect(page.getByTestId('dashboard-summary-line')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('dashboard-org-table')).toBeVisible({ timeout: 15_000 });
   await page.unroute('**/api/v1/dashboard');
   return found;
 }
