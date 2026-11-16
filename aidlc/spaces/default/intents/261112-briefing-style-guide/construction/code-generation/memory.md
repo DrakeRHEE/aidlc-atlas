@@ -3,6 +3,7 @@
 
 ## Interpretations
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
+- 2026-11-16T03:45:00Z — [unit u40-screens-intent-detail] 계획은 14단계다. 간트 나누기를 Step 2에 먼저 두고 진입 감소를 잰다. 그 결과가 나머지 변경에 쓸 몫을 정하기 때문이다. e2e 설정 바꾸기는 U39 명세처럼 `GET/PUT /settings`를 가로챈다. NFR·인프라 설계에 적은 `chooseSetting`은 서버 설정을 바꾸므로 고쳐 적었다. 요청자가 계획을 승인했다.
 - 2026-11-12T14:05:00Z — [unit u30-shared-helpers] 이름이 같은 내보내기(`useSlotLoad`·`useGovernanceLoad`·`useChartRequest`)는 한 줄 위임으로 남겼다. 그래서 부르는 쪽 7개 파일은 고치지 않았다. U4 `sharedRequest` 내보내기는 쓰는 곳이 없어 훅 안으로 옮겼다.
 
 ## Deviations
@@ -36,6 +37,8 @@
   - 근거의 열거값 번역은 U36으로 넘긴다.
   - 요청자에게 CI 나누기를 물었고 A(지금 나눔)를 골랐다. `CI fixes:` `3eb0914`를 U33보다 먼저 푸시했다.
   - 작업 규칙 어긋남이 둘이다. CI 감시 명령에서 출력을 `> /dev/null`로 버렸다. 그리고 코드 커밋 `9162b4e`의 메시지를 heredoc(`git commit -F -`)으로 넘겼다. 둘 다 파일은 생기지 않았다.
+- 2026-11-16T05:10:00Z — [unit u40-screens-intent-detail] 개발 에이전트가 Step 10 뒤 멈춤 조건으로 멈췄다. 경과 칸의 영어 보조 줄(`u4.summary.note`)이 159~182px 칸에서 3줄이라 두 줄 자리에서 잘렸다. 요청자는 A(영어 문구만 "Counts finished stage runs only."로 줄임)를 골랐다. 그 밖의 편차 열 가지는 코드 요약에 적는다. U5 `IntentCostSlot.tsx`·U9 `register.ts` 수정, app-shell `ValueSkeleton`·`.atlas-inline-action`, `u4.gantt.legend.wait` 재사용, `phase-strip.css`, 시연 장면 6이 `onMissing`으로 가지 않는 것이 여기에 든다. 작업 방식 어긋남도 하나 있다. 개발 에이전트가 측정용 서버의 앱 데이터 폴더를 시스템 임시 폴더에 두었다가 지웠다(앱이 저장소 안 경로를 거부함). 다음에는 먼저 묻게 했다.
+- 2026-11-16T05:40:00Z — [unit u40-screens-intent-detail] `npm run verify`는 종료 코드 0이었다. 단위·통합 3,060개, 줄 97.17%, e2e 219개다. 진입은 Node 22·24 703,536B로 −3,641B, `gantt` 청크는 6,649B다. 머리 카드는 238 → 114px이다. 첫 verify에서 기존 `outputs.test.tsx`가 부하로 흔들렸다. 개발 에이전트가 청크 기다림에 4초를 명시했고, 검토는 시간 한도 올리기가 아니라고 보았다. 자문 코드 검토는 READY(Minor 5)였고 모두 시험과 함께 고치게 했다. 다섯 밖 이름뿐인 기록은 "—"로 그리기로 정했다(BR401.3).
 - 2026-11-16T01:30:00Z — [unit u39-screens-shell-dashboard] 계획 밖 편차가 열다섯이다(code-summary 2절). 큰 것은 다섯이다.
   - (1) 진입이 +1,646B(Node 22)로 목표 +1,400B를 넘었다. 주별 표를 임시로 빼 보니 −252B뿐이었다. 청크로 나누면 순효과가 −200B에 못 미쳐 만들지 않았다. 요청자가 받아들였고(A), 뒤 단위 몫은 U45 0·U44 +254다. 남은 여유는 2,559B다.
   - (2) [설정] 배지는 흰 단추 안이라 띠 색 대신 `currentColor`로 했다.

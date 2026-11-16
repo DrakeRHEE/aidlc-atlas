@@ -56,9 +56,22 @@
     - 가짜 두 방식과 fake 표기
     - Bedrock 허용 파일 확정과 동적 가져오기
     - GET·POST 검사표
+- 2026-11-16T03:10:00Z — [unit u40-screens-intent-detail] 자문 검토가 NOT-READY였다(Major 3·Minor 9). 판정 뒤 모두 반영했다(Guard Policy off, 다시 검토하지 않음).
+  - (1) KPI 줄 배치: `ColumnLayout text-grid columns={칸 수}`는 4열을 넘으면 폭이 정해지지 않았다. `minColumnWidth={160}`을 더해 1440px 한 줄, 좁으면 줄넘김으로 정했다.
+  - (2) 칸 수와 상태: 지렛대·추적 부품이 값이 없으면 `null`을 돌려 칸이 사라졌다. 칸 수를 등록으로 정하고, 칸마다 불러오는 중·없음·실패 표를 두었다(BR402.7). 숫자 자리에는 숫자나 "—"만 둔다.
+  - (3) 추적 칸: 한 문장 메시지를 숫자 + 보조 줄 두 줄로 나누고 새 키 셋을 정했다. `u9.summary.text`는 `tree-model.ts`도 써서 사용처가 남으면 둔다.
+  - Minor: 시험 이전 표에 파일 여덟을 더했다. 4.1 그림을 고쳤다(진행 중 인텐트는 단계 이름, 완료만 n/m). 머리 높이는 카드만, 135px 고정으로 판정한다. 단계 띠는 좁으면 줄넘김하고, 맞춤 함수는 app-shell 공용 `phase-progress.ts`로 옮겨 U4 간트와 함께 쓴다(PATH_TARGETS 69 → 70). 보이는 부분은 `aria-hidden`이다. 피드 머리는 `Box fontWeight="normal"` + CSS grid다. MetricCard 단위는 body·normal이다. 범례에 기타 항목을 두었다. 눈금은 날짜가 바뀌면 날짜+시각이고 겹침은 기존 폭 어림으로 판정한다. 진입이 넘칠 때 줄일 거리를 적었다. unit-of-work 표의 StageStrip을 PhaseStrip으로 고치고 경계를 더했다.
+  - Q1을 물을 때 든 근거("현재 단계 칸이 끝난 단계 n/m을 보인다")는 완료 인텐트에만 맞다. 진행 중 인텐트는 지금 단계 이름을 보인다. 요청자에게 알린다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
+- 2026-11-16T02:00:00Z — [unit u40-screens-intent-detail] 요청자 답은 Q1 A, Q2 C, Q3 A다.
+  - Q1 A: 머리 칸은 지금 넷(상태·플랜·현재 단계·시작)이다.
+  - Q2 C: 참여자는 사람 결정 칸의 보조 줄이다.
+  - Q3 A: 그래프 세로 점선을 없애고 라벨 줄 눈금만 둔다.
+  - 조사에서 스타일 가이드 관찰과 다른 점이 나왔다. 간트 막대는 이미 20px, 범례는 12px, 추적 줄은 32px이다.
+  - 머리는 U1 부품이고 조직 탐색 상세 판과 함께 쓴다. 그래서 U40 경계에 web-u1·U6·U9·U10·app-shell MetricCard를 더한다(unit-of-work 변경 메모).
+  - MetricCard 숫자 크기는 선택 속성으로만 바꾼다. 대시보드 "자세한 숫자"의 display 크기는 Build and Test 캡처 점검 목록으로 넘긴다.
 - 2026-11-15T07:40:00Z — [unit u39-screens-shell-dashboard] 요청자 답은 Q1~Q3 모두 A다. 닫은 기록은 localStorage, 자세한 숫자는 히어로 바로 아래, 요약 줄은 없애고 링크는 조직 목록 머리로 옮긴다.
   - 목업과 다른 점이 여섯이다(functional-spec 2절).
   - 그 가운데 판단이 큰 것은 둘이다. 하나는 좁은 표시줄에서도 전환 중·실패 표시를 표시줄에 남기는 것이다. 메뉴 안에 두면 결과가 안 보인다. 다른 하나는 한 줄 보장의 아래 끝을 768px로 잡은 것이다.

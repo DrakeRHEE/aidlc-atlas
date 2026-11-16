@@ -1,0 +1,36 @@
+## Review
+
+**Verdict:** READY
+**Reviewer:** aidlc-architecture-reviewer-agent
+**Date:** 2026-11-16
+**Iteration:** 1
+**Verdict Dictated:** no
+
+### Findings
+
+| ID | Severity | Location | Finding | Required action | Status |
+|---|---|---|---|---|---|
+| R-01 | Major | aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u40-screens-intent-detail/infrastructure-design/traceability.json > coverage[] | 이 파일의 target 문구가 cicd-pipeline.md에 없는 줄을 가리킨다. NFR2.401, NFR2.403, NFR3.403, NFR3.404, NFR3.405, NFR3.406, NFR3.408, NFR8.406은 "tests row"의 세부(고정 id만 그림, 정적 스타일 시험, 페이즈마다 화면 읽기 글자, 피드 줄 굵기 400, 눈금 title)를 근거로 든다. 그런데 cicd-pipeline.md 2절 표에는 "tests row"가 없고 "시험+커버리지" 행뿐이며, 그 행에 이런 내용이 없다. NFR3.401의 "e2e row: B1-B6, 11 axe runs", NFR3.407의 "B6 loading state with axe"도 cicd 쪽에는 "B1~B6"이라는 이름만 있고 axe 횟수·B6 설명이 없다(이 내용은 nfr-design/performance-design.md 5절에만 있다). NFR8.404의 "cicd-pipeline.md section 3 (measurements and remaining headroom in the code summary)"도 3절에 그런 문장이 없다. 또 상위 NFR 중 NFR4.401(문구 ko·en 쌍), NFR5.401(숫자·응답 모양 불변, 기대값 이동), NFR6.401(실패 격리), NFR12.401(측정·기록)이 upstream_ids와 coverage에서 빠졌다. nfr-design의 traceability.json에는 넷 다 있다. | cicd-pipeline.md 2절에 시험 항목을 직접 적고(정적 스타일 시험, 페이즈별 화면 읽기 글자, 피드 줄 굵기 400, 눈금 title, B1~B6 묶음별 axe 횟수 11) traceability의 target을 그 줄에 맞춘다. 또는 target을 실제로 있는 줄(performance-design.md 5절 등)로 고친다. NFR4.401·NFR5.401·NFR6.401·NFR12.401을 upstream_ids와 coverage에 더한다. 매핑 근거는 NFR5.401 → cicd 2절 기준선 expect 수 행, NFR12.401 → 기록 커밋의 코드 요약 측정 항목, NFR6.401 → monitoring-design.md 신호 표, NFR4.401 → 문구 쌍 시험이다. | New |
+| R-02 | Major | aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u40-screens-intent-detail/infrastructure-design/cicd-pipeline.md > 2절 "러너 등록" 행 | "vitest.config.ts web include"만 적었다. 그런데 이 단위의 새 순수 시험 `axis-ticks.test.ts`, `phase-progress.test.*`는 평범한 `.ts`이고 `tests/u40-screens-intent-detail/web/` 아래에 둔다(logical-components.md 2절). 지금 `vitest.config.ts`는 `.test.tsx`만 web(jsdom) 프로젝트가 잡고, `.test.ts`는 server 프로젝트의 `tests/<unit>/web/**/*.test.ts` 줄이 잡는다(U27, U24, U25, U22 선례). server 프로젝트에 등록하지 않으면 두 순수 파일 시험이 돌지 않아 경로 목표 95%가 처음부터 깨진다. 검사 열의 "빈 폴더에서 no test files"는 프로젝트 하나만 확인한다. | 등록 대상을 server 프로젝트(`tests/u40-screens-intent-detail/web/**/*.test.ts`와 server 폴더를 쓰면 그 줄)와 web 프로젝트(`**/*.test.tsx`) 둘로 적는다. 검사는 `.ts` 시험 하나와 `.tsx` 시험 하나가 각각 실제로 잡히는지로 바꾼다. 개수 시험(`tests/u10-visual-kit/server/vitest-config.test.ts`의 69 → 71)과 함께 고친다. | New |
+| R-03 | Minor | aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u40-screens-intent-detail/infrastructure-design/cicd-pipeline.md > 2절 "묶음" 행 | "순변화 ≤ +500B"를 도구가 막지 않는다. `check-bundle.mjs`는 절대 한도 709,610B만 판정한다. 기준 707,177B를 더하면 이 단위의 실제 한도는 Node 22·24에서 707,677B인데, 이 숫자가 문서에 없다. 이미 U39에서 벌어진 대로 로컬 Node 26은 CI보다 약 600B 작게 잰다. 순변화를 로컬 숫자끼리 빼면 안 된다. | 판정선을 "Node 22·24 진입 ≤ 707,677B"로 적고, 기준과 이후 측정은 모두 같은 Node로 잰다고 쓴다. 로컬 Node 26 값은 참고로만 쓴다. | New |
+| R-04 | Minor | aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u40-screens-intent-detail/infrastructure-design/cicd-pipeline.md > 2절 "기준선" 행과 "진입 측정 1" 행 | (1) 머리 카드 높이 기준선(BR401.4)을 코드 수정 전에 재라고 했는데, 재는 도구가 없다. 새 시험 id `intent-detail-header-card`는 아직 없고 일회용 스크립트인지 Playwright 호출인지도 안 적혀 있다. 또 `.aidlc-scratch/`를 쓰면 커밋 제외 목록과 겹친다. (2) "진입 측정 1"에서 `gantt` 청크 바이트를 읽으려면 `CHART_CHUNKS`에 `gantt` 항목이 먼저 있어야 한다(`checkChartChunks`가 출력하는 줄이다). 단계 순서에는 이 등록이 측정 앞에 있다는 말이 없다. | (1) 기준선을 재는 방법과 결과를 둘 곳(코드 요약)을 한 줄 적는다. (2) 진입 측정 1의 전제를 "vite 규칙과 `CHART_CHUNKS` 항목을 먼저 더한다"로 적는다. | New |
+| R-05 | Minor | aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u40-screens-intent-detail/infrastructure-design/cicd-pipeline.md > 2절 "CI" 행 | 푸시 전 어림이 약 52초이고 기준선이 60초인데, 이 값은 로컬 수치이고 판정은 CI 두 Node의 항목별 시간 합이다. CI가 로컬보다 느린 만큼의 비율(여유)이 없어서, 로컬 52초를 통과해도 CI에서 1분을 넘을 수 있다. `workers: 1`이라 명세를 나눠도 줄지 않는다는 말은 맞다. 또 performance-design.md 5절 합계(약 45초 + 7초)는 "재기만" 행(5초)을 이미 합에 넣고 키보드·재기 7초를 또 더해 겹친다. | 푸시 전 기준을 "로컬 실측 × 직전 단위의 CI/로컬 비율"처럼 적거나, 푸시 뒤 CI 합이 1분을 넘으면 `CI fixes:`로 줄이고 알린다는 현재 규칙이 판정임을 분명히 한다. 합계 표의 겹침은 코드 요약에 실측값으로 바로잡는다. e2e 개수는 212 + 8 = 220으로 적어 두면 푸시 뒤 대조하기 쉽다. | New |
+| R-06 | Minor | aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u40-screens-intent-detail/infrastructure-design/infrastructure-specification.md > 4절 되돌리기 | 되돌리기 설명은 정확하다. 서버·데이터·의존이 그대로라 `npm ci`가 필요 없고, 되돌려도 남는 파일이 없고, 기록 커밋은 `git revert`에 안 딸려 오므로 상태를 따로 고쳐야 한다는 것도 맞다. 다만 "직전 태그(`v0.4.0`)"로 가면 이번 인텐트의 U29~U39까지 모두 잃는다(팀 Deployment의 일반 문장 그대로 옮겨 온 것이다). 이 단위만의 되돌리기로는 "U40 직전 커밋"만 맞다. | `v0.4.0`은 이 인텐트 전체를 버리는 마지막 수단이라고 한 문장으로 구분한다. | New |
+| R-07 | Minor | aidlc/spaces/default/intents/261112-briefing-style-guide/inception/contract-design/contract-summary.md > 28행 C59 색인 행과 C59 yaml 블록(기록 커밋 대상) | U40이 더한 변경은 yaml 아래 변경 메모 한 줄뿐이다. 색인 행(28행)의 "새 자리 id 다섯"과 yaml `slots` 목록에는 `intent.detail.leverage`가 없다. 기록 커밋 목록은 "C59 변경 메모"라고만 적어, 이 불일치가 그대로 커밋된다. | 기록 커밋 전에 색인 행을 "여섯"으로 고치거나, 메모가 yaml을 대신한다는 점을 한 줄 적는다. U40 등록자가 U10이고 자리 주인은 web-u4(`SummaryTab`)라는 점도 C59의 자리 주인 열과 맞는지 확인한다. | New |
+| R-08 | Minor | aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u40-screens-intent-detail/infrastructure-design/cicd-pipeline.md > 1절 (verify 절차)와 2절 표 | 로컬 `npm run verify`에는 `demo:audit:check`(샘플 감사 기록 검사)가 들어 있고 CI verify 작업에도 단계로 있다. 2절 표에는 이 행이 없다. | 표에 한 행 더하거나 "그대로"라고 한 줄 적는다. | New |
+
+### Validation Tool Results
+
+| Tool | Result | Interpretation |
+|---|---|---|
+| 저장소 대조(`.github/workflows/ci.yml`) | verify·e2e 두 작업, Node 22·24, 각 `timeout-minutes: 45`, 의존 검사 한 작업, `concurrency: cancel-in-progress` | 문서의 "다섯 작업", 45분, 한 번에 푸시 서술과 맞는다. CI 설정을 바꾸지 않는다는 결론도 맞다. |
+| 저장소 대조(`playwright.config.ts`) | `workers: 1`, `fullyParallelism` 꺼짐, 서버 둘(4781, 4782), `testDir: tests/e2e` | 새 명세는 설정 변경 없이 잡힌다. `workers: 1` 때문에 명세를 나눠도 시간이 안 줄어든다는 서술도 맞다. |
+| `page.route('**/assets/gantt-*.js')` 타당성 | Vite 산출물 이름이 `이름-해시.js`다(`dist/web/assets/anomalies-KXuUe7zN.js`, `briefing-7UzICQmk.js` 확인). 청크 `name: 'gantt'`면 `gantt-<hash>.js`가 된다. 새 브라우저 컨텍스트에서 `goto`하면 `lazy()` 값이 비어 있다. | 붙잡기가 실제로 동작한다. 같은 페이지에서 먼저 타임라인을 연 뒤에는 모듈 캐시 때문에 안 먹으므로, B4(의사결정 먼저)와 B6(새 페이지)를 나눈 설계가 맞다. |
+| 기준 수치 대조 | `eslint.config.js` `message:` 52개, `PATH_TARGETS` 69줄, `vitest.config.ts` perf include 9파일, 개수 시험의 69 기대값 | 기준선 행의 52·69·perf 9파일과 일치한다. 69 → 71은 logical-components.md 2절과 맞는다(functional-spec.md의 70은 눈금 파일 추가 전 값). |
+| 기록 커밋 제외 목록 | `.gitignore`에 `.DS_Store`, `aidlc/.aidlc-subagent-inflight`, `.aidlc-scratch/` 없음. `test-results/`, `coverage/`는 무시됨(`git check-ignore` 확인). `git status`에 `.DS_Store`, `.aidlc-subagent-inflight`, bedrock 브리핑 문서가 `??`로 있음 | "막는 것은 절차뿐이다"는 맞다. `git diff --cached --name-only` 대조 절차는 충분하다. |
+| 기록 커밋 대상 완전성 | `inception` 아래 수정 중인 파일은 `unit-of-work.md`, `contract-summary.md` 둘뿐(`git diff`). `deferred-backlog.md` CI 시간 행은 U33 푸시까지만 있고 U39 실행(43784589617)은 아직 없음 | 목록은 완전하다. U40 푸시 시간을 나중 단위 기록에 넣는 순서도 앞 단위들과 같다. |
+| traceability 대조 | 문서 안 줄과 매핑 | 위 Major 1 참조. |
+
+### Summary
+
+CI 파이프라인 모양, 기준 수치, 한 번에 푸시, 기록 커밋 목록, 되돌리기, `page.route` 붙잡기 방식은 저장소 설정과 맞고 구현할 수 있다. 다만 traceability.json은 cicd-pipeline.md에 없는 줄을 근거로 들고 상위 NFR 넷이 빠졌으며, 러너 등록 행은 순수 `.ts` 시험을 server 프로젝트에 등록하는 일을 빠뜨렸다. 이 둘을 고치면 설계 전체가 맞아떨어진다. Major 둘, 나머지는 Minor라서 READY다.

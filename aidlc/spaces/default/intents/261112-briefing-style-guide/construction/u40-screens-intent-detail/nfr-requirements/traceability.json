@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u40-screens-intent-detail",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.401, NFR1.402" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.401, NFR2.402, NFR2.403, NFR2.404, NFR2.405" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.401, NFR3.402, NFR3.403, NFR3.404, NFR3.405, NFR3.406, NFR3.407, NFR3.408" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.401" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.401" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.401" },
+    { "id": "NFR7", "status": "OK", "target": "tech-stack-decisions.md section 1 (no new runtime dependency), NFR2.402" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.401, NFR8.402, NFR8.403, NFR8.404, NFR8.405, NFR8.406" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.401, NFR9.402, NFR9.403" },
+    { "id": "NFR10", "status": "N/A", "target": "no outside model call in this unit (tech-stack-decisions.md section 3)" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.401" },
+    { "id": "NFR12", "status": "OK", "target": "NFR12.401" }
+  ]
+}

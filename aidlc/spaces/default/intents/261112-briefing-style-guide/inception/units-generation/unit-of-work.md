@@ -20,7 +20,7 @@
 | U37 | u37-style-foundation | ui | L | Must | US5.1, US5.2, US5.3, US5.4 | visual-kit(토큰·색), SG-7의 11개 파일이 있는 화면 단위, 정적 스타일 시험 |
 | U38 | u38-shared-components | ui | M | Must | US6.1, US6.2, US6.3, US6.4 | app-shell(페이지 틀·폭), visual-kit(히어로·칩·배지·표, TableViewToggle) |
 | U39 | u39-screens-shell-dashboard | ui | M | Should (US9.1은 Must) | US9.1, US9.2 | app-shell(상단 표시줄 접힘), web-u7(샘플 안내), web-u3(대시보드), web-u8(히어로), web-u10(절감 카드) |
-| U40 | u40-screens-intent-detail | ui | M | Should (US9.3은 Must) | US9.3, US9.4, US9.5, US9.6 | web-u4(머리·StageStrip·요약·타임라인·의사결정) |
+| U40 | u40-screens-intent-detail | ui | M | Should (US9.3은 Must) | US9.3, US9.4, US9.5, US9.6 | web-u4(요약·타임라인·의사결정), web-u1(머리·PhaseStrip), web-u10·web-u9·web-u6(요약 탭 칸·버전 줄), app-shell(MetricCard `numberSize`, 공용 `phase-progress.ts`) — 2026-11-16 U40 기능 설계에서 바뀜 |
 | U41 | u41-screens-reports-cost | ui | M | Should | US9.7, US9.8 | web-u8(보고·내보내기·히트맵), web-u5(비용) |
 | U42 | u42-screens-lists-settings | ui | M | Should | US9.9, US9.10, US9.11, US9.12, US9.13 | web-u9, web-u6, web-u3(사람), web-u1, web-u2 |
 | U43 | u43-space-status-glossary | service | M | Should | US10.1, US11.1, US11.2 | AnomalyDetector(팀 상황 수), BriefingScreens(SpaceStatusCards), Glossary, visual-kit(GlossaryPopover), FactPackBuilder(용어 id) |
@@ -105,8 +105,15 @@
 
 ### U40 u40-screens-intent-detail — 인텐트 상세 (ui, M)
 
-- **설명**: 머리를 `KeyValuePairs` + 가로 단계 띠(StageStrip)로 낮추고(US9.3), 요약 탭 KPI 줄(US9.4), 타임라인(US9.5), 의사결정 그래프·피드(US9.6)를 다듬는다.
+- **설명**: 머리를 `KeyValuePairs` + 가로 단계 띠로 낮추고(US9.3), 요약 탭 KPI 줄(US9.4), 타임라인(US9.5), 의사결정 그래프·피드(US9.6)를 다듬는다. 단계 띠는 페이즈 다섯을 그려서 이름을 StageStrip에서 PhaseStrip으로 바꿨다(2026-11-16, U40 기능 설계).
 - **경계**: web-u4.
+  - 변경(2026-11-16, U40 기능 설계): 다음을 더한다. 근거는 `construction/u40-screens-intent-detail/functional-design/functional-spec.md` 2절이다.
+    - web-u1: 인텐트 상세 머리 `IntentDetailHeader`. 조직 탐색 상세 판과 함께 쓰는 부품이다.
+    - web-u10: 요약 탭 지렛대 칸.
+    - web-u9: 요약 탭 추적 칸.
+    - web-u6: 요약 탭 버전 줄.
+    - app-shell `MetricCard`의 선택 속성 `numberSize`.
+    - app-shell 공용 순수 파일 `visual/phase-progress.ts`(페이즈 이름 맞춤). U1 단계 띠와 U4 간트 묶음이 함께 쓴다.
 - **책임**: 머리 높이 절반 이하, 기존 머리 시험 내용의 이전, U17 간트 묶음 구조 유지, 그래프 키보드 동작 유지.
 - **구현 메모·제약**: 요약 탭 맨 위의 브리핑 자리(U32)는 위치만 지킨다.
 

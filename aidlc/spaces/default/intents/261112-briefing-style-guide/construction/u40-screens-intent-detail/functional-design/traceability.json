@@ -1,0 +1,46 @@
+{
+  "stage": "functional-design",
+  "unit": "u40-screens-intent-detail",
+  "upstream_ids": [
+    "AC9.3.1",
+    "AC9.3.2",
+    "AC9.3.3",
+    "AC9.3.4",
+    "AC9.3.5",
+    "AC9.4.1",
+    "AC9.4.2",
+    "AC9.4.3",
+    "AC9.5.1",
+    "AC9.5.2",
+    "AC9.5.3",
+    "AC9.5.4",
+    "AC9.6.1",
+    "AC9.6.2",
+    "AC9.6.3",
+    "AC9.6.4",
+    "AC9.6.5"
+  ],
+  "coverage": [
+    { "id": "AC9.3.1", "status": "OK", "target": "BR401.1, BR401.2" },
+    { "id": "AC9.3.2", "status": "OK", "target": "BR401.4" },
+    { "id": "AC9.3.3", "status": "OK", "target": "BR401.2" },
+    { "id": "AC9.3.4", "status": "OK", "target": "BR401.3" },
+    { "id": "AC9.3.5", "status": "OK", "target": "BR401.1" },
+    { "id": "AC9.4.1", "status": "OK", "target": "BR402.1, BR402.2, BR402.5" },
+    { "id": "AC9.4.2", "status": "OK", "target": "BR402.1, BR402.3, BR402.4, BR402.6, BR402.7" },
+    { "id": "AC9.4.3", "status": "OK", "target": "BR402.3, BR402.4" },
+    { "id": "AC9.5.1", "status": "OK", "target": "BR403.1, BR403.2" },
+    { "id": "AC9.5.2", "status": "OK", "target": "BR403.1, BR403.2" },
+    { "id": "AC9.5.3", "status": "OK", "target": "BR403.3" },
+    { "id": "AC9.5.4", "status": "OK", "target": "BR403.3" },
+    { "id": "AC9.6.1", "status": "OK", "target": "BR404.2" },
+    { "id": "AC9.6.2", "status": "OK", "target": "BR404.1" },
+    { "id": "AC9.6.3", "status": "OK", "target": "BR404.2" },
+    { "id": "AC9.6.4", "status": "OK", "target": "BR404.4, BR404.5" },
+    { "id": "AC9.6.5", "status": "OK", "target": "BR404.6" }
+  ],
+  "reverse": [
+    { "id": "BR403.4", "status": "N/A", "target": "TableViewToggle for the gantt from the mockups section 0.3 (Q4 A) and SG-36" },
+    { "id": "BR404.3", "status": "N/A", "target": "TableViewToggle for the decision graph from the mockups section 0.3 (Q4 A) and SG-36" }
+  ]
+}
