@@ -1,0 +1,36 @@
+{
+  "stage": "functional-design",
+  "unit": "u39-screens-shell-dashboard",
+  "upstream_ids": [
+    "AC9.1.1",
+    "AC9.1.2",
+    "AC9.1.3",
+    "AC9.1.4",
+    "AC9.1.5",
+    "AC9.2.1",
+    "AC9.2.2",
+    "AC9.2.3",
+    "AC9.2.4",
+    "AC9.2.5",
+    "AC9.2.6"
+  ],
+  "coverage": [
+    { "id": "AC9.1.1", "status": "OK", "target": "BR391.4, BR392.4" },
+    { "id": "AC9.1.2", "status": "OK", "target": "BR391.4" },
+    { "id": "AC9.1.3", "status": "OK", "target": "BR391.1, BR391.2, BR391.3" },
+    { "id": "AC9.1.4", "status": "OK", "target": "BR392.1, BR392.2, BR392.3, BR391.6" },
+    { "id": "AC9.1.5", "status": "OK", "target": "BR392.5" },
+    { "id": "AC9.2.1", "status": "OK", "target": "BR393.2, BR393.3, BR394.1, BR394.2" },
+    { "id": "AC9.2.2", "status": "OK", "target": "BR393.1, BR393.4" },
+    { "id": "AC9.2.3", "status": "OK", "target": "BR393.5" },
+    { "id": "AC9.2.4", "status": "OK", "target": "BR396.1, BR396.2" },
+    { "id": "AC9.2.5", "status": "OK", "target": "BR395.1" },
+    { "id": "AC9.2.6", "status": "OK", "target": "BR394.3" }
+  ],
+  "reverse": [
+    { "id": "BR391.5", "status": "N/A", "target": "clean-up of unused top-bar CSS under the style guide token rules SG-2 and SG-3 (U37 static test)" },
+    { "id": "BR393.6", "status": "N/A", "target": "page spacing rule SG-1, checked by the U37 spacing e2e for the dashboard" },
+    { "id": "BR395.2", "status": "N/A", "target": "keeps the five-row list and leaves folded groups to the decision feed (U40, SG-38)" },
+    { "id": "BR396.3", "status": "N/A", "target": "assurance card content unchanged (NFR5); only its place id moves with BR393.4" }
+  ]
+}

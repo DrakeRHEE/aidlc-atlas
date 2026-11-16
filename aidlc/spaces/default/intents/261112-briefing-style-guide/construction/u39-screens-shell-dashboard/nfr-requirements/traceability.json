@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u39-screens-shell-dashboard",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.391" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.391, NFR2.392, NFR2.393, NFR2.394, NFR2.395" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.391, NFR3.392, NFR3.393, NFR3.394, NFR3.395, NFR3.396" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.391" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.391" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.391" },
+    { "id": "NFR7", "status": "OK", "target": "tech-stack-decisions.md section 1 (no new runtime dependency), NFR2.393" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.391, NFR8.392, NFR8.393, NFR8.394" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.391, NFR9.392" },
+    { "id": "NFR10", "status": "N/A", "target": "no outside model call in this unit (tech-stack-decisions.md section 3)" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.391" },
+    { "id": "NFR12", "status": "OK", "target": "NFR12.391" }
+  ]
+}

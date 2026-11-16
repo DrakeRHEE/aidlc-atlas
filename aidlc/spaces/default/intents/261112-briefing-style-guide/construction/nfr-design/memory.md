@@ -28,6 +28,17 @@
 - 2026-11-13T00:40:00Z — [unit u37-style-foundation] NFR 요구 단계의 두 항목을 고쳤다. NFR4.371의 "새 문구 없음"은 `u4.graph.retry` ko·en 한 쌍이 생기는 것으로 바뀌었다. NFR6의 "N/A"는 그래프 자리의 지연 실패 경로가 생기는 것으로 바뀌었다. 바뀐 내용은 performance-design 1절에 적었다(NFR 요구 검토 Major).
 - 2026-11-13T01:05:00Z — [unit u32-anomalies] 기능 설계와 NFR 요구에서 다섯 가지가 바뀌었다(logical-components 4절). (1) 목록 키에 mappingVersion·dataMode를 더했다. (2) 고정 시각은 U7 `loadAnomalyAsOf`가 읽고 main.ts가 Promise로 넘긴다. (3) ESLint 메시지는 41→47이다(NFR11.321의 43을 고침). (4) 답 하나의 items는 500줄까지다. total·counts는 전체 값이고, 잘리면 안내 한 줄을 둔다(C48 계약 시험에 items ≤ total). (5) NFR1.321의 cold는 U23 정의(자기 목록만 비움)로 고쳤다. 검토는 NOT-READY(Major 3·Minor 7)였다. 자문 검토라 판정 뒤 Guard Policy off에서 모두 문서에 반영했다.
 - 2026-11-13T06:30:00Z — [unit u38-shared-components] 검토는 READY였고 Major 2·Minor 2가 나왔다. 판정 뒤 고쳤다. (1) 새 판 글자 변수 11개의 라이트·다크 hex 표와 colors.ts `TINT_TEXT_OWN` 고르기 규칙을 넣었다. S5는 부품이 실제로 쓰는 변수로 잰다. (2) 포커스 보임 시험을 jsdom 단위(S10a)와 Chromium e2e(S10b)로 나눴다. Minor는 같은 hex를 두 번 적은 쌍의 일치 시험과, 문구 몫을 따로 재는 것이다.
+- 2026-11-15T08:50:00Z — [unit u39-screens-shell-dashboard] 다른 점 다섯(logical-components 3절). 가장 큰 것은 [설정] 개수 배지다. 엷은 판 색은 본문 바탕에 맞춘 값이라 어두운 띠 위에서 대비가 맞지 않는다. 그래서 `TintedBadge` 대신 띠 경고 글자 토큰으로 그린다. 정렬은 순수 `top-bar-items.ts`(PATH_TARGETS 68곳째)에 둔다. 주별 표 지연 청크는 진입이 넘칠 때만 만든다. e2e 증가 어림은 약 55초다. 질문은 두지 않았다.
+  - 검토는 READY였다(Major 2·Minor 5). 판정 뒤 모두 반영했다.
+  - (1) 숨긴 히어로 h2는 첫 실행 안내 카드의 포커스 대상이었다. 포커스 대상을 보이는 히어로 section으로 옮긴다(`HERO_FOCUS_ID`, 두 파일).
+  - (2) 저장소 함수 `sample-notice-storage.ts`도 경로 목표에 넣는다(67 → 69).
+  - Minor:
+    - inline 알림을 나누는 자리, 필드 표, 닫기 이름 우선순위, 감싸개 div를 정했다.
+    - 폭 훅의 모듈 수준 함수와 가짜 matchMedia 모양을 정했다.
+    - 주별 표 청크는 임시로 빼 본 순효과가 −200B보다 작으면 쓰지 않는다.
+    - 띠 대비는 기존 U37 단언을 참조하고, 새 시험은 포커스 윤곽만 더한다.
+    - 쌓임 axe는 창 900px에서 먼저 쌓임을 단언한다.
+    - e2e는 언어·테마·모드를 모두 가로채 서버 설정을 바꾸지 않는다(어림 약 58초).
 - 2026-11-15T04:50:00Z — [unit u33-briefing-thread] 기능 설계와 다른 점 일곱(logical-components 4절). (1) U32 특이점 서비스가 목록을 두 칸 든다. 정시 기준(브리핑)과 지금 시각 기준(대시보드)을 번갈아 부를 때 cold가 되풀이되기 때문이다. (2) 웹 브리핑 파일은 `briefing/` 하위 폴더이고 새 청크 `briefing`에 든다. (3) 진입 문구는 새로 만들지 않는다. (4) e2e는 4782의 두 번째 서버에서만 가짜를 켠다. 한 서버에 켜면 기존 U32 e2e의 특이점 목록이 카드로 바뀐다. (5) U6·U10은 구조 타입 문으로만 받는다. (6) 실제 클라이언트 고유의 진입 금지 글자는 U35가 더한다. (7) 감시 시간 시작값은 60초 + 5초다. 질문은 두지 않았다.
 - 2026-11-15T05:20:00Z — [unit u33-briefing-thread] 자문 검토는 READY였다(Major 2·Minor 9). Guard Policy off라 판정 뒤에 모두 반영했다.
   - (Major 1) 같은 (범위, 언어) POST 둘이 재료 모으기의 await 동안 함께 지나면 작업이 둘 생긴다. 그래서 등록 직전에 await 없이 작업 색인을 다시 찾는다. 시험으로 느린 재료 문과 동시 POST 둘을 보내 호출이 1인지 본다.
