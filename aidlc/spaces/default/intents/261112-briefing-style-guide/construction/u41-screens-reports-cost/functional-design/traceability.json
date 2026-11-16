@@ -1,0 +1,21 @@
+{
+  "stage": "functional-design",
+  "unit": "u41-screens-reports-cost",
+  "upstream_ids": ["AC9.7.1", "AC9.7.2", "AC9.7.3", "AC9.7.4", "AC9.7.5", "AC9.8.1", "AC9.8.2", "AC9.8.3", "AC9.8.4", "AC9.8.5"],
+  "coverage": [
+    { "id": "AC9.7.1", "status": "OK", "target": "BR411.1, BR412.1, BR412.2, BR412.3, BR413.2" },
+    { "id": "AC9.7.2", "status": "OK", "target": "BR411.1, BR411.2" },
+    { "id": "AC9.7.3", "status": "OK", "target": "BR412.1" },
+    { "id": "AC9.7.4", "status": "OK", "target": "BR413.1, BR413.3, BR413.4, BR413.5" },
+    { "id": "AC9.7.5", "status": "OK", "target": "BR413.2" },
+    { "id": "AC9.8.1", "status": "OK", "target": "BR414.1, BR414.3, BR414.4, BR416.1" },
+    { "id": "AC9.8.2", "status": "OK", "target": "BR414.1, BR416.2" },
+    { "id": "AC9.8.3", "status": "OK", "target": "BR414.2, BR414.3" },
+    { "id": "AC9.8.4", "status": "OK", "target": "BR414.4, BR415.1" },
+    { "id": "AC9.8.5", "status": "OK", "target": "BR416.1" }
+  ],
+  "reverse": [
+    { "id": "BR417.1", "status": "N/A", "target": "decision graph mark text contrast handed over by U37 (functional-spec.md section 2), requester Q3 A" },
+    { "id": "BR415.1", "status": "N/A", "target": "ranking share bars from the mockups section 10, requester Q4 A; AC9.8.4 covers ShareBars" }
+  ]
+}

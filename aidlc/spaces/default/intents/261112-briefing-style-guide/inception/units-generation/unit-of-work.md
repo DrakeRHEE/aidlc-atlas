@@ -21,7 +21,7 @@
 | U38 | u38-shared-components | ui | M | Must | US6.1, US6.2, US6.3, US6.4 | app-shell(페이지 틀·폭), visual-kit(히어로·칩·배지·표, TableViewToggle) |
 | U39 | u39-screens-shell-dashboard | ui | M | Should (US9.1은 Must) | US9.1, US9.2 | app-shell(상단 표시줄 접힘), web-u7(샘플 안내), web-u3(대시보드), web-u8(히어로), web-u10(절감 카드) |
 | U40 | u40-screens-intent-detail | ui | M | Should (US9.3은 Must) | US9.3, US9.4, US9.5, US9.6 | web-u4(요약·타임라인·의사결정), web-u1(머리·PhaseStrip), web-u10·web-u9·web-u6(요약 탭 칸·버전 줄), app-shell(MetricCard `numberSize`, 공용 `phase-progress.ts`) — 2026-11-16 U40 기능 설계에서 바뀜 |
-| U41 | u41-screens-reports-cost | ui | M | Should | US9.7, US9.8 | web-u8(보고·내보내기·히트맵), web-u5(비용) |
+| U41 | u41-screens-reports-cost | ui | M | Should | US9.7, US9.8 | web-u8(보고·내보내기·히트맵), web-u5(비용), web-u4(그래프 점 글자 색), web-u7(시연 장면 5), app-shell(히트맵·점 글자 색 토큰) — 2026-11-16 U41 기능 설계에서 바뀜 |
 | U42 | u42-screens-lists-settings | ui | M | Should | US9.9, US9.10, US9.11, US9.12, US9.13 | web-u9, web-u6, web-u3(사람), web-u1, web-u2 |
 | U43 | u43-space-status-glossary | service | M | Should | US10.1, US11.1, US11.2 | AnomalyDetector(팀 상황 수), BriefingScreens(SpaceStatusCards), Glossary, visual-kit(GlossaryPopover), FactPackBuilder(용어 id) |
 | U44 | u44-org-briefing | service | S | Could | US3.8 | BriefingService·FactPackBuilder(조직 범위), BriefingScreens(OrgBriefingLine) |
@@ -121,6 +121,10 @@
 
 - **설명**: 보고의 내보내기 하나(ButtonDropdown), 숫자 단계, 히트맵 5단계(US9.7)와 비용의 도넛 기본·"표로 보기"·조각 6 + 기타·비중 막대(US9.8).
 - **경계**: web-u8, web-u5.
+  - 변경(2026-11-16, U41 기능 설계): 다음을 더한다. 근거는 `construction/u41-screens-reports-cost/functional-design/functional-spec.md` 2절과 `rules.md` BR416.2·BR417.1이다.
+    - web-u4: 의사결정 그래프 점 안 글자 색(U37이 넘긴 항목, Q3 A).
+    - web-u7: 시연 장면 5의 강조 대상(비중 표가 표로 보기 안으로 들어감).
+    - app-shell: 히트맵 단계 색과 점 글자 색의 의미 색 토큰(두 토큰 파일).
 - **책임**: 내보내기 결과 파일과 금액 값은 그대로.
 - **구현 메모·제약**: 히트맵 단계 값은 FD이고 대비 3:1을 지킨다.
 

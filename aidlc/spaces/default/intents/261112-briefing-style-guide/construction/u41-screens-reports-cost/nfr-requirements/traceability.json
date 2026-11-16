@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u41-screens-reports-cost",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.411, NFR1.412" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.411, NFR2.412, NFR2.413, NFR2.414, NFR2.415" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.411, NFR3.412, NFR3.413, NFR3.414, NFR3.415, NFR3.416, NFR3.417" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.411" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.411" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.411" },
+    { "id": "NFR7", "status": "OK", "target": "tech-stack-decisions.md section 1 (no new runtime dependency), NFR2.413" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.411, NFR8.412, NFR8.413, NFR8.414" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.411, NFR9.412, NFR9.413, NFR9.414" },
+    { "id": "NFR10", "status": "N/A", "target": "no outside model call in this unit (tech-stack-decisions.md section 3)" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.411" },
+    { "id": "NFR12", "status": "OK", "target": "NFR12.411" }
+  ]
+}
