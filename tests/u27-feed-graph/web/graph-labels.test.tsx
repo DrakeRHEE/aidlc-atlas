@@ -81,7 +81,8 @@ describe('graph stage-label layer (BR252)', () => {
       'code-generation',
     ]);
     const svg = screen.getByTestId('u4-graph-svg');
-    expect(svg.querySelectorAll('title')).toHaveLength(0);
+    // U40 (NFR3.406): the axis ticks carry their whole time as <title>; the label layer none.
+    expect(group.querySelectorAll('title')).toHaveLength(0);
     expect(svg.querySelectorAll('[role="img"]')).toHaveLength(0);
   });
 
@@ -131,9 +132,8 @@ describe('graph stage-label layer (BR252)', () => {
 
   it('works the visibility out from the names of the language (NFR8.271)', async () => {
     const xs = () =>
-      [...screen.getByTestId('u4-graph-svg').querySelectorAll('line[stroke-dasharray="3 3"]')].map(
-        (l) => Number(l.getAttribute('x1')),
-      );
+      // U40 (BR404.2): the boundaries are the short ticks of the label row now.
+      screen.getAllByTestId('u4-graph-boundary-tick').map((l) => Number(l.getAttribute('x1')));
     const { unmount } = await renderGraph('ko');
     expect(labels().map((l) => l.getAttribute('data-visible') === 'true')).toEqual(
       labelVisibility(xs(), names() as string[]),

@@ -50,6 +50,9 @@ export const READ_SETTINGS_LIMIT_BYTES: number;
 // U33 (NFR8.333): the briefing chunk of the briefing card (its path includes anomalies).
 export const BRIEFING_CHUNK: string;
 export const BRIEFING_LIMIT_BYTES: number;
+// U40 (NFR8.402): the gantt chunk of the intent detail's gantt body.
+export const GANTT_CHUNK: string;
+export const GANTT_LIMIT_BYTES: number;
 export const CHART_CHUNKS: readonly { readonly name: string; readonly limit: number }[];
 export function lazyPathGzipBytes(
   manifest: Manifest,

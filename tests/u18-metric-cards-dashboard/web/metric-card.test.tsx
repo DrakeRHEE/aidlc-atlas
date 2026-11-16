@@ -114,6 +114,9 @@ describe('U25 MetricCard valueAside (BR235.2)', () => {
       expect(container.querySelector('.atlas-metric__aside')).toBeNull();
       done();
     }
+    // U40 review Minor 4: an empty text still draws the aside span, as before U40.
+    const { container: empty } = renderIn(<MetricCard {...props} valueAside="" />);
+    expect(empty.querySelector('.atlas-metric__aside')).not.toBeNull();
   });
 
   it('puts the slot inside the value Box right after .atlas-number, on the nowrap line', () => {
@@ -270,5 +273,94 @@ describe('U18 no measuring (NFR1.183)', () => {
     expect(constructed).not.toHaveBeenCalled();
     hero.unmount();
     unmount();
+  });
+});
+
+// U40 (BR402.6, NFR1.402): the KPI row's two optional props; without them the DOM is as before.
+describe('U40 MetricCard numberSize and secondaryLines', () => {
+  it('puts the metric frame on the root, the value test id on the number span and the unit beside it', () => {
+    renderIn(
+      <MetricCard
+        label="경과"
+        value="38.4"
+        unit="h"
+        numberSize="metric"
+        testids={{ root: 'card', value: 'card-value' }}
+      />,
+    );
+    expect(screen.getByTestId('card').className).toContain('atlas-metric--metric');
+    const value = screen.getByTestId('card-value');
+    expect(value.tagName).toBe('SPAN');
+    expect(value.className).toBe('atlas-number');
+    expect(value.textContent).toBe('38.4');
+    expect(value.nextElementSibling?.className).toBe('atlas-metric__unit');
+    expect(value.nextElementSibling?.textContent?.trim()).toBe('h');
+  });
+
+  it('draws the metric label as the small bold line, and a link label when given', () => {
+    renderIn(
+      <MetricCard
+        label="추적"
+        value="6/7"
+        numberSize="metric"
+        href="/x?tab=trace"
+        testids={{ root: 'card', link: 'card-link' }}
+      />,
+    );
+    expect(screen.getByTestId('card-link').getAttribute('href')).toBe('/x?tab=trace');
+    expect(screen.getByTestId('card').firstElementChild?.textContent).toBe('추적');
+  });
+
+  it('keeps a secondary place of the given lines with a text, cut by the line clamp', () => {
+    renderIn(
+      <MetricCard
+        label="사람 결정"
+        value="12"
+        secondary="참여자 3명"
+        secondaryLines={2}
+        numberSize="metric"
+        testids={{ secondary: 'card-secondary' }}
+      />,
+    );
+    const lines = within(screen.getByTestId('card-secondary')).getByText('참여자 3명');
+    expect(lines.className).toBe('atlas-metric__lines');
+    expect(lines.style.getPropertyValue('--atlas-metric-lines')).toBe('2');
+  });
+
+  it('keeps the same place without a text (no test id, hidden from screen readers)', () => {
+    const { container } = renderIn(
+      <MetricCard label="대기" value="4.8" secondaryLines={2} numberSize="metric" />,
+    );
+    const place = container.querySelector('.atlas-metric__lines') as HTMLElement;
+    expect(place.getAttribute('aria-hidden')).toBe('true');
+    expect(place.style.getPropertyValue('--atlas-metric-lines')).toBe('2');
+    expect(container.querySelector('.atlas-metric__secondary')).toBeNull();
+  });
+
+  it('keeps the display value Box with the lines alone, and the earlier DOM without either prop', () => {
+    const lines = renderIn(
+      <MetricCard label="a" value="1" secondaryLines={1} testids={{ value: 'v1', root: 'r1' }} />,
+    );
+    expect(screen.getByTestId('v1').querySelector('.atlas-number')?.textContent).toBe('1');
+    expect(screen.getByTestId('r1').className).toBe('atlas-metric');
+    lines.unmount();
+    const { container } = renderIn(
+      <MetricCard label="a" value="1" unit="h" testids={{ value: 'v2', root: 'r2' }} />,
+    );
+    expect(screen.getByTestId('r2').className).toBe('atlas-metric');
+    expect(
+      screen.getByTestId('v2').querySelector('.atlas-number .atlas-metric__unit'),
+    ).not.toBeNull();
+    expect(container.querySelector('.atlas-metric__lines')).toBeNull();
+    expect(container.querySelector('.atlas-metric__secondary')).not.toBeNull();
+  });
+
+  it('sets the metric number size after the container step and clamps the lines (stylesheet)', () => {
+    expect(rule('.atlas-metric--metric .atlas-number')).toContain('var(--atlas-font-metric-size)');
+    expect(CSS.indexOf('.atlas-metric--metric .atlas-number {')).toBeGreaterThan(
+      CSS.indexOf('@container (max-width: 211px)'),
+    );
+    expect(rule('.atlas-metric__lines')).toContain('-webkit-line-clamp: var(--atlas-metric-lines)');
+    expect(rule('.atlas-metric__lines')).toContain('overflow: hidden');
   });
 });

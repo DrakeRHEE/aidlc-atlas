@@ -66,7 +66,7 @@ export {
   TOOLTIP_CLOSE_DELAY_MS,
   type RelativeTimeProps,
 } from './RelativeTime.tsx';
-export { Skeleton, type SkeletonProps, type SkeletonShape } from './Skeleton.tsx';
+export { Skeleton, ValueSkeleton, type SkeletonProps, type SkeletonShape } from './Skeleton.tsx';
 export { Sparkline, type SparklineProps } from './Sparkline.tsx';
 export { StatusBadge, type StatusBadgeProps } from './StatusBadge.tsx';
 // U38 (C61, BR384.2-BR384.5, BR385.1, BR387.1): the tinted name-tag badge, the table cell parts

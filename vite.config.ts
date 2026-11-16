@@ -200,6 +200,19 @@ function isDecisionGraphModule(id: string): boolean {
 }
 
 /**
+ * U40 `gantt` (NFR8.402, performance-design.md section 1): the gantt body of the intent detail's
+ * timeline tab - GanttBody, the row and group models, the stage table and gantt.css - reached only
+ * through GanttTimeline's import(). The header (GanttTimeline.tsx) stays in the entry.
+ */
+const GANTT_FOLDER = '/src/web/u4-decisions-time/timeline/';
+const GANTT_HEADER = '/src/web/u4-decisions-time/timeline/GanttTimeline.tsx';
+
+function isGanttModule(id: string): boolean {
+  const normalized = id.split('\\').join('/');
+  return normalized.includes(GANTT_FOLDER) && !normalized.endsWith(GANTT_HEADER);
+}
+
+/**
  * U32 `anomalies` (NFR8.321, NFR8.322, performance-design.md section 6): the anomaly parts of
  * the briefing places - the list, row, count, enable link, request hook, path check and their
  * lazy wordings - reached only through the places' import() in boundary.tsx. The entry side of
@@ -371,6 +384,15 @@ export default defineConfig({
               priority: -2,
               includeDependenciesRecursively: false,
               test: (id: string) => isDecisionGraphModule(id),
+            },
+            {
+              // U40 (NFR8.402): the gantt body, reached only through GanttTimeline's import().
+              // Below '$initial' (priority -2) like the other lazy chunks, so modules the first
+              // screen loads stay in the entry.
+              name: 'gantt',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isGanttModule(id),
             },
             {
               // U32 (NFR8.322): the anomaly parts, reached only through the briefing places'

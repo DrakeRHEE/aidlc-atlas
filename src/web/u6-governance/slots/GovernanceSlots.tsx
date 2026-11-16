@@ -157,7 +157,8 @@ export function IntentVersion({ context }: SlotProps) {
         <SpaceBetween size="xxs">
           {value.map((e) => (
             <div key={e.harness}>
-              <Box variant="strong" data-testid="u6-slot-intent-version-value">
+              {/* U40 (BR402.5, SG-6): secondary-colour body text, not bold. */}
+              <Box color="text-body-secondary" data-testid="u6-slot-intent-version-value">
                 {intentVersionText(t, e)}
                 {value.length > 1 || e.harness !== 'claude'
                   ? ` · ${harnessLabel(t, e.harness)}`

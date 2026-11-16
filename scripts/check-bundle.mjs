@@ -305,6 +305,10 @@ export const BRIEFING_CHUNK = 'briefing';
  * card, so the limit is not tightened in U33.
  */
 export const BRIEFING_LIMIT_BYTES = 16_384;
+/** U40 (NFR8.402): the gantt body of the intent detail's timeline tab (and gantt.css). */
+export const GANTT_CHUNK = 'gantt';
+/** U40: the gantt path limit - 16 KB, the `anomalies` and `briefing` value (NFR8.402). */
+export const GANTT_LIMIT_BYTES = 16_384;
 export const CHART_CHUNKS = [
   { name: COST_CHARTS_CHUNK, limit: COST_CHARTS_LIMIT_BYTES },
   { name: REPORT_CHARTS_CHUNK, limit: REPORT_CHARTS_LIMIT_BYTES },
@@ -318,6 +322,7 @@ export const CHART_CHUNKS = [
   { name: ANOMALIES_CHUNK, limit: ANOMALIES_LIMIT_BYTES },
   { name: READ_SETTINGS_CHUNK, limit: READ_SETTINGS_LIMIT_BYTES },
   { name: BRIEFING_CHUNK, limit: BRIEFING_LIMIT_BYTES },
+  { name: GANTT_CHUNK, limit: GANTT_LIMIT_BYTES },
 ];
 
 const gzipOf = (readFile, file) => gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;

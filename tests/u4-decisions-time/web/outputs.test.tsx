@@ -78,7 +78,9 @@ describe('outputs', () => {
     expect(within(area).getAllByTestId('u4-output-doc')).toHaveLength(4);
     fireEvent.click(within(area).getAllByTestId('u4-output-open')[0]!);
     const panel = await screen.findByTestId('u4-output-panel');
-    const markdown = await within(panel).findByTestId('u4-markdown');
+    // The lazy markdown chunk's first transform can take over 1 s on a loaded full run (the U46
+    // kitIn way, NFR9.403): an explicit wait, the assertions unchanged.
+    const markdown = await within(panel).findByTestId('u4-markdown', {}, { timeout: 4000 });
     // The h1 of the document sits below the panel title (h3), and the table is a table.
     expect(markdown.querySelector('h3')?.textContent).toBe('요구사항');
     expect(markdown.querySelector('table td')?.textContent).toBe('FR1');

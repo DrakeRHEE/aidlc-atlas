@@ -332,6 +332,57 @@
   }
 }
 
+/* U40 (BR402.6, SG-4, SG-5): the KPI row's metric frame - the number at the metric step whatever
+   the cell width (this rule comes after the container step above, same specificity, so it
+   wins), the unit at body size beside it. */
+.atlas-metric--metric .atlas-metric__value {
+  white-space: nowrap;
+}
+
+.atlas-metric--metric .atlas-number {
+  font-size: var(--atlas-font-metric-size);
+  line-height: var(--atlas-font-metric-line-height);
+}
+
+/* U40 (NFR1.402, SG-17): a secondary place of exactly --atlas-metric-lines small lines, the same
+   height with or without a text; a longer text is cut (the whole text stays in the DOM). */
+.atlas-metric__lines {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--atlas-metric-lines);
+  overflow: hidden;
+  min-block-size: calc(var(--atlas-metric-lines) * var(--atlas-font-small-line-height));
+  max-block-size: calc(var(--atlas-metric-lines) * var(--atlas-font-small-line-height));
+  font-size: var(--atlas-font-small-size);
+  line-height: var(--atlas-font-small-line-height);
+}
+
+/* U40 (BR402.7, NFR1.402): a KPI cell's [다시 시도] inside its secondary line - a text-sized
+   button that keeps the small line height (a Cloudscape button is taller than one line). */
+.atlas-inline-action {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Drawn inside the button: the secondary place around it cuts what overflows (review Minor 1). */
+.atlas-inline-action:focus-visible {
+  outline: 2px solid var(--atlas-focus-ring);
+  outline-offset: -2px;
+}
+
+/* U40 (BR402.7): the cell-shaped loading bar in a KPI cell's number place. */
+.atlas-skeleton__bar--metric {
+  display: inline-block;
+  width: 60%;
+  height: var(--atlas-font-metric-size);
+  vertical-align: middle;
+}
+
 .atlas-metric__secondary {
   min-height: 16px;
 }

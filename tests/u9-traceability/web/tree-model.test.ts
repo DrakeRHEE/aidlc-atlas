@@ -6,7 +6,7 @@ import type { TraceGauges, TraceNodeView } from '../../../src/shared/contracts/i
 import {
   badgeCounts,
   nextFocus,
-  summaryText,
+  summaryCell,
   visibleRows,
   type ChildState,
 } from '../../../src/web/u9-traceability/tree-model.ts';
@@ -175,8 +175,14 @@ describe('U9 tree model', () => {
         unknown: 0,
       },
     };
-    expect(summaryText(t, gauges, 2)).toBe(
-      'u9.summary.text|{"top":"6/7","sub":"21/24","nfr":"40/44","broken":2}',
+    // U40 (BR402.4): the one line became the KPI cell - the top FR ratio is the number and the
+    // other three values are its secondary line; not-yet keeps the U20 wording.
+    const cell = summaryCell(t, gauges, 2, 'traced');
+    expect(cell.top).toBe('6/7');
+    expect(cell.rest).toBe('u9.summary.rest|{"sub":"21/24","nfr":"40/44","broken":2}');
+    expect(summaryCell(t, gauges, 2, 'not-yet').rest).toBe(
+      'u9.summary.restNotYet|{"sub":"21/24","nfr":"40/44","broken":2}',
     );
+    expect(summaryCell(t, gauges, 2, undefined).rest).toBe(cell.rest);
   });
 });

@@ -43,6 +43,8 @@ const ANOMALIES = 'u11-briefing/AnomalySlot.tsx';
 const READ = 'u2-ingestion/read-settings/ReadSettings.tsx';
 // U33 (NFR8.333): and the briefing chunk of the briefing card (it imports the anomalies chunk).
 const BRIEFING = 'u11-briefing/briefing/BriefingSlot.tsx';
+// U40 (NFR8.402): and the gantt chunk of the intent detail's gantt body.
+const GANTT = 'u4-decisions-time/timeline/GanttBody.tsx';
 
 /** A build shaped like the real one: each dynamic entry and its named chunk import each other. */
 function good(): {
@@ -68,6 +70,7 @@ function good(): {
           ANOMALIES,
           READ,
           BRIEFING,
+          GANTT,
         ],
         css: ['assets/index.css'],
       },
@@ -194,6 +197,17 @@ function good(): {
         name: 'briefing',
         imports: ['_runtime.js', 'index.html', '_anomalies.js', BRIEFING],
       },
+      [GANTT]: {
+        file: 'assets/GanttBody.js',
+        isDynamicEntry: true,
+        imports: ['_runtime.js', '_gantt.js', 'index.html'],
+      },
+      '_gantt.js': {
+        file: 'assets/gantt.js',
+        name: 'gantt',
+        imports: ['_runtime.js', 'index.html', GANTT],
+        css: ['assets/gantt.css'],
+      },
     },
     files: {
       'assets/index.js': 'app code',
@@ -225,6 +239,9 @@ function good(): {
       'assets/read-settings.js': 'read settings parts',
       'assets/BriefingSlot.js': 'briefing slot',
       'assets/briefing.js': 'briefing card',
+      'assets/GanttBody.js': 'gantt body',
+      'assets/gantt.js': 'gantt rows',
+      'assets/gantt.css': 'gantt css',
     },
   };
 }
@@ -285,6 +302,7 @@ describe('U13 check:bundle chart chunks', () => {
       ANOMALIES,
       READ,
       BRIEFING,
+      GANTT,
     ];
     expect(run(unreached).errors).toEqual([
       "the report-charts chunk is not loaded through an entry's import()",

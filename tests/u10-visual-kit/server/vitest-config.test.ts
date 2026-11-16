@@ -126,11 +126,30 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // and cache-codec.ts of u11-briefing/briefing (NFR9.331).
   // U39: sixty-seven -> sixty-nine, because U39 added top-bar-items.ts and
   // sample-notice-storage.ts (NFR9.391).
-  it('applies all sixty-nine targets at 95% to a full run', () => {
+  // U40: sixty-nine -> seventy-one, because U40 added phase-progress.ts and axis-ticks.ts
+  // (NFR9.401).
+  it('applies all seventy-one targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(69);
+    expect(Object.keys(targets)).toHaveLength(71);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
+  });
+
+  it('applies only the two U40 targets to a U40-scoped run and includes the U40 globs (NFR9.401)', () => {
+    const U40_FILES = [
+      'src/web/app-shell/visual/phase-progress.ts',
+      'src/web/u4-decisions-time/graph/axis-ticks.ts',
+    ];
+    const targets = pathTargets(scopedUnits(['run', 'tests/u40-screens-intent-detail']));
+    expect(Object.keys(targets)).toEqual(U40_FILES);
+    expect(U40_FILES.every((f) => targets[f]?.lines === 95)).toBe(true);
+    // The owners of the paths U40 touches (U17 gantt groups, U27 label visibility) keep theirs.
+    expect(U40_FILES.some((f) => pathTargets(['u17-gantt-plugin-stages'])[f] !== undefined)).toBe(
+      false,
+    );
+    expect(U40_FILES.some((f) => pathTargets(['u27-feed-graph'])[f] !== undefined)).toBe(false);
+    expect(include('server')).toContain('tests/u40-screens-intent-detail/web/**/*.test.ts');
+    expect(include('web')).toContain('tests/u40-screens-intent-detail/web/**/*.test.tsx');
   });
 
   it('applies only the two U39 targets to a U39-scoped run and includes the U39 globs (NFR9.391)', () => {

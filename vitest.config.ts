@@ -180,6 +180,12 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // server tests import and call each file directly, so a U39-scoped run covers both whole.
   ['src/web/app-shell/top-bar-items.ts', ['u39-screens-shell-dashboard']],
   ['src/web/u7-demo/sample-notice-storage.ts', ['u39-screens-shell-dashboard']],
+  // U40 path targets (NFR9.401, nfr-design/logical-components.md section 2): the shared phase
+  // name match of the phase strip and the gantt groups, and the decision graph's axis ticks - two
+  // new pure files. Owned by U40 only: its own tests import and call each file directly, so a
+  // U40-scoped run covers both whole.
+  ['src/web/app-shell/visual/phase-progress.ts', ['u40-screens-intent-detail']],
+  ['src/web/u4-decisions-time/graph/axis-ticks.ts', ['u40-screens-intent-detail']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -282,6 +288,9 @@ export default defineConfig({
             // U39: the top-bar item order, sample notice storage, bar contrast and wording tests
             // are plain .ts (no DOM).
             'tests/u39-screens-shell-dashboard/server/**/*.test.ts',
+            // U40: the pure phase-progress, axis-tick, CSS split and wording tests are plain .ts
+            // (no DOM), kept beside the screen tests in web/ (the U27 precedent).
+            'tests/u40-screens-intent-detail/web/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -424,6 +433,8 @@ export default defineConfig({
             // U39: the top bar, sample notice, dashboard, hero, recent decisions and savings
             // screen tests (jsdom).
             'tests/u39-screens-shell-dashboard/web/**/*.test.tsx',
+            // U40: the intent detail header, KPI row, gantt, graph and feed screen tests (jsdom).
+            'tests/u40-screens-intent-detail/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

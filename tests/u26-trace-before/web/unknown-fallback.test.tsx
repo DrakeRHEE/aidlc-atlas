@@ -98,7 +98,8 @@ describe('U26 unknown traceState falls back to the field-absent display (BR243.1
       renderInShell(
         <TraceSummaryLine slotId="intent.detail.traceSummary" context={{ intentKey: KEY }} />,
       );
-    const LINE = '상위 FR 2/3 · 하위 FR 4/7 · NFR Met 3/6 · 끊김 2';
+    // U40 (BR402.4): the existing values as the cell number and its secondary line.
+    const LINE = '하위 FR 4/7 · NFR Met 3/6 · 끊김 2';
     for (const answer of [
       view({ traceState: UNKNOWN }),
       absentView(),
@@ -107,6 +108,7 @@ describe('U26 unknown traceState falls back to the field-absent display (BR243.1
       vi.mocked(fetchTrace).mockResolvedValue(env(answer));
       const { unmount } = draw();
       expect((await screen.findByTestId('u9-summary-text')).textContent).toBe(LINE);
+      expect(screen.getByTestId('u9-summary-top').textContent).toBe('2/3');
       expect(screen.getByTestId('u9-summary-link')).toBeTruthy();
       unmount();
     }

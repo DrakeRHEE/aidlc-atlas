@@ -3,8 +3,12 @@
 // its kind name instead), the count and the stage. The toggle is a button with aria-expanded
 // (U17 fold precedent; click, Enter and Space); opened, the run's own event rows follow, given
 // as children. Record text stays React text.
+// U40 (BR404.5, SG-38): the count is a neutral U38 TintedBadge chip, the fold mark the Cloudscape
+// caret icon, and the button its own normal-weight class (it borrowed the gantt's bold one).
+import Icon from '@cloudscape-design/components/icon';
 import type { ReactNode } from 'react';
 import { useT } from '../../app-shell/messages.ts';
+import { TintedBadge } from '../../app-shell/visual/index.ts';
 import { DecisionKind as KindBadge } from '../DecisionKind.tsx';
 import { stageText } from '../format.ts';
 import type { FeedLine } from './feed-groups.ts';
@@ -33,20 +37,25 @@ export function FeedGroupRow(props: {
     >
       <button
         type="button"
-        className="u4-gantt-group-toggle"
+        className="u4-feed-group-toggle"
         aria-expanded={expanded}
         aria-controls={members}
         onClick={props.onToggle}
         data-testid="u4-feed-group-toggle"
       >
-        <span aria-hidden="true">{expanded ? '▾' : '▸'}</span>{' '}
+        <span aria-hidden="true" data-testid="u4-feed-group-caret">
+          <Icon name={expanded ? 'caret-down-filled' : 'caret-right-filled'} />
+        </span>
         {first.kind === 'answer-record' ? (
           <span>{t('u4.kind.answer-record')}</span>
         ) : (
           <KindBadge event={first} />
         )}{' '}
-        {t('u4.feed.groupCount', { count: group.events.length })} —{' '}
-        {stageText(t, first.stage, first.unit)}
+        <TintedBadge
+          text={t('u4.feed.groupCount', { count: group.events.length })}
+          testId="u4-feed-group-count"
+        />{' '}
+        <span>— {stageText(t, first.stage, first.unit)}</span>
       </button>
       <div id={members} className="u4-feed-group-rows">
         {expanded && props.children}

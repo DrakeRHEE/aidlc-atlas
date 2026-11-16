@@ -135,15 +135,18 @@ describe('U18 card replacements (BR118.3)', () => {
     expect(failed.every((f) => f.closest('.atlas-metric') !== null)).toBe(true);
   });
 
-  it('trace summary: the gauges line is the value row, the tab link below, states kept', async () => {
+  // U40 (BR402.4 change line): the top FR ratio is the value row, the other three values the
+  // secondary line, and the tab link is the card's label (no longer under the value).
+  it('trace summary: the top FR ratio is the value row, the rest below, the label the tab link, states kept', async () => {
     vi.mocked(fetchTrace).mockResolvedValue(env(view()));
     window.history.replaceState(null, '', `/intents/${encodeURIComponent(KEY)}`);
     const good = renderInShell(
       <TraceSummaryLine slotId="intent.detail.traceSummary" context={{ intentKey: KEY }} />,
     );
     const text = await screen.findByTestId('u9-summary-text');
-    expect(text.textContent).toBe('상위 FR 2/3 · 하위 FR 4/7 · NFR Met 3/6 · 끊김 2');
-    expect(inFrame(text)).toBe(true);
+    expect(screen.getByTestId('u9-summary-top').textContent).toBe('2/3');
+    expect(text.textContent).toBe('하위 FR 4/7 · NFR Met 3/6 · 끊김 2');
+    expect(inFrame(screen.getByTestId('u9-summary-top'))).toBe(true);
     const link = screen.getByTestId('u9-summary-link');
     expect(link.closest('.atlas-metric')).not.toBeNull();
     expect(link.closest('.atlas-number')).toBeNull();

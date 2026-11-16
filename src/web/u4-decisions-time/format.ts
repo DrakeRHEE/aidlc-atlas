@@ -11,6 +11,15 @@ export function hoursText(t: Translate, hours: number): string {
   return formatHours(hours, { lessThanTenth: t('u4.hours.lessThanTenth') });
 }
 
+/**
+ * U40 (BR402.6): an hour value as a KPI cell's number and unit - "4.1" and "h". A value with no
+ * plain number ("0.1h 미만") stays whole as the number, without a unit.
+ */
+export function hoursParts(t: Translate, hours: number): { value: string; unit?: string } {
+  const text = hoursText(t, hours);
+  return /^\d+(\.\d+)?h$/.test(text) ? { value: text.slice(0, -1), unit: 'h' } : { value: text };
+}
+
 export function elapsedText(t: Translate, elapsedHours: number, waitHours: number): string {
   return elapsedLabel(
     elapsedHours,

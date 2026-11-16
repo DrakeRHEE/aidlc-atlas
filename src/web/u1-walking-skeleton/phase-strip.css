@@ -1,0 +1,32 @@
+/* U40 phase strip (BR401.2, SG-24): one line of the five phases under the header's key-value
+   row; a narrow place wraps phase by phase. Spacing and type from tokens.css; the dot colours
+   come through the style prop as var(--atlas-g-phase-*) references (semantic-colors.css). */
+.u1-phase-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--atlas-space-xxs) var(--atlas-space-l);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.u1-phase-strip > li {
+  white-space: nowrap;
+}
+
+.u1-phase-strip__seen {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--atlas-space-xxs);
+}
+
+.u1-phase-strip__dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.u1-phase-strip__glyph {
+  font-size: var(--atlas-font-small-size);
+}

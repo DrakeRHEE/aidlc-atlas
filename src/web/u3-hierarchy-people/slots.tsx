@@ -50,6 +50,9 @@ export const SLOT_OWNERS = {
   'dashboard.savings': 'u10-value-insights',
   'intent-summary.extra-line': 'u10-value-insights',
   'dashboard.detailed.scale-row': 'u10-value-insights',
+  // U40 (C59 change note, BR402.3): the leverage cell of the intent detail's KPI row (context
+  // intentKey); intent-summary.extra-line keeps the scale line under that row.
+  'intent.detail.leverage': 'u10-value-insights',
   // U32 (C59, BR326.1): the briefing places, filled by u11-briefing. The team detail and the
   // summary tab show the anomaly list (context spaceKey / intentKey), the dashboard the
   // organization's count line under the lead sentence (context {}).

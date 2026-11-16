@@ -73,7 +73,13 @@ describe('summary tab (BR84.5)', () => {
   it('shows elapsed and wait as the summary line of before (AC3.1.1 value)', async () => {
     const t = await timelineOf({ audit: { [CLONE_KIM]: fixture('ac-3-1-1.md') } });
     renderPart(<SummaryTab />, detailOf(t));
-    expect(text('u4-summary-value')).toBe('경과 4.1h (대기 1.6h)');
+    // U40 (BR402.1, BR402.6): the one "경과 4.1h (대기 1.6h)" cell became two KPI cells, each a
+    // metric number with the unit "h" beside it - the same two values.
+    expect(text('u4-summary-value')).toBe('4.1');
+    expect(text('u4-summary-wait')).toBe('1.6');
+    expect(screen.getByTestId('u4-summary-value').nextElementSibling?.textContent?.trim()).toBe(
+      'h',
+    );
     expect(screen.getByTestId('u4-summary').textContent).toContain('완료된 단계 실행만 더합니다');
   });
 
@@ -81,14 +87,16 @@ describe('summary tab (BR84.5)', () => {
     const t = await timelineOf({ audit: { [CLONE_KIM]: fixture('ac-3-1-1.md') } });
     renderPart(<SummaryTab />, detailOf(t, { events: VECTOR }));
     expect(text('u4-summary-human')).toBe('3건');
-    expect(text('u4-summary-participants')).toBe('2명 (미확인 1)');
+    // U40 (BR402.2): participants are the decisions cell's secondary line now.
+    expect(text('u4-summary-participants')).toBe('참여자 2명 (미확인 1)');
   });
 
+  // U40 (BR402.7): "—" in the number places, the reason in the secondary lines.
   it("says '시간 정보 없음' for the numbers of an intent without audit entries", async () => {
     const t = await timelineOf({ audit: { [CLONE_KIM]: fixture('ac-3-1-1.md') } });
     renderPart(<SummaryTab />, detailOf(t, { hasAudit: false }));
-    expect(text('u4-summary-value')).toBe('시간 정보 없음');
-    expect(text('u4-summary-human')).toBe('시간 정보 없음');
+    expect(text('u4-summary-value')).toBe('—');
+    expect(text('u4-summary-human')).toBe('—');
     expect(text('u4-summary-participants')).toBe('시간 정보 없음');
   });
 
@@ -96,7 +104,7 @@ describe('summary tab (BR84.5)', () => {
     const t = await timelineOf({ audit: { [CLONE_KIM]: fixture('ac-3-1-1.md') } });
     renderPart(<SummaryTab />, detailOf(t, { events: [], segments: [] }));
     expect(text('u4-summary-human')).toBe('0건');
-    expect(text('u4-summary-participants')).toBe('0명');
+    expect(text('u4-summary-participants')).toBe('참여자 0명');
   });
 
   it('draws the cost slot only while U5 fills intent.detail.cost (BR84.6)', async () => {

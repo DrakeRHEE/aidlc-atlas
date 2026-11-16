@@ -211,7 +211,8 @@ test('opens the demo intent detail with summary, timeline, graph, feed and outpu
   await page.getByRole('tab', { name: '요약' }).click();
   await expect(page.getByTestId('intent-detail-header')).toContainText('checkout-redesign');
   // The awaiting stage of the demo intent is not in the sum.
-  await expect(page.getByTestId('u4-summary-value')).toContainText('경과');
+  // U40 (BR402.1): the elapsed cell is labelled "경과 시간" and its number stands alone.
+  await expect(page.getByTestId('u4-summary')).toContainText('경과');
 });
 
 // U11 (BR86.5, BR86.4): the point area is one Tab stop now (roving) and the arrows move inside

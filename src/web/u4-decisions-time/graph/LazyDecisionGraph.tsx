@@ -23,7 +23,7 @@ export function LazyDecisionGraph({ load = loadGraph }: LazyDecisionGraphProps) 
   return (
     <LazyPlace
       load={load}
-      texts={{ loading: t('u4.loading'), failed: t('u4.slotFailed'), retry: t('u4.graph.retry') }}
+      texts={{ loading: t('u4.loading'), failed: t('u4.slotFailed'), retry: t('u4.retry') }}
       testIds={{ loading: 'u4-graph-loading', failed: 'u4-graph-failed' }}
       errorLog="u4-graph-failed"
       props={{}}

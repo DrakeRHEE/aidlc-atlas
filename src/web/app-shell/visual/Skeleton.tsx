@@ -20,6 +20,24 @@ const BARS: Readonly<Record<SkeletonShape, readonly string[]>> = {
   chart: ['chart'],
 };
 
+/**
+ * U40 (BR402.7, NFR1.402): the loading look of a KPI cell's number place - one still grey bar
+ * of the metric number's size, inside the cell (its label stays visible), with the busy text
+ * for screen readers. Inline, so the cell keeps its own height.
+ */
+export function ValueSkeleton({ busyLabel }: { busyLabel: string }) {
+  return (
+    <span role="status" aria-busy="true" data-testid="skeleton" data-shape="metric">
+      <span
+        className="atlas-skeleton__bar atlas-skeleton__bar--metric"
+        aria-hidden="true"
+        data-testid="skeleton-bar"
+      />
+      <span className="atlas-visually-hidden">{busyLabel}</span>
+    </span>
+  );
+}
+
 export function Skeleton(props: SkeletonProps) {
   return (
     <div

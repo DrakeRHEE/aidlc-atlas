@@ -323,7 +323,8 @@ test('keeps the demo decisions scene working in sample mode - feed, graph and it
   await expect(page.getByTestId('u4-graph-labels')).toBeVisible();
   const labels = page.getByTestId('u4-graph-boundary');
   expect(await labels.count()).toBeGreaterThan(0);
-  await expect(page.locator('[data-testid="u4-graph-svg"] title')).toHaveCount(0);
+  // U40 (NFR3.406): the axis ticks carry their whole time as <title>; the label layer none.
+  await expect(page.locator('[data-testid="u4-graph-labels"] title')).toHaveCount(0);
   const lines =
     (await page.getByTestId('u4-feed-row').count()) +
     (await page.getByTestId('u4-feed-group').count());

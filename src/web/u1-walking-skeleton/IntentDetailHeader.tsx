@@ -3,7 +3,8 @@
 // U14 (BR101.1, BR101.2): a complete intent's "current stage" shows "✓ 완료 · 끝난 단계 n / m"
 // from C29 (one key), the same cell the intent table uses, on both the intent detail screen
 // and the detail inside the explorer; the start time is in the app language.
-import Box from '@cloudscape-design/components/box';
+// U40 (BR401.1-BR401.4, US9.3): the card holds one 4-column key-value row and the phase strip;
+// its wrapper carries the test id intent-detail-header-card (the measured card, AC9.3.2).
 import Container from '@cloudscape-design/components/container';
 import Header from '@cloudscape-design/components/header';
 import KeyValuePairs from '@cloudscape-design/components/key-value-pairs';
@@ -15,6 +16,7 @@ import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
 import { ProgressCell, useIntentProgress } from '../u3-hierarchy-people/ProgressCell.tsx';
 import { formatDateTime } from './format.ts';
+import { PhaseStrip } from './PhaseStrip.tsx';
 import { StatusLabel } from './StatusLabel.tsx';
 
 /**
@@ -33,43 +35,34 @@ export function IntentDetailHeader({
   const t = useT();
   const { lang } = useShell();
   const dash = t('u1.dash');
-  const phases = Object.entries(intent.phaseProgress);
   const rows = useMemo(() => [intent], [intent]);
   const progress = useIntentProgress(rows);
   const paged = pageDescription !== undefined;
+  // U40 (BR401.1, BR401.2): status · plan · current stage · start on one 4-column row, and the
+  // phase strip under it (the earlier fifth "단계 진행" cell). Values and wordings are as before.
   const container = (
-    <Container {...(paged ? {} : { header: <Header variant="h1">{intent.label}</Header> })}>
-      <KeyValuePairs
-        columns={3}
-        items={[
-          { label: t('u1.detail.scope'), value: intent.scope || dash },
-          { label: t('u1.detail.status'), value: <StatusLabel status={intent.status} /> },
-          {
-            label: t('u1.detail.stage'),
-            value: <ProgressCell row={intent} progress={progress.get(intent.intentKey)} />,
-          },
-          {
-            label: t('u1.detail.started'),
-            value: formatDateTime(intent.startedAt, dash, lang),
-          },
-          {
-            label: t('u1.detail.phases'),
-            value:
-              phases.length === 0 ? (
-                dash
-              ) : (
-                <SpaceBetween size="xxs">
-                  {phases.map(([phase, status]) => (
-                    <Box key={phase}>
-                      {phase}: {t(`u1.phase.${status}`)}
-                    </Box>
-                  ))}
-                </SpaceBetween>
-              ),
-          },
-        ]}
-      />
-    </Container>
+    <div data-testid="intent-detail-header-card">
+      <Container {...(paged ? {} : { header: <Header variant="h1">{intent.label}</Header> })}>
+        <SpaceBetween size="s">
+          <KeyValuePairs
+            columns={4}
+            items={[
+              { label: t('u1.detail.status'), value: <StatusLabel status={intent.status} /> },
+              { label: t('u1.detail.scope'), value: intent.scope || dash },
+              {
+                label: t('u1.detail.stage'),
+                value: <ProgressCell row={intent} progress={progress.get(intent.intentKey)} />,
+              },
+              {
+                label: t('u1.detail.started'),
+                value: formatDateTime(intent.startedAt, dash, lang),
+              },
+            ]}
+          />
+          <PhaseStrip phaseProgress={intent.phaseProgress} />
+        </SpaceBetween>
+      </Container>
+    </div>
   );
   return (
     <div data-testid="intent-detail-header">

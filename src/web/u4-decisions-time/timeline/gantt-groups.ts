@@ -13,16 +13,16 @@
 //   elapsed     - the bars of those SAME rows only - a head bar already covers its unit bars,
 //                 so adding the unit rows too would double count (review R-2)
 // A group with no rows is not emitted. Total function: nothing throws, whatever the phase text.
+// U40 (BR401.2): the name match is the shared app-shell canonicalPhase, the same one the
+// intent detail's phase strip uses, so the two never disagree.
+import { canonicalPhase, PHASE_IDS, type PhaseId } from '../../app-shell/visual/phase-progress.ts';
 import { semanticColor, type SemanticMeaning } from '../../app-shell/visual/index.ts';
 import type { GanttRow } from './gantt-rows.ts';
-
-const PHASES = ['initialization', 'ideation', 'inception', 'construction', 'operation'] as const;
-type Phase = (typeof PHASES)[number];
 
 /** Key of the one catch-all group, always last (Q1 A). */
 export const OTHER_GROUP = 'other';
 
-const ORDER: readonly string[] = [...PHASES, OTHER_GROUP];
+const ORDER: readonly string[] = [...PHASE_IDS, OTHER_GROUP];
 
 export interface GanttPhaseGroup {
   /** One of the five phase names, or 'other' for the catch-all. */
@@ -47,12 +47,11 @@ interface Bucket {
 
 /** BR130.1: the grouping phase of a row - the node phase of a plugin row, else its own. */
 export function groupKeyOf(row: GanttRow): string {
-  const phase = (row.attribution?.phase ?? row.phase ?? '').trim().toLowerCase();
-  return (PHASES as readonly string[]).includes(phase) ? phase : OTHER_GROUP;
+  return canonicalPhase(row.attribution?.phase ?? row.phase) ?? OTHER_GROUP;
 }
 
 const meaningOf = (key: string): SemanticMeaning =>
-  key === OTHER_GROUP ? 'neutral' : `phase.${key as Phase}`;
+  key === OTHER_GROUP ? 'neutral' : `phase.${key as PhaseId}`;
 
 export function buildGanttGroups(rows: readonly GanttRow[]): GanttPhaseGroup[] {
   const buckets = new Map<string, Bucket>();

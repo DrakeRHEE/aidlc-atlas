@@ -41,6 +41,10 @@ const PAIRS: Readonly<Record<string, readonly [ko: string, en: string]>> = {
     '사람 {human} → {total} 분량 · {multiplier}',
     'Human {human} → {total} · {multiplier}',
   ],
+  // U40 (BR402.3, BR402.7): the leverage cell of the intent detail's KPI row.
+  'leverage.label': ['지렛대', 'Leverage'],
+  'leverage.hours': ['사람 {human} → {total} 분량', 'Human {human} → {total}'],
+  'leverage.none': ['정보 없음', 'No data'],
   'scale.label': ['결과물 규모', 'Output scale'],
   'scale.completedIntents': ['완료 인텐트 {value}', 'Completed intents {value}'],
   'scale.completedUnits': ['완료 단위 {value}', 'Completed units {value}'],

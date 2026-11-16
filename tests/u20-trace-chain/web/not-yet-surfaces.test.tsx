@@ -149,9 +149,11 @@ describe('U20 not-yet on TraceSummaryLine (BR124.5)', () => {
   it('writes the waiting wording without the broken term and keeps the link', async () => {
     vi.mocked(fetchTrace).mockResolvedValue(env(view({ traceState: 'not-yet' })));
     draw();
+    // U40 (BR402.4): the top FR ratio is the cell number, the waiting wording its line.
     expect((await screen.findByTestId('u9-summary-text')).textContent).toBe(
-      '상위 FR 2/3 · 하위 FR 4/7 · NFR Met 3/6 · 아직 추적 전',
+      '하위 FR 4/7 · NFR Met 3/6 · 아직 추적 전',
     );
+    expect(screen.getByTestId('u9-summary-top').textContent).toBe('2/3');
     expect(screen.getByTestId('u9-summary-text').textContent).not.toContain('끊김');
     expect(screen.getByTestId('u9-summary-link')).toBeTruthy();
   });
@@ -160,7 +162,8 @@ describe('U20 not-yet on TraceSummaryLine (BR124.5)', () => {
     vi.mocked(fetchTrace).mockResolvedValue(env(view({ traceState: 'traced' })));
     draw();
     expect((await screen.findByTestId('u9-summary-text')).textContent).toBe(
-      '상위 FR 2/3 · 하위 FR 4/7 · NFR Met 3/6 · 끊김 2',
+      '하위 FR 4/7 · NFR Met 3/6 · 끊김 2',
     );
+    expect(screen.getByTestId('u9-summary-top').textContent).toBe('2/3');
   });
 });

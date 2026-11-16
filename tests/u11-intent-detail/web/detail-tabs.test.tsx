@@ -121,9 +121,10 @@ describe('intent detail tabs (BR84.1)', () => {
 
   it('keeps the tab when a stage is chosen on the Gantt and when an output is opened (BR84.4)', async () => {
     await open('?tab=timeline');
-    const bar = screen
-      .getAllByTestId('u4-gantt-bar')
-      .find((b) => b.getAttribute('data-stage') === 'scope-definition')!;
+    // U40 (NFR9.403): the bars come with the lazy gantt body.
+    const bar = (await screen.findAllByTestId('u4-gantt-bar', {}, { timeout: 4000 })).find(
+      (b) => b.getAttribute('data-stage') === 'scope-definition',
+    )!;
     fireEvent.click(bar);
     await waitFor(() => expect(window.location.search).toContain('stage=scope-definition'));
     expect(tabParam()).toBe('timeline');

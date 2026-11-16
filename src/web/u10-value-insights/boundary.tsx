@@ -16,20 +16,65 @@ import {
   createElement,
   lazy,
   Suspense,
+  useRef,
   useState,
   type ComponentType,
   type ReactNode,
+  type Ref,
 } from 'react';
 import { useT } from '../app-shell/messages.ts';
 import type { SlotProps } from '../app-shell/registry.ts';
-import { Skeleton } from '../app-shell/visual/index.ts';
+import {
+  MetricCard,
+  Skeleton,
+  ValueSkeleton,
+  type MetricCardTestIds,
+} from '../app-shell/visual/index.ts';
 
-/** card: a Container-sized place; line: one line of text (the lead block, lines and rows). */
-export type PlaceKind = 'card' | 'line';
+/**
+ * card: a Container-sized place; line: one line of text (the lead block, lines and rows); U40
+ * (BR402.7): cell - the leverage cell of the intent detail's KPI row, drawn in the cell shape.
+ */
+export type PlaceKind = 'card' | 'line' | 'cell';
+
+/**
+ * U40 (BR402.3, BR402.7, NFR1.402): the leverage cell frame of every state - the label, the
+ * metric number place and a two-line secondary place - so the KPI row keeps one height.
+ */
+export function LeverageCellFrame({
+  value,
+  secondary,
+  testIds,
+  labelRef,
+}: {
+  value: ReactNode;
+  secondary?: ReactNode;
+  testIds?: MetricCardTestIds;
+  labelRef?: Ref<HTMLSpanElement>;
+}) {
+  const t = useT();
+  return (
+    <MetricCard
+      label={
+        <span ref={labelRef} tabIndex={-1}>
+          {t('u10.value.leverage.label')}
+        </span>
+      }
+      value={value}
+      secondary={secondary}
+      numberSize="metric"
+      secondaryLines={2}
+      {...(testIds ? { testids: testIds } : {})}
+    />
+  );
+}
 
 /** The loading look shared by the Suspense fallback and the parts' own loading state. */
 export function PlaceSkeleton({ kind }: { kind: PlaceKind }) {
   const t = useT();
+  if (kind === 'cell') {
+    return <LeverageCellFrame value={<ValueSkeleton busyLabel={t('u10.value.loading')} />} />;
+  }
   const skeleton = (
     <Skeleton shape={kind === 'card' ? 'card' : 'row'} busyLabel={t('u10.value.loading')} />
   );
@@ -75,8 +120,32 @@ class PartBoundary extends Component<
  * a request that failed look the same and offer the same way back (review R-05): `lazyPlace`
  * below for the first, the parts themselves (with the hook's retry) for the second.
  */
-export function FailedInPlace({ testId, retry }: { testId: string; retry: () => void }) {
+export function FailedInPlace({
+  testId,
+  retry,
+  compact = false,
+}: {
+  testId: string;
+  retry: () => void;
+  /** U40: inside a KPI cell's secondary line - one line of text and a link-style button. */
+  compact?: boolean;
+}) {
   const t = useT();
+  if (compact) {
+    return (
+      <>
+        <span data-testid={`${testId}-failed`}>{t('u10.value.failed')}</span>{' '}
+        <button
+          type="button"
+          className="atlas-inline-action"
+          onClick={retry}
+          data-testid={`${testId}-retry`}
+        >
+          {t('u10.value.retry')}
+        </button>
+      </>
+    );
+  }
   return (
     <SpaceBetween size="xs" direction="horizontal">
       <Box data-testid={`${testId}-failed`}>{t('u10.value.failed')}</Box>
@@ -102,13 +171,27 @@ export function lazyPlace<P extends object>(
   function Place(props: P) {
     // A new lazy component per attempt: React.lazy keeps a failed import.
     const [Part, setPart] = useState(() => lazy(load));
+    // U40 (NFR3.402): after [다시 시도] of a cell, the focus stays inside that cell.
+    const place = useRef<HTMLDivElement>(null);
     const failed = (retry: () => void) => {
       if (omit) return null;
+      if (kind === 'cell') {
+        const again = () => {
+          retry();
+          place.current?.focus();
+        };
+        return (
+          <LeverageCellFrame
+            value="—"
+            secondary={<FailedInPlace testId={testId} retry={again} compact />}
+          />
+        );
+      }
       const body = <FailedInPlace testId={testId} retry={retry} />;
       return kind === 'card' ? <Container>{body}</Container> : body;
     };
     return (
-      <div data-testid={testId}>
+      <div data-testid={testId} ref={place} tabIndex={kind === 'cell' ? -1 : undefined}>
         <PartBoundary name={testId} onRetry={() => setPart(() => lazy(load))} fallback={failed}>
           <Suspense fallback={<PlaceSkeleton kind={kind} />}>{createElement(Part, props)}</Suspense>
         </PartBoundary>
@@ -135,10 +218,21 @@ export const SavingsPlace = lazyPlace<SlotProps>(
   'card',
   'u10-savings-place',
 );
-export const LeverageLinePlace = lazyPlace<SlotProps>(
-  () => import('./LeverageLine.tsx').then((m) => ({ default: m.LeverageLine })),
-  'line',
+/** U40 (BR402.3 change line): the leverage cell of the KPI row (place intent.detail.leverage). */
+export const LeverageCellPlace = lazyPlace<SlotProps>(
+  () => import('./LeverageLine.tsx').then((m) => ({ default: m.LeverageCell })),
+  'cell',
   'u10-leverage-place',
+);
+/**
+ * U40 (BR402.3 change line): the scale line under the KPI row (place intent-summary.extra-line);
+ * a chunk failure leaves it out - the leverage cell of the same chunk says so with its retry.
+ */
+export const ScaleLinePlace = lazyPlace<SlotProps>(
+  () => import('./LeverageLine.tsx').then((m) => ({ default: m.ScaleLine })),
+  'line',
+  'u10-scale-line-place',
+  true,
 );
 export const ScaleRowPlace = lazyPlace<SlotProps>(
   () => import('./ScaleRow.tsx').then((m) => ({ default: m.ScaleRow })),

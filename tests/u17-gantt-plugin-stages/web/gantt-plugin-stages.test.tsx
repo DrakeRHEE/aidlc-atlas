@@ -97,6 +97,8 @@ async function renderGantt(
     select,
   });
   renderPart(<GanttTimeline />, data, options.lang ? { lang: options.lang } : {});
+  // U40 (NFR9.403): the body loads from the lazy `gantt` chunk; wait for the chart.
+  await screen.findByTestId('u4-gantt-chart', {}, { timeout: 4000 });
   return { select };
 }
 
@@ -118,10 +120,10 @@ describe('phase heads (BR130.1, BR130.2, AC8.1.1)', () => {
     ]);
     // code-generation counts once although it has two unit rows; the planned plugin row counts.
     expect(groupHeads().map((h) => h.textContent)).toEqual([
-      '▾ 아이디어 (1)',
-      '▾ 인셉션 (1)',
-      '▾ 구축 (1)',
-      '▾ 운영 (3)',
+      '아이디어 (1)',
+      '인셉션 (1)',
+      '구축 (1)',
+      '운영 (3)',
     ]);
     expect(groupHeads().every((h) => h.textContent?.includes('경과') === false)).toBe(true);
   });
@@ -130,10 +132,10 @@ describe('phase heads (BR130.1, BR130.2, AC8.1.1)', () => {
     await renderGantt();
     const inception = groupToggles()[1]!;
     fireEvent.click(inception);
-    expect(inception.textContent).toBe('▸ 인셉션 (1) · 경과 3.0h');
+    expect(inception.textContent).toBe('인셉션 (1) · 경과 3.0h');
     // Construction: the head bar covers both unit runs, so the sum is 2 h, never 2 + 1 + 1.
     fireEvent.click(groupToggles()[2]!);
-    expect(groupToggles()[2]!.textContent).toBe('▸ 구축 (1) · 경과 2.0h');
+    expect(groupToggles()[2]!.textContent).toBe('구축 (1) · 경과 2.0h');
   });
 
   it('puts a row of an unknown phase in the one 기타 head at the end (Q1 A, Q2 A)', async () => {
@@ -146,7 +148,7 @@ describe('phase heads (BR130.1, BR130.2, AC8.1.1)', () => {
       pluginStages: [],
     });
     expect(groupHeads().map((h) => h.getAttribute('data-group'))).toEqual(['ideation', 'other']);
-    expect(groupHeads()[1]!.textContent).toBe('▾ 기타 (1)');
+    expect(groupHeads()[1]!.textContent).toBe('기타 (1)');
   });
 });
 
@@ -269,14 +271,14 @@ describe('the texts in both languages (NFR8.171)', () => {
   it('writes the heads, the fold-all button and the badge in English too', async () => {
     await renderGantt({ lang: 'en' });
     expect(groupHeads().map((h) => h.textContent)).toEqual([
-      '▾ Ideation (1)',
-      '▾ Inception (1)',
-      '▾ Construction (1)',
-      '▾ Operation (3)',
+      'Ideation (1)',
+      'Inception (1)',
+      'Construction (1)',
+      'Operation (3)',
     ]);
     expect(screen.getByTestId('u4-gantt-fold-all').textContent).toContain('Collapse all');
     fireEvent.click(groupToggles()[1]!);
-    expect(groupToggles()[1]!.textContent).toBe('▸ Inception (1) · elapsed 3.0h');
+    expect(groupToggles()[1]!.textContent).toBe('Inception (1) · elapsed 3.0h');
     expect(
       within(headOf('prd-doc-review')).getByTestId('plugin-stage-badge-text').textContent,
     ).toBe('Stage added by the prd-doc plugin');

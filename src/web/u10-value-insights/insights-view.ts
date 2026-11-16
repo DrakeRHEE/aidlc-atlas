@@ -227,6 +227,35 @@ export function leverageText(
   });
 }
 
+/** U40 (BR402.3 change line): the leverage cell of the intent detail's KPI row. */
+export interface LeverageCell {
+  /** The cell's number, "×4.1". */
+  readonly multiplier: string;
+  /** Its secondary line, "사람 1.4h → 5.7h (0.2일) 분량". */
+  readonly hours: string;
+}
+
+/**
+ * U40 (BR402.3, AC9.4.3): the same values and checks as leverageText, split into the cell's
+ * number and its secondary line. Null when the leverage does not hold (the cell says "—").
+ */
+export function leverageCell(
+  leverage: LeverageFacts | undefined,
+  t: Translate,
+  lang: Lang,
+): LeverageCell | null {
+  if (leverage?.available !== true) return null;
+  const { humanHours, totalHours, multiplier } = leverage;
+  if (!isNumber(humanHours) || !isNumber(totalHours) || !isNumber(multiplier)) return null;
+  if (humanHours <= 0 || totalHours <= 0 || multiplier <= 0) return null;
+  const total = hoursWithDays(totalHours, lang);
+  if (total === '') return null;
+  return {
+    multiplier: multiplierText(multiplier, lang),
+    hours: t('u10.value.leverage.hours', { human: `${oneDecimalText(humanHours, lang)}h`, total }),
+  };
+}
+
 /** Which scale pieces a place shows: the organization row also names completed intents. */
 export type ScaleScope = 'org' | 'intent';
 

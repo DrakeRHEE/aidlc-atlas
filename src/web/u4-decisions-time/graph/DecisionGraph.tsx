@@ -17,18 +17,26 @@
 // label layer is one more Tab stop (role group): ←→ move between all labels (roving tabindex),
 // hover or focus opens the name as a tooltip, Esc closes it. A range change closes the tooltip
 // and a roving label that left the range falls back to the first one in it.
+// U40 (BR404.1-BR404.3, BR404.6): the axis keeps only its three middle ticks (axis-ticks.ts, the
+// whole date and time as each tick's SVG title), a stage boundary is a short solid tick on the
+// label row instead of the full-height dotted line (dotted means waiting only), and [표로 보기]
+// is the U38 TableViewToggle. Zoom, pan, the minimap and the keyboard are unchanged.
 import Container from '@cloudscape-design/components/container';
 import Header from '@cloudscape-design/components/header';
 import LiveRegion from '@cloudscape-design/components/live-region';
 import Pagination from '@cloudscape-design/components/pagination';
-import SegmentedControl from '@cloudscape-design/components/segmented-control';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { TABLE_PAGE_SIZE } from '../../../shared/contracts/index.ts';
 import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../../app-shell/messages.ts';
-import { formatDateTime, NumberCell, NumberHeader } from '../../app-shell/visual/index.ts';
+import {
+  formatDateTime,
+  NumberCell,
+  NumberHeader,
+  TableViewToggle,
+} from '../../app-shell/visual/index.ts';
 import { inSelection, useDetail } from '../detail-context.tsx';
 import {
   browserTimeZone,
@@ -41,6 +49,7 @@ import {
   stageText,
   visualLang,
 } from '../format.ts';
+import { axisTicks } from './axis-ticks.ts';
 import { GraphMinimap } from './GraphMinimap.tsx';
 import {
   GREY,
@@ -57,6 +66,7 @@ import { LABEL_FONT_SIZE, LABEL_OFFSET, labelVisibility, labelWidth } from './la
 import {
   applyRange,
   layoutFull,
+  xOfRange,
   LABEL_WIDTH,
   type GraphLayout,
   type Lane,
@@ -356,6 +366,7 @@ export function DecisionGraph() {
   });
 
   const empty = full.points.length === 0;
+  const ticks = axisTicks(range[0], range[1], xOfRange(layout), lang, zone);
   const tableItems = layout.points.slice((page - 1) * TABLE_PAGE_SIZE, page * TABLE_PAGE_SIZE);
   const shown = rangeText(range);
   return (
@@ -366,15 +377,14 @@ export function DecisionGraph() {
             variant="h2"
             description={t('u4.graph.description')}
             actions={
-              <SegmentedControl
-                label={t('u4.graph.viewLabel')}
-                selectedId={view}
-                onChange={({ detail: d }) => setView(d.selectedId === 'table' ? 'table' : 'graph')}
-                options={[
-                  { id: 'graph', text: t('u4.graph.view.graph') },
-                  { id: 'table', text: t('u4.graph.view.table') },
-                ]}
-              />
+              // U40 (BR404.3, SG-36): the shared chart / table switch over the view place.
+              !empty && (
+                <TableViewToggle
+                  showTable={view === 'table'}
+                  onToggle={() => setView((v) => (v === 'table' ? 'graph' : 'table'))}
+                  controls="u4-graph-view"
+                />
+              )
             }
           >
             <span id="u4-graph-title">{t('u4.graph.title')}</span>
@@ -409,8 +419,9 @@ export function DecisionGraph() {
                 {t(isWhole(range, whole) ? 'u4.graph.rangeWhole' : 'u4.graph.range', shown)}
               </span>
             </div>
+            {/* U40: the toggle's aria-controls target is the view shown (one id, never both). */}
             {view === 'table' ? (
-              <div data-testid="u4-graph-table">
+              <div id="u4-graph-view" data-testid="u4-graph-table">
                 <Table
                   variant="embedded"
                   items={tableItems}
@@ -468,7 +479,7 @@ export function DecisionGraph() {
                 />
               </div>
             ) : (
-              <div className="u4-graph-canvas">
+              <div id="u4-graph-view" className="u4-graph-canvas">
                 <svg
                   role="group"
                   aria-label={t('u4.graph.areaLabel')}
@@ -477,16 +488,18 @@ export function DecisionGraph() {
                   data-testid="u4-graph-svg"
                   style={{ color: 'inherit', fontFamily: 'inherit' }}
                 >
+                  {/* U40 (BR404.2, Q3 A): a stage boundary is a short solid tick on the label
+                      row; the graph has no vertical dotted line (dotted means waiting only). */}
                   {boundaries.map((b) => (
                     <line
                       key={`bl-${b.t}`}
                       x1={b.x}
                       x2={b.x}
-                      y1={20}
-                      y2={layout.height - 4}
+                      y1={12}
+                      y2={20}
                       stroke="var(--atlas-g-neutral)"
-                      strokeDasharray="3 3"
                       aria-hidden="true"
+                      data-testid="u4-graph-boundary-tick"
                     />
                   ))}
                   {boundaries.length > 0 && (
@@ -526,17 +539,20 @@ export function DecisionGraph() {
                       })}
                     </g>
                   )}
-                  {layout.ticks.map((tick) => (
+                  {/* U40 (BR404.1, NFR3.406): the three middle ticks, the whole time as title. */}
+                  {ticks.map((tick) => (
                     <text
-                      key={tick.iso}
+                      key={tick.x}
                       x={tick.x}
                       y={34}
                       fontSize={SMALL_TEXT_PX}
                       fill="currentColor"
                       textAnchor="middle"
                       aria-hidden="true"
+                      data-testid="u4-graph-tick"
                     >
-                      {localDateTime(tick.iso, lang)}
+                      <title>{tick.title}</title>
+                      {tick.label}
                     </text>
                   ))}
                   {layout.lanes.map((lane) => (

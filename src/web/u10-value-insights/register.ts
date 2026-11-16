@@ -6,11 +6,14 @@
 // are in the entry bundle; every part loads lazily into the `value-insights` chunk. The slot
 // owners (web-u3, web-u4) never import this folder (ADR-002); the shell gathers this file.
 import type { UnitRegistration } from '../app-shell/registry.ts';
+// U40 (BR402.3 change line, C59 change note): the summary tab's leverage moved into the KPI row
+// as the cell intent.detail.leverage; intent-summary.extra-line keeps the scale line under it.
 import {
   AssurancePlace,
   LeadPlace,
-  LeverageLinePlace,
+  LeverageCellPlace,
   SavingsPlace,
+  ScaleLinePlace,
   ScaleRowPlace,
 } from './boundary.tsx';
 import { U10_MESSAGES } from './messages.ts';
@@ -25,7 +28,8 @@ const registration: UnitRegistration = {
     // U39 (BR393.4, BR396.3): the two cards, each the right cell of one dashboard grid row.
     'dashboard.assurance': AssurancePlace,
     'dashboard.savings': SavingsPlace,
-    'intent-summary.extra-line': LeverageLinePlace,
+    'intent.detail.leverage': LeverageCellPlace,
+    'intent-summary.extra-line': ScaleLinePlace,
     'dashboard.detailed.scale-row': ScaleRowPlace,
   },
 };

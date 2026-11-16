@@ -2,7 +2,7 @@
 // functions behind the trace tree and the tab's numbers - the visible rows of the current
 // expansion, the WAI-ARIA tree keys (up, down, right, left, Home, End), the badge counts and
 // the one-line summary of the summary tab. No React, no requests.
-import type { TraceGauges, TraceNodeView } from '../../shared/contracts/index.ts';
+import type { TraceGauges, TraceNodeView, TraceState } from '../../shared/contracts/index.ts';
 import type { Translate } from '../app-shell/messages.ts';
 
 /** Children received for one row (C15 first level or C16 pages). */
@@ -178,12 +178,29 @@ export function badgeCounts(
 const ratio = (g: { numerator: number; denominator: number }): string =>
   `${g.numerator}/${g.denominator}`;
 
-/** BR93.3: "상위 FR 6/7 · 하위 FR 21/24 · NFR Met 40/44 · 끊김 2". */
-export function summaryText(t: Translate, gauges: TraceGauges, brokenCount: number): string {
-  return t('u9.summary.text', {
+/** The summary cell of the intent detail's KPI row (BR93.3; U40 BR402.4). */
+export interface SummaryCell {
+  /** The cell's number: the top FR ratio "6/7" (its unit "상위 FR" is the card's unit). */
+  readonly top: string;
+  /** The secondary line: "하위 FR 21/24 · NFR Met 40/44 · 끊김 2" (not-yet: "… · 아직 추적 전"). */
+  readonly rest: string;
+}
+
+/**
+ * U40 (BR402.4, AC9.4.3): the four values of BR93.3 split into the cell's number and its one
+ * secondary line - the same values and meanings as the earlier one-line text. U20 (BR124.5):
+ * while not-yet the broken term gives way to "아직 추적 전"; every other state (traced,
+ * before-tracing, absent or unknown - U26 BR243.2) keeps the broken count.
+ */
+export function summaryCell(
+  t: Translate,
+  gauges: TraceGauges,
+  brokenCount: number,
+  traceState: TraceState | undefined,
+): SummaryCell {
+  const values = { sub: ratio(gauges.subFr), nfr: ratio(gauges.nfr), broken: brokenCount };
+  return {
     top: ratio(gauges.topFr),
-    sub: ratio(gauges.subFr),
-    nfr: ratio(gauges.nfr),
-    broken: brokenCount,
-  });
+    rest: t(traceState === 'not-yet' ? 'u9.summary.restNotYet' : 'u9.summary.rest', values),
+  };
 }

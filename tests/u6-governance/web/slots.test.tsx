@@ -106,6 +106,10 @@ describe('U6 slots', () => {
     expect(screen.getByTestId('u6-slot-intent-version-basis').textContent).toBe(
       '이력이 없어 현재 버전',
     );
+    // U40 (BR402.5, SG-6): the version line is secondary-colour body text, not bold.
+    const value = screen.getByTestId('u6-slot-intent-version-value');
+    expect(value.tagName).not.toBe('STRONG');
+    expect(value.className).toContain('color-text-body-secondary');
   });
 
   it('splits the documents into linked and whole-space groups (AC4.3.2, NFR10.8)', async () => {

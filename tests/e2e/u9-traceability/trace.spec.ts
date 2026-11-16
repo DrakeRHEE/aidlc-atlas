@@ -268,9 +268,12 @@ test('shows the trace summary line on the summary tab and opens the trace tab fr
   page,
 }) => {
   await page.goto(detailUrl(ORDER));
+  // U40 (BR402.4): the KPI cell - the top FR ratio as the number, the other three as its line,
+  // and the cell label "추적" as the tab link.
   await expect(page.getByTestId('u9-summary-text')).toHaveText(
-    '상위 FR 2/3 · 하위 FR 4/7 · NFR Met 3/6 · 끊김 2',
+    '하위 FR 4/7 · NFR Met 3/6 · 끊김 2',
   );
+  await expect(page.getByTestId('u9-summary-top')).toHaveText('2/3');
   await page.getByTestId('u9-summary-link').click();
   await expect(page.getByRole('tab', { name: '추적', selected: true })).toBeVisible();
   await page.goto(detailUrl(CHECKOUT));

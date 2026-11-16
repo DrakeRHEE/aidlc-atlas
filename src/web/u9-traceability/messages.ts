@@ -90,10 +90,12 @@ const ko: MessageBundle = {
   'u9.status.unverified': '판정: 확인 안 됨',
   'u9.status.verdictNa': '판정: 해당 없음',
 
-  'u9.summary.text': '상위 FR {top} · 하위 FR {sub} · NFR Met {nfr} · 끊김 {broken}',
-  'u9.summary.textNotYet': '상위 FR {top} · 하위 FR {sub} · NFR Met {nfr} · 아직 추적 전',
+  // U40 (BR402.4): the KPI cell - the label links to the trace tab, the number is the top FR
+  // ratio with its unit, and one secondary line holds the other three values.
   'u9.summary.label': '추적',
-  'u9.summary.link': '추적 탭에서 보기',
+  'u9.summary.topUnit': '상위 FR',
+  'u9.summary.rest': '하위 FR {sub} · NFR Met {nfr} · 끊김 {broken}',
+  'u9.summary.restNotYet': '하위 FR {sub} · NFR Met {nfr} · 아직 추적 전',
 
   'u9.state.notYet': '아직 추적 전',
   'u9.state.notYet.detail': '아직 추적 전 — 코드 생성이 시작되면 사슬이 채워집니다',
@@ -211,10 +213,10 @@ const en: MessageBundle = {
   'u9.status.unverified': 'Verdict: unverified',
   'u9.status.verdictNa': 'Verdict: not applicable',
 
-  'u9.summary.text': 'Top FRs {top} · Sub FRs {sub} · NFR Met {nfr} · Broken {broken}',
-  'u9.summary.textNotYet': 'Top FRs {top} · Sub FRs {sub} · NFR Met {nfr} · not yet traced',
   'u9.summary.label': 'Trace',
-  'u9.summary.link': 'Open the trace tab',
+  'u9.summary.topUnit': 'Top FRs',
+  'u9.summary.rest': 'Sub FRs {sub} · NFR Met {nfr} · Broken {broken}',
+  'u9.summary.restNotYet': 'Sub FRs {sub} · NFR Met {nfr} · not yet traced',
 
   'u9.state.notYet': 'Not yet traced',
   'u9.state.notYet.detail': 'Not yet traced — the chain fills in once code generation starts',

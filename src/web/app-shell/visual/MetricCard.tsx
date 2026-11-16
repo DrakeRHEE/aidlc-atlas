@@ -19,9 +19,17 @@
 // sparkline child pushed to the bottom), the label is the small bold line (12/16) and the
 // secondary line is one line cut with an ellipsis. Without the flag every other number card is
 // drawn exactly as before (min-height 96 px).
+// U40 (BR402.6, NFR1.402; the intent detail's KPI row): two more optional props.
+//   numberSize 'metric' - the frame `.atlas-metric--metric`: the small bold label line, the
+//                         number at the metric step (24/30) alone in the value test id's span
+//                         and the unit as its sibling at body size and normal weight
+//   secondaryLines n    - the secondary place is exactly n small lines, with or without a
+//                         text (cut with -webkit-line-clamp beyond them; the whole text stays
+//                         in the DOM for screen readers), so every cell of a row has one height
+// Without them the DOM is exactly as before, so no other screen changes.
 import Box from '@cloudscape-design/components/box';
 import Link, { type LinkProps } from '@cloudscape-design/components/link';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import './visual-kit.css';
 
 export interface MetricCardTestIds {
@@ -50,11 +58,15 @@ export interface MetricCardProps {
   readonly children?: ReactNode;
   /** U38 (BR386.1): the hero card frame - fixed 136 px, small bold label, one-line secondary. */
   readonly hero?: boolean;
+  /** U40 (BR402.6): 'display' (default, every earlier card) or 'metric' (the KPI row). */
+  readonly numberSize?: 'display' | 'metric';
+  /** U40 (NFR1.402): the secondary place is exactly this many small lines, cut beyond them. */
+  readonly secondaryLines?: number;
 }
 
 /** U38: the label line - the hero's small bold line, else Cloudscape's key label. */
-function Label({ hero, children }: { hero: boolean; children: ReactNode }) {
-  return hero ? (
+function Label({ small, children }: { small: boolean; children: ReactNode }) {
+  return small ? (
     <Box variant="small" fontWeight="bold" color="text-label" display="block">
       {children}
     </Box>
@@ -63,20 +75,80 @@ function Label({ hero, children }: { hero: boolean; children: ReactNode }) {
   );
 }
 
+const isShown = (node: ReactNode): boolean =>
+  node !== undefined && node !== null && node !== '' && node !== false;
+
+/** The number line: the display Box of before, or the U40 metric line. */
+function ValueLine({ props, ids }: { props: MetricCardProps; ids: MetricCardTestIds }) {
+  const unit = props.unit !== undefined && (
+    <span className="atlas-metric__unit"> {props.unit}</span>
+  );
+  // U25's rule as before (review Minor 4): an empty text '' still draws the aside span.
+  const hasAside =
+    props.valueAside !== undefined && props.valueAside !== null && props.valueAside !== false;
+  const aside = hasAside && (
+    <span className="atlas-metric__aside" data-testid="metric-value-aside">
+      {props.valueAside}
+    </span>
+  );
+  if (props.numberSize === 'metric') {
+    return (
+      <div className="atlas-metric__value">
+        <span className="atlas-number" data-testid={ids.value}>
+          {props.value}
+        </span>
+        {unit}
+        {aside}
+      </div>
+    );
+  }
+  return (
+    <Box variant="awsui-value-large" data-testid={ids.value}>
+      <span className="atlas-number">
+        {props.value}
+        {unit}
+      </span>
+      {aside}
+    </Box>
+  );
+}
+
+/** The secondary line: n fixed lines (U40), the hero's one line, or the line of before. */
+function SecondaryLine({ props, ids }: { props: MetricCardProps; ids: MetricCardTestIds }) {
+  const lines = props.secondaryLines;
+  const shown = isShown(props.secondary);
+  if (lines !== undefined) {
+    const style = { '--atlas-metric-lines': lines } as CSSProperties;
+    if (!shown) return <div className="atlas-metric__lines" style={style} aria-hidden="true" />;
+    return (
+      <Box variant="small" display="block" color="text-body-secondary" data-testid={ids.secondary}>
+        <span className="atlas-metric__lines" style={style}>
+          {props.secondary}
+        </span>
+      </Box>
+    );
+  }
+  if (!shown) return <div className="atlas-metric__secondary" aria-hidden="true" />;
+  return (
+    <Box variant="small" display="block" color="text-body-secondary" data-testid={ids.secondary}>
+      {props.hero === true ? (
+        <span className="atlas-metric__one-line">{props.secondary}</span>
+      ) : (
+        props.secondary
+      )}
+    </Box>
+  );
+}
+
 export function MetricCard(props: MetricCardProps) {
   const ids = props.testids ?? {};
   const hero = props.hero === true;
-  const hasSecondary =
-    props.secondary !== undefined && props.secondary !== null && props.secondary !== '';
-  const hasAside =
-    props.valueAside !== undefined && props.valueAside !== null && props.valueAside !== false;
+  const metric = props.numberSize === 'metric';
+  const frame = hero ? ' atlas-metric--hero' : metric ? ' atlas-metric--metric' : '';
   return (
     <div className="atlas-metric-box">
-      <div
-        className={hero ? 'atlas-metric atlas-metric--hero' : 'atlas-metric'}
-        data-testid={ids.root}
-      >
-        <Label hero={hero}>
+      <div className={`atlas-metric${frame}`} data-testid={ids.root}>
+        <Label small={hero || metric}>
           {props.href !== undefined ? (
             <Link
               href={props.href}
@@ -90,35 +162,7 @@ export function MetricCard(props: MetricCardProps) {
           )}
         </Label>
         <div data-testid={ids.body}>
-          <Box variant="awsui-value-large" data-testid={ids.value}>
-            <span className="atlas-number">
-              {props.value}
-              {props.unit !== undefined && (
-                <span className="atlas-metric__unit"> {props.unit}</span>
-              )}
-            </span>
-            {hasAside && (
-              <span className="atlas-metric__aside" data-testid="metric-value-aside">
-                {props.valueAside}
-              </span>
-            )}
-          </Box>{' '}
-          {hasSecondary ? (
-            <Box
-              variant="small"
-              display="block"
-              color="text-body-secondary"
-              data-testid={ids.secondary}
-            >
-              {hero ? (
-                <span className="atlas-metric__one-line">{props.secondary}</span>
-              ) : (
-                props.secondary
-              )}
-            </Box>
-          ) : (
-            <div className="atlas-metric__secondary" aria-hidden="true" />
-          )}
+          <ValueLine props={props} ids={ids} /> <SecondaryLine props={props} ids={ids} />
         </div>
         {props.children}
       </div>

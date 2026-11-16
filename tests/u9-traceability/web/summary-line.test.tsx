@@ -32,11 +32,17 @@ const draw = () =>
   );
 
 describe('U9 TraceSummaryLine', () => {
-  it('writes the gauges and the broken links as one line (AC5.1.2)', async () => {
+  // U40 (BR402.4 change line): the same four values as a KPI cell - the top FR ratio with its
+  // unit as the number, the other three as the secondary line.
+  it('writes the gauges and the broken links as the cell number and its line (AC5.1.2)', async () => {
     vi.mocked(fetchTrace).mockResolvedValue(env(view()));
     draw();
     expect((await screen.findByTestId('u9-summary-text')).textContent).toBe(
-      '상위 FR 2/3 · 하위 FR 4/7 · NFR Met 3/6 · 끊김 2',
+      '하위 FR 4/7 · NFR Met 3/6 · 끊김 2',
+    );
+    expect(screen.getByTestId('u9-summary-top').textContent).toBe('2/3');
+    expect(screen.getByTestId('u9-summary-top').nextElementSibling?.textContent?.trim()).toBe(
+      '상위 FR',
     );
     expect(fetchTrace).toHaveBeenCalledWith(KEY);
   });

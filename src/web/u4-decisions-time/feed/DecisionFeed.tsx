@@ -164,20 +164,25 @@ function EventBody({ event }: { event: DecisionEvent }) {
  */
 function RowHeader({ event: e }: { event: DecisionEvent }) {
   const t = useT();
+  // U40 (BR404.4, SG-6, SG-38): badge -> person -> stage (secondary colour) -> time at the end,
+  // on a four-column grid; the wrapper's normal weight undoes Cloudscape's bold header text.
   return (
-    <span className="u4-feed-head" data-testid="u4-feed-head">
-      {e.kind === 'answer-record' ? (
-        <span>{t('u4.feed.answerRecord', { text: e.answerText ?? '' })}</span>
-      ) : (
-        <KindBadge event={e} />
-      )}
-      {' · '}
-      <DecisionPerson event={e} />
-      {' · '}
-      <RelativeTime instant={e.occurredAt} focusable={false} />
-      {' · '}
-      <span>{stageText(t, e.stage, e.unit)}</span>
-    </span>
+    <Box fontWeight="normal" display="inline">
+      <span className="u4-feed-head" data-testid="u4-feed-head">
+        {e.kind === 'answer-record' ? (
+          <span>{t('u4.feed.answerRecord', { text: e.answerText ?? '' })}</span>
+        ) : (
+          <KindBadge event={e} />
+        )}
+        <DecisionPerson event={e} />
+        <Box variant="span" color="text-body-secondary">
+          {stageText(t, e.stage, e.unit)}
+        </Box>
+        <Box variant="span" color="text-body-secondary">
+          <RelativeTime instant={e.occurredAt} focusable={false} />
+        </Box>
+      </span>
+    </Box>
   );
 }
 

@@ -11,6 +11,7 @@ import {
   basisLines,
   countText,
   joinPieces,
+  leverageCell,
   leverageText,
   multiplierText,
   oneDecimalText,
@@ -188,6 +189,36 @@ describe('leverage line and scale pieces (BR226.1-BR226.2)', () => {
     expect(leverageText({ available: true, humanHours: 1, totalHours: 2 }, ko, 'ko')).toBeNull();
     expect(leverageText({ ...data.leverage, totalHours: Number.NaN }, ko, 'ko')).toBeNull();
     expect(leverageText(undefined, ko, 'ko')).toBeNull();
+  });
+
+  // U40 (BR402.3 change line, AC9.4.3): the same values split into the KPI cell's number and
+  // its secondary line, with the same checks.
+  it('splits the leverage into the cell number and its hours line (U40 BR402.3)', () => {
+    expect(leverageCell(data.leverage, ko, 'ko')).toEqual({
+      multiplier: '×3.6',
+      hours: '사람 155.4h → 561.2h (23.4일) 분량',
+    });
+    expect(leverageCell(data.leverage, en, 'en')).toEqual({
+      multiplier: '×3.6',
+      hours: 'Human 155.4h → 561.2h (23.4 days)',
+    });
+  });
+
+  it('gives no leverage cell when it does not hold or a value is missing (U40 BR402.7)', () => {
+    expect(leverageCell({ available: false }, ko, 'ko')).toBeNull();
+    expect(leverageCell(undefined, ko, 'ko')).toBeNull();
+    expect(leverageCell({ available: true, humanHours: 1, totalHours: 2 }, ko, 'ko')).toBeNull();
+    expect(leverageCell({ ...data.leverage, totalHours: Number.NaN }, ko, 'ko')).toBeNull();
+  });
+
+  it('gives no leverage cell for a value at or below zero (U40 BR402.7)', () => {
+    expect(leverageCell({ ...data.leverage, humanHours: 0 }, ko, 'ko')).toBeNull();
+    expect(leverageCell({ ...data.leverage, totalHours: -1 }, ko, 'ko')).toBeNull();
+    expect(leverageCell({ ...data.leverage, multiplier: 0 }, ko, 'ko')).toBeNull();
+  });
+
+  it('writes the multiplier with one decimal, half-up, in the cell (U40 BR402.3)', () => {
+    expect(leverageCell({ ...data.leverage, multiplier: 4.25 }, en, 'en')?.multiplier).toBe('×4.3');
   });
 
   it('gives the organization scale pieces in order (AC1.2.1)', () => {

@@ -122,7 +122,6 @@ export interface GraphLayout {
   readonly segments: readonly LayoutSegment[];
   readonly boundaries: readonly Boundary[];
   readonly links: readonly Link[];
-  readonly ticks: ReadonlyArray<{ readonly x: number; readonly iso: string }>;
   readonly width: number;
   readonly height: number;
 }
@@ -421,9 +420,9 @@ interface Scale {
   x(t: number): number;
 }
 
-function scaleOf(full: FullLayout, range: Range): Scale {
+function scaleOf(width: number, range: Range): Scale {
   const [a, b] = range;
-  const span = Math.max(1, full.width - LABEL_WIDTH - RIGHT_PAD);
+  const span = Math.max(1, width - LABEL_WIDTH - RIGHT_PAD);
   const length = Math.max(1, b - a);
   return {
     a,
@@ -532,7 +531,7 @@ function rangeLinks(
 }
 
 export function applyRange(full: FullLayout, range: Range): GraphLayout {
-  const scale = scaleOf(full, range);
+  const scale = scaleOf(full.width, range);
   const pointAt = new Map<number, Point>();
   const marks: Mark[] = [];
   for (let lane = 0; lane < full.lanes.length; lane += 1)
@@ -540,10 +539,8 @@ export function applyRange(full: FullLayout, range: Range): GraphLayout {
   const markOf = new Map<string, Mark>();
   for (const m of marks) for (const p of m.members) markOf.set(p.event.eventId, m);
   const points = [...pointAt.entries()].sort((x, y) => x[0] - y[0]).map(([, p]) => p);
-  const ticks = Array.from({ length: 5 }, (_, i) => {
-    const t = scale.a + ((scale.b - scale.a) * i) / 4;
-    return { x: scale.x(t), iso: new Date(t).toISOString() };
-  });
+  // U40 (BR404.1): the axis ticks are worked out by axis-ticks.ts from the range and xOfRange
+  // (they need the language and the time zone, which this layout does not know).
   return {
     range,
     lanes: full.lanes,
@@ -553,10 +550,14 @@ export function applyRange(full: FullLayout, range: Range): GraphLayout {
     segments: rangeSegments(full, scale),
     boundaries: rangeBoundaries(full, scale),
     links: rangeLinks(full, pointAt, markOf),
-    ticks,
     width: full.width,
     height: full.height,
   };
+}
+
+/** U40 (BR404.1): the drawing x of a time in a layout's range (the same scale as the marks). */
+export function xOfRange(layout: Pick<GraphLayout, 'range' | 'width'>): (t: number) => number {
+  return scaleOf(layout.width, layout.range).x;
 }
 
 /** The U4 call: the whole range (BR86.2 default view). */

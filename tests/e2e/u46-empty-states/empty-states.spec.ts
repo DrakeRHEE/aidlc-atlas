@@ -164,13 +164,12 @@ for (const theme of THEMES) {
     findings.push(...(await checkPlaces(page, theme, 'intent graph', ['u4-graph-empty'])));
     await page.goto(`${detail}?tab=timeline`);
     await expect(page.getByTestId('u4-gantt-empty')).toBeVisible();
-    await page.getByTestId('u4-gantt-table-toggle').click();
-    findings.push(
-      ...(await checkPlaces(page, theme, 'intent timeline', [
-        'u4-gantt-empty',
-        'u4-timeline-empty',
-      ])),
-    );
+    // U40 (BR403.4, SG-30): the U38 toggle shows the table INSTEAD of the gantt place, so the
+    // two empty places are checked one after the other (the gantt one before the switch).
+    findings.push(...(await checkPlaces(page, theme, 'intent gantt', ['u4-gantt-empty'])));
+    await page.getByTestId('u4-timeline').getByTestId('table-view-toggle-button').click();
+    await expect(page.getByTestId('u4-gantt-empty')).toHaveCount(0);
+    findings.push(...(await checkPlaces(page, theme, 'intent timeline', ['u4-timeline-empty'])));
     await page.goto(`${detail}?tab=outputs`);
     findings.push(...(await checkPlaces(page, theme, 'intent outputs', ['u4-outputs-empty'])));
     await page.unrouteAll();

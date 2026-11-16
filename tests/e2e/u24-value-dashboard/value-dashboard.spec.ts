@@ -250,14 +250,16 @@ test('shows the summary-tab line of the intent itself under the existing numbers
   const problems = watchProblems(page);
   await page.goto(`/intents/${encodeURIComponent(DEMO_INTENT)}`);
   await expect(page.getByTestId('u4-summary')).toBeVisible({ timeout: 15_000 });
+  // U40 (BR402.3 change line): the leverage is a KPI cell (multiplier number, hours line) inside
+  // the row, and the scale line place sits right under the row.
   const place = page.getByTestId('slot-intent-summary.extra-line');
   await expect(place).toBeAttached();
   const summary = (await page.getByTestId('u4-summary').boundingBox())!;
   if (answer.data.leverage.available) {
-    const line = page.getByTestId('u10-leverage');
-    await expect(line).toContainText('→');
-    await expect(line).toContainText('×');
-    expect((await line.boundingBox())!.y).toBeGreaterThan(summary.y);
+    const cell = page.getByTestId('u4-summary').getByTestId('u10-leverage-cell');
+    await expect(cell.getByTestId('u10-leverage-hours')).toContainText('→');
+    await expect(cell.getByTestId('u10-leverage')).toContainText('×');
+    expect((await place.boundingBox())!.y).toBeGreaterThan(summary.y);
   }
   expect(await settledAxe(page, 'summary tab')).toEqual([]);
   expect(problems()).toEqual([]);

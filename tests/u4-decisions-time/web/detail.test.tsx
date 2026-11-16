@@ -89,7 +89,9 @@ const openRow = async (pred: (text: string) => boolean) => {
 describe('intent detail', () => {
   it("sums the finished runs: '경과 4.1h (대기 1.6h)' (AC3.1.1)", async () => {
     await openDetail({ [CLONE_KIM]: fixture('ac-3-1-1.md') });
-    expect(screen.getByTestId('u4-summary-value').textContent).toBe('경과 4.1h (대기 1.6h)');
+    // U40 (BR402.1): elapsed and wait are two KPI cells now (number "4.1" / "1.6", unit "h").
+    expect(screen.getByTestId('u4-summary-value').textContent).toBe('4.1');
+    expect(screen.getByTestId('u4-summary-wait').textContent).toBe('1.6');
     expect(screen.getByTestId('intent-detail-header').textContent).toContain('sample');
     expect(fake.gets.some((p) => p.endsWith('/stages'))).toBe(true);
   });
@@ -97,8 +99,12 @@ describe('intent detail', () => {
   it('shows an open stage as text and icon, and SKIP as skipped (AC3.1.2)', async () => {
     await openDetail({ [CLONE_KIM]: fixture('ac-3-1-1.md') }, '?tab=timeline');
     // U11 (BR85.2): the stage table of before is behind [표로 보기] under the Gantt.
-    fireEvent.click(screen.getByTestId('u4-gantt-table-toggle'));
-    const rows = screen.getAllByTestId('u4-timeline-row');
+    // U40 (BR403.4): the U38 TableViewToggle of the gantt header.
+    fireEvent.click(
+      within(screen.getByTestId('u4-timeline')).getByTestId('table-view-toggle-button'),
+    );
+    // U40 (NFR9.403): the table is part of the lazy gantt body.
+    const rows = await screen.findAllByTestId('u4-timeline-row', {}, { timeout: 4000 });
     const stories = rows.find((r) => r.getAttribute('data-stage') === 'user-stories')!;
     expect(stories.getAttribute('data-status')).toBe('in-progress');
     expect(stories.textContent).toContain('진행 중');
@@ -112,10 +118,13 @@ describe('intent detail', () => {
     // U37 (NFR8.372): the graph draws once its lazy decision-graph chunk has loaded.
     await waitFor(() => expect(graphPoints()).toBe(3));
     await openTab('타임라인');
-    fireEvent.click(screen.getByTestId('u4-gantt-table-toggle'));
-    const scope = screen
-      .getAllByTestId('u4-timeline-row')
-      .find((r) => r.getAttribute('data-stage') === 'scope-definition')!;
+    // U40 (BR403.4): the U38 TableViewToggle of the gantt header.
+    fireEvent.click(
+      within(screen.getByTestId('u4-timeline')).getByTestId('table-view-toggle-button'),
+    );
+    const scope = (await screen.findAllByTestId('u4-timeline-row', {}, { timeout: 4000 })).find(
+      (r) => r.getAttribute('data-stage') === 'scope-definition',
+    )!;
     fireEvent.click(within(scope).getByTestId('u4-timeline-stage'));
     await waitFor(() => expect(window.location.search).toContain('stage=scope-definition'));
     await openTab('의사결정');

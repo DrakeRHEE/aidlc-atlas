@@ -12,9 +12,10 @@ import { ApiClientError, apiGet, apiSend } from '../../../src/web/api/client.ts'
 import {
   AssurancePlace,
   LeadPlace,
-  LeverageLinePlace,
+  LeverageCellPlace,
   lazyPlace,
   SavingsPlace,
+  ScaleLinePlace,
   ScaleRowPlace,
 } from '../../../src/web/u10-value-insights/boundary.tsx';
 import { resetValueInsightsCache } from '../../../src/web/u10-value-insights/use-value-insights.ts';
@@ -184,28 +185,36 @@ describe('savings estimate card (BR223)', () => {
 });
 
 describe('summary line and scale row (BR226)', () => {
-  it("draws the intent's own leverage and scale, and nothing for an unknown intent (AC1.3.2)", async () => {
+  // U40 (BR402.3 change line, BR402.7): the one line became the KPI cell (multiplier number,
+  // hours secondary line) and the scale line under the row - from one shared request; an unknown
+  // intent keeps the cell with "—" and "정보 없음" and draws no scale line.
+  it("draws the intent's own leverage and scale, and the none cell for an unknown intent (AC1.3.2)", async () => {
     fake.intents['k/one'] = insights({
       leverage: { available: true, humanHours: 1.4, totalHours: 5.7, multiplier: 4.07 },
       scale: { completedUnits: 7, topFr: { met: 15, total: 16 }, nfrMet: 272 },
     });
-    const view = renderValuePart(
-      <LeverageLinePlace slotId="intent-summary.extra-line" context={{ intentKey: 'k/one' }} />,
+    const both = (intentKey: string) => (
+      <>
+        <LeverageCellPlace slotId="intent.detail.leverage" context={{ intentKey }} />
+        <ScaleLinePlace slotId="intent-summary.extra-line" context={{ intentKey }} />
+      </>
     );
-    expect((await screen.findByTestId('u10-leverage')).textContent).toBe(
-      '사람 1.4h → 5.7h (0.2일) 분량 · ×4.1',
+    const view = renderValuePart(both('k/one'));
+    expect((await screen.findByTestId('u10-leverage')).textContent).toBe('×4.1');
+    expect(screen.getByTestId('u10-leverage-hours').textContent).toBe(
+      '사람 1.4h → 5.7h (0.2일) 분량',
     );
-    expect(screen.getByTestId('u10-leverage-scale').textContent).toBe(
+    expect((await screen.findByTestId('u10-leverage-scale')).textContent).toBe(
       '완료 단위 7 · 상위 FR 15/16 · NFR Met 272',
     );
     expect(fake.valueGets).toEqual(['/value/insights?intentKey=k%2Fone']);
     view.unmount();
-    renderValuePart(
-      <LeverageLinePlace slotId="intent-summary.extra-line" context={{ intentKey: 'k/none' }} />,
-    );
+    renderValuePart(both('k/none'));
     await waitFor(() => expect(fake.valueGets).toHaveLength(2));
     await waitFor(() => expect(screen.queryByTestId('skeleton')).toBeNull());
-    expect(screen.getByTestId('u10-leverage-place').textContent).toBe('');
+    expect((await screen.findByTestId('u10-leverage-none')).textContent).toBe('정보 없음');
+    expect(screen.getByTestId('u10-leverage-place').textContent).toContain('—');
+    expect(screen.getByTestId('u10-scale-line-place').textContent).toBe('');
   });
 
   it('writes the organization scale row and asks once for every organization part (AC1.2.1, BR227.1)', async () => {
@@ -266,12 +275,14 @@ describe('request failure path (BR227.1, review R-05)', () => {
     expect(orgGets()).toHaveLength(asked);
     fake.intents['k/fail'] = insights();
     fake.failInsights = new ApiClientError('INTERNAL', 500, 'r-7');
+    // U40 (BR402.7, NFR3.402): the leverage cell's retry, then the focus on that cell's label.
     renderValuePart(
-      <LeverageLinePlace slotId="intent-summary.extra-line" context={{ intentKey: 'k/fail' }} />,
+      <LeverageCellPlace slotId="intent.detail.leverage" context={{ intentKey: 'k/fail' }} />,
     );
     const retry = await screen.findByTestId('u10-leverage-retry');
     await act(async () => fireEvent.click(retry));
-    expect(await screen.findByTestId('u10-leverage-line')).toBeTruthy();
+    expect(await screen.findByTestId('u10-leverage-cell')).toBeTruthy();
+    expect(screen.getByTestId('u10-leverage-cell').contains(document.activeElement)).toBe(true);
   });
 });
 

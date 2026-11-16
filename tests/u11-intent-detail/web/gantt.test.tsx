@@ -73,6 +73,10 @@ async function renderGantt(runs = RUNS, checklist = CHECKLIST, extra = {}) {
     ...extra,
   });
   renderPart(<GanttTimeline />, data);
+  // U40 (NFR9.403): the body loads from the lazy `gantt` chunk; wait for the chart or the
+  // empty place.
+  const drawn = runs.length === 0 ? 'u4-gantt-empty' : 'u4-gantt-chart';
+  await screen.findByTestId(drawn, {}, { timeout: 4000 });
   return { select };
 }
 
@@ -164,7 +168,10 @@ describe('Gantt (BR85)', () => {
         .textContent,
     ).toBe('아직 시작한 단계가 없습니다');
     expect(screen.queryByTestId('u4-gantt-bar')).toBeNull();
-    fireEvent.click(screen.getByTestId('u4-gantt-table-toggle'));
+    // U40 (BR403.4): the U38 TableViewToggle of the gantt header.
+    fireEvent.click(
+      within(screen.getByTestId('u4-timeline')).getByTestId('table-view-toggle-button'),
+    );
     expect(screen.getAllByTestId('u4-timeline-row')).toHaveLength(4);
   });
 
@@ -180,8 +187,8 @@ describe('Gantt (BR85)', () => {
     );
     const heads = screen.getAllByTestId('u4-gantt-row-head');
     expect(screen.getAllByTestId('u4-gantt-group-head').map((h) => h.textContent)).toEqual([
-      '▾ 아이디어 (1)',
-      '▾ 기타 (1)',
+      '아이디어 (1)',
+      '기타 (1)',
     ]);
     expect(barOf('intent-capture').style.background).toBe('var(--atlas-g-phase-ideation)');
     expect(barOf(MARKUP).style.background).toBe('var(--atlas-g-neutral)');

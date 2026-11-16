@@ -36,7 +36,9 @@ const sample = () => timelineOf({ audit: { [CLONE_KIM]: fixture('ac-3-1-1.md') }
 /** The kit inside a place's test id, once the lazy chunk is in. */
 async function kitIn(testId: string) {
   // The lazy chunk's first transform can take a moment on a loaded runner (U16 way).
-  return within(screen.getByTestId(testId)).findByTestId('empty-state', {}, { timeout: 4000 });
+  // U40 (NFR9.403): the gantt's empty place is in the lazy `gantt` chunk, so wait for it too.
+  const place = await screen.findByTestId(testId, {}, { timeout: 4000 });
+  return within(place).findByTestId('empty-state', {}, { timeout: 4000 });
 }
 
 describe('U46 intent detail empty states (AC12.1.1)', () => {
@@ -65,7 +67,10 @@ describe('U46 intent detail empty states (AC12.1.1)', () => {
       '단계가 시작되면 시작과 끝이 막대로 보입니다',
     );
     // [표로 보기] still opens the stage table; without a stage list it is the timeline's place.
-    fireEvent.click(screen.getByTestId('u4-gantt-table-toggle'));
+    // U40 (BR403.4): the U38 TableViewToggle of the gantt header.
+    fireEvent.click(
+      within(screen.getByTestId('u4-timeline')).getByTestId('table-view-toggle-button'),
+    );
     expect(await kitIn('u4-timeline-empty')).toBeTruthy();
   });
 

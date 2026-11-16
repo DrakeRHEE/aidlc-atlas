@@ -120,20 +120,27 @@ describe('dashboard rearrangement (BR225.1, AC7.1.1)', () => {
 });
 
 describe('summary-tab line (BR226.1, AC1.3.2)', () => {
-  it("draws the intent's own leverage line right under the existing numbers, before the trace line", async () => {
+  // U40 (BR402.3 change line): the leverage is a KPI cell (place intent.detail.leverage) before
+  // the trace cell, and the scale pieces are the line right under the KPI row - one request.
+  it("draws the intent's own leverage cell in the KPI row and its scale line right under it", async () => {
     const t = await timelineOf({ audit: { [CLONE_KIM]: fixture('ac-3-1-1.md') } });
     fake.intents[t.intentKey] = insights({
       leverage: { available: true, humanHours: 1.4, totalHours: 5.7, multiplier: 4.07 },
       scale: { completedUnits: 7 },
     });
     renderPart(<SummaryTab />, detailOf(t));
-    const line = await screen.findByTestId('u10-leverage-line');
-    expect(line.textContent).toContain('사람 1.4h → 5.7h (0.2일) 분량 · ×4.1');
+    expect((await screen.findByTestId('u10-leverage')).textContent).toBe('×4.1');
+    expect(screen.getByTestId('u10-leverage-hours').textContent).toBe(
+      '사람 1.4h → 5.7h (0.2일) 분량',
+    );
+    expect((await screen.findByTestId('u10-leverage-scale')).textContent).toBe('완료 단위 7');
+    const cell = screen.getByTestId('slot-intent.detail.leverage');
+    expect(screen.getByTestId('u4-summary').contains(cell)).toBe(true);
+    expect(before(cell, screen.getByTestId('slot-intent.detail.traceSummary'))).toBe(true);
     const place = screen.getByTestId('slot-intent-summary.extra-line');
     expect(before(screen.getByTestId('u4-summary'), place)).toBe(true);
-    expect(before(place, screen.getByTestId('slot-intent.detail.traceSummary'))).toBe(true);
-    // The existing elapsed numbers are untouched.
-    expect(screen.getByTestId('u4-summary-value').textContent).toBe('경과 4.1h (대기 1.6h)');
+    // The existing elapsed number is untouched (the number part of the cell).
+    expect(screen.getByTestId('u4-summary-value').textContent).toBe('4.1');
     expect(fake.valueGets).toEqual([
       `/value/insights?intentKey=${encodeURIComponent(t.intentKey)}`,
     ]);
