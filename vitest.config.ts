@@ -190,6 +190,10 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // cents, shell state and ranking share - one new pure file. Owned by U41 only: its own test
   // imports and calls the file directly, so a U41-scoped run covers it whole.
   ['src/web/u5-cost/cost-view.ts', ['u41-screens-reports-cost']],
+  // U34 path target (NFR9.342, nfr-design/logical-components.md section 1): the name text gate,
+  // the name index, the pseudonym numbers and the reverse step - one new pure file. Owned by U34
+  // only: its own tests import and call the file directly, so a U34-scoped run covers it whole.
+  ['src/server/u11-briefing/briefing/privacy.ts', ['u34-briefing-privacy']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -298,6 +302,9 @@ export default defineConfig({
             // U41: the pure cost-view, contrast and wording tests are plain .ts (no DOM), kept
             // beside the screen tests in web/ (the U40 way).
             'tests/u41-screens-reports-cost/web/**/*.test.ts',
+            // U34: privacy, fact pack, verifier, prompt, materials, people door, service, demo
+            // world and lint tests are plain .ts; the timings run in the perf group.
+            'tests/u34-briefing-privacy/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -327,6 +334,9 @@ export default defineConfig({
             // U33 (NFR1.331-NFR1.334, NFR1.338, performance-design.md section 5): the briefing
             // GET / POST, pure calculation and start index timings run in the perf group.
             'tests/u33-briefing-thread/server/perf/**',
+            // U34 (NFR1.341-NFR1.343, performance-design.md section 3): the GET, pure pack and
+            // cache hit timings with 2,000 people run in the perf group.
+            'tests/u34-briefing-privacy/server/perf/**',
             // U16 (team.md "stabilise the measurement, never raise the limit"): the U9 scale
             // test reads 20,800 real files and timed out beside the busy server pool once the
             // suite grew (6.9 s against its unchanged 5 s limit, 4.2 s on its own). It joins
@@ -353,6 +363,7 @@ export default defineConfig({
             'tests/u32-anomalies/server/perf/**/*.test.ts',
             'tests/u31-read-robustness/server/perf/**/*.test.ts',
             'tests/u33-briefing-thread/server/perf/**/*.test.ts',
+            'tests/u34-briefing-privacy/server/perf/**/*.test.ts',
             'tests/u9-traceability/server/trace-scale.test.ts',
           ],
           sequence: { groupOrder: 1 },
@@ -445,6 +456,8 @@ export default defineConfig({
             // U41: the export dropdown, report numbers, heatmap, cost containers, ranking and
             // mark text screen tests (jsdom).
             'tests/u41-screens-reports-cost/web/**/*.test.tsx',
+            // U34: the "names could not be restored" line of the briefing card (jsdom).
+            'tests/u34-briefing-privacy/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

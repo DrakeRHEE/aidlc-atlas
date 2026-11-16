@@ -9,15 +9,32 @@
 //     open run for the dwell; anomalies are judged at asOfHour (U32 `{ asOf }`).
 //   - The space rows are the 15 longest-waiting in-flight intents, picked with a size-15 heap.
 //   - Values are copied field by field; no door answer is spread into the input (SC-2).
+// U34 (rules.md BR344.1, BR346.1, BR349; nfr-design/logical-components.md LC3):
+//   - the people door (U3 through main.ts, people-door.ts) is read with the other doors and its
+//     snapshot id joins the comparison (else RETRY);
+//   - human decisions are counted by person key over the scope's timelines (isHumanDecision; AI
+//     reviewers and agents are no people, each unresolved clone is one person), and the lane names
+//     of the scope's people ('미확인' left out) make the scope name index; the base index of the U3
+//     people and Git authors comes from the service's memo (baseMatcher);
+//   - a stale source of the scope's project (U31 freshness, through the snapshot's workspaces)
+//     gives staleAsOf (the earliest lastGoodAt), and the reference instant is the earlier of the
+//     given instant and staleAsOf, floored to the hour (BR349.2), so time values stop growing.
 import {
   toStatusGroup,
+  UNRESOLVED_PERSON_PREFIX,
   type AnomalyList,
   type DecisionEvent,
   type FactUnit,
   type StageRun,
 } from '../../../shared/contracts/index.ts';
 import { runTotal } from '../../../shared/time-rules/index.ts';
-import { RETRY, type AttemptResult, type Snapshot } from '../../snapshot/index.ts';
+import {
+  lookupKey,
+  RETRY,
+  staleAsOfBySource,
+  type AttemptResult,
+  type Snapshot,
+} from '../../snapshot/index.ts';
 import { aggregateOf, isHumanDecision, type Timeline } from '../../u4-decisions-time/index.ts';
 import type { AnomalyQueryOptions, AnomalyScopeQuery } from '../anomalies/service.ts';
 import type {
@@ -27,6 +44,15 @@ import type {
   IntentPackInput,
   SpaceIntentRowInput,
 } from './fact-pack.ts';
+import type { BriefingPeopleAnswer, BriefingPeopleDoor } from './people-door.ts';
+import {
+  buildNameMatcher,
+  peopleIdentities,
+  UNRESOLVED_LANE_NAME,
+  type KnownIdentity,
+  type NameMatcher,
+  type PeopleInput,
+} from './privacy.ts';
 
 /** BR331.3: the space rows and the anomalies a pack carries at most. */
 export const SPACE_ROWS = 15;
@@ -137,6 +163,8 @@ export interface BriefingDoors {
   readonly trace: BriefingTraceDoor;
   readonly value: BriefingValueDoor;
   readonly anomalies: BriefingAnomalyDoor;
+  /** U34 (BR346.1): the U3 people through guardPeopleDoor (main.ts). */
+  readonly people: BriefingPeopleDoor;
 }
 
 export type BriefingScope =
@@ -277,6 +305,76 @@ export interface MaterialRequest {
   readonly scope: BriefingScope;
   /** The unfloored reference instant (sample instant or readAt). */
   readonly asOf: string;
+  /** U34: the base name index of a people answer (the service's memo); built here if absent. */
+  readonly baseMatcher?: (answer: BriefingPeopleAnswer) => NameMatcher;
+}
+
+const freshMatcher = (answer: BriefingPeopleAnswer): NameMatcher =>
+  buildNameMatcher(peopleIdentities(answer));
+
+/**
+ * U34 (BR349.1): the earliest lastGoodAt of the stale sources whose workspace gives the scope's
+ * project in this snapshot (the U32 staleAsOfByProject judgement), or undefined when all are fresh.
+ */
+export function scopeStaleAsOf(snapshot: Snapshot, scope: BriefingScope): string | undefined {
+  const place =
+    scope.kind === 'space'
+      ? lookupKey(snapshot.index.spaceByKey, scope.key)
+      : lookupKey(snapshot.index.intentByKey, scope.key);
+  if (place === undefined) return undefined;
+  const bySource = staleAsOfBySource(snapshot.freshness ?? []);
+  let earliest: number | null = null;
+  for (const ws of snapshot.workspaces) {
+    const at = ws.projectKey === place.projectKey ? bySource.get(ws.sourceId) : undefined;
+    if (at !== undefined && (earliest === null || Date.parse(at) < earliest)) {
+      earliest = Date.parse(at);
+    }
+  }
+  return earliest === null ? undefined : new Date(earliest).toISOString();
+}
+
+/** BR349.2: the earlier of the given instant and the stale data's lastGoodAt. */
+const referenceOf = (asOf: string, staleAsOf: string | undefined): string =>
+  staleAsOf !== undefined && Date.parse(staleAsOf) < Date.parse(asOf) ? staleAsOf : asOf;
+
+/** BR346.1: a lane name that names a person ('미확인' and unresolved clones do not). */
+const namesPerson = (e: DecisionEvent): boolean =>
+  !e.personKey.startsWith(UNRESOLVED_PERSON_PREFIX) && e.displayName !== UNRESOLVED_LANE_NAME;
+
+/** BR344.1, BR346.1: the scope's human decisions by person and its two name indexes. */
+function peopleInputOf(parts: {
+  readonly view: View;
+  readonly inScope: readonly ListedIntent[];
+  readonly answer: BriefingPeopleAnswer;
+  readonly baseMatcher: (answer: BriefingPeopleAnswer) => NameMatcher;
+}): PeopleInput {
+  const counts = new Map<string, { displayName: string; humanDecisions: number }>();
+  const lanes = new Map<string, KnownIdentity>();
+  for (const intent of parts.inScope) {
+    for (const e of parts.view.timeline(intent.intentKey)?.events ?? []) {
+      if (e.actorKind !== 'human') continue;
+      const lane = `${e.personKey}\n${e.displayName}`;
+      if (namesPerson(e) && !lanes.has(lane)) {
+        lanes.set(lane, {
+          text: e.displayName,
+          personKey: e.personKey,
+          displayName: e.displayName,
+        });
+      }
+      if (!isHumanDecision(e)) continue;
+      const known = counts.get(e.personKey);
+      if (known !== undefined) known.humanDecisions += 1;
+      else counts.set(e.personKey, { displayName: e.displayName, humanDecisions: 1 });
+    }
+  }
+  return {
+    decisions: [...counts].map(([personKey, c]) => ({
+      personKey,
+      displayName: c.displayName,
+      humanDecisions: c.humanDecisions,
+    })),
+    matchers: [parts.baseMatcher(parts.answer), buildNameMatcher([...lanes.values()])],
+  };
 }
 
 /** One attempt: the pack input of the scope, or RETRY when an answer is of another snapshot. */
@@ -287,7 +385,8 @@ export async function gatherMaterials(
 ): Promise<AttemptResult<FactPackInput>> {
   const first = store.get();
   const id = first.snapshotId;
-  const asOfHour = asOfHourOf(request.asOf);
+  const staleAsOf = scopeStaleAsOf(first, request.scope);
+  const asOfHour = asOfHourOf(referenceOf(request.asOf, staleAsOf));
   const asOfMs = Date.parse(asOfHour);
   const { scope } = request;
   const view = await doors.decisions.view();
@@ -310,11 +409,13 @@ export async function gatherMaterials(
     intent === undefined ? null : await doors.governance.projectVersions(intent.projectKey);
   const complete = intent !== undefined && toStatusGroup(intent.status) === 'complete';
   const value = intent === undefined ? null : await doors.value.insights(intent.intentKey);
+  const peopleAnswer = await doors.people();
   // From here to the return there is no await.
   const snapshot = store.get();
   const answered = [
     view.snapshotId,
     costs.view.snapshot.snapshotId,
+    peopleAnswer.snapshotId,
     ...ids(traced, anomalyAnswer, docs, versions, value),
   ];
   if (snapshot.snapshotId !== id || answered.some((other) => other !== id)) return RETRY;
@@ -322,9 +423,19 @@ export async function gatherMaterials(
   const traceByKey = new Map(traced.rows.map((r) => [r.intentKey, r]));
   const anomalies = anomaliesOf(anomalyAnswer.data);
   const unresolvedLinks = docs === null ? null : sumOf(docs.data.map((d) => d.unresolvedLinks));
+  const privacy = {
+    people: peopleInputOf({
+      view,
+      inScope,
+      answer: peopleAnswer,
+      baseMatcher: request.baseMatcher ?? freshMatcher,
+    }),
+    ...(staleAsOf === undefined ? {} : { staleAsOf }),
+  };
   if (intent !== undefined) {
     const progress = doors.progress(snapshot, [intent.intentKey])[0];
     const pack: FactPackInput = {
+      ...privacy,
       scope: { kind: 'intent', label: scope.label },
       asOfHour,
       intent: intentInputOf({
@@ -342,17 +453,20 @@ export async function gatherMaterials(
     };
     return pack;
   }
-  return spaceInputOf({
-    scope,
-    asOfHour,
-    view,
-    asOfMs,
-    inScope,
-    costByKey,
-    traceByKey,
-    unresolvedLinks,
-    anomalies,
-  });
+  return {
+    ...privacy,
+    ...spaceInputOf({
+      scope,
+      asOfHour,
+      view,
+      asOfMs,
+      inScope,
+      costByKey,
+      traceByKey,
+      unresolvedLinks,
+      anomalies,
+    }),
+  };
 }
 
 type ValueData = Awaited<ReturnType<BriefingValueDoor['insights']>>['data'];

@@ -476,7 +476,9 @@ const u33PureSelectors = [
   ...clockSelectorsWith(u33PureMessage),
   { selector: "MemberExpression[object.name='performance']", message: u33PureMessage },
 ];
-const BRIEFING_PURE_FILES = ['fact-pack', 'numbers', 'verify', 'key', 'cache-codec'].map(
+// U34 (nfr-design/logical-components.md section 2): privacy.ts joins the list (six files); the
+// same message, so the boundary message count stays.
+const BRIEFING_PURE_FILES = ['fact-pack', 'numbers', 'verify', 'key', 'cache-codec', 'privacy'].map(
   (name) => `src/server/u11-briefing/briefing/${name}.ts`,
 );
 

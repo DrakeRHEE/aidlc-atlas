@@ -182,13 +182,15 @@ describe('U33 names and record text (AC2.1.4, BR331.6, S3)', () => {
     expect(cleanLabel('a\u0000b‮c​d\n')).toBe('abcd');
     const long = '가'.repeat(200);
     expect(Array.from(cleanLabel(long))).toHaveLength(120);
+    // U34 (BR342.2, Q4 A): an emoji is no longer a kept character (it becomes a space), so the
+    // code point cut is checked with a letter outside the BMP (U+20000, kept by NFKC and BR342.2).
     const { pack } = buildFactPack({
-      scope: { kind: 'intent', label: `x‮${'\u{1F600}'.repeat(150)}` },
+      scope: { kind: 'intent', label: `x‮${'\u{20000}'.repeat(150)}` },
       asOfHour: AS_OF_HOUR,
       intent: intentInput(),
       anomalies: [],
     });
-    expect(pack.scope.label.startsWith('x\u{1F600}')).toBe(true);
+    expect(pack.scope.label.startsWith('x\u{20000}')).toBe(true);
     expect(Array.from(pack.scope.label)).toHaveLength(120);
   });
 

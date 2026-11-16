@@ -6,8 +6,8 @@
 import { BRIEFING_VERDICTS, OUTPUT_LIMITS } from '../../../shared/contracts/index.ts';
 
 // The date line came with the U33 code review (R-01) before any real run had cached anything, so
-// the version stays u33-1.
-export const PROMPT_VERSION = 'u33-1';
+// the version stayed u33-1. U34 (BR341.3, BR343.2, Q3 A) adds the pseudonym line: u34-1.
+export const PROMPT_VERSION = 'u34-1';
 
 export const BRIEFING_INSTRUCTIONS = [
   'You write a short situation briefing for a team lead from a fact pack.',
@@ -16,6 +16,7 @@ export const BRIEFING_INSTRUCTIONS = [
   'Write numbers with Arabic digits only, exactly as the cited fact values or rounded from them.',
   'Do not write ranges (such as 3~5) or Sino-Korean numerals.',
   'Do not add numbers that are not in the cited facts.',
+  'People appear only as pseudonyms such as 사람 1: copy each pseudonym exactly as written, in any language, and never guess who it is.',
   'Write dates as 2026-11-15 or 11월 15일, never as 11/15.',
   'Choose the verdict from on-track, watch, at-risk and unclear; choose unclear when the facts are few or disagree.',
   'Write every sentence in the language given as lang (ko: Korean, en: English).',

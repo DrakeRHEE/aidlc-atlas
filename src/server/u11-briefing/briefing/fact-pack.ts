@@ -13,6 +13,13 @@
 //     { schemaVersion, scope, stale, facts } (asOf is not in it).
 //   - Name texts lose control and invisible format characters ([\p{Cc}\p{Cf}]) and are cut to
 //     120 code points (BR331.6).
+// U34 (rules.md BR341-BR349; nfr-design/security-design.md sections 2-4, logical-components.md
+// LC2): the drafts keep the raw name texts through the limit; then privacy.ts cleans every name
+// text once (BR342: kept characters only, unknown e-mails "-"), puts known people's names in as
+// pseudonyms numbered after the limit (BR345.1, BR346) and closes them at 120 code points. The
+// person facts are the last layer (BR344.3); the stale fields come from the input (BR349.1); the
+// hash takes the pseudonym digest as `people` (BR345.1), which the pack itself never carries.
+// The branching lives in privacy.ts: this file only calls it (NFR9.342 (a)).
 import { createHash } from 'node:crypto';
 import {
   FACT_KINDS,
@@ -25,9 +32,21 @@ import {
   type FactSubjectKind,
   type FactUnit,
 } from '../../../shared/contracts/index.ts';
+import {
+  cleanLabel as labelSegments,
+  LABEL_MAX_CODE_POINTS,
+  nameTableOf,
+  personLayer,
+  pseudonymDigest,
+  renderLabel,
+  type NameTable,
+  type PeopleInput,
+  type PseudonymEntry,
+} from './privacy.ts';
 
-export const FACT_PACK_SCHEMA_VERSION = 1;
-export const LABEL_MAX_CODE_POINTS = 120;
+/** U34 (BR341.3): 1 -> 2, the pack carries person facts, pseudonyms and the stale fields. */
+export const FACT_PACK_SCHEMA_VERSION = 2;
+export { LABEL_MAX_CODE_POINTS };
 
 /** BR331.2: the only source names a fact may carry. */
 export const FACT_SOURCES = [
@@ -39,6 +58,8 @@ export const FACT_SOURCES = [
   'u4.events.humanDecisions',
   'u4.events.aiReviews',
   'u4.events.changesRequested',
+  // U34 (BR344.2): one person's human decisions (subject kind person, label '사람 N').
+  'u4.events.humanDecisionsByPerson',
   'u5.ledger.intentCents',
   'u5.ledger.spaceTotalCents',
   'u5.ledger.hasUnpriced',
@@ -153,25 +174,33 @@ export interface AnomalyPackInput {
   readonly evidence: readonly { readonly value: number; readonly unit: FactUnit }[];
 }
 
+/** U34: optional to the U33 input (the U33 tests give neither). */
+interface PrivacyInput {
+  /** BR344.1, BR346.1: the scope's human decisions by person and the name indexes. */
+  readonly people?: PeopleInput;
+  /** BR349.1: the earliest lastGoodAt of the scope project's stale sources (absent: fresh). */
+  readonly staleAsOf?: string;
+}
+
 export type FactPackInput =
-  | {
+  | (PrivacyInput & {
       readonly scope: { readonly kind: 'intent'; readonly label: string };
       readonly asOfHour: string;
       readonly intent: IntentPackInput;
       readonly anomalies: readonly AnomalyPackInput[];
-    }
-  | {
+    })
+  | (PrivacyInput & {
       readonly scope: { readonly kind: 'space'; readonly label: string };
       readonly asOfHour: string;
       readonly space: SpacePackInput;
       readonly anomalies: readonly AnomalyPackInput[];
-    };
+    });
 
-/** BR331.6 / SC-2: control and invisible format characters out, 120 code points at most. */
+const NO_ONE: ReadonlySet<string> = new Set();
+
+/** BR331.6 / BR342 (no known names): the cleaned name text, 120 code points at most. */
 export function cleanLabel(text: string): string {
-  return Array.from(text.replace(/[\p{Cc}\p{Cf}]/gu, ''))
-    .slice(0, LABEL_MAX_CODE_POINTS)
-    .join('');
+  return renderLabel(labelSegments(text, [], NO_ONE), new Map());
 }
 
 type Draft = Omit<Fact, 'id'>;
@@ -186,9 +215,10 @@ function draft(
 ): Draft {
   if (!SOURCE_SET.has(source)) throw new FactPackError('source');
   if (typeof value === 'string' && !ENUM_VALUE.test(value)) throw new FactPackError('enum');
+  // The raw label stays until nameTableOf closes it after the limit (U34, BR342.1 step 6).
   return {
     kind,
-    subject: { kind: subject.kind, label: cleanLabel(subject.label) },
+    subject: { kind: subject.kind, label: subject.label },
     value,
     unit,
     source,
@@ -392,14 +422,20 @@ export function stableJson(value: unknown): string {
   return JSON.stringify(value);
 }
 
-/** BR331.5: the pack hash (asOf left out). */
-export function packHashOf(pack: FactPack): string {
+const NO_PEOPLE_DIGEST = pseudonymDigest([]);
+
+/**
+ * BR331.5 + BR345.1 (U34): the pack hash (asOf left out) over the pack and `people`, the digest
+ * of the person keys in pseudonym order - one hash, one mapping. `people` is never in the pack.
+ */
+export function packHashOf(pack: FactPack, people: string = NO_PEOPLE_DIGEST): string {
   const hashed = {
     schemaVersion: pack.schemaVersion,
     scope: pack.scope,
     stale: pack.stale,
     staleAsOf: pack.staleAsOf,
     facts: pack.facts,
+    people,
   };
   return createHash('sha256').update(stableJson(hashed), 'utf8').digest('hex');
 }
@@ -407,17 +443,32 @@ export function packHashOf(pack: FactPack): string {
 export interface BuiltPack {
   readonly pack: FactPack;
   readonly packHash: string;
+  /** U34 (BR345.2): the pack's pseudonym table - server memory only, never sent or written. */
+  readonly pseudonyms: readonly PseudonymEntry[];
+  /** U34 (BR345.3, C51): how many pseudonyms the pack has. */
+  readonly pseudonymCount: number;
 }
+
+/** U34: a draft's label closed by the name table, and the pack's stale flag (BR349.1). */
+const closed = (d: Draft, names: NameTable, stale: boolean): Draft => ({
+  ...d,
+  subject: {
+    kind: d.subject.kind,
+    label:
+      d.subject.kind === 'person' ? names.person(d.subject.label) : names.label(d.subject.label),
+  },
+  stale,
+});
 
 /** C55 the pack of one scope, sorted, numbered and hashed. */
 export function buildFactPack(input: FactPackInput): BuiltPack {
-  const label = cleanLabel(input.scope.label);
   const anomalies = input.anomalies.map(anomalyGroup);
   const kind: BriefingScopeKind = input.scope.kind;
+  const persons = personLayer(input.people, kind);
   const drafts =
     'intent' in input
       ? limitLayers(
-          [anomalies, intentTotals(input.scope.label, input.intent).map((d) => [d])],
+          [anomalies, intentTotals(input.scope.label, input.intent).map((d) => [d]), persons],
           FACT_LIMITS.intent,
         )
       : limitLayers(
@@ -427,16 +478,33 @@ export function buildFactPack(input: FactPackInput): BuiltPack {
             [...input.space.rows]
               .sort((a, b) => b.waitHours - a.waitHours || textCompare(a.label, b.label))
               .map(rowGroup),
+            persons,
           ],
           FACT_LIMITS.space,
         );
-  const facts: Fact[] = [...drafts].sort(compareDrafts).map((d, i) => ({ id: `f-${i + 1}`, ...d }));
+  const isPerson = (d: Draft): boolean => d.subject.kind === 'person';
+  const names = nameTableOf({
+    labels: [input.scope.label, ...drafts.filter((d) => !isPerson(d)).map((d) => d.subject.label)],
+    people: input.people,
+    keptPersons: new Set(drafts.flatMap((d) => (isPerson(d) ? [d.subject.label] : []))),
+  });
+  const stale = input.staleAsOf !== undefined;
+  const facts: Fact[] = drafts
+    .map((d) => closed(d, names, stale))
+    .sort(compareDrafts)
+    .map((d, i) => ({ id: `f-${i + 1}`, ...d }));
   const pack: FactPack = {
     schemaVersion: FACT_PACK_SCHEMA_VERSION,
-    scope: { kind, label },
+    scope: { kind, label: names.label(input.scope.label) },
     asOf: input.asOfHour,
-    stale: false,
+    stale,
+    ...(input.staleAsOf === undefined ? {} : { staleAsOf: input.staleAsOf }),
     facts,
   };
-  return { pack, packHash: packHashOf(pack) };
+  return {
+    pack,
+    packHash: packHashOf(pack, names.digest),
+    pseudonyms: names.entries,
+    pseudonymCount: names.entries.length,
+  };
 }

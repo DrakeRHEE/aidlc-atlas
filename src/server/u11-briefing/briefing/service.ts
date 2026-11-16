@@ -20,6 +20,13 @@
 //     after listen; requests wait for it at most 2 s.
 //   Logs: the closed BriefingLog lines only - numbers, enum values, the first 8 key characters and
 //     error names; never a scope key, a label, the pack, the instructions or the output.
+//   U34 (rules.md BR345.2, BR347; nfr-design/logical-components.md LC4, security-design.md
+//     section 5): every built pack's pseudonym table goes into an LRU of 400 by pack hash (a
+//     build and a look-up both count as a use); the base name index of the U3 people is kept for
+//     one (snapshotId, mappingVersion); every answer with a briefing turns '사람 N' / 'Person N'
+//     back into names right after viewOf. Without its table an earlier briefing keeps its
+//     pseudonyms and says so (pseudonymsKept). The table never reaches the disk, a log, the port
+//     or the cache file - the entries keep the pseudonyms.
 import {
   BRIEFING_LANGS,
   type BriefingFailureCode,
@@ -48,7 +55,16 @@ import {
 import { buildFactPack, type BuiltPack } from './fact-pack.ts';
 import { fileNameOf, keyIdOf, scopeLangKeyOf, type BriefingKey } from './key.ts';
 import { gatherMaterials, type BriefingDoors, type BriefingScope } from './materials.ts';
+import type { BriefingPeopleAnswer } from './people-door.ts';
 import type { BriefingGenerateResult, BriefingModelConfig, BriefingModelPort } from './port.ts';
+import {
+  buildNameMatcher,
+  hasPseudonym,
+  peopleIdentities,
+  reverseText,
+  type NameMatcher,
+  type PseudonymEntry,
+} from './privacy.ts';
 import { BRIEFING_INSTRUCTIONS, OUTPUT_SCHEMA, PROMPT_VERSION } from './prompt.ts';
 import { verifyBriefing, type VerifiedSentence } from './verify.ts';
 
@@ -69,6 +85,8 @@ export const REWRITE_MAX = 20;
 /** reliability-design.md section 2: the longest close() waits for the write queue. */
 export const CLOSE_WAIT_MS = 2_000;
 const RETRY_ATTEMPTS = 5;
+/** BR345.2 (review R-07): pseudonym tables kept at most (twice BRIEFING_MAX_ITEMS). */
+export const PSEUDONYM_TABLES_MAX = 400;
 
 /** The pino methods this unit uses. */
 export interface BriefingLogger {
@@ -279,7 +297,44 @@ const sentenceView = (s: VerifiedSentence): BriefingSentence => ({
   evidence: s.evidence.map((e) => ({ ...e })),
 });
 
-/** C50 BriefingView of a cache entry (the pseudonym reverse step is U34's). */
+/** U34 (BR347.1): a sentence with its text and evidence labels turned back into names. */
+const revealed = (s: BriefingSentence, entries: readonly PseudonymEntry[]): BriefingSentence => ({
+  text: reverseText(s.text, entries),
+  evidence: s.evidence.map((e) => ({ ...e, label: reverseText(e.label, entries) })),
+});
+
+const sentencesOf = (v: BriefingView): BriefingSentence[] => [
+  ...(v.summary === null ? [] : [v.summary]),
+  ...v.items,
+  ...v.anomalyNotes,
+  ...v.nextDecisions,
+];
+
+/**
+ * U34 (BR347.1-BR347.3): the view with names in place of its table's pseudonyms; without a table
+ * the pseudonyms stay, marked pseudonymsKept when there is at least one (another pack's table is
+ * never used - its numbers may name other people).
+ */
+export function revealView(
+  view: BriefingView,
+  entries: readonly PseudonymEntry[] | undefined,
+): BriefingView {
+  if (entries === undefined) {
+    const kept = sentencesOf(view).some(
+      (s) => hasPseudonym(s.text) || s.evidence.some((e) => hasPseudonym(e.label)),
+    );
+    return kept ? { ...view, pseudonymsKept: true } : view;
+  }
+  return {
+    ...view,
+    summary: view.summary === null ? null : revealed(view.summary, entries),
+    items: view.items.map((s) => revealed(s, entries)),
+    anomalyNotes: view.anomalyNotes.map((s) => revealed(s, entries)),
+    nextDecisions: view.nextDecisions.map((s) => revealed(s, entries)),
+  };
+}
+
+/** C50 BriefingView of a cache entry (the pseudonym reverse step is U34's revealView). */
 export function viewOf(entry: BriefingCacheEntry): BriefingView {
   const b = entry.briefing;
   return {
@@ -327,6 +382,16 @@ export class BriefingService {
   private queue: Promise<void> = Promise.resolve();
   /** How many packs were built (the "no pack while generating" tests). */
   packBuilds = 0;
+  /** U34 (observability-design.md): how many base name indexes were built (memo tests). */
+  matcherBuilds = 0;
+  /** U34 (BR345.2): pseudonym tables by pack hash, least recently used first. */
+  private readonly pseudonyms = new Map<string, readonly PseudonymEntry[]>();
+  /** U34 (security-design.md section 3): the base name index of one people answer. */
+  private baseIndex: {
+    readonly snapshotId: string;
+    readonly mappingVersion: number;
+    readonly matcher: NameMatcher;
+  } | null = null;
 
   constructor(options: BriefingServiceOptions) {
     this.options = options;
@@ -353,6 +418,47 @@ export class BriefingService {
   idle(): Promise<void> {
     return this.queue;
   }
+
+  /** U34: how many pseudonym tables are held (the LRU tests). */
+  get pseudonymTableCount(): number {
+    return this.pseudonyms.size;
+  }
+
+  /** U34 (BR345.2): the pack's table as the most recently used one; the oldest past 400 goes. */
+  private keepPseudonyms(packHash: string, entries: readonly PseudonymEntry[]): void {
+    this.pseudonyms.delete(packHash);
+    this.pseudonyms.set(packHash, entries);
+    while (this.pseudonyms.size > PSEUDONYM_TABLES_MAX) {
+      this.pseudonyms.delete(this.pseudonyms.keys().next().value!);
+    }
+  }
+
+  /** U34 (BR345.2): a look-up is a use too. */
+  private pseudonymsOf(packHash: string): readonly PseudonymEntry[] | undefined {
+    const entries = this.pseudonyms.get(packHash);
+    if (entries !== undefined) this.keepPseudonyms(packHash, entries);
+    return entries;
+  }
+
+  /** U34 (review R-01): the base name index, built again for a new snapshot or mapping version. */
+  private readonly baseMatcherOf = (answer: BriefingPeopleAnswer): NameMatcher => {
+    const held = this.baseIndex;
+    if (
+      held !== null &&
+      held.snapshotId === answer.snapshotId &&
+      held.mappingVersion === answer.mappingVersion
+    ) {
+      return held.matcher;
+    }
+    const matcher = buildNameMatcher(peopleIdentities(answer));
+    this.matcherBuilds += 1;
+    this.baseIndex = {
+      snapshotId: answer.snapshotId,
+      mappingVersion: answer.mappingVersion,
+      matcher,
+    };
+    return matcher;
+  };
 
   // ---- start-up and shutdown -------------------------------------------------------------
 
@@ -525,12 +631,18 @@ export class BriefingService {
       () => {
         const first = this.options.store.get();
         const asOf = first.dataMode === 'demo' && sampleAsOf !== null ? sampleAsOf : first.readAt;
-        return gatherMaterials(this.options.doors, this.options.store, { scope, asOf });
+        return gatherMaterials(this.options.doors, this.options.store, {
+          scope,
+          asOf,
+          baseMatcher: this.baseMatcherOf,
+        });
       },
       { maxAttempts: RETRY_ATTEMPTS, exhausted: () => new BriefingRetryError() },
     );
     this.packBuilds += 1;
-    return buildFactPack(input);
+    const built = buildFactPack(input);
+    this.keepPseudonyms(built.packHash, built.pseudonyms);
+    return built;
   }
 
   private base(place: Place, lang: BriefingLang) {
@@ -601,7 +713,7 @@ export class BriefingService {
         state: 'done',
         dataChanged: false,
         regenerateAllowed: current.data.briefing.allDropped,
-        briefing: viewOf(current.data),
+        briefing: this.reveal(current.data),
       };
     }
     const latestId = slot.latest.get(scopeLang);
@@ -612,10 +724,15 @@ export class BriefingService {
         state: 'done',
         dataChanged: true,
         regenerateAllowed: false,
-        briefing: viewOf(latest.data),
+        briefing: this.reveal(latest.data),
       };
     }
     return { ...base, state: 'ready', regenerateAllowed: false };
+  }
+
+  /** U34 (BR347.1): the entry's view with names back, through its own pack's table only. */
+  private reveal(entry: BriefingCacheEntry): BriefingView {
+    return revealView(viewOf(entry), this.pseudonymsOf(entry.key.packHash));
   }
 
   /** BR335.6: a failure of this (scope, lang) that is still kept (expired ones are dropped). */

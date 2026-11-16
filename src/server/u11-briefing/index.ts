@@ -30,3 +30,10 @@ export {
   type BriefingModelPort,
 } from './briefing/port.ts';
 export type { BriefingDoors } from './briefing/materials.ts';
+// U34 (logical-components.md LC8): main.ts wraps the U3 people cache with guardPeopleDoor.
+export {
+  BriefingPeopleDoorError,
+  guardPeopleDoor,
+  type BriefingPeopleAnswer,
+  type BriefingPeopleDoor,
+} from './briefing/people-door.ts';

@@ -48,6 +48,7 @@ import {
   createFakeBriefingPort,
   FAKE_MODEL_CONFIG,
   fakeBriefingPolicy,
+  guardPeopleDoor,
 } from './u11-briefing/index.ts';
 
 export interface StartOptions {
@@ -233,6 +234,18 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
       trace: u9.index,
       value: { insights: (intentKey) => u10.insights(intentKey) },
       anomalies,
+      // U34 (BR346.1, NFR2.347; logical-components.md LC8): the U3 people cache (snapshot +
+      // mapping version slot) in the structural people shape, behind the closed-failure guard.
+      // The U3 arrays pass as they are (no copy); u11-briefing never imports a U3 file.
+      people: guardPeopleDoor(async () => {
+        const state = await u3.runtime.cache.people();
+        return {
+          snapshotId: state.snapshot.snapshotId,
+          mappingVersion: state.mapping.version,
+          people: state.people.people,
+          clones: state.people.attributions,
+        };
+      }),
     },
     sampleAsOf,
     port: createFakeBriefingPort(),

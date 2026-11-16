@@ -20,6 +20,7 @@ import {
   type OutputSentence,
 } from '../../../shared/contracts/index.ts';
 import { sentenceNumbersMatch } from './numbers.ts';
+import { pseudonymMaskLabels } from './privacy.ts';
 
 export interface VerifiedSentence {
   readonly text: string;
@@ -96,10 +97,15 @@ export function checkShape(output: unknown): ShapedOutput | null {
   return output as unknown as ShapedOutput;
 }
 
-/** The labels a sentence may name without them being numbers (masked before extraction). */
+/**
+ * The labels a sentence may name without them being numbers (masked before extraction). U34
+ * (BR348.1): plus '사람 N', 'Person N' and 'person N' of every pseudonym in the pack, so the N
+ * of a pseudonym is never read as a number; a number outside the table stays a number.
+ */
 export function labelsOf(pack: FactPack): string[] {
   const labels = new Set<string>([pack.scope.label]);
   for (const f of pack.facts) labels.add(f.subject.label);
+  for (const masked of pseudonymMaskLabels(pack)) labels.add(masked);
   return [...labels];
 }
 

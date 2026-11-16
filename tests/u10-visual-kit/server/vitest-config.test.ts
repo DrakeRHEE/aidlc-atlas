@@ -26,6 +26,8 @@
 // not run a test (nfr-design review R-05).
 // U27: forty-one targets in a full run (U27 added its two pure files, feed-groups.ts and
 // label-visibility.ts), and its test folder is registered in the server and web projects.
+// U34: seventy-three targets in a full run (U34 added privacy.ts), and its test folder is
+// registered in the server (perf excluded), perf and web projects.
 import { describe, expect, it } from 'vitest';
 import config, { pathTargets, PATH_TARGETS, scopedUnits } from '../../../vitest.config.ts';
 
@@ -129,11 +131,26 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // U40: sixty-nine -> seventy-one, because U40 added phase-progress.ts and axis-ticks.ts
   // (NFR9.401).
   // U41: seventy-one -> seventy-two, because U41 added cost-view.ts (NFR9.411).
-  it('applies all seventy-two targets at 95% to a full run', () => {
+  // U34: seventy-two -> seventy-three, because U34 added privacy.ts (NFR9.342).
+  it('applies all seventy-three targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(72);
+    expect(Object.keys(targets)).toHaveLength(73);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
+  });
+
+  it('applies only the one U34 target to a U34-scoped run and includes the U34 globs (NFR9.342)', () => {
+    const U34_FILES = ['src/server/u11-briefing/briefing/privacy.ts'];
+    const targets = pathTargets(scopedUnits(['run', 'tests/u34-briefing-privacy']));
+    expect(Object.keys(targets)).toEqual(U34_FILES);
+    expect(targets[U34_FILES[0]!]?.lines).toBe(95);
+    // The owner of the U33 paths U34 changes (fact-pack.ts, verify.ts) keeps them; U34 does not.
+    expect(pathTargets(['u33-briefing-thread'])[U34_FILES[0]!]).toBeUndefined();
+    expect(targets['src/server/u11-briefing/briefing/fact-pack.ts']).toBeUndefined();
+    expect(include('server')).toContain('tests/u34-briefing-privacy/server/**/*.test.ts');
+    expect(exclude('server')).toContain('tests/u34-briefing-privacy/server/perf/**');
+    expect(include('perf')).toContain('tests/u34-briefing-privacy/server/perf/**/*.test.ts');
+    expect(include('web')).toContain('tests/u34-briefing-privacy/web/**/*.test.tsx');
   });
 
   it('applies only the one U41 target to a U41-scoped run and includes the U41 globs (NFR9.411)', () => {

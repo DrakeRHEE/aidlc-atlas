@@ -54,8 +54,11 @@ export const FACT_KINDS = [
 ] as const;
 export type FactKind = (typeof FACT_KINDS)[number];
 
-/** C55 subject kinds U33 builds, in their sort order (org is U44's, person U34's). */
-export const FACT_SUBJECT_KINDS = ['space', 'intent', 'stage'] as const;
+/**
+ * C55 subject kinds, in their sort order (org is U44's). U34 adds `person`: its label is a
+ * pseudonym '사람 N' only (BR344.2, entities.md).
+ */
+export const FACT_SUBJECT_KINDS = ['space', 'intent', 'stage', 'person'] as const;
 export type FactSubjectKind = (typeof FACT_SUBJECT_KINDS)[number];
 
 /** C55 units. */
@@ -97,8 +100,9 @@ export interface FactPack {
   readonly scope: { readonly kind: BriefingScopeKind; readonly label: string };
   /** The reference instant floored to the UTC hour (asOfHour, BR331.4); not in the hash. */
   readonly asOf: string;
-  /** U34 fills it; always false in U33. */
+  /** U34 (BR349.1): a source of the scope's project is stale. */
   readonly stale: boolean;
+  /** U34 (BR349.1): the earliest lastGoodAt of those sources, only when stale. */
   readonly staleAsOf?: string;
   readonly facts: readonly Fact[];
 }
@@ -161,6 +165,11 @@ export interface BriefingView {
   readonly nextDecisions: readonly BriefingSentence[];
   readonly droppedCount: number;
   readonly allDropped: boolean;
+  /**
+   * U34 (BR347.3, Q5 A): true when the briefing's pseudonym table is no longer in server memory,
+   * so its '사람 N' were left as they are; absent otherwise (read as false).
+   */
+  readonly pseudonymsKept?: boolean;
 }
 
 /** C50 the scope a state answers for. */

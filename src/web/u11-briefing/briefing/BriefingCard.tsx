@@ -7,6 +7,8 @@
 //   - done: the verdict badge, the summary (or the "summary removed" line), the items, the anomaly
 //     notes and the next decisions, each sentence with [근거], the dropped count, time and model;
 //   - done + dataChanged: the same with the "data changed" line and [브리핑 만들기];
+//   - done + pseudonymsKept (U34, BR347.3): one small line that people's names could not be
+//     restored (an earlier briefing whose pseudonym table is no longer in server memory);
 //   - done + allDropped: "만들지 못함 — 버린 문장 N개", the anomaly list and [다시 만들기]; no
 //     verdict badge.
 // The "AI 생성" badge opens a popover with what the checks do and do not cover. Colours come from
@@ -197,6 +199,11 @@ function Body(props: BriefingCardProps) {
               {t(`${P}create`)}
             </Button>
           </SpaceBetween>
+        )}
+        {briefing.pseudonymsKept === true && (
+          <Box variant="small" data-testid="briefing-pseudonyms-kept">
+            {t(`${P}pseudonyms-kept`)}
+          </Box>
         )}
         <DoneBody briefing={briefing} scope={props.scope} />
         {briefing.allDropped && state.dataChanged !== true && (

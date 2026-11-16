@@ -8,6 +8,7 @@ import type { AnomalyList, DataMode, StageRun } from '../../../src/shared/contra
 import type { Snapshot } from '../../../src/server/snapshot/index.ts';
 import { fakeOutputOf } from '../../../src/server/u11-briefing/briefing/fake-port.ts';
 import type { BriefingDoors } from '../../../src/server/u11-briefing/briefing/materials.ts';
+import type { BriefingPeopleDoor } from '../../../src/server/u11-briefing/briefing/people-door.ts';
 import {
   FAKE_MODEL_CONFIG,
   type BriefingGenerateInput,
@@ -60,7 +61,15 @@ export const restamp = (s: Snapshot, snapshotId: string, readAt?: string): Snaps
   Object.freeze({ ...s, snapshotId, ...(readAt ? { readAt } : {}) });
 
 export type DoorName =
-  'decisions' | 'directory' | 'progress' | 'cost' | 'governance' | 'trace' | 'value' | 'anomalies';
+  | 'decisions'
+  | 'directory'
+  | 'progress'
+  | 'cost'
+  | 'governance'
+  | 'trace'
+  | 'value'
+  | 'anomalies'
+  | 'people';
 
 export interface DoorOptions {
   readonly runs?: readonly StageRun[];
@@ -73,6 +82,8 @@ export interface DoorOptions {
   readonly afterAwait?: (door: DoorName) => void;
   /** Recorded asOf of each anomaly call. */
   readonly anomalyAsOf?: string[];
+  /** U34: the people door (default: no people, mapping version 1, the current snapshot). */
+  readonly people?: BriefingPeopleDoor;
 }
 
 export type DoorCalls = Record<DoorName, number>;
@@ -131,6 +142,7 @@ export function briefingDoors(
     trace: 0,
     value: 0,
     anomalies: 0,
+    people: 0,
   };
   const after = (door: DoorName): void => {
     calls[door] += 1;
@@ -257,6 +269,14 @@ export function briefingDoors(
         const list = options.anomalyList ?? emptyAnomalies;
         return { data: list(scope as { kind: string; key: string }), snapshot };
       },
+    },
+    // U34: the people door - the test's own, or no people of the current snapshot.
+    async people() {
+      const answer = options.people
+        ? await options.people()
+        : { snapshotId: store.get().snapshotId, mappingVersion: 1, people: [], clones: [] };
+      after('people');
+      return answer;
     },
   };
   return { doors, calls };

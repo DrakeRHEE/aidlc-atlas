@@ -41,6 +41,11 @@ export const BRIEFING_MESSAGES = bundlesOf(
       '데이터가 바뀌었습니다. 새 데이터로 다시 만들 수 있습니다',
       'The data has changed. You can create a new briefing',
     ],
+    // U34 (BR347.3, Q5 A): an earlier briefing whose pseudonym table is gone.
+    'pseudonyms-kept': [
+      '이전 브리핑이라 사람 이름을 되돌리지 못했습니다.',
+      "This is an earlier briefing, so people's names could not be restored.",
+    ],
     evidence: ['근거', 'Evidence'],
     'evidence.of': ['{section} {n}의 근거', 'Evidence for {section} {n}'],
     meta: ['{time} · {model}', '{time} · {model}'],
@@ -74,6 +79,8 @@ export const BRIEFING_MESSAGES = bundlesOf(
     'source.u4.events.humanDecisions': ['사람 결정', 'Human decisions'],
     'source.u4.events.aiReviews': ['AI 리뷰', 'AI reviews'],
     'source.u4.events.changesRequested': ['변경 요청', 'Change requests'],
+    // U34 (BR344.2): the person fact's source (every source has a wording, U33 message test).
+    'source.u4.events.humanDecisionsByPerson': ['사람별 사람 결정', 'Human decisions by person'],
     'source.u5.ledger.intentCents': ['비용', 'Cost'],
     'source.u5.ledger.spaceTotalCents': ['팀 비용 합계', 'Team cost total'],
     'source.u5.ledger.hasUnpriced': ['가격 모름 포함', 'Includes unpriced'],

@@ -7,6 +7,7 @@ import type { DecisionEvent, StageRun } from '../../../src/shared/contracts/inde
 import type { Snapshot } from '../../../src/server/snapshot/index.ts';
 import { AnomalyService } from '../../../src/server/u11-briefing/anomalies/service.ts';
 import type { BriefingDoors } from '../../../src/server/u11-briefing/briefing/materials.ts';
+import type { BriefingPeopleDoor } from '../../../src/server/u11-briefing/briefing/people-door.ts';
 import { doors as anomalyDoors } from '../../u32-anomalies/fixtures/anomaly-doors.ts';
 import {
   AS_OF,
@@ -30,6 +31,11 @@ export interface BriefingWorld {
   readonly spaceKeys: readonly string[];
   readonly intentKeys: readonly string[];
 }
+
+/** U34: the empty people door of the U33 worlds (no people, the current snapshot). */
+const noPeople =
+  (store: { get(): Snapshot }): BriefingPeopleDoor =>
+  async () => ({ snapshotId: store.get().snapshotId, mappingVersion: 1, people: [], clones: [] });
 
 /** The briefing doors over prepared specs (answers from memory, the U32 doors' way). */
 function doorsOf(
@@ -115,6 +121,7 @@ function doorsOf(
       },
     },
     anomalies,
+    people: noPeople(store),
   };
 }
 
