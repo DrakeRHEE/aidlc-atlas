@@ -28,10 +28,17 @@ export const estimateText = (usd: string): string => `${usdText(usd)}*`;
 
 export const reasonText = (t: Translate, reason: NoInfoReason): string => t(`u5.reason.${reason}`);
 
-/** BR41.3: record names as written; 'main' and the unsplit share get screen words. */
+/** U41 (BR414.3): the internal model name shown as "기타(가격 모름)". */
+export const SYNTHETIC_SHARE_NAME = '<synthetic>';
+
+/**
+ * BR41.3: record names as written; 'main' and the unsplit share get screen words. U41 (BR414.3,
+ * NFR2.411): exactly '<synthetic>' (the usage tool's priceless model name) too.
+ */
 export function shareName(t: Translate, name: string): string {
   if (name === 'main') return t('u5.share.main');
   if (name === UNSPLIT_SHARE_NAME) return t('u5.share.unsplit');
+  if (name === SYNTHETIC_SHARE_NAME) return t('u5.share.synthetic');
   return name;
 }
 

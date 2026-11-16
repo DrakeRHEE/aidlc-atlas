@@ -5,22 +5,33 @@
 // (BR98.1) adds the chart row under the total: a lazy place (LazyCostCharts.tsx) whose chunk
 // draws the two share donuts and the daily line; the tables and their test ids are unchanged.
 // U38 (BR381.2): the title is the shared PageHeader (its description unchanged).
+// U41 (BR414.1, BR416.1; AC9.8.2): from the summary alone (cost-view.ts costShell) the screen
+// draws either one state box (no record, or no cost in the period - the earlier sentences and
+// test ids) or the three chart containers: "모델별 비중" and "에이전트별 비중" side by side from
+// the s breakpoint (stacked below), each with its h2 and TableViewToggle - the donut is the lazy
+// chunk's, the share table (ShareBars) is here, so it is reachable while the chunk loads, fails
+// or the period has unpriced costs only - and "일별 비용" in full width, all of it in the chunk.
+// The share tables under the ranking are gone (they are the containers' table views).
 import Box from '@cloudscape-design/components/box';
 import Container from '@cloudscape-design/components/container';
+import Grid from '@cloudscape-design/components/grid';
+import Header from '@cloudscape-design/components/header';
 import Link from '@cloudscape-design/components/link';
 import SpaceBetween from '@cloudscape-design/components/space-between';
-import { useCallback, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import type { CostLevel, CostPeriod, CostRow, CostSummary } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
 import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { followHandler, navigate, useLocationState } from '../app-shell/router.ts';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
-import { MetricCard, Skeleton } from '../app-shell/visual/index.ts';
+import { MetricCard, Skeleton, TableViewToggle } from '../app-shell/visual/index.ts';
 import { useRequest } from '../u3-hierarchy-people/use-request.ts';
 import { fetchCostSummaryQuery, summaryQueryString, type CostEnvelope } from './api.ts';
+import { costShell } from './cost-view.ts';
 import { CostTable } from './CostTable.tsx';
 import { EstimateAmount } from './EstimateAmount.tsx';
-import { LazyCostCharts } from './LazyCostCharts.tsx';
+import { LazyCostCharts, type LazyCostChartsProps } from './LazyCostCharts.tsx';
+import type { ShareSide } from './share-colors.ts';
 import { choiceRange, estimateLine, estimateNotes, type PeriodChoice } from './format.ts';
 import {
   costPath,
@@ -148,6 +159,84 @@ function Footnotes({ unreadable }: { unreadable: number }) {
   );
 }
 
+/** U41: what every lazy chart place gets (the summary, its scope and dates). */
+type ChartScope = Omit<LazyCostChartsProps, 'view' | 'load'>;
+
+/** U41 (BR414.1): one share container - the donut (lazy) or the share table (here). */
+export function ShareCard({ side, ...chart }: ChartScope & { side: ShareSide }) {
+  const { summary } = chart;
+  const t = useT();
+  const region = useId();
+  const [showTable, setShowTable] = useState(false);
+  const model = side === 'model';
+  const titleKey = model ? 'u5.share.byModel' : 'u5.share.byAgent';
+  const testId = model ? 'u5-share-model' : 'u5-share-agent';
+  return (
+    <div data-testid={`${testId}-card`}>
+      <Container
+        header={
+          <Header
+            variant="h2"
+            actions={
+              <TableViewToggle
+                showTable={showTable}
+                onToggle={() => setShowTable((v) => !v)}
+                controls={region}
+              />
+            }
+          >
+            {t(titleKey)}
+          </Header>
+        }
+      >
+        <div id={region}>
+          {showTable ? (
+            <ShareBars
+              titleKey={titleKey}
+              side={side}
+              rows={model ? summary.byModel : summary.byAgent}
+              diffUsd={model ? summary.roundingDiffUsd : summary.agentRoundingDiffUsd}
+              testId={testId}
+            />
+          ) : (
+            <LazyCostCharts view={side} {...chart} />
+          )}
+        </div>
+      </Container>
+    </div>
+  );
+}
+
+const HALF = { colspan: { default: 12, s: 6 } };
+
+/** U41 (BR414.1): the state box, or the two share containers and the daily cost container. */
+function Charts(props: ChartScope) {
+  const t = useT();
+  const shell = costShell(props.summary);
+  if (shell !== 'containers') {
+    return (
+      <div data-testid="u5-charts">
+        <Container>
+          <Box data-testid={`u5-charts-${shell}`}>
+            {t(shell === 'no-record' ? 'u5.empty.noClaude' : 'u5.empty.noneInPeriod')}
+          </Box>
+        </Container>
+      </div>
+    );
+  }
+  return (
+    <div data-testid="u5-charts">
+      <SpaceBetween size="l">
+        <Grid gridDefinition={[HALF, HALF]}>
+          <ShareCard side="model" {...props} />
+          <ShareCard side="agent" {...props} />
+        </Grid>
+        <LazyCostCharts view="daily" {...props} />
+      </SpaceBetween>
+    </div>
+  );
+}
+
 function Body(props: {
   envelope: CostEnvelope<CostSummary>;
   location: CostLocation & { page: number };
@@ -182,38 +271,21 @@ function Body(props: {
   return (
     <SpaceBetween size="l">
       <Total data={data} />
-      {/* U13 (BR98.1): the chart row in its own lazy chunk, above the tables. */}
-      <LazyCostCharts
+      {/* U13 (BR98.1): the chart row above the tables; U41: three containers (BR414.1). */}
+      <Charts
         summary={data}
         level={props.scope.level}
         scopeKey={props.scope.key}
         period={props.period}
       />
       <CostTable rows={data.rows} hrefOf={hrefOf} />
-      {/* U37 (BR372.4): a nested page-level l stack, not a fragment - under React 19
-          SpaceBetween keeps a fragment as one child, so its containers touched. */}
       {hasCost && (
-        <SpaceBetween size="l">
-          <Ranking
-            rows={data.ranking}
-            page={meta.page ?? { page: location.page, pageSize: 20, total: data.ranking.length }}
-            onPage={(page) => go({ ...location, page })}
-          />
-          <ShareBars
-            titleKey="u5.share.byModel"
-            side="model"
-            rows={data.byModel}
-            diffUsd={data.roundingDiffUsd}
-            testId="u5-share-model"
-          />
-          <ShareBars
-            titleKey="u5.share.byAgent"
-            side="agent"
-            rows={data.byAgent}
-            diffUsd={data.agentRoundingDiffUsd}
-            testId="u5-share-agent"
-          />
-        </SpaceBetween>
+        <Ranking
+          rows={data.ranking}
+          page={meta.page ?? { page: location.page, pageSize: 20, total: data.ranking.length }}
+          totalUsd={data.totalUsd}
+          onPage={(page) => go({ ...location, page })}
+        />
       )}
       <Footnotes unreadable={meta.brokenCostFields + meta.nonMonotonicCostStages} />
     </SpaceBetween>

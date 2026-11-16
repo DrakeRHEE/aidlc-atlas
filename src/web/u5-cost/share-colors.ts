@@ -12,13 +12,13 @@ import { agentColor, modelAgentColor, semanticColor } from '../app-shell/visual/
 /** Which share table a row belongs to. */
 export type ShareSide = 'model' | 'agent';
 
-/** The named model colours; the rest is neutral (unchanged since U14). */
-export const NAMED_SHARE_COLORS = 9;
+/** The named colours; the rest is neutral. U41 (BR414.2, SG-30): six (was nine since U14). */
+export const NAMED_SHARE_COLORS = 6;
 
-/** U28: the named colours per side (models 9, agents 8); the rest is neutral. */
+/** U28: the named colours per side; U41: six on both sides (were 9 and 8). */
 export const NAMED_COLORS_BY_SIDE: Readonly<Record<ShareSide, number>> = {
   model: NAMED_SHARE_COLORS,
-  agent: 8,
+  agent: NAMED_SHARE_COLORS,
 };
 
 const COLOR_OF: Readonly<Record<ShareSide, (index: number) => string>> = {
@@ -31,7 +31,7 @@ export function sideColor(side: ShareSide, index: number): string {
   return COLOR_OF[side](index);
 }
 
-/** The colour number of each row (0-8 models, 0-7 agents), or null for the neutral colour. */
+/** The colour number of each row (0-5 since U41), or null for the neutral colour. */
 export function shareColorIndex(
   rows: readonly Pick<ShareRow, 'usd'>[],
   side: ShareSide = 'model',

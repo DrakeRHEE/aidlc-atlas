@@ -296,9 +296,25 @@ export const FOCUS_COLORS: readonly ThemeColorValue[] = [
 ];
 
 /**
+ * U41 (BR413.2, NFR3.413; nfr-design/performance-design.md section 4): the five activity heatmap
+ * steps - one blue hue (226 deg, saturation 0.62) in five opaque shades, darker per step in light
+ * and lighter per step in dark - and the number colour on steps 3-5. Every step holds 3:1 on the
+ * container background (step 1 at least 3.1), neighbours 1.3:1, the number 4.5:1; the contrast
+ * test re-measures these values.
+ */
+export const HEAT_COLORS: readonly ThemeColorValue[] = [
+  fixed('--atlas-g-heat-1', '#748cde', '#4264d3'),
+  fixed('--atlas-g-heat-2', '#5473d7', '#6581db'),
+  fixed('--atlas-g-heat-3', '#3458cf', '#8b9fe4'),
+  fixed('--atlas-g-heat-4', '#2644a4', '#b4c2ee'),
+  fixed('--atlas-g-heat-5', '#1b3073', '#dae1f6'),
+  fixed('--atlas-t-heat-strong', '#ffffff', '#0f141a'),
+];
+
+/**
  * U37: every variable semantic-colors.css adds after ALL_THEME_VALUES, in file order. A value
  * that is the same in both modes is defined once in :root; the others also in
- * body.awsui-dark-mode.
+ * body.awsui-dark-mode. U41 appends the heatmap steps.
  */
 export const STYLE_THEME_VALUES: readonly ThemeColorValue[] = [
   ...SHELL_COLORS,
@@ -307,6 +323,7 @@ export const STYLE_THEME_VALUES: readonly ThemeColorValue[] = [
   ...DATA_NEUTRAL_COLORS,
   ...PERSON_COLORS,
   ...FOCUS_COLORS,
+  ...HEAT_COLORS,
 ];
 
 /**

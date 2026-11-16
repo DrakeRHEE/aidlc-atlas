@@ -54,13 +54,27 @@ function watchOutside(page: Page): string[] {
   return outside;
 }
 
-/** Presses an export button and saves the download; returns the bytes, the name and the time. */
+/** U41 (BR411.1): the export menu's item text of each format. */
+const ITEM: Readonly<Record<string, string>> = {
+  pdf: 'PDF',
+  png: 'PNG',
+  markdown: 'Markdown',
+  csv: 'CSV',
+};
+
+/** The export menu's trigger (U41: one ButtonDropdown in the page head). */
+const exportTrigger = (page: Page) => page.getByTestId('u8-export').getByRole('button').first();
+
+/**
+ * Chooses a format in the export menu and saves the download; returns the bytes, the name and
+ * the time (from choosing the item, as it was from pressing the button).
+ */
 async function download(page: Page, testInfo: TestInfo, format: string) {
+  await exportTrigger(page).click();
+  const item = page.getByRole('menuitem', { name: ITEM[format] });
+  await expect(item).toBeVisible();
   const started = Date.now();
-  const [file] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByTestId(`u8-export-${format}`).click(),
-  ]);
+  const [file] = await Promise.all([page.waitForEvent('download'), item.click()]);
   const ms = Date.now() - started;
   const name = file.suggestedFilename();
   const path = testInfo.outputPath(name);
@@ -98,9 +112,9 @@ test('shows the empty state and turns the exports off for a period without activ
 }) => {
   await page.goto('/reports?preset=custom&from=2026-01-01&to=2026-01-07');
   await expect(page.getByTestId('u8-empty')).toHaveText('이 기간에는 활동이 없습니다');
-  for (const format of ['pdf', 'png', 'markdown', 'csv']) {
-    await expect(page.getByTestId(`u8-export-${format}`)).toBeDisabled();
-  }
+  // U41: the one export menu is off (the four buttons are gone).
+  await expect(exportTrigger(page)).toBeDisabled();
+  await expect(page.getByTestId('u8-export-buttons')).toHaveCount(0);
 });
 
 test('downloads the CSV and the Markdown with the same numbers within 300 ms (AC5.3.1, AC5.3.2)', async ({

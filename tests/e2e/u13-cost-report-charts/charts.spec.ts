@@ -76,7 +76,8 @@ test('draws the cost charts within 1 s of opening the screen and of a period cha
   expect(Date.now() - started).toBeLessThan(SCREEN_MS);
   // U15 (BR114.5): the studio intent's audit lines add $19.62 to the whole sample.
   await expect(page.getByTestId('u5-chart-model')).toContainText('$161.36');
-  // The earlier share table stays below (demo scene 5).
+  // U41 (BR414.1): the share table is the model container's "표로 보기" view.
+  await page.getByTestId('u5-share-model-card').getByTestId('table-view-toggle-button').click();
   await expect(page.getByTestId('u5-share-model')).toBeVisible();
   const changed = Date.now();
   const daily = page.waitForResponse((r) => r.url().includes('/api/v1/cost/daily?level=org&from='));
@@ -239,7 +240,8 @@ async function costStates(
   await expect(page.getByTestId('u5-chart-daily').locator('svg').first()).toBeVisible();
   await expect(page.getByTestId('u5-chart-model')).toBeVisible();
   await check(`${theme} cost donuts and line`);
-  await page.getByTestId('u5-chart-daily-toggle').click();
+  // U41 (BR414.1): [표로 보기] is the daily cost container's TableViewToggle.
+  await page.getByTestId('u5-chart-daily-card').getByTestId('table-view-toggle-button').click();
   await expect(page.getByTestId('u5-chart-daily-table')).toBeVisible();
   await check(`${theme} cost daily table`);
   await page.goto('/cost?period=custom&from=2020-01-01&to=2020-01-31');
@@ -292,7 +294,8 @@ async function reportStates(
   await page.getByTestId('u8-heatmap-toggle').getByRole('checkbox').click();
   await expect(page.getByTestId('u8-heatmap-live')).toContainText('사람 활동만 보는 중');
   await check(`${theme} report human only`);
-  await page.getByTestId('u8-heatmap-table-toggle').click();
+  // U41 (BR413.4): [표로 보기] is the heatmap container's TableViewToggle.
+  await page.getByTestId('u8-heatmap').getByTestId('table-view-toggle-button').click();
   await expect(page.getByTestId('u8-heatmap-table')).toBeVisible();
   await check(`${theme} report heatmap table`);
   // A failed heatmap answer (test answer): the failure written once in the live line.

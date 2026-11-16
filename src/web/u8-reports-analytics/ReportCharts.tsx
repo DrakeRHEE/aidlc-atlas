@@ -59,8 +59,9 @@ export function ReportCharts({ period, timeZone }: ReportChartsProps) {
   const deltas = new Map(
     (data?.deltas ?? []).filter((d) => isTrendMetric(d.metric)).map((d) => [d.metric, d]),
   );
+  // U41 (BR412.3): 20 px between the containers; the heatmap draws its own container (BR413.4).
   return (
-    <SpaceBetween size="m">
+    <SpaceBetween size="l">
       <div data-testid="u8-trend">
         <Container header={<Header variant="h2">{t('u8.trend.title')}</Header>}>
           <SpaceBetween size="s">
@@ -94,9 +95,7 @@ export function ReportCharts({ period, timeZone }: ReportChartsProps) {
           </SpaceBetween>
         </Container>
       </div>
-      <Container>
-        <ActivityHeatmap period={period} />
-      </Container>
+      <ActivityHeatmap period={period} />
     </SpaceBetween>
   );
 }

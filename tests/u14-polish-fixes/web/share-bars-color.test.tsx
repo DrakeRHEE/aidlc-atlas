@@ -1,5 +1,6 @@
 // U14 share bar colours (BR105.1, AC7.2.1): each bar has the model/agent colour the U13 donut
-// gives the same row (priced rows in order 1-9, the tenth and later and unpriced rows neutral),
+// gives the same row (priced rows in order 1-6 since U41, the seventh and later and unpriced rows
+// neutral),
 // and the names, amounts, percents and test ids stay as before. Made-up rows.
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
@@ -37,12 +38,13 @@ describe('U14 share bar colours (AC7.2.1)', () => {
         testId="u5-share-model"
       />,
     );
+    // U41 (BR414.2): six named colours (were nine).
     const slices = donutSlices(ROWS, '200.00').slices.filter((s) => !s.isOther);
-    expect(bars().slice(0, 9)).toEqual(slices.map((s) => s.color));
+    expect(bars().slice(0, 6)).toEqual(slices.map((s) => s.color));
     expect(bars()[0]).toBe('var(--atlas-g-model-1)');
   });
 
-  it('draws the tenth priced row and later, and unpriced rows, in the neutral colour', () => {
+  it('draws the seventh priced row and later, and unpriced rows, in the neutral colour', () => {
     renderInShell(
       <ShareBars
         titleKey="u5.share.model"
@@ -52,11 +54,7 @@ describe('U14 share bar colours (AC7.2.1)', () => {
         testId="u5-share-model"
       />,
     );
-    expect(bars().slice(9)).toEqual([
-      'var(--atlas-g-neutral)',
-      'var(--atlas-g-neutral)',
-      'var(--atlas-g-neutral)',
-    ]);
+    expect(bars().slice(6)).toEqual(Array.from({ length: 6 }, () => 'var(--atlas-g-neutral)'));
     expect(shareColorIndex([row('a', null, null), row('b', '1.00', 100)])).toEqual([null, 0]);
   });
 

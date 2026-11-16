@@ -70,6 +70,16 @@ describe('U5 screen helpers', () => {
     expect(formatMessage(U5_MESSAGES.en['u5.share.main']!)).toBe('Main conversation');
   });
 
+  // U41 (BR414.3, NFR2.411): exactly '<synthetic>' gets screen words in both languages.
+  it('shows <synthetic> as 기타(가격 모름) / Other (price unknown) and similar names as recorded', () => {
+    const en = (key: string) => formatMessage(U5_MESSAGES.en[key] ?? key);
+    expect(shareName(t, '<synthetic>')).toBe('기타(가격 모름)');
+    expect(shareName(en, '<synthetic>')).toBe('Other (price unknown)');
+    expect(
+      ['<Synthetic>', '<synthetic> ', 'synthetic', '<synthetic-2>'].map((n) => shareName(t, n)),
+    ).toEqual(['<Synthetic>', '<synthetic> ', 'synthetic', '<synthetic-2>']);
+  });
+
   it('encodes keys with &, #, ? and spaces in the addresses and reads them back (NFR2.30)', () => {
     const odd = 'path:/work/a&b #1?/default';
     const href = costPath({

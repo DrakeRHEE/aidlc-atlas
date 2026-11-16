@@ -7,8 +7,8 @@
   screen theme. A static same-origin file loaded from main.tsx (no injected styles, NFR2.1).
   U37 (BR374.1): the only CSS file besides theme-values.ts that holds colour values. After the
   model and agent colours come STYLE_THEME_VALUES (top bar, tooltip, drawing neutrals, neutral
-  data, person lanes, focus ring, demo highlight); a value the same in both modes is defined
-  once, in :root.
+  data, person lanes, focus ring, demo highlight, and U41's five heatmap steps with the number
+  colour on them); a value the same in both modes is defined once, in :root.
   U38 (BR385.1, BR385.3): then TINT_THEME_VALUES - the tinted badge backgrounds
   (--atlas-tint-<m>, 14% of the graphic colour on the container background, precomputed per
   mode) and the eleven own tint text colours (--atlas-tint-text-<m>), in both blocks.
@@ -120,6 +120,12 @@
   --atlas-g-person-8: #892407;
   --atlas-focus-ring: #006ce0;
   --atlas-demo-highlight: #ec7211;
+  --atlas-g-heat-1: #748cde;
+  --atlas-g-heat-2: #5473d7;
+  --atlas-g-heat-3: #3458cf;
+  --atlas-g-heat-4: #2644a4;
+  --atlas-g-heat-5: #1b3073;
+  --atlas-t-heat-strong: #ffffff;
   --atlas-tint-kind-A: #dce7e6;
   --atlas-tint-kind-a: #e1e4f2;
   --atlas-tint-kind-RV: #ede2dc;
@@ -248,6 +254,12 @@ body.awsui-dark-mode {
   --atlas-g-person-7: #00b09b;
   --atlas-g-person-8: #ffc4c0;
   --atlas-focus-ring: #42b4ff;
+  --atlas-g-heat-1: #4264d3;
+  --atlas-g-heat-2: #6581db;
+  --atlas-g-heat-3: #8b9fe4;
+  --atlas-g-heat-4: #b4c2ee;
+  --atlas-g-heat-5: #dae1f6;
+  --atlas-t-heat-strong: #0f141a;
   --atlas-tint-kind-A: #28383e;
   --atlas-tint-kind-a: #2e3644;
   --atlas-tint-kind-RV: #373538;

@@ -93,10 +93,16 @@ async function measureCards(page: Page): Promise<CardMeasure[]> {
         valueOverflow: span.getBoundingClientRect().width - valueRow.getBoundingClientRect().width,
         height: rect.height,
         // U38 (BR386.1, AC6.2.1): the hero frame has its own small bold label (12/16), so the
-        // label style is compared within each card kind (hero / other number card).
-        label: `${card.classList.contains('atlas-metric--hero') ? 'hero' : 'card'} ${
-          labelStyle.fontSize
-        }/${labelStyle.lineHeight}`,
+        // label style is compared within each card kind (hero / other number card). U41
+        // (BR412.1): the metric frame (U40) is a kind of its own too - the report screen shows
+        // metric period cards beside display trend cards.
+        label: `${
+          card.classList.contains('atlas-metric--hero')
+            ? 'hero'
+            : card.classList.contains('atlas-metric--metric')
+              ? 'metric'
+              : 'card'
+        } ${labelStyle.fontSize}/${labelStyle.lineHeight}`,
         secondary,
         width: rect.width,
       });
@@ -276,12 +282,22 @@ test('measures the one card spec over four screens and the boundary widths (AC3.
   problems.push(...assertCardSpec(await measureCards(page), 'intent-summary'));
   // Cost screen.
   await page.goto('/cost');
-  await expect(page.getByTestId('u5-share-model')).toBeVisible({ timeout: 15_000 });
+  // U41 (BR416.2): the ready signal is the model share container (its table is a table view).
+  await expect(page.getByTestId('u5-share-model-card')).toBeVisible({ timeout: 15_000 });
   problems.push(...assertCardSpec(await measureCards(page), 'cost'));
   // Reports screen with the trend lines loaded.
   await page.goto(REPORTS_URL);
   await expect(page.getByTestId('u8-trend-text').first()).toBeVisible({ timeout: 15_000 });
-  problems.push(...assertCardSpec(await measureCards(page), 'reports'));
+  const reportCards = await measureCards(page);
+  problems.push(...assertCardSpec(reportCards, 'reports'));
+  // U41 (BR412.1, 2.2 table): the period summary is the metric step (24 px) and "직전 기간 대비"
+  // the display step (32 px) at 1280 px, narrowed from "32 or 24" for this screen.
+  for (const card of reportCards) {
+    const want = card.label.startsWith('metric') ? 24 : 32;
+    if (card.valueFont !== want) {
+      problems.push(`reports: ${card.label} value ${card.valueFont}px, want ${want}px`);
+    }
+  }
   expect(problems).toEqual([]);
 
   // Boundary probe (NFR1.184): the real stylesheet runs all three steps on the longest

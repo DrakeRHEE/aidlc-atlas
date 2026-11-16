@@ -42,8 +42,11 @@ const ko: MessageBundle = {
   'u8.heat.humanTotal': '사람 활동만 보는 중 — 합계 {count}건',
   'u8.heat.allTotal': '전체 활동 — 합계 {count}건',
   'u8.heat.empty': '이 기간에는 활동이 없습니다',
-  'u8.heat.show': '표로 보기',
-  'u8.heat.hide': '표 닫기',
+  // U41 (BR413.5): the legend under the grid; the swatch words are for screen readers.
+  'u8.heat.legend.fewer': '적음',
+  'u8.heat.legend.more': '많음',
+  'u8.heat.legend.step': '단계 {step}: {from}~{to}건',
+  'u8.heat.legend.stepNone': '단계 {step}: 해당 없음',
 };
 
 const en: MessageBundle = {
@@ -78,8 +81,10 @@ const en: MessageBundle = {
   'u8.heat.humanTotal': 'Showing human activity only — {count} in total',
   'u8.heat.allTotal': 'All activity — {count} in total',
   'u8.heat.empty': 'There is no activity in this period',
-  'u8.heat.show': 'Show as table',
-  'u8.heat.hide': 'Hide table',
+  'u8.heat.legend.fewer': 'Fewer',
+  'u8.heat.legend.more': 'More',
+  'u8.heat.legend.step': 'Level {step}: {from}–{to}',
+  'u8.heat.legend.stepNone': 'Level {step}: none',
 };
 
 export const U8_CHART_MESSAGES: Readonly<Record<Lang, MessageBundle>> = { ko, en };

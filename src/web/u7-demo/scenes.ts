@@ -81,7 +81,8 @@ export const SCENES: readonly Scene[] = [
     '[data-testid="u4-timeline"]',
     { tab: 'timeline' },
   ),
-  scene(5, 'outcome', 'none', COST_PATH, '[data-testid="u5-share-model"]'),
+  // U41 (BR416.2): the model share container - its table is the "표로 보기" view now.
+  scene(5, 'outcome', 'none', COST_PATH, '[data-testid="u5-share-model-card"]'),
   scene(
     6,
     'outcome',

@@ -66,7 +66,8 @@ test('opens the cost screen with total, table, ranking and bars within 1 s (NFR1
   await expect(page.getByTestId('u5-total')).toContainText(DEMO_TOTAL);
   await expect(page.getByTestId('u5-table-link').first()).toBeVisible();
   await expect(page.getByTestId('u5-ranking-link').first()).toBeVisible();
-  await expect(page.getByTestId('u5-share-bar').first()).toBeVisible();
+  // U41 (BR416.2): the share bars are a table view now; the model share container is drawn.
+  await expect(page.getByTestId('u5-share-model-card')).toBeVisible();
   expect(Date.now() - started).toBeLessThan(SCREEN_MS);
   // Changing the scope draws again within the same budget.
   const again = Date.now();
@@ -201,7 +202,8 @@ test('has no axe findings of any impact on the cost screens in light and dark (N
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const screens: Array<[string, string]> = [
-    ['/cost', 'u5-share-bar'],
+    // U41 (BR416.2): the model share container (the share bars are its table view).
+    ['/cost', 'u5-share-model-card'],
     [
       '/cost?period=custom&from=2026-08-01&to=2026-10-31&orgKey=github.com%2Fdemo-platform',
       'u5-ranking-link',

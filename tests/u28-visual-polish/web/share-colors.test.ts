@@ -16,18 +16,20 @@ const NEUTRAL = 'var(--atlas-g-neutral)';
 const priced = (n: number): Pick<ShareRow, 'usd'>[] =>
   Array.from({ length: n }, (_, i) => ({ usd: `${n - i}.00` }));
 
+// U41 (BR414.2, SG-30): six named colours on both sides (were nine and eight); the expectations
+// move from 9 / 8 to 6, with the same number of checks.
 describe('U28 shareColors by side (BR262.1, BR262.2)', () => {
-  it('names nine model colours and eight agent colours, the rest neutral', () => {
-    expect(NAMED_COLORS_BY_SIDE).toEqual({ model: 9, agent: 8 });
-    expect(NAMED_SHARE_COLORS).toBe(9);
+  it('names six model colours and six agent colours, the rest neutral (U41)', () => {
+    expect(NAMED_COLORS_BY_SIDE).toEqual({ model: 6, agent: 6 });
+    expect(NAMED_SHARE_COLORS).toBe(6);
     const agent = shareColors(priced(10), 'agent');
-    expect(agent.slice(0, 8)).toEqual(
-      Array.from({ length: 8 }, (_, i) => `var(--atlas-g-agent-${i + 1})`),
+    expect(agent.slice(0, 6)).toEqual(
+      Array.from({ length: 6 }, (_, i) => `var(--atlas-g-agent-${i + 1})`),
     );
-    expect(agent.slice(8)).toEqual([NEUTRAL, NEUTRAL]);
+    expect(agent.slice(6)).toEqual([NEUTRAL, NEUTRAL, NEUTRAL, NEUTRAL]);
     const model = shareColors(priced(10), 'model');
-    expect(model[8]).toBe('var(--atlas-g-model-9)');
-    expect(model[9]).toBe(NEUTRAL);
+    expect(model[5]).toBe('var(--atlas-g-model-6)');
+    expect(model[6]).toBe(NEUTRAL);
   });
 
   it('starts the two sides with different colours (AC9.2.1: first three differ)', () => {
@@ -52,6 +54,8 @@ describe('U28 shareColors by side (BR262.1, BR262.2)', () => {
     const rows = [...priced(11), { usd: null }];
     expect(shareColors(rows, 'model')).toEqual(shareColors(rows));
     expect(shareColorIndex(rows, 'model')).toEqual(shareColorIndex(rows));
+    // sideColor is the palette itself (the named count is shareColorIndex's): agent colour 9
+    // does not exist, model colour 9 does.
     expect(sideColor('agent', 8)).toBe(NEUTRAL);
     expect(sideColor('model', 8)).toBe('var(--atlas-g-model-9)');
   });

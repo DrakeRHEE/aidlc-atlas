@@ -29,7 +29,9 @@ test.afterEach(async ({ request }) => reset(request));
 
 const SCREENS = [
   { name: 'dashboard', href: '/', ready: 'dashboard-org-table' },
-  { name: 'cost', href: '/cost', ready: 'u5-share-agent' },
+  // U41 (BR416.2): the share tables are table views; the daily cost container is the last part
+  // the lazy chunk adds, so the gaps are measured once it is there.
+  { name: 'cost', href: '/cost', ready: 'u5-chart-daily-card' },
   { name: 'people', href: '/people', ready: 'people-suggestions' },
 ] as const;
 

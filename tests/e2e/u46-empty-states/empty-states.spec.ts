@@ -132,13 +132,25 @@ for (const theme of THEMES) {
       data: { ...(b.data as object), from: null, to: null, points: [] },
     }));
     await page.goto('/cost');
+    // U41 (BR414.1): the donuts are each share container's chart view and the share tables its
+    // "표로 보기" view, so the same five places are checked in two passes.
     findings.push(
       ...(await checkPlaces(page, theme, 'cost', [
-        'u5-share-model-empty',
-        'u5-share-agent-empty',
         'u5-chart-model-empty',
         'u5-chart-agent-empty',
         'u5-daily-empty',
+      ])),
+    );
+    for (const side of ['model', 'agent']) {
+      await page
+        .getByTestId(`u5-share-${side}-card`)
+        .getByTestId('table-view-toggle-button')
+        .click();
+    }
+    findings.push(
+      ...(await checkPlaces(page, theme, 'cost tables', [
+        'u5-share-model-empty',
+        'u5-share-agent-empty',
       ])),
     );
     expect(findings).toEqual([]);

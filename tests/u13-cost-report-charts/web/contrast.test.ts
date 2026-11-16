@@ -1,38 +1,29 @@
-// U13 heatmap contrast (BR97.2, NFR3.41): the cell count text (Cloudscape's heading text
-// colour, drawn by the Box h5 variant) keeps 4.5:1 on the strongest tint - the series.value
-// colour at 40% over the container background - in light and dark. Values come from the
-// installed Cloudscape theme (the U10 BR80.3 reading procedure) and the U10 colour list.
+// U13 heatmap contrast (BR97.2, NFR3.41). U41 (BR413.2, NFR3.413): the cells are five opaque
+// steps instead of a 0-40% tint, and only steps 3-5 show their count, in --atlas-t-heat-strong.
+// So the four checks move: the count keeps 4.5:1 on the weakest step that shows it (3) and the
+// weakest step keeps the graphic 3:1 on the container background, in light and dark. Values
+// come from the installed Cloudscape theme (the container background, the U10 BR80.3 reading
+// procedure) and the U41 heat colours of theme-values.ts. The full table is U41's contrast test.
 import { describe, expect, it } from 'vitest';
-import { SEMANTIC_COLORS } from '../../../src/web/app-shell/visual/theme-values.ts';
-import { MAX_HEAT_INTENSITY } from '../../../src/web/u8-reports-analytics/heatmap/heat-model.ts';
+import { HEAT_COLORS } from '../../../src/web/app-shell/visual/theme-values.ts';
 import { contrastRatio } from '../../../src/web/u5-cost/format.ts';
 import { installedTables, tokenValues } from '../../u10-visual-kit/helpers/cloudscape-tokens.ts';
 
-const channels = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const hexOf = (rgb: number[]): string =>
-  `#${rgb.map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}`;
-/** `top` at `alpha` over `bottom`. */
-const blend = (bottom: string, top: string, alpha: number): string => {
-  const b = channels(bottom);
-  const t = channels(top);
-  return hexOf(b.map((c, i) => c * (1 - alpha) + t[i]! * alpha));
-};
-
 const tables = installedTables();
 const background = tokenValues(tables, 'colorBackgroundContainerContent');
-const text = tokenValues(tables, 'colorTextHeadingDefault');
-const series = SEMANTIC_COLORS.find((c) => c.meaning === 'series.value')!.graphic;
+const heat = (name: string) => HEAT_COLORS.find((v) => v.cssVar === `--atlas-${name}`)!;
+const step1 = heat('g-heat-1');
+const step3 = heat('g-heat-3');
+const text = heat('t-heat-strong');
 
-describe('U13 heatmap contrast at the 40% cap', () => {
-  it('keeps the cell text 4.5:1 on the strongest tint in light', () => {
-    const cell = blend(background.light, series.light, MAX_HEAT_INTENSITY);
-    expect(contrastRatio(text.light, cell)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(text.light, background.light)).toBeGreaterThanOrEqual(4.5);
+describe('U13 heatmap contrast on the five steps (U41)', () => {
+  it('keeps the cell count 4.5:1 on step 3 and step 1 3:1 on the background in light', () => {
+    expect(contrastRatio(text.light, step3.light)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(step1.light, background.light)).toBeGreaterThanOrEqual(3);
   });
 
-  it('keeps the cell text 4.5:1 on the strongest tint in dark', () => {
-    const cell = blend(background.dark, series.dark, MAX_HEAT_INTENSITY);
-    expect(contrastRatio(text.dark, cell)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(text.dark, background.dark)).toBeGreaterThanOrEqual(4.5);
+  it('keeps the cell count 4.5:1 on step 3 and step 1 3:1 on the background in dark', () => {
+    expect(contrastRatio(text.dark, step3.dark)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(step1.dark, background.dark)).toBeGreaterThanOrEqual(3);
   });
 });

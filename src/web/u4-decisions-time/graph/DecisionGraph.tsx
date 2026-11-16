@@ -21,6 +21,9 @@
 // whole date and time as each tick's SVG title), a stage boundary is a short solid tick on the
 // label row instead of the full-height dotted line (dotted means waiting only), and [표로 보기]
 // is the U38 TableViewToggle. Zoom, pan, the minimap and the keyboard are unchanged.
+// U41 (BR417.1, NFR3.414): the letter in a decision mark and the count in a cluster circle take
+// the colour mark-text.ts picks for the lane colour and the screen theme (4.5:1); their sizes,
+// the automatic mark's letter and the mark outline are unchanged.
 import Container from '@cloudscape-design/components/container';
 import Header from '@cloudscape-design/components/header';
 import LiveRegion from '@cloudscape-design/components/live-region';
@@ -31,6 +34,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { TABLE_PAGE_SIZE } from '../../../shared/contracts/index.ts';
 import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../../app-shell/messages.ts';
+import { useShellTheme } from '../../app-shell/shell-context.tsx';
 import {
   formatDateTime,
   NumberCell,
@@ -63,6 +67,7 @@ import {
 } from './GraphParts.tsx';
 import { GraphToolbar } from './GraphToolbar.tsx';
 import { LABEL_FONT_SIZE, LABEL_OFFSET, labelVisibility, labelWidth } from './label-visibility.ts';
+import { markTextFill } from './mark-text.ts';
 import {
   applyRange,
   layoutFull,
@@ -144,6 +149,7 @@ type PendingFocus = 'head' | 'mark' | null;
 
 export function DecisionGraph() {
   const t = useT();
+  const theme = useShellTheme();
   const detail = useDetail();
   const [view, setView] = useState<'graph' | 'table'>('graph');
   const [expandOthers, setExpandOthers] = useState(false);
@@ -609,7 +615,9 @@ export function DecisionGraph() {
                     />
                   ))}
                   {layout.marks.map((m) => {
-                    const color = laneColor(layout.lanes[m.lane]);
+                    const lane = layout.lanes[m.lane];
+                    const color = laneColor(lane);
+                    const letter = markTextFill(theme, lane?.colorIndex);
                     if (m.kind === 'cluster') {
                       const span = rangeText([m.start, m.end]);
                       return (
@@ -637,7 +645,7 @@ export function DecisionGraph() {
                             y={m.y + 4}
                             fontSize={m.members.length > 99 ? 9 : 11}
                             textAnchor="middle"
-                            style={{ fill: MARK_OUTLINE }}
+                            style={{ fill: letter }}
                             aria-hidden="true"
                           >
                             {m.members.length}
@@ -665,8 +673,7 @@ export function DecisionGraph() {
                           fontSize={p.event.letter === 'D' ? 7 : 9}
                           textAnchor="middle"
                           style={{
-                            fill:
-                              p.event.subkind === 'autonomous' ? MARK_TEXT_ON_AUTO : MARK_OUTLINE,
+                            fill: p.event.subkind === 'autonomous' ? MARK_TEXT_ON_AUTO : letter,
                           }}
                           aria-hidden="true"
                         >

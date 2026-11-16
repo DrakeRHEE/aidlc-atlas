@@ -2,12 +2,13 @@
 // points (x = the day, y = dollars, the series.value colour), its tooltip with the unpriced
 // stage count of the day, the "only the last 366 days" line when the answer was clipped, and
 // [표로 보기] - the same values as a table, whose title gets the focus when it opens.
+// U41 (BR414.1; SG-30, SG-36): the title and [표로 보기] move to the daily cost container's head
+// (DailyCostCard, CostCharts.tsx) - the U38 TableViewToggle, which keeps the focus - and the
+// table takes the line's place there, named by the container's title.
 import Box from '@cloudscape-design/components/box';
-import Button from '@cloudscape-design/components/button';
 import LineChart from '@cloudscape-design/components/line-chart';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
-import { useEffect, useRef, useState } from 'react';
 import type { CostDaily, DailyCostPoint } from '../../../shared/contracts/index.ts';
 import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../../app-shell/messages.ts';
@@ -25,14 +26,12 @@ export const dayText = (t: Translate, day: Date): string =>
 
 export function DailyCostLine({ daily }: { daily: CostDaily }) {
   const t = useT();
-  const [open, setOpen] = useState(false);
   const byDay = new Map(daily.points.map((p) => [Math.round(dayOf(p.date).getTime() / DAY_MS), p]));
   const title = t('u5.charts.daily');
   const data = daily.points.map((p) => ({ x: dayOf(p.date), y: Number(p.usd) }));
   return (
     <div data-testid="u5-chart-daily">
       <SpaceBetween size="xs">
-        <Box variant="h3">{title}</Box>
         <LineChart<Date>
           // U46 (BR461.1): Cloudscape draws `empty` only for an empty series list, so a line
           // without any day passes no series (before, its empty slot could never show).
@@ -85,33 +84,19 @@ export function DailyCostLine({ daily }: { daily: CostDaily }) {
             {t('u5.charts.clipped')}
           </Box>
         )}
-        <Button
-          data-testid="u5-chart-daily-toggle"
-          ariaExpanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {t(open ? 'u5.charts.hide' : 'u5.charts.show')}
-        </Button>
-        {open && <DailyTable points={daily.points} title={title} />}
       </SpaceBetween>
     </div>
   );
 }
 
-/** The same values as a table; its title takes the focus when it opens. */
-function DailyTable(props: { points: readonly DailyCostPoint[]; title: string }) {
+/** The same values as a table, named by the container's title (U41: the focus stays put). */
+export function DailyTable(props: { points: readonly DailyCostPoint[]; title: string }) {
   const t = useT();
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
   return (
     <div data-testid="u5-chart-daily-table">
       <Table<DailyCostPoint>
         variant="embedded"
-        header={
-          <h4 ref={heading} tabIndex={-1}>
-            {props.title}
-          </h4>
-        }
+        ariaLabels={{ tableLabel: props.title }}
         items={[...props.points]}
         trackBy="date"
         columnDefinitions={[

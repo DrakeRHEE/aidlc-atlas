@@ -39,11 +39,19 @@ afterEach(() => {
   act(() => clearExportNotices());
 });
 
+// U41 (BR411.1): the four export buttons are one ButtonDropdown "내보내기" in the page head; the
+// tests open it and choose the item by its name instead of pressing a button by test id.
+/** The export menu's trigger button. */
+const exportTrigger = (): HTMLElement =>
+  within(screen.getByTestId('u8-export')).getAllByRole('button')[0]!;
 /** A Cloudscape button that cannot be pressed (disabled or loading). */
-const unavailable = (testId: string): boolean => {
-  const button = screen.getByTestId(testId);
-  return button.hasAttribute('disabled') || button.getAttribute('aria-disabled') === 'true';
-};
+const unavailable = (button: HTMLElement): boolean =>
+  button.hasAttribute('disabled') || button.getAttribute('aria-disabled') === 'true';
+/** Opens the export menu and chooses a format by its item text. */
+async function chooseExport(name: string): Promise<void> {
+  await userEvent.click(exportTrigger());
+  await userEvent.click(await screen.findByRole('menuitem', { name }));
+}
 
 const summaryPath = `/reports/summary?from=${SAMPLE.from}&to=${SAMPLE.to}`;
 const reportsUrl = `/reports?preset=custom&from=${SAMPLE.from}&to=${SAMPLE.to}`;
@@ -133,9 +141,9 @@ describe('report screen', () => {
     expect(screen.getByTestId('u8-empty-in-flight').textContent).toBe(
       '이 기간 끝에 진행 중이던 인텐트 2개(이 기간 활동 없음)',
     );
-    for (const format of ['pdf', 'png', 'markdown', 'csv']) {
-      expect(unavailable(`u8-export-${format}`), format).toBe(true);
-    }
+    // U41: one menu, off (no four buttons any more), drawn in the page head.
+    expect(unavailable(exportTrigger())).toBe(true);
+    expect(screen.getByTestId('u8-header-actions').contains(exportTrigger())).toBe(true);
   });
 
   it('reports a failed request as a shell error and offers to try again', async () => {
@@ -149,21 +157,21 @@ describe('report screen', () => {
     expect(await screen.findByTestId('u8-report-area')).toBeTruthy();
   });
 
-  it('marks the pressed export button busy and the others unavailable while it runs (NFR7.18)', async () => {
+  it('marks the export menu busy so no other format can be chosen while it runs (NFR7.18)', async () => {
     let finish: (blob: Blob) => void = () => undefined;
     vi.mocked(renderReport).mockImplementation(
       () => new Promise<Blob>((resolve) => (finish = resolve)),
     );
     renderApp(reportsUrl);
     await screen.findByTestId('u8-report-area');
-    await userEvent.click(screen.getByTestId('u8-export-pdf'));
-    // Cloudscape's loading state: the button is busy (aria-disabled) and the others are off.
-    await waitFor(() => expect(unavailable('u8-export-pdf')).toBe(true));
-    expect(unavailable('u8-export-csv')).toBe(true);
+    await chooseExport('PDF');
+    // Cloudscape's loading state: the menu is busy (aria-disabled) and its items are closed.
+    await waitFor(() => expect(unavailable(exportTrigger())).toBe(true));
+    expect(screen.queryByRole('menuitem', { name: 'CSV' })).toBeNull();
     expect(vi.mocked(renderReport).mock.calls[0]?.[0]).toBe(screen.getByTestId('u8-report-area'));
     await act(async () => finish(new Blob(['%PDF-1.3'], { type: 'application/pdf' })));
-    await waitFor(() => expect(unavailable('u8-export-csv')).toBe(false));
-    expect(unavailable('u8-export-pdf')).toBe(false);
+    await waitFor(() => expect(unavailable(exportTrigger())).toBe(false));
+    expect(exportTrigger().textContent).toContain('내보내기');
     expect(created).toHaveLength(1);
   });
 
@@ -172,13 +180,13 @@ describe('report screen', () => {
     vi.mocked(renderReport).mockRejectedValue(new TypeError('canvas exploded with secret text'));
     renderApp(reportsUrl);
     await screen.findByTestId('u8-report-area');
-    await userEvent.click(screen.getByTestId('u8-export-png'));
+    await chooseExport('PNG');
     expect((await screen.findByTestId('u8-export-error')).textContent).toBe(
       '내보내지 못했습니다. 다시 시도해 주세요',
     );
     expect(created).toHaveLength(0);
     expect(errors).toHaveBeenCalledWith('u8-export-failed', 'png', 'TypeError');
-    expect(unavailable('u8-export-png')).toBe(false);
+    await waitFor(() => expect(unavailable(exportTrigger())).toBe(false));
     errors.mockRestore();
   });
 
@@ -186,7 +194,7 @@ describe('report screen', () => {
     renderApp(reportsUrl);
     await screen.findByTestId('u8-report-area');
     const before = fake.calls.length;
-    await userEvent.click(screen.getByTestId('u8-export-csv'));
+    await chooseExport('CSV');
     await waitFor(() =>
       expect(screen.getByTestId('u8-export-live').textContent).toContain(
         '내려받았습니다: atlas-summary-2026-10-01_2026-10-31.csv',
@@ -196,7 +204,7 @@ describe('report screen', () => {
     // UTF-8 BOM, then the header (Blob.text() would drop the BOM).
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
     expect(new TextDecoder('utf-8').decode(bytes.slice(3))).toMatch(/^row_type,org,/);
-    await userEvent.click(screen.getByTestId('u8-export-markdown'));
+    await chooseExport('Markdown');
     await waitFor(() => expect(created).toHaveLength(2));
     expect(await created[1]!.text()).toContain('# 기간 요약');
     // Text exports never ask the server again (BR63.2).

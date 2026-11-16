@@ -3,11 +3,11 @@
 // `cost.share`, told apart on the screen by `<table or donut id>-empty`; the daily line without
 // points is `cost.daily` (`u5-daily-empty`). Each draws the U22 kit with today's sentence as the
 // title. Made-up values typed by the C6 / C21 contracts.
-import { fireEvent, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { CostDaily } from '../../../src/shared/contracts/index.ts';
 import { CostShareDonut } from '../../../src/web/u5-cost/charts/CostShareDonut.tsx';
-import { DailyCostLine } from '../../../src/web/u5-cost/charts/DailyCostLine.tsx';
+import { DailyCostLine, DailyTable } from '../../../src/web/u5-cost/charts/DailyCostLine.tsx';
 import { ChartMessages } from '../../../src/web/u5-cost/charts/messages.ts';
 import { ShareBars } from '../../../src/web/u5-cost/ShareBars.tsx';
 import { renderInShell } from '../../u14-polish-fixes/web/helpers.tsx';
@@ -95,8 +95,11 @@ describe('U46 cost empty states (AC12.1.1)', () => {
     expect(descriptionOf(agent)).toBe('비용이 기록되면 모델·에이전트별 몫이 보입니다');
   });
 
-  it('draws the daily line without points as the kit, and keeps [표로 보기]', async () => {
-    renderInShell(
+  // U41 (BR414.1): [표로 보기] moved to the daily cost container's head (its toggle on an empty
+  // point list is checked in tests/u41-screens-reports-cost/web/cost-containers.test.tsx); the
+  // table view of the empty list is still an empty table, no throw (review Minor).
+  it('draws the daily line without points as the kit, and its table view stays empty', async () => {
+    const { unmount } = renderInShell(
       <ChartMessages>
         <DailyCostLine daily={noDays} />
       </ChartMessages>,
@@ -104,10 +107,15 @@ describe('U46 cost empty states (AC12.1.1)', () => {
     const kit = await kitIn('u5-daily-empty');
     expect(titleOf(kit)).toBe('이 기간에는 비용이 없습니다');
     expect(descriptionOf(kit)).toBe('기간을 바꾸면 다른 날의 비용을 볼 수 있습니다');
-    expect(screen.getByTestId('u5-chart-daily-toggle')).toBeTruthy();
-    // [표로 보기] still opens on the empty point list (review Minor): an empty table, no throw.
-    fireEvent.click(screen.getByTestId('u5-chart-daily-toggle'));
-    expect(screen.getByTestId('u5-chart-daily-table')).toBeTruthy();
+    unmount();
+    renderInShell(
+      <ChartMessages>
+        <DailyTable points={noDays.points} title="날짜별 비용" />
+      </ChartMessages>,
+    );
+    const table = screen.getByTestId('u5-chart-daily-table');
+    expect(table).toBeTruthy();
+    expect(within(table).getByRole('table', { name: '날짜별 비용' })).toBeTruthy();
   });
 
   it('uses the English wording in en', async () => {

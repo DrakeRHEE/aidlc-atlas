@@ -160,16 +160,19 @@ describe('U13 report charts', () => {
     expect(screen.queryByTestId('u8-heatmap-grid')).toBeNull();
   });
 
-  it('opens the weekday x hour table with [표로 보기] and moves the focus to its title', async () => {
+  // U41 (BR413.4): [표로 보기] is the U38 TableViewToggle in the container head; the table takes
+  // the grid's place and the focus stays on the toggle (it was moved to the table title before).
+  it('shows the weekday x hour table with [표로 보기] in the grid place, the focus on the toggle', async () => {
     const user = userEvent.setup();
     renderApp(URL_SAMPLE);
     await waitFor(() => expect(cells()).toHaveLength(168), WAIT);
-    await user.click(screen.getByTestId('u8-heatmap-table-toggle'));
+    const toggle = within(screen.getByTestId('u8-heatmap')).getByTestId('table-view-toggle-button');
+    await user.click(toggle);
     const table = await screen.findByTestId('u8-heatmap-table');
     expect(within(table).getAllByRole('row')).toHaveLength(8);
     expect(within(table).getAllByRole('columnheader')).toHaveLength(25);
-    expect(document.activeElement?.textContent).toBe('요일·시간별 활동');
-    expect(screen.getByTestId('u8-heatmap-table-toggle').textContent).toBe('표 닫기');
+    expect(document.activeElement).toBe(toggle);
+    expect(toggle.textContent).toBe('차트로 보기');
   });
 
   it('keeps a failed trend to its lines ("—") with [다시 시도], the heatmap still drawn', async () => {

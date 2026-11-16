@@ -45,6 +45,8 @@ export function TrendLine(props: TrendLineProps) {
   return (
     <div data-testid="u8-trend-line" data-metric={metric}>
       <MetricCard
+        // U41 (BR412.1, 2.2 table): "직전 기간 대비" is the display step (the default, named).
+        numberSize="display"
         label={t(TREND_LABEL_KEYS[metric])}
         value={<span data-testid="u8-trend-text">{currentValueText(t, delta)}</span>}
         secondary={

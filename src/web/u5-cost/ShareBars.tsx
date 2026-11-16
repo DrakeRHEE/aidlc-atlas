@@ -3,8 +3,11 @@
 // percent as text, so nothing relies on colour; unpriced rows say so and come last. The
 // difference between the parts and the total is shown under the table (BR39.2). U14
 // (BR105.1): each bar has its model or agent colour, the same number rule as the U13 donut.
+// U41 (BR414.1, BR414.4; AC9.8.2, AC9.8.4): the table is the "표로 보기" of its share
+// container, so it is embedded with no head of its own (the container's h2 names it, and the
+// table keeps that name as its label). The bar column is 60% of the table and the bar's path is
+// the whole column on a faint track (no fixed 160 px); the name breaks anywhere in its cell.
 import Box from '@cloudscape-design/components/box';
-import Header from '@cloudscape-design/components/header';
 import Table from '@cloudscape-design/components/table';
 import type { ShareRow } from '../../shared/contracts/index.ts';
 import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
@@ -13,6 +16,7 @@ import { cellNode, NumberCell, NumberHeader } from '../app-shell/visual/index.ts
 import { EstimateAmount } from './EstimateAmount.tsx';
 import { diffText, shareName } from './format.ts';
 import { shareColors, type ShareSide } from './share-colors.ts';
+import './u5.css';
 
 export interface ShareBarsProps {
   readonly titleKey: string;
@@ -26,19 +30,43 @@ export interface ShareBarsProps {
 const clampPercent = (percent: number | null): number =>
   percent === null || !Number.isFinite(percent) ? 0 : Math.min(100, Math.max(0, percent));
 
+/**
+ * U41: the bar column's given width (BR414.4, BR415.1). Cloudscape's table does not keep a column
+ * at exactly its given share, so the given width is set above the 60% the e2e measures (requester
+ * code generation Q2 A).
+ */
+export const BAR_COLUMN_WIDTH = '70%';
+
+/** U41: one decorative bar - the whole cell as its track, the fill as a share of it. */
+export function ShareBar(props: { percent: number | null; color: string; testId: string }) {
+  return (
+    <div aria-hidden="true" className="u5-bar-track">
+      <div
+        data-testid={props.testId}
+        style={{
+          inlineSize: `${clampPercent(props.percent)}%`,
+          blockSize: '12px',
+          backgroundColor: props.color,
+        }}
+      />
+    </div>
+  );
+}
+
 export function ShareBars(props: ShareBarsProps) {
   const t = useT();
   // U14 (BR105.1): each bar in the donut's colour (share-colors.ts); U28: of its own side.
   const palette = shareColors(props.rows, props.side);
-  const colours = new Map(props.rows.map((r, i) => [r, palette[i]]));
+  const colours = new Map(props.rows.map((r, i) => [r, palette[i]!]));
   const diff = diffText(t, props.diffUsd, props.rows);
   return (
     <div data-testid={props.testId}>
       <Table<ShareRow>
-        variant="container"
-        header={<Header variant="h2">{t(props.titleKey)}</Header>}
+        variant="embedded"
+        ariaLabels={{ tableLabel: t(props.titleKey) }}
         items={[...props.rows]}
         trackBy="name"
+        wrapLines
         // U46 (BR461.1, BR463.2): one place drawn by both tables, told apart by the table id.
         empty={
           <LazyEmptyState
@@ -52,22 +80,18 @@ export function ShareBars(props: ShareBarsProps) {
             id: 'name',
             header: t('u5.share.column.name'),
             isRowHeader: true,
-            cell: (r) => <span data-testid="u5-share-name">{shareName(t, r.name)}</span>,
+            cell: (r) => (
+              <span data-testid="u5-share-name" className="u5-wrap">
+                {shareName(t, r.name)}
+              </span>
+            ),
           },
           {
             id: 'bar',
             header: t('u5.share.column.bar'),
+            width: BAR_COLUMN_WIDTH,
             cell: (r) => (
-              <div aria-hidden="true" style={{ inlineSize: '160px' }}>
-                <div
-                  data-testid="u5-share-bar"
-                  style={{
-                    inlineSize: `${clampPercent(r.percent)}%`,
-                    blockSize: '12px',
-                    backgroundColor: colours.get(r),
-                  }}
-                />
-              </div>
+              <ShareBar percent={r.percent} color={colours.get(r)!} testId="u5-share-bar" />
             ),
           },
           // U38 (BR384.2, BR384.3): amount and share are end-aligned number cells (the bar cell

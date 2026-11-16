@@ -28,6 +28,14 @@ beforeEach(async () => {
 
 const text = (id: string) => screen.getByTestId(id).textContent;
 
+// U41 (BR414.1): the share tables are the "표로 보기" view of their share containers; the tests
+// switch the container first, then read the same table and test ids as before.
+async function showShareTable(side: 'model' | 'agent'): Promise<HTMLElement> {
+  const card = await screen.findByTestId(`u5-share-${side}-card`);
+  await userEvent.click(within(card).getByTestId('table-view-toggle-button'));
+  return within(card).findByTestId(`u5-share-${side}`);
+}
+
 describe('cost screen', () => {
   it('shows the total with the estimate line: $6.28* and one exclusion (AC3.3.1, BR41.2)', async () => {
     renderApp('/cost');
@@ -62,20 +70,18 @@ describe('cost screen', () => {
         `/intents/${encodeURIComponent('github.com/demo-sample/shop/default/261012-search')}`,
       ],
     ]);
-    const agents = screen.getByTestId('u5-share-agent');
+    const agents = await showShareTable('agent');
     expect(
       within(agents)
         .getAllByTestId('u5-share-name')
         .map((n) => n.textContent),
     ).toEqual(['주 대화', 'aidlc-product-lead-agent']);
-    expect(
-      within(screen.getByTestId('u5-share-model')).getAllByTestId('u5-share-bar'),
-    ).toHaveLength(2);
+    expect(within(await showShareTable('model')).getAllByTestId('u5-share-bar')).toHaveLength(2);
   });
 
   it('writes the amount and the percent beside every bar (AC3.4.2)', async () => {
     renderApp('/cost');
-    const models = await screen.findByTestId('u5-share-model');
+    const models = await showShareTable('model');
     expect(
       within(models)
         .getAllByTestId('u5-share-amount')
@@ -133,9 +139,11 @@ describe('cost screen', () => {
 
   it('shows the rounding difference under the share tables (AC3.3.3, BR39.2)', async () => {
     renderApp('/cost');
+    await showShareTable('model');
     expect((await screen.findByTestId('u5-share-model-diff')).textContent).toBe(
       '반올림 차이 $0.01',
     );
+    await showShareTable('agent');
     expect(text('u5-share-agent-diff')).toBe('반올림 차이 $0.01');
     expect(text('u5-footnotes')).toContain('같은 단계를 다시 끝내면');
   });
@@ -196,7 +204,7 @@ describe('cost screen', () => {
       },
     });
     renderApp('/cost');
-    const models = await screen.findByTestId('u5-share-model');
+    const models = await showShareTable('model');
     expect(within(models).getByTestId('u5-share-name').textContent).toBe(
       '<img src=x onerror=alert(1)>',
     );
@@ -207,7 +215,8 @@ describe('cost screen', () => {
     renderApp('/cost');
     await screen.findByTestId('u5-ranking');
     expect(screen.getAllByRole('cell', { name: '$4.76* (추정치)' }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('rowheader', { name: 'checkout' })).toHaveLength(1);
+    // U41 (BR415.1): the context is the intent cell's secondary line, so it follows the name.
+    expect(screen.getAllByRole('rowheader', { name: /^checkout/ })).toHaveLength(1);
     const hidden = within(screen.getByTestId('u5-total')).getByText('(추정치)');
     expect(hidden.style.position).toBe('absolute');
     expect(hidden.style.display).not.toBe('none');

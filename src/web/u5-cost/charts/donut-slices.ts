@@ -5,10 +5,12 @@
 // amount is their cent sum and whose share is that sum over the priced sum (not a sum of
 // rounded shares) - plus what the donut cannot show: unpriced rows and the cents between the
 // slices and the total (the rounding differences and partly unpriced stages).
+// U41 (BR414.2, SG-30): six named slices on both sides (models were 9, agents 8), then "other".
 import type { ShareRow } from '../../../shared/contracts/index.ts';
-// U28 (BR262.1, BR262.2): the side picks the palette and the named count - models 9 with the
-// model colours, agents 8 with the agent colours - the same rule and count as the share bars.
+// U28 (BR262.1, BR262.2): the side picks the palette and the named count - the model colours
+// for models, the agent colours for agents - the same rule and count as the share bars.
 import { semanticColor } from '../../app-shell/visual/index.ts';
+import { toCents } from '../cost-view.ts';
 import {
   NAMED_COLORS_BY_SIDE,
   NAMED_SHARE_COLORS,
@@ -17,9 +19,9 @@ import {
 } from '../share-colors.ts';
 
 /**
- * The slices of the first nine model rows; the rest becomes one other slice. U14 (BR105.1):
- * the same count as the share bars' colour rule (share-colors.ts), so a model has one colour in
- * the donut and in the bars. U28: the agent side names eight (NAMED_COLORS_BY_SIDE.agent).
+ * The slices of the first named rows (six since U41); the rest becomes one other slice. U14
+ * (BR105.1): the same count as the share bars' colour rule (share-colors.ts), so a row has one
+ * colour in the donut and in the bars.
  */
 export const NAMED_SLICE_COUNT = NAMED_SHARE_COLORS;
 
@@ -43,15 +45,11 @@ export interface DonutModel {
   readonly diffCents: number;
 }
 
-/** '12.34' / '-0.01' (the U5 money text) as integer cents; null stays null. */
-export function centsOf(usd: string | null): number | null {
-  if (usd === null) return null;
-  const negative = usd.startsWith('-');
-  const [whole = '0', fraction = ''] = (negative ? usd.slice(1) : usd).split('.');
-  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0').slice(0, 2));
-  if (!Number.isFinite(cents)) return null;
-  return negative ? -cents : cents;
-}
+/**
+ * '12.34' / '-0.01' (the U5 money text) as integer cents; null stays null. U41: the entry's
+ * cost-view.ts toCents under its earlier name (the entry's cost state needs it too).
+ */
+export { toCents as centsOf } from '../cost-view.ts';
 
 /** Integer cents as the U5 money text: 1234 -> '12.34', -1 -> '-0.01'. */
 export function usdOfCents(cents: number): string {
@@ -67,11 +65,11 @@ export function donutSlices(
   side: ShareSide = 'model',
 ): DonutModel {
   const named = NAMED_COLORS_BY_SIDE[side];
-  const totalCents = centsOf(totalUsd) ?? 0;
+  const totalCents = toCents(totalUsd) ?? 0;
   const priced: Array<{ row: ShareRow; cents: number }> = [];
   let unknownRows = 0;
   for (const row of rows) {
-    const cents = centsOf(row.usd);
+    const cents = toCents(row.usd);
     if (cents === null) unknownRows += 1;
     else priced.push({ row, cents });
   }

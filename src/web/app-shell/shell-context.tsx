@@ -104,6 +104,9 @@ export function useShell(): ShellState {
   return value;
 }
 
+/** U41 (NFR3.414): the screen theme, 'light' outside a ShellProvider (never throws). */
+export const useShellTheme = (): ThemeName => useContext(ShellContext)?.theme ?? 'light';
+
 /** U7 (BR59.1): opens and closes the registered split panel; the state outlives routes. */
 export function useSplitPanel(): SplitPanelControls {
   const {

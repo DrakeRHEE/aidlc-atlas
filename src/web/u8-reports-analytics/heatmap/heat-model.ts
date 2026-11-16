@@ -1,13 +1,14 @@
 // U13 activity heatmap model (BR97.2, interaction-spec.md ActivityHeatmap; the lazy
-// `report-charts` chunk). Pure: the tint of a cell (0 to 40% of the series.value colour by its
-// share of the largest cell - the 40% cap keeps the cell text at 4.5:1 in light and dark), the
-// cell's accessible name ("화요일 10시 34건", "0건" too) and the roving-focus move of the
-// arrow keys, Home and End inside the 7 x 24 grid (stopping at the edges).
+// `report-charts` chunk). Pure: the cell's accessible name ("화요일 10시 34건", "0건" too) and
+// the roving-focus move of the arrow keys, Home and End inside the 7 x 24 grid (stopping at the
+// edges). U41 (BR413.1, BR413.5; requester FD Q1 A): the step of a cell - five equal parts of the
+// largest count, 0 for an empty cell - replaces the 0-40% tint, and the count range of each step
+// is the legend's screen-reader text.
 import { HEATMAP_DAYS, HEATMAP_HOURS } from '../../../shared/contracts/index.ts';
 import type { Translate } from '../../app-shell/messages.ts';
 
-/** BR97.2: the highest tint (share of the series.value colour). */
-export const MAX_HEAT_INTENSITY = 0.4;
+/** U41: the number of steps (the --atlas-g-heat-1..5 colours). */
+export const HEAT_STEPS = 5;
 
 export interface HeatCell {
   /** 0 = Monday ... 6 = Sunday. */
@@ -16,10 +17,31 @@ export interface HeatCell {
   readonly hour: number;
 }
 
-/** 0 ... 0.4 by count / max; 0 when max is 0 or the values are not usable. */
-export function heatIntensity(count: number, max: number): number {
+/**
+ * U41 (BR413.1): 0 for no count (or values that are not usable), else ceil(count / max x 5) in
+ * 1-5 - so 0-20% of the largest count (20% included) is 1, ..., 80-100% is 5.
+ */
+export function heatStep(count: number, max: number): number {
   if (!(max > 0) || !(count > 0)) return 0;
-  return (Math.min(count, max) / max) * MAX_HEAT_INTENSITY;
+  return Math.max(1, Math.min(HEAT_STEPS, Math.ceil((Math.min(count, max) * HEAT_STEPS) / max)));
+}
+
+export interface HeatStepRange {
+  readonly from: number;
+  readonly to: number;
+}
+
+/**
+ * U41 (BR413.5): the whole counts of each step 1-5 for the largest count `max`, null for a step no
+ * count can reach (a max under 5 leaves some empty; an unusable max leaves all).
+ */
+export function heatStepRanges(max: number): readonly (HeatStepRange | null)[] {
+  return Array.from({ length: HEAT_STEPS }, (_, i) => {
+    if (!(max > 0)) return null;
+    const from = Math.floor((i * max) / HEAT_STEPS) + 1;
+    const to = Math.floor(((i + 1) * max) / HEAT_STEPS);
+    return from <= to ? { from, to } : null;
+  });
 }
 
 /** "월요일" ... "일요일" / "Monday" ... */

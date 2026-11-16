@@ -1,0 +1,31 @@
+/*
+  U41 cost screen layout (BR414.4, BR415.1; infrastructure-design/cicd-pipeline.md section 2). No
+  colour value here: the bar track takes the drawing gridline variable of semantic-colors.css.
+  The share bar's path is its whole column (60% of the table), with a faint track so 100% is
+  visible. A long intent, context or model name breaks anywhere inside its cell, so the bar
+  column keeps its share of the width whatever the font (local macOS or the Linux CI fonts).
+*/
+.u5-bar-track {
+  inline-size: 100%;
+  background-color: var(--atlas-g-gridline);
+}
+
+.u5-wrap {
+  overflow-wrap: anywhere;
+}
+
+/* The ranking's share cell: the bar takes the column, the share text stays on its right. */
+.u5-ranking-share {
+  display: flex;
+  align-items: center;
+  gap: var(--atlas-space-xs);
+}
+
+.u5-ranking-share > .u5-bar-track {
+  flex: 1;
+}
+
+.u5-ranking-share > :last-child {
+  flex: none;
+  white-space: nowrap;
+}

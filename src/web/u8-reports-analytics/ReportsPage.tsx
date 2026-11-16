@@ -6,6 +6,9 @@
 // tab asks only for its own data; a period change aborts the request it replaces.
 // U38 (BR381.2): the title is the shared PageHeader (its description unchanged; the export
 // button's place is U41's).
+// U41 (BR411.1): the page head's actions hold one empty place (u8-header-actions) passed down by
+// ExportSlotContext; the summary tab draws its export menu into it, and the menu is drawn off
+// while the summary is asked for or failed. Other tabs draw nothing there.
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import Container from '@cloudscape-design/components/container';
@@ -46,7 +49,7 @@ import { PeriodPicker, presetDates, type PeriodChoice } from './PeriodPicker.tsx
 import { QualityTab } from './QualityTab.tsx';
 import { RuleSpreadTab } from './RuleSpreadTab.tsx';
 import { SpreadTabBoundary } from './SpreadTabBoundary.tsx';
-import { SummarySkeleton, SummaryTab } from './SummaryTab.tsx';
+import { DisabledExport, ExportSlotContext, SummarySkeleton, SummaryTab } from './SummaryTab.tsx';
 import { useReportRequest } from './use-report-request.ts';
 
 /** Replaces the address without a new history entry (the router listens to popstate). */
@@ -130,6 +133,7 @@ function SummaryPanel({ period, onMeta }: TabProps) {
     // U14 (BR103.2): the card places stay drawn while the summary loads.
     return (
       <>
+        <DisabledExport />
         <Status {...request} />
         {request.loading && !request.failed && !request.invalid && <SummarySkeleton />}
       </>
@@ -251,6 +255,8 @@ export function ReportsPage() {
   };
   const sample =
     first?.basis === 'sample' && first.from === location.from && first.to === location.to;
+  // U41 (BR411.1): the export menu's place in the page head.
+  const [exportSlot, setExportSlot] = useState<HTMLSpanElement | null>(null);
   return (
     <ShellLayout
       breadcrumbs={[
@@ -260,7 +266,11 @@ export function ReportsPage() {
     >
       <div data-testid="u8-reports-page">
         <SpaceBetween size="l">
-          <PageHeader title={t('u8.title')} description={t('u8.description')} />
+          <PageHeader
+            title={t('u8.title')}
+            description={t('u8.description')}
+            actions={<span data-testid="u8-header-actions" ref={setExportSlot} />}
+          />
           {usesPeriod && (
             <Container>
               <PeriodPicker
@@ -275,23 +285,28 @@ export function ReportsPage() {
             </Container>
           )}
           <div data-testid="u8-tabs">
-            <Tabs
-              ariaLabel={t('u8.tab.label')}
-              activeTabId={location.tab}
-              onChange={({ detail }) =>
-                navigate(reportsPath({ ...location, tab: detail.activeTabId as ReportTab }))
-              }
-              tabs={REPORT_TABS.map((id) => ({
-                id,
-                label: t(`u8.tab.${id}`),
-                content:
-                  id !== location.tab ? null : needsFirst ? (
-                    <Status {...firstRequest} />
-                  ) : (
-                    panels[id]
-                  ),
-              }))}
-            />
+            <ExportSlotContext.Provider value={exportSlot}>
+              <Tabs
+                ariaLabel={t('u8.tab.label')}
+                activeTabId={location.tab}
+                onChange={({ detail }) =>
+                  navigate(reportsPath({ ...location, tab: detail.activeTabId as ReportTab }))
+                }
+                tabs={REPORT_TABS.map((id) => ({
+                  id,
+                  label: t(`u8.tab.${id}`),
+                  content:
+                    id !== location.tab ? null : needsFirst ? (
+                      <>
+                        {id === 'summary' && <DisabledExport />}
+                        <Status {...firstRequest} />
+                      </>
+                    ) : (
+                      panels[id]
+                    ),
+                }))}
+              />
+            </ExportSlotContext.Provider>
           </div>
         </SpaceBetween>
       </div>

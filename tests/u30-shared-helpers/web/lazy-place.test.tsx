@@ -144,7 +144,9 @@ describe('U30 LazyPlace', () => {
       const failing = () => Promise.reject(new Error('chunk'));
       render(
         <CatalogContext.Provider value={buildCatalog(loadRegistrations(), lang)}>
+          {/* U41: the cost charts are three places; the model place keeps the checks. */}
           <LazyCostCharts
+            view="model"
             summary={{} as never}
             level="org"
             period={{ from: null, to: null }}
@@ -157,7 +159,7 @@ describe('U30 LazyPlace', () => {
           />
         </CatalogContext.Provider>,
       );
-      expect((await screen.findByTestId('u5-charts-failed')).textContent).toBe(u5Failed);
+      expect((await screen.findByTestId('u5-chart-model-chunk-failed')).textContent).toBe(u5Failed);
       expect((await screen.findByTestId('u8-charts-failed')).textContent).toBe(u8Failed);
       expect(screen.getAllByRole('button', { name: retry })).toHaveLength(2);
       expect(errorText()).toContain('u13-charts-failed');
@@ -169,6 +171,7 @@ describe('U30 LazyPlace', () => {
     render(
       <CatalogContext.Provider value={buildCatalog(loadRegistrations(), 'ko')}>
         <LazyCostCharts
+          view="model"
           summary={{} as never}
           level="org"
           period={{ from: null, to: null }}
@@ -181,7 +184,7 @@ describe('U30 LazyPlace', () => {
         />
       </CatalogContext.Provider>,
     );
-    expect((await screen.findByTestId('u5-charts-loading')).textContent).toBe(
+    expect((await screen.findByTestId('u5-chart-model-chunk-loading')).textContent).toBe(
       '차트를 불러오는 중…',
     );
     expect((await screen.findByTestId('u8-charts-loading')).textContent).toBe('불러오는 중…');

@@ -128,11 +128,23 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // sample-notice-storage.ts (NFR9.391).
   // U40: sixty-nine -> seventy-one, because U40 added phase-progress.ts and axis-ticks.ts
   // (NFR9.401).
-  it('applies all seventy-one targets at 95% to a full run', () => {
+  // U41: seventy-one -> seventy-two, because U41 added cost-view.ts (NFR9.411).
+  it('applies all seventy-two targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(71);
+    expect(Object.keys(targets)).toHaveLength(72);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
+  });
+
+  it('applies only the one U41 target to a U41-scoped run and includes the U41 globs (NFR9.411)', () => {
+    const U41_FILES = ['src/web/u5-cost/cost-view.ts'];
+    const targets = pathTargets(scopedUnits(['run', 'tests/u41-screens-reports-cost']));
+    expect(Object.keys(targets)).toEqual(U41_FILES);
+    expect(targets[U41_FILES[0]!]?.lines).toBe(95);
+    // The owner of the shared paths U41 touches (U13 heat model and donut slices) keeps them.
+    expect(pathTargets(['u13-cost-report-charts'])[U41_FILES[0]!]).toBeUndefined();
+    expect(include('server')).toContain('tests/u41-screens-reports-cost/web/**/*.test.ts');
+    expect(include('web')).toContain('tests/u41-screens-reports-cost/web/**/*.test.tsx');
   });
 
   it('applies only the two U40 targets to a U40-scoped run and includes the U40 globs (NFR9.401)', () => {

@@ -58,7 +58,7 @@ export function CostShareDonut(props: CostShareDonutProps) {
   const diff = donutDiffText(t, model);
   return (
     <div data-testid={props.testId}>
-      <Box variant="h3">{title}</Box>
+      {/* U41 (BR414.1, NFR3.416): no title of its own - the share container's h2 names it. */}
       <PieChart<Segment>
         variant="donut"
         size="medium"

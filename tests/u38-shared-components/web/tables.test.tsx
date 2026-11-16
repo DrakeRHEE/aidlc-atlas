@@ -98,7 +98,14 @@ describe('table variants and pinned columns (BR384.1, BR381.4, AC6.4.1)', () => 
     expect(seen.at(-1)!.stickyColumns).toEqual({ first: 1 });
     expect(seen.at(-1)!.wrapLines).toBe(true);
     seen.length = 0;
-    renderIn(<Ranking rows={[]} page={{ page: 1, pageSize: 20, total: 0 }} onPage={() => {}} />);
+    renderIn(
+      <Ranking
+        rows={[]}
+        page={{ page: 1, pageSize: 20, total: 0 }}
+        totalUsd="0.00"
+        onPage={() => {}}
+      />,
+    );
     expect(seen.at(-1)!.stickyColumns).toEqual({ first: 2 });
   });
 });

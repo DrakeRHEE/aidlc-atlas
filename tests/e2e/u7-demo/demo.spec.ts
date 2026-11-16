@@ -62,7 +62,8 @@ const SCENES = [
     url: `/intents/${enc(CHECKOUT)}?tab=timeline`,
     highlight: '[data-testid="u4-timeline"]',
   },
-  { title: '비용은 어디에 쓰였나', url: '/cost', highlight: '[data-testid="u5-share-model"]' },
+  // U41 (BR416.2): the model share container (its table is the "표로 보기" view).
+  { title: '비용은 어디에 쓰였나', url: '/cost', highlight: '[data-testid="u5-share-model-card"]' },
   {
     title: '단계마다 만든 것',
     url: `/intents/${enc(CHECKOUT)}?tab=outputs`,

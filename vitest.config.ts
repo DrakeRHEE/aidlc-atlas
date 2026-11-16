@@ -186,6 +186,10 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // U40-scoped run covers both whole.
   ['src/web/app-shell/visual/phase-progress.ts', ['u40-screens-intent-detail']],
   ['src/web/u4-decisions-time/graph/axis-ticks.ts', ['u40-screens-intent-detail']],
+  // U41 path target (NFR9.411, nfr-design/logical-components.md section 2): the cost screen's
+  // cents, shell state and ranking share - one new pure file. Owned by U41 only: its own test
+  // imports and calls the file directly, so a U41-scoped run covers it whole.
+  ['src/web/u5-cost/cost-view.ts', ['u41-screens-reports-cost']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -291,6 +295,9 @@ export default defineConfig({
             // U40: the pure phase-progress, axis-tick, CSS split and wording tests are plain .ts
             // (no DOM), kept beside the screen tests in web/ (the U27 precedent).
             'tests/u40-screens-intent-detail/web/**/*.test.ts',
+            // U41: the pure cost-view, contrast and wording tests are plain .ts (no DOM), kept
+            // beside the screen tests in web/ (the U40 way).
+            'tests/u41-screens-reports-cost/web/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -435,6 +442,9 @@ export default defineConfig({
             'tests/u39-screens-shell-dashboard/web/**/*.test.tsx',
             // U40: the intent detail header, KPI row, gantt, graph and feed screen tests (jsdom).
             'tests/u40-screens-intent-detail/web/**/*.test.tsx',
+            // U41: the export dropdown, report numbers, heatmap, cost containers, ranking and
+            // mark text screen tests (jsdom).
+            'tests/u41-screens-reports-cost/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

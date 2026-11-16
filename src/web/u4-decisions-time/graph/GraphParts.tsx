@@ -22,8 +22,9 @@ import { pointTimes } from './point-times.ts';
 
 /** U37 (BR374.1): the drawing-neutral grey of automatic marks, links and uncoloured lanes. */
 export const GREY = GRAPH_AUTO;
-/** U37 (BR374.1): the white outline of a mark (also an automatic mark's fill and the letter
- * on a coloured mark) and the letter on an automatic mark. */
+/** U37 (BR374.1): the white outline of a mark (also an automatic mark's fill) and the letter on
+ * an automatic mark. U41 (BR417.1): the letter on a coloured mark is one of the two, picked per
+ * lane colour and theme in mark-text.ts. */
 export const MARK_OUTLINE = 'var(--atlas-g-mark-outline)';
 export const MARK_TEXT_ON_AUTO = 'var(--atlas-g-mark-text-on-auto)';
 /**

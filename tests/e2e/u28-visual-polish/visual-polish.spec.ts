@@ -114,24 +114,27 @@ test('cost donuts and bars: agents in the agent colours, apart from the models (
     const problems = watchProblems(page);
     await page.goto('/cost');
     await expect(page.getByTestId('u5-chart-agent')).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId('u5-share-agent').getByTestId('u5-share-bar')).toHaveCount(10);
     const agentFills = await sliceFills(page, 'u5-chart-agent');
     const modelFills = await sliceFills(page, 'u5-chart-model');
-    // Eight named agent colours, then the neutral "other" slice for the ninth and tenth.
+    // U41 (BR414.2): six named agent colours, then the neutral "other" slice for the seventh to
+    // the tenth (were eight and the ninth / tenth).
     expect(agentFills).toEqual([
-      ...Array.from({ length: 8 }, (_, i) => `var(--atlas-g-agent-${i + 1})`),
+      ...Array.from({ length: 6 }, (_, i) => `var(--atlas-g-agent-${i + 1})`),
       'var(--atlas-g-neutral)',
     ]);
     expect(modelFills[0]).toBe('var(--atlas-g-model-1)');
     // AC9.2.1: the first three slices of the two donuts share no colour.
     expect(agentFills.slice(0, 3).filter((c) => modelFills.includes(c))).toEqual([]);
+    // U41 (BR414.1): the bars are the agent container's "표로 보기" view.
+    await page.getByTestId('u5-share-agent-card').getByTestId('table-view-toggle-button').click();
+    await expect(page.getByTestId('u5-share-agent').getByTestId('u5-share-bar')).toHaveCount(10);
     // The bars use the same colour per agent as the donut (BR262.2).
     const bars = await page
       .getByTestId('u5-share-agent')
       .getByTestId('u5-share-bar')
       .evaluateAll((els) => els.map((e) => (e as HTMLElement).style.backgroundColor));
-    expect(bars.slice(0, 8)).toEqual(agentFills.slice(0, 8));
-    expect(bars.slice(8)).toEqual(['var(--atlas-g-neutral)', 'var(--atlas-g-neutral)']);
+    expect(bars.slice(0, 6)).toEqual(agentFills.slice(0, 6));
+    expect(bars.slice(6)).toEqual(Array.from({ length: 4 }, () => 'var(--atlas-g-neutral)'));
     if (theme === 'dark') await expect(page.locator('body.awsui-dark-mode')).toHaveCount(1);
     findings.push(...(await settledAxe(page, `${theme} cost`)));
     expect(problems()).toEqual([]);

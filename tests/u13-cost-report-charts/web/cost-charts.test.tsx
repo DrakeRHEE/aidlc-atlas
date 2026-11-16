@@ -53,13 +53,19 @@ describe('U13 cost charts', () => {
   it('draws the model and agent donuts with the total in the middle above the unchanged tables (AC6.1.1)', async () => {
     renderApp('/cost');
     const model = await screen.findByTestId('u5-chart-model', {}, { timeout: 5000 });
-    expect(within(model).getByRole('heading', { name: '모델별 비중' })).toBeTruthy();
+    // U41 (BR414.1): the title is the share container's h2 (the donut has none of its own) and
+    // the share tables are each container's "표로 보기" view, with their test ids.
+    const card = screen.getByTestId('u5-share-model-card');
+    expect(within(card).getByRole('heading', { name: '모델별 비중' })).toBeTruthy();
     expect(model.textContent).toContain('$6.28');
     expect(model.textContent).toContain('합계(추정)');
     expect(screen.getByTestId('u5-chart-agent').textContent).toContain('$6.28');
-    // The earlier share tables and their test ids stay below (demo scene 5).
-    expect(screen.getByTestId('u5-share-model')).toBeTruthy();
-    expect(screen.getByTestId('u5-share-agent')).toBeTruthy();
+    await userEvent.click(within(card).getByTestId('table-view-toggle-button'));
+    expect(await screen.findByTestId('u5-share-model')).toBeTruthy();
+    await userEvent.click(
+      within(screen.getByTestId('u5-share-agent-card')).getByTestId('table-view-toggle-button'),
+    );
+    expect(await screen.findByTestId('u5-share-agent')).toBeTruthy();
     expect(
       screen.getByTestId('u5-charts').compareDocumentPosition(screen.getByTestId('u5-table')) &
         Node.DOCUMENT_POSITION_FOLLOWING,
@@ -97,16 +103,20 @@ describe('U13 cost charts', () => {
     expect(screen.queryByTestId('u5-chart-model')).toBeNull();
   });
 
+  // U41 (BR414.1): the title and [표로 보기] are the daily cost container's (h2 and the U38
+  // TableViewToggle); the table takes the line's place and the focus stays on the toggle.
   it('draws the daily line and its table with one row per day (AC6.2.1)', async () => {
     const user = userEvent.setup();
     renderApp('/cost?period=custom&from=2026-10-01&to=2026-10-31');
-    const line = await screen.findByTestId('u5-chart-daily', {}, { timeout: 5000 });
-    expect(within(line).getByText('날짜별 비용')).toBeTruthy();
-    await user.click(screen.getByTestId('u5-chart-daily-toggle'));
+    await screen.findByTestId('u5-chart-daily', {}, { timeout: 5000 });
+    const card = screen.getByTestId('u5-chart-daily-card');
+    expect(within(card).getByRole('heading', { name: '날짜별 비용' })).toBeTruthy();
+    const toggle = within(card).getByTestId('table-view-toggle-button');
+    await user.click(toggle);
     const table = await screen.findByTestId('u5-chart-daily-table');
     expect(within(table).getAllByRole('row')).toHaveLength(31 + 1);
-    expect(document.activeElement?.textContent).toBe('날짜별 비용');
-    expect(screen.getByTestId('u5-chart-daily-toggle').textContent).toBe('표 닫기');
+    expect(document.activeElement).toBe(toggle);
+    expect(toggle.textContent).toBe('차트로 보기');
     expect(fake.dailyGets.at(-1)).toBe('/cost/daily?level=org&from=2026-10-01&to=2026-10-31');
   });
 
@@ -137,21 +147,25 @@ describe('U13 cost charts', () => {
   it('keeps a chunk that cannot load to its place and loads it again on [다시 시도]', async () => {
     const user = userEvent.setup();
     let fail = true;
+    // U41: the loader gives the chunk module; the place picks its view (here the model donut).
     const load = () =>
       fail
         ? Promise.reject(new Error('chunk'))
-        : Promise.resolve({ default: () => <div data-testid="charts-stub">ok</div> });
+        : Promise.resolve({ ModelDonutView: () => <div data-testid="charts-stub">ok</div> });
     const summary = (await fake.summary(new URLSearchParams('level=org')))!.data;
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     renderWithCatalog(
       <LazyCostCharts
+        view="model"
         summary={summary}
         level="org"
         period={{ from: null, to: null }}
         load={load as never}
       />,
     );
-    expect((await screen.findByTestId('u5-charts-failed')).textContent).toBe('불러오지 못함');
+    expect((await screen.findByTestId('u5-chart-model-chunk-failed')).textContent).toBe(
+      '불러오지 못함',
+    );
     fail = false;
     await user.click(screen.getByRole('button', { name: '다시 시도' }));
     expect(await screen.findByTestId('charts-stub')).toBeTruthy();

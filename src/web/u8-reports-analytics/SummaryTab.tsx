@@ -5,15 +5,33 @@
 // the same PeriodSummary without asking the server again. A failed export starts no download
 // and shows an error notice; a finished one is announced. U13 (BR98.1) adds the lazy report
 // charts place under it (ReportChartsSlot.tsx), also when the period has no activity.
+// U41 (BR411.1, BR411.2, BR412.1, BR412.3; NFR3.412): the four buttons become one ButtonDropdown
+// "내보내기" whose state stays here; it and the hidden live line are drawn into the page head's
+// place (ExportSlotContext, a portal) - or here, above the report area, when there is no place.
+// The menu is off without activity (and while the summary loads or failed, ReportsPage), loading
+// while a file is made, and after an export the focus goes back to it when it was lost. The
+// period cards are metric-size numbers in five 160 px-wide columns (the skeleton too), and the
+// stack gap is l (20 px).
 import Box from '@cloudscape-design/components/box';
-import Button from '@cloudscape-design/components/button';
+import ButtonDropdown, {
+  type ButtonDropdownProps,
+} from '@cloudscape-design/components/button-dropdown';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
 import Container from '@cloudscape-design/components/container';
 import Header from '@cloudscape-design/components/header';
 import LiveRegion from '@cloudscape-design/components/live-region';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
-import { useRef, useState } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+} from 'react';
+import { createPortal } from 'react-dom';
 import type { OrgSummaryRow, PeriodSummary } from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
 import { MetricCard, numberColumn, Skeleton } from '../app-shell/visual/index.ts';
@@ -36,6 +54,53 @@ export interface SummaryTabProps {
   readonly selfIncluded: boolean;
 }
 
+/** U41 (BR411.1): the page head's place of the export menu; null draws the menu in the tab. */
+export const ExportSlotContext = createContext<HTMLElement | null>(null);
+
+/** The menu in the page head's place when there is one, else where the caller puts `inline`. */
+function useExportPlace(node: ReactNode): { portal: ReactNode; inline: ReactNode } {
+  const slot = useContext(ExportSlotContext);
+  return slot ? { portal: createPortal(node, slot), inline: null } : { portal: null, inline: node };
+}
+
+function ExportMenu({
+  disabled,
+  busy,
+  onExport,
+  menuRef,
+}: {
+  disabled: boolean;
+  busy: boolean;
+  onExport?(format: ExportFormat): void;
+  menuRef?: Ref<ButtonDropdownProps.Ref>;
+}) {
+  const t = useT();
+  return (
+    <ButtonDropdown
+      ref={menuRef}
+      data-testid="u8-export"
+      items={EXPORT_FORMATS.map((id) => ({ id, text: t(`u8.export.${id}`) }))}
+      disabled={disabled}
+      loading={busy}
+      loadingText={t('u8.export.busy')}
+      onItemClick={({ detail }) => onExport?.(detail.id as ExportFormat)}
+    >
+      {t('u8.export.label')}
+    </ButtonDropdown>
+  );
+}
+
+/** U41 (BR411.1): the menu, off, while the summary loads or failed (ReportsPage). */
+export function DisabledExport() {
+  const { portal, inline } = useExportPlace(<ExportMenu disabled busy={false} />);
+  return (
+    <>
+      {portal}
+      {inline}
+    </>
+  );
+}
+
 /** U14 (BR103.1): a report number is the shared card; the earlier test ids stay. */
 function Card(props: { label: string; value: string; testId: string; extra?: string }) {
   return (
@@ -44,16 +109,21 @@ function Card(props: { label: string; value: string; testId: string; extra?: str
       value={props.value}
       {...(props.extra ? { secondary: props.extra } : {})}
       testids={{ root: props.testId, value: `${props.testId}-value` }}
+      // U41 (BR412.1, 2.2 table): the period summary is the metric step.
+      numberSize="metric"
     />
   );
 }
+
+/** U41 (BR412.1): five columns of at least 160 px (Cloudscape takes 5 only with a minimum). */
+const SUMMARY_COLUMNS = { columns: 5, minColumnWidth: 160, variant: 'text-grid' } as const;
 
 /** U14 (BR103.2): the five card places while the summary loads. */
 export function SummarySkeleton() {
   const t = useT();
   return (
     <div data-testid="u8-summary-skeleton">
-      <ColumnLayout columns={5} variant="text-grid">
+      <ColumnLayout {...SUMMARY_COLUMNS}>
         {[0, 1, 2, 3, 4].map((i) => (
           <Skeleton key={i} shape="card" busyLabel={t('u8.loading')} />
         ))}
@@ -82,7 +152,7 @@ function ReportArea({ summary, selfIncluded }: SummaryTabProps) {
           </Box>
         )}
       </div>
-      <ColumnLayout columns={5} variant="text-grid">
+      <ColumnLayout {...SUMMARY_COLUMNS}>
         <Card
           testId="u8-card-completed"
           label={t('u8.card.completed')}
@@ -176,6 +246,16 @@ export function SummaryTab(props: SummaryTabProps) {
   const [busy, setBusy] = useState<ExportFormat | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const { summary } = props;
+  // U41 (NFR3.412): the menu is off while loading, so its focus can drop to the body; after
+  // every export (done or failed) it comes back when nothing else took it. An effect runs only
+  // while this tab is drawn, so another tab is never focused into.
+  const menu = useRef<ButtonDropdownProps.Ref>(null);
+  const [finished, setFinished] = useState(0);
+  useEffect(() => {
+    if (finished === 0) return;
+    const active = document.activeElement;
+    if (active === null || active === document.body) menu.current?.focus();
+  }, [finished]);
 
   async function makeBlob(format: ExportFormat): Promise<Blob> {
     if (format === 'csv') return new Blob([summaryCsv(t, summary)], { type: MIME_TYPES.csv });
@@ -204,6 +284,7 @@ export function SummaryTab(props: SummaryTabProps) {
       console.error('u8-export-failed', format, name);
     } finally {
       setBusy(null);
+      setFinished((n) => n + 1);
     }
   }
 
@@ -216,66 +297,63 @@ export function SummaryTab(props: SummaryTabProps) {
     />
   );
 
+  // U41 (BR411.1, BR412.3): the menu and its hidden live line, in the page head's place (so
+  // neither adds a gap to the stack nor goes into a picture export) or above the report area.
+  const { portal, inline } = useExportPlace(
+    summary.hasActivity ? (
+      <>
+        <ExportMenu
+          menuRef={menu}
+          disabled={false}
+          busy={busy !== null}
+          onExport={(f) => void exportAs(f)}
+        />
+        <div data-testid="u8-export-live">
+          <LiveRegion hidden>{announcement}</LiveRegion>
+        </div>
+      </>
+    ) : (
+      <ExportMenu disabled busy={false} />
+    ),
+  );
+
   if (!summary.hasActivity) {
     return (
-      <SpaceBetween size="m">
-        <Container>
-          <SpaceBetween size="s">
-            {/* U13: an h2 element in the h3 look - the page heading is h1 and the chart
-                headings below are h2 / h3 (axe heading-order). */}
-            <Box variant="h3" tagOverride="h2" data-testid="u8-empty">
-              {t('u8.empty.period')}
-            </Box>
-            {summary.totals.inFlightIntents > 0 && (
-              <Box data-testid="u8-empty-in-flight">
-                {t('u8.empty.inFlight', { count: summary.totals.inFlightIntents })}
+      <>
+        {portal}
+        <SpaceBetween size="l">
+          {inline}
+          <Container>
+            <SpaceBetween size="s">
+              {/* U13: an h2 element in the h3 look - the page heading is h1 and the chart
+                  headings below are h2 / h3 (axe heading-order). */}
+              <Box variant="h3" tagOverride="h2" data-testid="u8-empty">
+                {t('u8.empty.period')}
               </Box>
-            )}
-            <ExportButtons busy={null} disabled onExport={() => undefined} />
-          </SpaceBetween>
-        </Container>
-        {charts}
-      </SpaceBetween>
+              {summary.totals.inFlightIntents > 0 && (
+                <Box data-testid="u8-empty-in-flight">
+                  {t('u8.empty.inFlight', { count: summary.totals.inFlightIntents })}
+                </Box>
+              )}
+            </SpaceBetween>
+          </Container>
+          {charts}
+        </SpaceBetween>
+      </>
     );
   }
   return (
-    <SpaceBetween size="m">
-      <ExportButtons busy={busy} disabled={false} onExport={(f) => void exportAs(f)} />
-      <div data-testid="u8-export-live">
-        <LiveRegion hidden>{announcement}</LiveRegion>
-      </div>
-      <Container>
-        <div ref={area} data-testid="u8-report-area" style={{ backgroundColor: 'inherit' }}>
-          <ReportArea {...props} />
-        </div>
-      </Container>
-      {charts}
-    </SpaceBetween>
-  );
-}
-
-function ExportButtons(props: {
-  busy: ExportFormat | null;
-  disabled: boolean;
-  onExport(format: ExportFormat): void;
-}) {
-  const t = useT();
-  return (
-    <div data-testid="u8-export-buttons" aria-label={t('u8.export.label')} role="group">
-      <SpaceBetween size="xs" direction="horizontal">
-        {EXPORT_FORMATS.map((format) => (
-          <Button
-            key={format}
-            data-testid={`u8-export-${format}`}
-            disabled={props.disabled || (props.busy !== null && props.busy !== format)}
-            loading={props.busy === format}
-            loadingText={t('u8.export.busy')}
-            onClick={() => props.onExport(format)}
-          >
-            {t(`u8.export.${format}`)}
-          </Button>
-        ))}
+    <>
+      {portal}
+      <SpaceBetween size="l">
+        {inline}
+        <Container>
+          <div ref={area} data-testid="u8-report-area" style={{ backgroundColor: 'inherit' }}>
+            <ReportArea {...props} />
+          </div>
+        </Container>
+        {charts}
       </SpaceBetween>
-    </div>
+    </>
   );
 }

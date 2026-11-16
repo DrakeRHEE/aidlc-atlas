@@ -226,7 +226,8 @@ async function stateViolations(page: Page, label: string): Promise<string[]> {
   await expect(page.getByTestId('avatar').first()).toBeVisible();
   found.push(...(await axeViolations(page, `${label} people`)));
   await page.goto('/cost');
-  await expect(page.getByTestId('u5-share-bar').first()).toBeVisible({ timeout: 15_000 });
+  // U41 (BR416.2): wait for the model share container (the share bars are its table view).
+  await expect(page.getByTestId('u5-share-model-card')).toBeVisible({ timeout: 15_000 });
   found.push(...(await axeViolations(page, `${label} cost bars`)));
   // A held /dashboard answer keeps the card skeletons on screen.
   let release: () => void = () => undefined;
