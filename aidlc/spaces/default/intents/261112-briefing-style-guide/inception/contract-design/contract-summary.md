@@ -263,6 +263,7 @@ components:
 - 샘플 모드: `state`는 `ready` 또는 `done`, `sample: true`, `model: "sample"`, 바깥 호출 없음(US3.7). 꺼짐(`off`)은 실제 모드에만 있다(mockups Q7 A).
 - **변경(2026-11-15, U33 기능 설계 Q3 A)**: U36이 샘플 고정 브리핑과 켜짐을 더하기 전까지는 샘플 모드도 `off`다. e2e만 시험 전용 환경 변수(샘플 모드에서만 들음)로 가짜 클라이언트를 켜고, 그때 `model`은 `"fake"`다. `generating`은 같은 (범위, 언어)의 도는 작업이 있으면 지금 묶음의 키가 달라도 보인다(같은 범위·언어의 작업은 하나). `regenerateAllowed`는 지금 키의 브리핑이 모두 버려졌고 도는 작업이 없을 때 true다. `failed`는 메모리에 15분 남는다.
 - 조직 범위(U44, Could)도 같은 모양이다.
+- 변경(2026-11-16, U34 기능 설계 Q5 A): `briefing`에 선택 필드 `pseudonymsKept: boolean` 하나를 더한다. 데이터가 바뀐 뒤 보이는 이전 브리핑의 가명표가 서버 메모리에 없으면 참이다. 앱을 다시 켠 뒤가 그런 경우다. 이때 글자는 '사람 N' 그대로이고, 화면은 안내 한 줄을 보인다. 필드가 없으면 거짓으로 읽는다. 필수 필드 목록은 그대로다. 근거는 `construction/u34-briefing-privacy/functional-design/rules.md` BR347.3이다.
 
 ## C51 — 보내기 직전 미리보기 (U36)
 

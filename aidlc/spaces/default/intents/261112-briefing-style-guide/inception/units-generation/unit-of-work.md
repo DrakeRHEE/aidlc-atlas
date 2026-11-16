@@ -14,7 +14,7 @@
 | U31 | u31-read-robustness | service | L(2026-11-14 M에서 바뀜, U31 기능 설계 Q10 A) | Must | US7.1, US7.2, US7.3, US7.4, US7.5 | reread-manager, snapshot(SourceFreshness), record-reader, server-entry, AnomalyDetector(시간 기준) |
 | U32 | u32-anomalies | service | L | Must | US1.1, US1.2, US1.3, US1.4, US1.5 | AnomalyDetector, record-reader(DeferredDecisionRow), AnomalyApiReader, BriefingScreens(특이점 목록), web-u3·u4 자리 |
 | U33 | u33-briefing-thread | service | L | Must | US2.1, US3.1, US3.2, US3.3, US3.4, US4.6 | FactPackBuilder, BriefingVerifier, BedrockGateway(포트 + 가짜), BriefingService, BriefingScreens(기본 카드), app-settings(캐시 폴더) |
-| U34 | u34-briefing-privacy | service | M | Must | US2.2, US2.3, US2.4 | FactPackBuilder(허용 목록·정리·가명·오래됨), BriefingService(실명 되돌리기) |
+| U34 | u34-briefing-privacy | service | M | Must | US2.2, US2.3, US2.4 | FactPackBuilder(허용 목록·정리·가명·오래됨·사람 사실), BriefingService(재료 모음의 사람·오래됨, 가명표 보관, 실명 되돌리기), BriefingVerifier(가명 가림), 지시문(가명 줄), BriefingScreens(안내 한 줄), server-entry(U3 사람 문) — 2026-11-16 U34 기능 설계에서 바뀜 |
 | U35 | u35-bedrock-client | service | M | Must | US3.5, US3.6, US4.3, US4.5 | BedrockGateway(실제 클라이언트), BriefingService(추정 비용·로그), BriefingSettingsStore(프로필·리전·모델), BriefingScreens(실패 상태·설정 부분), web-u2 |
 | U36 | u36-briefing-controls | service | L | Must | US3.7, US4.1, US4.2, US4.4, US6.5 | BriefingSettingsStore(켜짐·동의), BriefingService(검사 순서·상한·횟수·샘플), BriefingScreens(동의·미리보기 모달, 카드 규격) |
 | U37 | u37-style-foundation | ui | L | Must | US5.1, US5.2, US5.3, US5.4 | visual-kit(토큰·색), SG-7의 11개 파일이 있는 화면 단위, 정적 스타일 시험 |
@@ -64,6 +64,9 @@
 
 - **설명**: 사실 묶음에서 기록 원문을 빼고(허용 목록·자유 글 정리), 사람 값을 늘 가명으로 바꾸며, 오래된 범위를 오래됨·기준 시각으로 싣는다. 화면에 보낼 때 가명표로 실명을 되돌린다.
 - **경계**: FactPackBuilder(허용 목록, 길이·문자 제한, 가명표), BriefingService(되돌리기, 가명 상태 캐시 저장), SourceFreshness 읽기(U31).
+  - 변경(2026-11-16, U34 기능 설계 Q1~Q5 A): 사람별 사람 결정 수를 '사람 N' 사실로 더한다(Q1 A). 그 재료로 U4 결정 이벤트와 U3 사람 목록을 읽는다. 사람 목록은 main.ts가 넘기는 새 문이다.
+  - 경계는 셋 더 넓어진다. BriefingVerifier는 가명 속 숫자를 가린다(BR348.1). 지시문에는 가명 한 줄과 판 `u34-1`을 더한다(BR343.2). BriefingScreens는 가명표가 없는 이전 브리핑에 안내 한 줄을 보인다(BR347.3, Q5 A).
+  - 근거는 `construction/u34-briefing-privacy/functional-design/functional-spec.md` 1절이다.
 - **책임**: 원문·실명 0건 시험(표본), 지시문이 담긴 행 제목은 데이터 값으로만, 같은 입력이면 같은 가명 번호, 실명 스위치 없음.
 - **구현 메모·제약**: 가명표는 서버 메모리에만(ADR-006). 허용 목록·상한·정렬 규칙은 FD다. 이 단위가 끝나기 전에는 실제 데이터로 바깥을 부르지 않는다(실제 호출 확인은 Build and Test의 수동 1회 — 팀 관행 Q3 B).
 

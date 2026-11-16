@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u34-briefing-privacy",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.341, NFR1.342, NFR1.343, NFR1.344, NFR1.345, NFR1.346, NFR1.347" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.341, NFR2.342, NFR2.343, NFR2.344, NFR2.345, NFR2.346, NFR2.347, NFR2.348, NFR2.349, NFR2.350" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.341" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.341" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.341" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.341, NFR6.342, NFR6.343, NFR6.344, NFR6.345" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.341" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.341, NFR8.342" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.341, NFR9.342, NFR9.343" },
+    { "id": "NFR10", "status": "OK", "target": "NFR10.341" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.341" },
+    { "id": "NFR12", "status": "OK", "target": "NFR12.341" }
+  ]
+}

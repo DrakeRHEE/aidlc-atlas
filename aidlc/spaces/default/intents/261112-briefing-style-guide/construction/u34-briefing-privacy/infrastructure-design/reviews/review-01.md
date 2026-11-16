@@ -1,0 +1,36 @@
+## Review
+
+**Verdict:** READY
+**Reviewer:** aidlc-architecture-reviewer-agent
+**Date:** 2026-11-16
+**Iteration:** 1
+**Verdict Dictated:** no
+
+### Findings
+
+| ID | Severity | Location | Finding | Required action | Status |
+|---|---|---|---|---|---|
+| R-01 | Major | aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u34-briefing-privacy/infrastructure-design/infrastructure-specification.md > 4절 되돌리기, 캐시 호환 (줄 41) | 캐시 호환 설명이 U33 코드의 실제 동작과 다르다. 글은 "U34가 쓴 u34-1 항목은 적중하지 않고 보관 규칙으로 지워진다", "읽혀도 쓰이지 않는다"라고 한다. 그러나 U33 서버는 시작할 때 캐시 폴더의 모든 파일을 `loadOne`으로 읽고 `decodeEntry`를 돌린다(service.ts 약 387-410줄). 키 판은 `promptVersion`이 키 안에 들어 있어(key.ts, cache-codec.ts의 KEY_FIELDS) 적중은 안 하지만, 디코드는 한다. 그리고 U34는 출처 표에 `u4.events.humanDecisionsByPerson`을 새로 더한다(functional-design/rules.md 129줄). U33의 `decodeEntry`는 evidence의 `source`를 U33 `FACT_SOURCES`로만 받으므로(cache-codec.ts의 `oneOf(e.source, SOURCES)`) 사람 사실을 인용한 U34 항목은 `corrupt`로 거부된다. 결과적으로 되돌린 U33 코드는 그런 파일마다 `briefing-cache-discarded` 로그를 남기고 파일을 직접 지운다. 다른 u34-1 항목은 디코드에 성공해 메모리 색인에 올라 개수·크기 한도만 차지한다. 즉 "디코드 실패나 오류가 없다"는 말은 맞지 않고(오류로 번지지는 않으나 실패는 있다), "보관 규칙으로만 지워진다"도 틀리다. 또 되돌리기 시험으로 든 "U33 되돌리기 시험"(rollback.test.ts)은 U32 쪽 되돌리기라서 이 경로를 보지 않는다. | 4절 캐시 호환을 실제 동작대로 다시 쓴다. (1) 적중하지 않는 까닭은 `promptVersion`이 키에 있어서다. (2) 되돌린 U33은 시작 시 u34-1 파일을 읽고, 새 출처를 가진 파일은 `corrupt`로 지우며 로그를 남기고, 나머지는 보관 규칙으로 지워진다. (3) 오류·중단은 없다. 이 마지막 문장을 시험으로 뒷받침한다. 예를 들어 U34 시험에서 U34가 쓴 항목 바이트를 만든 뒤, 새 출처만 뺀 U33 판 결과를 기대값으로 두는 대신, 코드 생성 요약에서 "되돌린 코드로 서버를 띄워 로그에 discarded 줄이 남고 응답이 정상" 확인을 수동 1회 단계로 적는다. traceability.json의 NFR6.345 대상도 그에 맞게 고친다. | New |
+| R-02 | Major | aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u34-briefing-privacy/infrastructure-design/cicd-pipeline.md > 2절 린트·형식 줄(35줄)과 러너 등록(50-53줄) | 린트 단계가 "U33 경계 시험(`lint-boundaries.test.ts`) 녹색"을 기준으로 삼는데, 그 시험은 순수 파일 다섯 개를 이름으로 박아 두고 돈다(tests/u33-briefing-thread/server/lint-boundaries.test.ts 125줄 `['fact-pack','numbers','verify','key','cache-codec']`). `privacy.ts`를 `BRIEFING_PURE_FILES`에 더해도 이 시험은 그대로 녹색이고 `privacy.ts`의 시계·파일 금지는 아무 시험도 보지 않는다. nfr-design/logical-components.md 4절 시험 배치에도 린트 시험이 없다. 그래서 NFR11.341(여섯 번째 순수 파일)은 이 단계로는 잴 수 없다. 경계 메시지 52는 지금 `message:` 개수와 같아(52) 그 숫자 판정은 가능하다. | 러너 등록 또는 시험 단계에 "U33 `lint-boundaries.test.ts`의 순수 파일 목록에 `privacy`를 더하고 단언 수를 유지한다"를 넣는다. 또는 U34 시험 배치에 같은 내용의 린트 시험을 하나 더한다. 린트 단계의 확인 문구도 "여섯 파일 모두가 시험 대상"으로 바꾼다. | New |
+| R-03 | Minor | aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u34-briefing-privacy/infrastructure-design/cicd-pipeline.md > 2절 러너 등록(53줄) | "개수 시험을 고친다(PATH_TARGETS 72 → 73, perf 9 → 10)"라고 하지만, `tests/u10-visual-kit/server/vitest-config.test.ts`에는 perf 개수 단언이 없다. 실제로 고칠 곳은 `applies all seventy-two targets` 시험의 제목, `toHaveLength(72)`, 머리말 주석(U41 줄 아래 U34 줄 추가), 그리고 U34 한정 실행 시험 추가다. perf 9는 파일 수이고(perf 폴더 파일 8 + trace-scale 1) 단언이 아니다. 또 U34 web 시험은 `.tsx`뿐이라 server 프로젝트의 web `.ts` glob은 필요 없는데, 문서가 그렇다고 밝히지 않아 U40·U41 방식을 그대로 따르면 쓸데없는 glob을 넣기 쉽다. | 고칠 곳을 위처럼 구체적으로 적는다. 새 U34 한정 시험은 `include('server')`에 `tests/u34-briefing-privacy/server/**/*.test.ts`, `include('web')`에 `.../web/**/*.test.tsx`, `include('perf')`, `exclude('server')`의 perf 줄을 `toContain`으로 본다. perf "9 → 10"은 단언이 아니라 파일 수라고 적는다. | New |
+| R-04 | Minor | aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u34-briefing-privacy/infrastructure-design/infrastructure-specification.md > 1절 앱 데이터 폴더 줄(19줄) | "판 번호(schemaVersion 2, PROMPT_VERSION u34-1)가 바뀌어 새 키로 쓴다"라고 해서 두 값이 모두 키 필드인 것처럼 읽힌다. 실제 키 필드는 `promptVersion`뿐이고 `schemaVersion`은 사실 묶음 해시(`packHash`) 입력에 들어가 간접으로 키를 바꾼다(fact-pack.ts 398줄, key.ts). 결론(새 키)은 맞다. | 두 경로를 구분해 적는다: promptVersion은 키 필드, schemaVersion은 packHash를 통해서. | New |
+| R-05 | Minor | aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u34-briefing-privacy/infrastructure-design/cicd-pipeline.md > 2절 CI 판정(62줄), 4절(90줄) | (a) 데모 세계 틀을 "파일 사이에서 한 번만 만든다"고 하는데, server 프로젝트는 파일마다 격리되어 돌고 globalSetup도 없어서 모듈 변수로 파일 사이를 공유할 수 없다. 공유를 하려면 임시 폴더의 정리를 맡을 곳이 없다. (b) "시험이 끝나면 지운다"는 `makeTmpDataDir().cleanup()`을 시험이 `afterEach`·`afterAll`에서 부를 때만 성립한다(U33 시험들이 이 방식을 쓴다). 문서가 이를 약속으로 적지 않았다. (c) "× 2.73"의 출처(U39·U40의 CI/로컬 비)가 이 문서의 입력에 없다. (d) 파일별 시간 합은 server 프로젝트의 병렬 실행 시간이라 작업 시간 증가분의 상한일 뿐이다. 판정에는 쓸 수 있으나 그렇다고 적어 두는 편이 낫다. | (a) 틀 공유 예시를 "파일마다 틀을 만들되 세계 만들기는 가볍게 하고 디스크 캐시 폴더만 만든다"로 바꾸거나 파일 하나에 시험을 모은다. (b) "각 시험 파일이 `afterEach`나 `afterAll`에서 `cleanup()`을 부른다"를 확인 항목으로 넣는다. (c) 비의 출처를 한 줄로 밝힌다. (d) 합이 상한이라는 점을 한 줄 더한다. | New |
+| R-06 | Minor | aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u34-briefing-privacy/infrastructure-design/cicd-pipeline.md > 3절 커밋 목록(66-85줄) | 넣지 않는 넷은 경로 지정 커밋으로 빠지고, 지금 `git status`에서 `??`는 `.DS_Store`와 intent-brief 문서뿐이라 목록 자체는 맞다. 다만 (a) 검사 2번 "`??` 목록이 넣지 않는 넷뿐"은 새 `privacy.ts`·`people-door.ts`·`tests/u34-briefing-privacy/`가 아직 담기지 않은 시점에는 거짓이 되므로, 두 커밋 뒤에 돌리는 검사임을 분명히 해야 한다. (b) `.DS_Store`는 `.gitignore`에 없고, `git add -A`나 `git commit -a`가 이를 쓸어 담을 수 있다. 문서가 이 두 명령을 금지한다고 적지 않았다. (c) `aidlc/.aidlc-subagent-inflight`와 `.aidlc-scratch/`는 지금 없고 ignore에도 없다. | 검사 2번을 "두 커밋을 마친 뒤"로 못 박는다. "`git add -A`·`git add .`·`git commit -a`를 쓰지 않는다"를 한 줄 넣는다. 가능하면 요청자 승인 아래 `.gitignore`에 `.DS_Store`를 더하는 것을 제안한다(이 단위에서 하지 않아도 됨). | New |
+| R-07 | Minor | aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u34-briefing-privacy/infrastructure-design/traceability.json > upstream_ids | NFR 설계 traceability가 쓰는 NFR8.342(briefing 청크 한도 안 어림 +150B), NFR9.343(시험 틀 둘), NFR1.346(가명표 LRU 400), NFR1.347(스페이스 범위 훑기)이 upstream_ids와 coverage에 없다. 내용은 spec 2절·1절과 cicd 4절이 이미 다루므로 빈 곳은 아니고 대응 표기만 빠졌다. 28개 id는 서로 정확히 맞는다(upstream 28, coverage 28, 차집합 없음). | 네 id를 upstream_ids와 coverage에 더한다. 대상은 각각 spec 2절, cicd 4절과 2절 시험, spec 1절 서버 메모리 줄, cicd 2절 perf. | New |
+| R-08 | Minor | aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u34-briefing-privacy/infrastructure-design/cicd-pipeline.md > 2절 시험+커버리지(60줄) | "덮이지 않는 새 줄 5개 이하"는 도구가 판정하지 않는 숫자다(경로 기준은 95%뿐). 기준선이 줄 100%라 읽을 수는 있으나 어디서 읽는지가 없다. | `coverage/` 보고서의 `fact-pack.ts` 미덮임 줄 열을 U33 단독 실행에서 읽는다고 적고, 기준선(미덮임 0줄)을 함께 적는다. | New |
+
+### Validation Tool Results
+
+| Tool | Result | Interpretation |
+|---|---|---|
+| traceability.json id 대조(node, 읽기만) | upstream 28 / coverage 28, 차집합 없음 | 구조는 맞다. 다만 NFR 설계가 쓰는 NFR8.342·NFR9.343·NFR1.346·NFR1.347이 빠짐(Minor) |
+| vitest.config.ts 대조 | server include에 u34 server 추가, exclude에 perf 추가, perf include에 u34 perf 추가, web include에 u34 web `.tsx` 추가가 지금 U31·U33 방식과 같다. PATH_TARGETS는 현재 72 | 러너 등록 단계는 지금 구조에 맞는다. web `.ts` glob은 필요 없다 |
+| ci.yml 대조 | verify 둘·e2e 둘·dependencies 하나, 45분 제한 | "다섯 작업"과 CI 설정 무변경 서술이 맞는다 |
+| eslint.config.js 대조 | `message:` 52개, `BRIEFING_PURE_FILES` 다섯 | 52 그대로 판정은 가능. 여섯째 파일은 시험으로 못 잰다(Major) |
+| 코드·테스트 실행 | 하지 않음 | 이번 검토는 문서 점검이라 `npm test`를 돌리지 않았다. 기준선 숫자(3,124개, 97.18%, 704,755B)는 U41 기록을 믿고 읽었다 |
+
+### Summary
+
+러너 등록, 판정선과 CI 판정의 모양, 데모 세계 틀의 임시 폴더 사용(U33 시험과 같은 도우미), 커밋 목록은 지금 설정에 맞고 잴 수 있다. 큰 구멍은 두 곳이다. 되돌리기의 캐시 호환 서술이 U33 시작 시 디코드·삭제 동작과 맞지 않고(새 출처 때문에 일부 u34-1 항목은 `corrupt`로 지워진다), 순수 파일 여섯째에 대한 린트 시험이 없다.
+
+참고(범위 이탈 고백): 2.73 비의 출처를 찾으려 `../*/*/cicd-pipeline.md`를 grep해 다른 단위(U41)의 기록 한 줄이 출력에 섞여 들어왔다. 그 줄은 판단에 쓰지 않았고 위 지적에도 내용을 옮기지 않았다.

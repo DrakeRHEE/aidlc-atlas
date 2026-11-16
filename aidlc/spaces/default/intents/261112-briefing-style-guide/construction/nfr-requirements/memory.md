@@ -58,6 +58,11 @@
   - (Major 2) e2e 45초는 로컬 어림처럼 보였다. 그러나 비 2.73을 곱하면 121초가 된다. U40 실측(로컬 13.1초)을 기준으로 다시 어림하니 로컬 약 12초, CI 약 33초다.
   - (Major 3) 폭 판정의 분모(`clientWidth`)·분자·오차 1px를 정했다. 가장 긴 이름의 가짜 응답으로도 확인한다.
   - Minor: <0.1% 규칙은 순위만, axe 전에 다섯 단계를 단언, 단계 1 ≥ 3.1, 가짜 응답 이름 목록, 청크 숫자 고침, 내보내기 뒤 포커스.
+- 2026-11-16T11:50:00Z — [unit u34-briefing-privacy] 질문은 두지 않았다.
+  - 시간 한도는 U33 그대로이고, 새 한도는 사람 2,000명 묶음 만들기 40ms 하나다.
+  - 진입 묶음은 +60B(U34 몫 없음)다.
+  - 사람 문이 실패하면 닫힌 쪽으로 실패한다(실명을 가리지 못한 묶음은 보내지 않음).
+  - 이름 찾기 방식은 NFR 설계가 실측해 고른다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

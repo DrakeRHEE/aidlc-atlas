@@ -1,0 +1,30 @@
+{
+  "stage": "functional-design",
+  "unit": "u34-briefing-privacy",
+  "upstream_ids": ["AC2.2.1", "AC2.2.2", "AC2.2.3", "AC2.2.4", "AC2.3.1", "AC2.3.2", "AC2.3.3", "AC2.3.4", "AC2.3.5", "AC2.4.1", "AC2.4.2"],
+  "coverage": [
+    { "id": "AC2.2.1", "status": "OK", "target": "BR341.2" },
+    { "id": "AC2.2.2", "status": "OK", "target": "BR341.1" },
+    { "id": "AC2.2.3", "status": "OK", "target": "BR342.1, BR342.2, BR342.3" },
+    { "id": "AC2.2.4", "status": "OK", "target": "BR343.1" },
+    { "id": "AC2.3.1", "status": "OK", "target": "BR344.1, BR344.2, BR344.3, BR346.1, BR346.3" },
+    { "id": "AC2.3.2", "status": "OK", "target": "BR346.2, BR346.3" },
+    { "id": "AC2.3.3", "status": "OK", "target": "BR345.1" },
+    { "id": "AC2.3.4", "status": "OK", "target": "BR343.2, BR345.2, BR347.1, BR347.2, BR347.3, BR347.4, BR348.1" },
+    { "id": "AC2.3.5", "status": "OK", "target": "BR347.5" },
+    { "id": "AC2.4.1", "status": "OK", "target": "BR349.1, BR349.2" },
+    { "id": "AC2.4.2", "status": "OK", "target": "BR349.1" }
+  ],
+  "reverse": [
+    { "id": "BR341.3", "status": "N/A", "target": "판 번호 규칙 — 사실 묶음·지시문이 바뀌어 낡은 캐시가 섞이지 않게 하는 기술 규칙(contract-summary.md C55 호환 줄, ADR-005)" },
+    { "id": "BR345.3", "status": "N/A", "target": "C51 미리보기 pseudonymCount 값 — 계약 필드를 채우는 규칙이고 화면은 U36(US4.2)" },
+    { "id": "BR316.1", "status": "N/A", "target": "U31 규칙 참조(오래된 출처의 기준 시각) — BR349.2가 같은 규칙을 따름" },
+    { "id": "BR33.3", "status": "N/A", "target": "U4 규칙 참조(미확인 클론 하나가 한 사람) — BR344.1이 따름" },
+    { "id": "BR331.2", "status": "N/A", "target": "U33 규칙 참조(출처 표) — BR341.1·BR344.2가 더함" },
+    { "id": "BR331.3", "status": "N/A", "target": "U33 규칙 참조(사실 수 상한과 층) — BR344.3이 따름" },
+    { "id": "BR331.5", "status": "N/A", "target": "U33 규칙 참조(정렬·해시) — BR345.1이 따름" },
+    { "id": "BR331.6", "status": "N/A", "target": "U33 규칙 참조(입력 형에 원문 필드 없음) — BR341.2가 따름" },
+    { "id": "BR333.2", "status": "N/A", "target": "U33 규칙 참조(문장 숫자 대조) — BR348.1이 더함" },
+    { "id": "BR335.2", "status": "N/A", "target": "U33 규칙 참조(응답 상태 판단) — BR349.2가 그 데이터 바뀜 상태를 씀" }
+  ]
+}

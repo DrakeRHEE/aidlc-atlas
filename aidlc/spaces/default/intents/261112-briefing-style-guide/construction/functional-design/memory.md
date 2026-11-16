@@ -8,6 +8,13 @@
 - 2026-11-12T14:50:00Z — [unit u37-style-foundation] 종류가 ui라 entities.md는 없다. 대신 rules.md(BR371~BR376)를 두었다. 직전 인텐트의 ui 단위(U24·U25)도 그렇게 했다.
 - 2026-11-13T06:10:00Z — [unit u38-shared-components] 시험 대상 화면은 경로 15개로 정했다. 스타일 가이드의 "17개"는 관찰 캡처의 수다. 화면 머리 15개, 표 전부(file:line), 배지, 게이지, "표로 보기" 다섯 곳은 이 단계에서 코드 전수 조사로 확인했다. TableViewToggle은 부품만 만들고, 거는 일은 U39~U42가 한다.
 - 2026-11-14T08:55:00Z — [unit u46-empty-states] U28 빈 상태 규칙(지금 문구 = 제목, 한 줄 설명, 문구는 지연 청크, test id 유지)을 그대로 썼다. 같은 문구를 쓰는 구역은 자리 id 하나로 묶었다(U28 explorer.first 선례). 그래서 자리 25행, 코드 위치 28곳, 그려지는 자리 31곳이 된다. 목록 밖 약 35곳은 조사 결과를 인텐트 끝에 deferred-backlog로 옮긴다(Q3 A).
+- 2026-11-16T11:30:00Z — [unit u34-briefing-privacy] 요청자 답은 Q1~Q5 모두 A다.
+  - Q1: 사람별 사람 결정 수를 '사람 N'으로 넣는다(스페이스는 8명).
+  - Q2: 라벨 속 아는 이름·이메일을 그 사람의 가명으로 바꾼다.
+  - Q3: 두 언어 모두 '사람 N'을 쓰고, '사람 N'·'Person N'을 되돌린다.
+  - Q4: 이름 글에는 정해진 문자만 남긴다.
+  - Q5(후속): 가명표가 메모리에 없는 이전 브리핑은 가명을 그대로 두고 안내를 보인다.
+  - U33 사실 묶음에 사람 값이 아예 없다는 코드 조사 결과에서 Q1을, 가명표를 메모리에만 두는 ADR-006과 '데이터 바뀜' 응답이 부딪치는 곳에서 Q5를 냈다.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
