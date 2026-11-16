@@ -80,7 +80,7 @@ describe('summary tab (BR84.5)', () => {
     expect(screen.getByTestId('u4-summary-value').nextElementSibling?.textContent?.trim()).toBe(
       'h',
     );
-    expect(screen.getByTestId('u4-summary').textContent).toContain('완료된 단계 실행만 더합니다');
+    expect(screen.getByTestId('u4-summary').textContent).toContain('완료된 단계 실행만 셉니다');
   });
 
   it("counts 3 people's decisions and 2 participants, 1 of them unresolved", async () => {

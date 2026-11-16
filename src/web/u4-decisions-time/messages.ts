@@ -22,7 +22,7 @@ const ko: MessageBundle = {
   'u4.noInfo': '정보 없음',
   'u4.summary.label': '요약',
   'u4.summary.title': '경과 시간',
-  'u4.summary.note': '완료된 단계 실행만 더합니다. 진행 중인 단계는 넣지 않습니다.',
+  'u4.summary.note': '완료된 단계 실행만 셉니다.',
   'u4.basis.mapping': '매핑표',
   'u4.basis.git': 'Git',
   'u4.basis.unresolved': '미확인',

@@ -41,13 +41,23 @@ async function useTheme(page: Page, theme: Theme): Promise<void> {
 
 type Body = { data: Record<string, unknown>; meta: Record<string, unknown> };
 
+/** Playwright's errors for a poll that was still in flight when the page navigated or closed. */
+const GONE = /Response has been disposed|Target page, context or browser has been closed/;
+
 /** Answers GET /status with the real answer changed by `patch` (every poll). */
 async function status(page: Page, patch: (body: Body) => Body): Promise<void> {
   await page.route(
     (url) => url.pathname === '/api/v1/status',
     async (route) => {
-      const body = (await (await route.fetch()).json()) as Body;
-      await route.fulfill({ status: 200, json: patch(body) });
+      try {
+        const body = (await (await route.fetch()).json()) as Body;
+        await route.fulfill({ status: 200, json: patch(body) });
+      } catch (error) {
+        // A background poll can still be in flight when the theme switch reloads the page
+        // (CI run 43814210392, Node 24): that answer has no reader left, so drop it. Any
+        // other failure still fails the test.
+        if (!(error instanceof Error) || !GONE.test(error.message)) throw error;
+      }
     },
   );
 }

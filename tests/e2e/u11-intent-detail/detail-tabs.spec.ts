@@ -183,7 +183,10 @@ test('works the tabs, the Gantt and the graph with the keyboard only (NFR3.12)',
     await page.keyboard.press(key);
     await expect.poll(() => tabParam(page)).toBe(tab);
   }
-  // Gantt: open the unit rows, move over the bars, choose a stage and clear it again.
+  // Gantt: open the unit rows, move over the bars, choose a stage and clear it again. The
+  // gantt body comes in the lazy `gantt` chunk (U40), so wait for it before tabbing: under a
+  // full local run the Tab walk could pass the place while it still said "loading".
+  await expect(page.getByTestId('u4-gantt-expand').first()).toBeVisible();
   await tabTo(page, 'u4-gantt-expand');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('u4-gantt-expand').first()).toHaveAttribute(
