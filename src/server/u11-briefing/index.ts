@@ -37,3 +37,16 @@ export {
   type BriefingPeopleAnswer,
   type BriefingPeopleDoor,
 } from './briefing/people-door.ts';
+// U35 (logical-components.md LC-2, LC-8, LC-9, LC-11): main.ts makes the settings store and the
+// real port (with the import() of bedrock-client.ts, never a static import) and registers the
+// settings routes.
+export { BriefingSettingsStore, type BriefingSettingsSections } from './briefing/settings-store.ts';
+export {
+  briefingSettingsRoutes,
+  type BriefingSettingsRouteOptions,
+} from './briefing/settings-routes.ts';
+export {
+  createRealBriefingPort,
+  type BedrockClientLoader,
+  type BedrockClientModule,
+} from './briefing/real-port.ts';

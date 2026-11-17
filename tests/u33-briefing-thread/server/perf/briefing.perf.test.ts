@@ -254,8 +254,10 @@ describe('U33 briefing timings (NFR1.331-NFR1.334)', () => {
     });
     let bytes = 0;
     for (let n = 0; n < 200; n += 1) {
+      // U35 (RD-4): the codec's entry version is 2, with the cost field.
       const entry: BriefingCacheEntry = {
-        version: 1,
+        version: 2,
+        estimatedCostCents: null,
         key: {
           scopeKind: 'space',
           scopeKey: `github.com/demo-scale/p${n}/s0`,

@@ -64,18 +64,33 @@ export interface BriefingModelPort {
     readonly region: string;
     readonly modelId: string;
   }): Promise<BriefingRecipient>;
+  /** U35 (RD-7): ends the port's clients when the app closes (the real port only). */
+  close?(): void;
 }
 
-/** reliability-design.md section 2: the starting call limit; U35 sets it again. */
+/** reliability-design.md section 2: the call limit; U35 keeps 60 s (NFR Q1 A). */
 export const BRIEFING_TIMEOUT_MS = 60_000;
 
-/** U33's model settings: the fake's values (U35 and U36 add the real ones). */
+/**
+ * U35 (performance-design.md section 1, NFR10.351-NFR10.355): the fixed values of every real
+ * call. effort is always sent (Opus 5.5 cannot turn thinking off); the output limit includes
+ * thinking and stays at the non-streaming recommendation; the input limit is the worst pack
+ * estimate with a 1.2 margin (U36 checks it before sending).
+ */
+export const REAL_MODEL_LIMITS = {
+  effort: 'medium',
+  maxInputTokens: 40_000,
+  maxOutputTokens: 16_000,
+  timeoutMs: BRIEFING_TIMEOUT_MS,
+} as const;
+
+/** U33's model settings: the fake's values. U35 (RD-8): the output limit matches the real one. */
 export const FAKE_MODEL_CONFIG: BriefingModelConfig = {
   modelId: 'fake',
   region: '',
   profileName: '',
   effort: 'low',
   maxInputTokens: 20_000,
-  maxOutputTokens: 2_000,
+  maxOutputTokens: REAL_MODEL_LIMITS.maxOutputTokens,
   timeoutMs: BRIEFING_TIMEOUT_MS,
 };

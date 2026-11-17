@@ -53,6 +53,9 @@ export const BRIEFING_LIMIT_BYTES: number;
 // U40 (NFR8.402): the gantt chunk of the intent detail's gantt body.
 export const GANTT_CHUNK: string;
 export const GANTT_LIMIT_BYTES: number;
+// U35 (NFR8.353): the briefing-settings chunk of the settings screen's briefing part.
+export const BRIEFING_SETTINGS_CHUNK: string;
+export const BRIEFING_SETTINGS_LIMIT_BYTES: number;
 export const CHART_CHUNKS: readonly { readonly name: string; readonly limit: number }[];
 export function lazyPathGzipBytes(
   manifest: Manifest,
@@ -67,6 +70,12 @@ export function checkChartChunks(
 // CI fix after U28 (NFR10.1): texts the entry load must not hold (the colour token table).
 export const ENTRY_FORBIDDEN_TEXTS: readonly { readonly what: string; readonly text: string }[];
 export function checkEntryTexts(
+  manifest: Manifest,
+  readFile: (file: string) => Uint8Array | string,
+): { lines: string[]; errors: string[] };
+// U35 (NFR8.352): texts of the server-only Bedrock packages no JS file of the build may hold.
+export const SERVER_ONLY_TEXTS: readonly { readonly what: string; readonly text: string }[];
+export function checkServerOnlyTexts(
   manifest: Manifest,
   readFile: (file: string) => Uint8Array | string,
 ): { lines: string[]; errors: string[] };

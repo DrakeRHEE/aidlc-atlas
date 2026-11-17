@@ -256,6 +256,66 @@ U8이 더한 화면:
 - 손으로 지워도 된다: 앱을 끄고 앱 데이터 폴더의 `briefings/` 폴더를 지운다. 이전 버전의 앱은 이 폴더를 읽지도 지우지도 않는다.
 - `ATLAS_E2E_FAKE_BRIEFING=1`은 끝-끝 시험 전용 변수다. 샘플 모드에서만 듣고, 그때 바깥을 부르지 않는 가짜 모델로 브리핑을 켠다(모델 표기 `fake`, 시작 로그에 경고 한 줄). 실제 데이터 모드에서는 이 변수가 있어도 브리핑이 꺼져 있다. 시험 설정(`playwright.config.ts`)의 두 번째 서버(4782)에만 넣는다.
 
+## 브리핑(Bedrock)
+
+- 상황 브리핑은 실제 데이터 모드에서 Amazon Bedrock의 Claude 모델을 `InvokeModel` 한 번으로 부른다. 지금 판에서는 꺼져 있다. 켜는 스위치와 보내기 전 동의는 다음 판에서 더한다. 설정 화면의 **브리핑** 부분에는 프로필 이름, 리전, 모델 셋만 저장해 둔다. 키나 토큰을 넣는 칸은 없다.
+- 바깥으로 나가는 것은 서버가 만든 사실 묶음(사람은 '사람 N' 가명)과 고정 지시문뿐이다. 기록 원문은 보내지 않는다. 브라우저는 바깥으로 가지 않고, 호출은 서버가 한다.
+- 앱은 설정한 프로필 하나에서만 자격 증명을 읽는다. 환경 변수의 키, `AWS_PROFILE`, Bedrock API 키(`AWS_BEARER_TOKEN_BEDROCK`), 엔드포인트 변수(`AWS_ENDPOINT_URL*`), 인스턴스 메타데이터는 쓰지 않는다. 요청은 늘 SigV4 서명으로 설정 리전의 기본 Bedrock 엔드포인트에 간다. 다만 프로필 스스로 `credential_source = Environment` 같은 설정을 적었다면 그 프로필의 설정대로 읽는다.
+
+### 전용 최소 권한 프로필
+
+**기본 프로필(`default`)은 쓰지 않는다.** 관리자 권한이 있을 수 있기 때문이다. 설정 화면은 `default`라는 이름을 저장하지 않는다. 대신 `bedrock:InvokeModel` 하나만 가진 전용 프로필을 만든다.
+
+1. IAM 사용자나 역할을 하나 만들고 아래 정책만 붙인다. 동작은 `bedrock:InvokeModel` 하나다. `<region>`은 설정 화면의 리전으로, `<account-id>`는 자기 계정 번호로 바꾼다. 셋째 문장의 리전 칸이 빈 ARN과 `unspecified` 조건은 global 추론 프로필에 필요한 꼴이다.
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Sid": "InvokeGlobalProfile",
+         "Effect": "Allow",
+         "Action": "bedrock:InvokeModel",
+         "Resource": "arn:aws:bedrock:<region>:<account-id>:inference-profile/global.anthropic.claude-opus-5-5",
+         "Condition": { "StringEquals": { "aws:RequestedRegion": "<region>" } }
+       },
+       {
+         "Sid": "InvokeSourceRegionModel",
+         "Effect": "Allow",
+         "Action": "bedrock:InvokeModel",
+         "Resource": "arn:aws:bedrock:<region>::foundation-model/anthropic.claude-opus-5-5",
+         "Condition": {
+           "StringEquals": {
+             "aws:RequestedRegion": "<region>",
+             "bedrock:InferenceProfileArn": "arn:aws:bedrock:<region>:<account-id>:inference-profile/global.anthropic.claude-opus-5-5"
+           }
+         }
+       },
+       {
+         "Sid": "InvokeGlobalModel",
+         "Effect": "Allow",
+         "Action": "bedrock:InvokeModel",
+         "Resource": "arn:aws:bedrock:::foundation-model/anthropic.claude-opus-5-5",
+         "Condition": {
+           "StringEquals": {
+             "aws:RequestedRegion": "unspecified",
+             "bedrock:InferenceProfileArn": "arn:aws:bedrock:<region>:<account-id>:inference-profile/global.anthropic.claude-opus-5-5"
+           }
+         }
+       }
+     ]
+   }
+   ```
+
+2. 그 사용자나 역할로 로컬 프로필을 만든다. 접근 키면 `aws configure --profile atlas-briefing`, SSO면 `aws configure sso --profile atlas-briefing`이다(이름은 자유).
+3. 설정 화면의 **브리핑**에 그 프로필 이름과 리전을 넣고 **저장**을 누른다. 모델은 기본 `global.anthropic.claude-opus-5-5`이고, 목록에 없는 모델 id도 넣을 수 있다.
+
+- 지역 추론 프로필(`us.` 등)을 쓰면 첫째 문장의 접두를 바꾸고, 둘째 문장을 그 프로필이 처리하는 리전마다 둔다. 그 리전 목록은 아래 AWS 문서에 있다.
+- 그 계정에서 Claude Opus 5.5(또는 고른 모델)의 모델 접근이 열려 있어야 한다. 권한이나 모델 접근이 없으면 카드에 "서비스 오류"와 확인할 것(권한, 모델 접근, 리전)이 보인다. 프로필을 찾지 못하거나 SSO가 끝났으면 "자격 증명을 확인하세요"와 설정 화면 링크가 보인다. SSO는 `aws sso login --profile <이름>` 뒤 앱을 다시 켜지 않아도 된다.
+- 계정의 Bedrock 모델 호출 로깅(CloudWatch, S3)이 켜져 있으면 보낸 사실 묶음(가명)이 그 계정에 남는다. 앱 밖의 설정이니 계정에서 확인한다.
+- 카드 머리의 비용은 Anthropic 기본 단가로 계산한 추정이다. 지역 추론 프로필은 1.1배로 센다. Bedrock 청구와 다를 수 있다.
+- 출처: [Global cross-Region inference (AWS)](https://docs.aws.amazon.com/bedrock/latest/userguide/global-cross-region-inference.html), [Claude on Amazon Bedrock (Anthropic)](https://docs.claude.com/en/api/claude-on-amazon-bedrock).
+
 ## 환경 변수
 
 | 변수                  | 기본값        | 설명                                                                                                                |

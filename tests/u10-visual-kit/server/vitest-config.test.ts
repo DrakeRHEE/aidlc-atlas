@@ -28,6 +28,8 @@
 // label-visibility.ts), and its test folder is registered in the server and web projects.
 // U34: seventy-three targets in a full run (U34 added privacy.ts), and its test folder is
 // registered in the server (perf excluded), perf and web projects.
+// U35: eighty-one targets in a full run (U35 added its eight files), and its test folder is
+// registered in the server and web projects (no timing test, the perf group keeps ten files).
 import { describe, expect, it } from 'vitest';
 import config, { pathTargets, PATH_TARGETS, scopedUnits } from '../../../vitest.config.ts';
 
@@ -132,11 +134,37 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // (NFR9.401).
   // U41: seventy-one -> seventy-two, because U41 added cost-view.ts (NFR9.411).
   // U34: seventy-two -> seventy-three, because U34 added privacy.ts (NFR9.342).
-  it('applies all seventy-three targets at 95% to a full run', () => {
+  // U35: seventy-three -> eighty-one, because U35 added wire-request.ts, model-prices.ts,
+  // gateway-errors.ts, settings-rules.ts, briefing-models.ts, bedrock-client.ts, real-port.ts and
+  // the settings door boundary.tsx (NFR9.351).
+  it('applies all eighty-one targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(73);
+    expect(Object.keys(targets)).toHaveLength(81);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
+  });
+
+  it('applies only the eight U35 targets to a U35-scoped run and includes the U35 globs (NFR9.351)', () => {
+    const U35_FILES = [
+      'src/server/u11-briefing/briefing/wire-request.ts',
+      'src/server/u11-briefing/briefing/model-prices.ts',
+      'src/server/u11-briefing/briefing/gateway-errors.ts',
+      'src/server/u11-briefing/briefing/settings-rules.ts',
+      'src/shared/briefing-models.ts',
+      'src/server/u11-briefing/briefing/bedrock-client.ts',
+      'src/server/u11-briefing/briefing/real-port.ts',
+      'src/web/u11-briefing/settings/boundary.tsx',
+    ];
+    const targets = pathTargets(scopedUnits(['run', 'tests/u35-bedrock-client']));
+    expect(Object.keys(targets)).toEqual(U35_FILES);
+    expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
+    // The owner of the U33 paths U35 changes (cache-codec.ts, service.ts) keeps them; U35 does not.
+    expect(targets['src/server/u11-briefing/briefing/cache-codec.ts']).toBeUndefined();
+    expect(pathTargets(['u33-briefing-thread'])[U35_FILES[0]!]).toBeUndefined();
+    expect(include('server')).toContain('tests/u35-bedrock-client/server/**/*.test.ts');
+    expect(include('web')).toContain('tests/u35-bedrock-client/web/**/*.test.tsx');
+    // No timing test: the perf group stays at ten files.
+    expect(include('perf')).toHaveLength(10);
   });
 
   it('applies only the one U34 target to a U34-scoped run and includes the U34 globs (NFR9.342)', () => {

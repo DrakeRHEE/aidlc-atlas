@@ -79,7 +79,8 @@ describe('U33 briefing card states (BR339.2, BR339.3)', () => {
     }
     const items = within(screen.getByTestId('briefing-items'));
     expect(items.getAllByTestId('briefing-sentence')).toHaveLength(3);
-    expect(screen.getByTestId('briefing-meta').textContent).toMatch(/ · fake$/);
+    // U35 (BR357.1, Q2 A): the head adds the cost; the fake model has none ("비용 모름").
+    expect(screen.getByTestId('briefing-meta').textContent).toMatch(/ · fake · 비용 모름$/);
     expect(screen.queryByTestId('briefing-dropped')).toBeNull();
   });
 

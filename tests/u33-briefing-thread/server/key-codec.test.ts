@@ -40,8 +40,9 @@ const sentence = {
   ],
 };
 
+// U35 (RD-4): the codec writes entry version 2 with the root field estimatedCostCents.
 const entry: BriefingCacheEntry = {
-  version: 1,
+  version: 2,
   key,
   generatedAt: '2026-11-04T09:10:00.000Z',
   asOf: '2026-11-04T09:00:00.000Z',
@@ -56,6 +57,7 @@ const entry: BriefingCacheEntry = {
     droppedCount: 1,
     allDropped: false,
   },
+  estimatedCostCents: null,
 };
 
 const name = fileNameOf(keyIdOf(key));
@@ -109,8 +111,8 @@ describe('U33 cache entry codec (SC-6)', () => {
 
   it('refuses __proto__, constructor and prototype keys', () => {
     const text = encodeEntry(entry).replace(
-      '"version":1,',
-      '"version":1,"__proto__":{"polluted":true},',
+      '"version":2,',
+      '"version":2,"__proto__":{"polluted":true},',
     );
     expect(reason(text)).toBe('unknown-field');
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
@@ -121,7 +123,8 @@ describe('U33 cache entry codec (SC-6)', () => {
   });
 
   it('refuses another version and a version-less object', () => {
-    expect(reason({ ...raw(), version: 2 })).toBe('version');
+    // U35: version 1 is still read (RD-4), so the "another version" case is now 3.
+    expect(reason({ ...raw(), version: 3 })).toBe('version');
     const { version: _v, ...noVersion } = raw();
     expect(reason(noVersion)).toBe('corrupt');
   });

@@ -41,6 +41,7 @@ import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
 import { TintedBadge } from '../app-shell/visual/index.ts';
 import { BaselineSettingsPlace } from '../u10-value-insights/boundary.tsx';
+import { BriefingSettingsPlace } from '../u11-briefing/settings/boundary.tsx';
 import { addSource, fetchSources, removeSource, saveSettings } from './api.ts';
 import { ReadSettingsPlace } from './read-settings/load.ts';
 import { formatTime, setU2State, useU2State } from './store.ts';
@@ -418,6 +419,8 @@ export function SettingsPage() {
           <IntervalForm />
         </Container>
         <BaselineSettingsPlace />
+        {/* U35 (BR357.3): the briefing part, after the organization baseline. */}
+        <BriefingSettingsPlace />
       </SpaceBetween>
       <Modal
         visible={pending !== null}

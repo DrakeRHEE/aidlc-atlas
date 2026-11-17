@@ -23,6 +23,8 @@
     "audit": "npm audit --audit-level=high"
   },
   "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1170.0",
+    "@aws-sdk/credential-provider-ini": "^3.973.30",
     "@cloudscape-design/components": "^3.0.1407",
     "@cloudscape-design/global-styles": "^1.0.71",
     "@fastify/static": "^10.1.8",

@@ -194,6 +194,18 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   // the name index, the pseudonym numbers and the reverse step - one new pure file. Owned by U34
   // only: its own tests import and call the file directly, so a U34-scoped run covers it whole.
   ['src/server/u11-briefing/briefing/privacy.ts', ['u34-briefing-privacy']],
+  // U35 path targets (NFR9.351, nfr-design/logical-components.md LC-16): the request body, the
+  // prices, the result codes, the settings rules, the shared model names, the real client, the
+  // real port and the settings door of the web UI - eight new files. Owned by U35 only: its own
+  // tests import and call each file directly, so a U35-scoped run covers all eight whole.
+  ['src/server/u11-briefing/briefing/wire-request.ts', ['u35-bedrock-client']],
+  ['src/server/u11-briefing/briefing/model-prices.ts', ['u35-bedrock-client']],
+  ['src/server/u11-briefing/briefing/gateway-errors.ts', ['u35-bedrock-client']],
+  ['src/server/u11-briefing/briefing/settings-rules.ts', ['u35-bedrock-client']],
+  ['src/shared/briefing-models.ts', ['u35-bedrock-client']],
+  ['src/server/u11-briefing/briefing/bedrock-client.ts', ['u35-bedrock-client']],
+  ['src/server/u11-briefing/briefing/real-port.ts', ['u35-bedrock-client']],
+  ['src/web/u11-briefing/settings/boundary.tsx', ['u35-bedrock-client']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -305,6 +317,10 @@ export default defineConfig({
             // U34: privacy, fact pack, verifier, prompt, materials, people door, service, demo
             // world and lint tests are plain .ts; the timings run in the perf group.
             'tests/u34-briefing-privacy/server/**/*.test.ts',
+            // U35: pure, codec, no-network helper, real SDK (injected handler), real port,
+            // settings store, route, service, start-up, lint, bundle and document tests are
+            // plain .ts; nothing of it is a timing test (the perf group is unchanged).
+            'tests/u35-bedrock-client/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -458,6 +474,8 @@ export default defineConfig({
             'tests/u41-screens-reports-cost/web/**/*.test.tsx',
             // U34: the "names could not be restored" line of the briefing card (jsdom).
             'tests/u34-briefing-privacy/web/**/*.test.tsx',
+            // U35: the card head cost and name, the failure guides and the settings part (jsdom).
+            'tests/u35-bedrock-client/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

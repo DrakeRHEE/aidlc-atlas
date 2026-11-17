@@ -228,7 +228,23 @@ function isAnomaliesModule(id: string): boolean {
   return (
     normalized.includes(ANOMALIES_FOLDER) &&
     !normalized.includes(BRIEFING_FOLDER) &&
+    !normalized.includes(BRIEFING_SETTINGS_FOLDER) &&
     !ANOMALIES_ENTRY_FILES.some((file) => normalized.endsWith(file))
+  );
+}
+
+/**
+ * U35 `briefing-settings` (NFR8.351, NFR8.353, performance-design.md section 5): the settings
+ * screen's briefing part, its requests and its lazy wordings, reached only through the import()
+ * of settings/boundary.tsx. boundary.tsx itself - the place web-u2 draws - stays in the entry.
+ */
+const BRIEFING_SETTINGS_FOLDER = '/src/web/u11-briefing/settings/';
+const BRIEFING_SETTINGS_PLACE = `${BRIEFING_SETTINGS_FOLDER}boundary.tsx`;
+
+function isBriefingSettingsModule(id: string): boolean {
+  const normalized = id.split('\\').join('/');
+  return (
+    normalized.includes(BRIEFING_SETTINGS_FOLDER) && !normalized.endsWith(BRIEFING_SETTINGS_PLACE)
   );
 }
 
@@ -420,6 +436,15 @@ export default defineConfig({
               priority: -2,
               includeDependenciesRecursively: false,
               test: (id: string) => isReadSettingsModule(id),
+            },
+            {
+              // U35 (NFR8.353): the settings briefing part, reached only through the place's
+              // import() in settings/boundary.tsx. Below '$initial' (priority -2) like the other
+              // lazy chunks, so modules the first screen loads (Autosuggest) stay in the entry.
+              name: 'briefing-settings',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isBriefingSettingsModule(id),
             },
             {
               // U9 (NFR10.31, NFR10.33): every module the first screen already loads (Rolldown's

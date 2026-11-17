@@ -33,3 +33,9 @@ coverage/
 playwright-report/
 test-results/
 .atlas-build-stamp
+
+# U35 (cicd-pipeline.md section 2, requester-approved): never committed by mistake - the scratch
+# folder, macOS folder files, and the requester's reference document (it holds an account number)
+.aidlc-scratch/
+.DS_Store
+aidlc/spaces/default/knowledge/documents/intent-briefs/2026-11-12-bedrock-briefing.md

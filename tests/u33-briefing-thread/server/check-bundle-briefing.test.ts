@@ -73,7 +73,13 @@ describe('U33 check:bundle briefing chunk and entry texts', () => {
     const result = checkChartChunks(w.manifest as never, read(w));
     const line = result.lines.find((l: string) => l.startsWith('briefing path:'));
     expect(line).toMatch(/assets\/anomalies\.js, assets\/briefing\.js$/);
-    expect(result.errors.filter((e: string) => e.includes('briefing'))).toEqual([]);
+    // U35: this made-up build has no `briefing-settings` chunk, so only the briefing chunk's own
+    // errors are looked at.
+    expect(
+      result.errors.filter(
+        (e: string) => e.includes('briefing') && !e.includes('briefing-settings'),
+      ),
+    ).toEqual([]);
   });
 
   it('forbids both Bedrock package names in what the entry loads', () => {

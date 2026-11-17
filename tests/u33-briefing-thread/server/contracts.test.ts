@@ -75,6 +75,8 @@ const state: BriefingState = {
     generatedAt: '2026-11-04T00:10:00.000Z',
     model: 'fake',
     asOf: '2026-11-04T00:00:00.000Z',
+    // U35 (C50): the estimated cost, null for a model without a price.
+    estimatedCostCents: null,
     inputTokens: 10,
     outputTokens: 20,
     summary: sentence,

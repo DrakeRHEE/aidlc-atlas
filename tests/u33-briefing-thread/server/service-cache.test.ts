@@ -60,8 +60,10 @@ const discarded = (setup: ReturnType<typeof briefingSetup>) =>
 
 function entryAt(n: number, generatedAt: string): BriefingCacheEntry {
   const sentence = { text: '요약', factIds: ['f-1'], evidence: [] };
+  // U35 (RD-4): the codec's entry version is 2, with the cost field (null: the fake has no price).
   return {
-    version: 1,
+    version: 2,
+    estimatedCostCents: null,
     key: {
       scopeKind: 'space',
       scopeKey: `github.com/demo-u33/other/s${n}`,

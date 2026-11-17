@@ -110,7 +110,9 @@ describe('U32 check:bundle anomalies chunk (NFR8.322)', () => {
     const register = read('src/web/u11-briefing/register.ts');
     const imports = [...register.matchAll(/from '\.\/([^']+)'/g)].map((m) => m[1]);
     expect(imports.sort()).toEqual(['boundary.tsx', 'messages.ts']);
-    // No web file outside the folder imports it (the slot owners use registered places).
+    // No web file outside the folder imports it (the slot owners use registered places). U35
+    // (BR357.3): web-u2's import of the settings door file (settings/boundary.tsx) is the one
+    // exception, so that path is not counted.
     const outside: string[] = [];
     const walk = (dir: string) => {
       for (const entry of readdirSync(new URL(`../../../${dir}`, import.meta.url), {
@@ -119,7 +121,9 @@ describe('U32 check:bundle anomalies chunk (NFR8.322)', () => {
         const path = `${dir}/${entry.name}`;
         if (entry.isDirectory()) walk(path);
         else if (/\.tsx?$/.test(entry.name) && !path.includes('/u11-briefing/')) {
-          if (/from '[^']*u11-briefing/.test(read(path))) outside.push(path);
+          if (/from '[^']*u11-briefing(?!\/settings\/boundary\.tsx')/.test(read(path))) {
+            outside.push(path);
+          }
         }
       }
     };

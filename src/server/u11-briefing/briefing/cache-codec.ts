@@ -8,6 +8,9 @@
 //     `corrupt`;
 //   - the key id made again from the six key values must equal the file name's stem, else
 //     `key-mismatch`.
+// U35 (BR354.1, reliability-design.md RD-4): the entry version is 2 with the root field
+// `estimatedCostCents` (whole cents or null). A version 1 entry is still read with its own field
+// list and comes back with a null cost; any other version is `version`. The encoder writes 2.
 import {
   BRIEFING_VERDICTS,
   FACT_UNITS,
@@ -20,7 +23,7 @@ import { FACT_SOURCES, LABEL_MAX_CODE_POINTS } from './fact-pack.ts';
 import { keyIdOf, type BriefingKey } from './key.ts';
 import type { VerifiedBriefing, VerifiedSentence } from './verify.ts';
 
-export const CACHE_ENTRY_VERSION = 1;
+export const CACHE_ENTRY_VERSION = 2;
 
 export interface BriefingCacheEntry {
   readonly version: number;
@@ -31,6 +34,8 @@ export interface BriefingCacheEntry {
   readonly model: string;
   readonly usage: { readonly inputTokens: number; readonly outputTokens: number };
   readonly briefing: VerifiedBriefing;
+  /** U35 (BR354.1): worked out once when the entry was made; null when the price is unknown. */
+  readonly estimatedCostCents: number | null;
 }
 
 export type DiscardReason = 'corrupt' | 'unknown-field' | 'version' | 'key-mismatch';
@@ -39,7 +44,15 @@ export type DecodeResult =
   | { readonly ok: true; readonly entry: BriefingCacheEntry }
   | { readonly ok: false; readonly reason: DiscardReason };
 
-const ROOT_FIELDS = ['version', 'key', 'generatedAt', 'asOf', 'model', 'usage', 'briefing'];
+const ROOT_FIELDS_V1 = ['version', 'key', 'generatedAt', 'asOf', 'model', 'usage', 'briefing'];
+const ROOT_FIELDS = [...ROOT_FIELDS_V1, 'estimatedCostCents'];
+
+/** RD-4: the root field list of a version this codec reads, or null for any other version. */
+export function rootFieldsOf(version: unknown): readonly string[] | null {
+  if (version === 1) return ROOT_FIELDS_V1;
+  if (version === CACHE_ENTRY_VERSION) return ROOT_FIELDS;
+  return null;
+}
 const KEY_FIELDS = ['scopeKind', 'scopeKey', 'lang', 'packHash', 'modelId', 'promptVersion'];
 const USAGE_FIELDS = ['inputTokens', 'outputTokens'];
 const BRIEFING_FIELDS = [
@@ -97,6 +110,11 @@ function count(value: unknown, max = Number.MAX_SAFE_INTEGER): number {
     throw new Reject('corrupt');
   }
   return value as number;
+}
+
+/** U35: whole cents at or above 0, or null. */
+function costOf(value: unknown): number | null {
+  return value === null ? null : count(value);
 }
 
 function instant(value: unknown): string {
@@ -193,10 +211,11 @@ export function decodeEntry(fileName: string, raw: string): DecodeResult {
   try {
     // Another version may have other fields: its number is read before the field list.
     const version = (parsed as { version?: unknown } | null)?.version;
-    if (typeof parsed === 'object' && parsed !== null && version !== CACHE_ENTRY_VERSION) {
+    const fields = rootFieldsOf(version);
+    if (typeof parsed === 'object' && parsed !== null && fields === null) {
       throw new Reject(version === undefined ? 'corrupt' : 'version');
     }
-    const root = objectOf(parsed, ROOT_FIELDS);
+    const root = objectOf(parsed, fields ?? ROOT_FIELDS);
     const key = keyOf(root.key);
     const usage = objectOf(root.usage, USAGE_FIELDS);
     const entry: BriefingCacheEntry = {
@@ -207,6 +226,8 @@ export function decodeEntry(fileName: string, raw: string): DecodeResult {
       model: text(root.model, 1, 200),
       usage: { inputTokens: count(usage.inputTokens), outputTokens: count(usage.outputTokens) },
       briefing: briefingOf(root.briefing),
+      // A version 1 entry has no cost: it reads as unknown (BR354.1).
+      estimatedCostCents: version === 1 ? null : costOf(root.estimatedCostCents),
     };
     if (`${keyIdOf(key)}.json` !== fileName) return { ok: false, reason: 'key-mismatch' };
     return { ok: true, entry };

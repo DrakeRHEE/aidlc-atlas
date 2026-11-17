@@ -155,6 +155,11 @@ export interface BriefingView {
   readonly model: string;
   /** U33 addition: the pack's reference instant (asOfHour). */
   readonly asOf: string;
+  /**
+   * U35 (BR354.1, AC3.5.2-AC3.5.4): the estimated cost in whole cents, worked out once when the
+   * briefing was made (the same value from the cache); null when the model's price is unknown.
+   */
+  readonly estimatedCostCents: number | null;
   readonly inputTokens: number;
   readonly outputTokens: number;
   /** null when the summary sentence was dropped (AC3.3.3). */
@@ -206,6 +211,39 @@ export interface BriefingRequest {
 /** C52 the reasons of a 409 CONFLICT. */
 export const BRIEFING_CONFLICT_REASONS = ['pack-changed', 'regenerate-not-needed'] as const;
 export type BriefingConflictReason = (typeof BRIEFING_CONFLICT_REASONS)[number];
+
+/** C53 (U35, BR355.1): the three settings a person types (no key or token field, AC4.3.1). */
+export const BRIEFING_SETTINGS_FIELDS = ['profileName', 'region', 'modelId'] as const;
+export type BriefingSettingsField = (typeof BRIEFING_SETTINGS_FIELDS)[number];
+
+/**
+ * C53 GET / PUT /api/v1/briefings/settings data (U35). Sample mode has no settings (Q7 A); U36
+ * adds the switch, the consent and the count fields to the real-mode shape.
+ */
+export type BriefingSettingsView =
+  | { readonly sampleMode: true }
+  | {
+      readonly sampleMode: false;
+      readonly profileName: string;
+      readonly region: string;
+      readonly modelId: string;
+    };
+
+/** C53 PUT body (U35 part): only the fields sent are saved; the others keep their saved value. */
+export interface BriefingSettingsUpdate {
+  readonly profileName?: string;
+  readonly region?: string;
+  readonly modelId?: string;
+}
+
+/** C53 400 INVALID_INPUT reasons of U35 (BR355.1, BR355.2); U36 adds `not-positive`. */
+export const BRIEFING_SETTINGS_REASONS = [
+  'invalid',
+  'unknown-region',
+  'invalid-model',
+  'secret-like',
+] as const;
+export type BriefingSettingsReason = (typeof BRIEFING_SETTINGS_REASONS)[number];
 
 /** Field names the contracts require (contract tests; NFR5.331). */
 export const BRIEFING_REQUIRED_FIELDS = {

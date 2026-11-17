@@ -27,6 +27,8 @@ export function view(overrides: Partial<BriefingView> = {}): BriefingView {
     generatedAt: '2026-11-04T09:10:00.000Z',
     model: 'fake',
     asOf: '2026-11-04T09:00:00.000Z',
+    // U35 (C50): every view carries the estimated cost; the fake model has no price.
+    estimatedCostCents: null,
     inputTokens: 100,
     outputTokens: 40,
     summary: sentence('요약 문장 12시간'),

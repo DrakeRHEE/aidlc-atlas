@@ -13,10 +13,15 @@
 //     verdict badge.
 // The "AI 생성" badge opens a popover with what the checks do and do not cover. Colours come from
 // the U38 badge meanings only; every text is a React text child.
+// U35 (BR356.1, BR357.1, BR357.2; Q2 A): the head reads `{time} · {model name} · {cost}` - a known
+// model id shows its name (shared/briefing-models.ts), the cost shows as '$0.15 (추정)' or
+// '비용 모름'; a credentials failure adds a line with a link to the settings screen, and a
+// service error a line about the permission, the model access and the Region. No new CSS value.
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import Container from '@cloudscape-design/components/container';
 import Header from '@cloudscape-design/components/header';
+import Link from '@cloudscape-design/components/link';
 import Popover from '@cloudscape-design/components/popover';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import StatusIndicator from '@cloudscape-design/components/status-indicator';
@@ -26,6 +31,8 @@ import type {
   BriefingState,
   BriefingView,
 } from '../../../shared/contracts/index.ts';
+import { modelLabel } from '../../../shared/briefing-models.ts';
+import { followHandler } from '../../app-shell/router.ts';
 import { useShell } from '../../app-shell/shell-context.tsx';
 import { formatDateTime, TintedBadge, type SemanticMeaning } from '../../app-shell/visual/index.ts';
 import { AnomalySlot } from '../AnomalySlot.tsx';
@@ -152,18 +159,52 @@ function DoneBody({
 
 const hasVerdict = (verdict: string): boolean => Object.hasOwn(VERDICT_MEANINGS, verdict);
 
+/** BR357.1: the settings screen the credentials guide links to (AC4.3.4). */
+export const SETTINGS_HREF = '/settings';
+
 function Meta({ briefing }: { briefing: BriefingView }) {
   const t = useBriefingT();
   const { lang } = useShell();
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const cents = briefing.estimatedCostCents;
+  const cost =
+    typeof cents === 'number'
+      ? t(`${P}cost.estimated`, { amount: `$${(cents / 100).toFixed(2)}` })
+      : t(`${P}cost.unknown`);
   return (
     <span data-testid="briefing-meta">
       {t(`${P}meta`, {
         time: formatDateTime(briefing.generatedAt, lang, zone),
-        model: briefing.model,
+        model: modelLabel(briefing.model),
+        cost,
       })}
     </span>
   );
+}
+
+/** BR357.2: the extra line of the credentials and the service-error failures. */
+function FailureGuide({ code }: { code: string }) {
+  const t = useBriefingT();
+  if (code === 'credentials') {
+    return (
+      <Box data-testid="briefing-guide-credentials">
+        {t(`${P}failed.credentials.guide`)}{' '}
+        <Link
+          href={SETTINGS_HREF}
+          onFollow={followHandler(SETTINGS_HREF)}
+          data-testid="briefing-settings-link"
+        >
+          {t(`${P}failed.credentials.link`)}
+        </Link>
+      </Box>
+    );
+  }
+  if (code === 'service-error') {
+    return (
+      <Box data-testid="briefing-guide-service-error">{t(`${P}failed.service-error.guide`)}</Box>
+    );
+  }
+  return null;
 }
 
 function Body(props: BriefingCardProps) {
@@ -180,11 +221,14 @@ function Body(props: BriefingCardProps) {
     const code = state.outcome?.code ?? 'service-error';
     const known = KNOWN_FAILURES.has(code) ? code : 'service-error';
     return (
-      <SpaceBetween size="xs" direction="horizontal" alignItems="center">
-        <Box data-testid={`briefing-failed-${known}`}>{t(`${P}failed.${known}`)}</Box>
-        <Button onClick={() => onCreate(false)} data-testid="briefing-retry">
-          {t(`${P}retry`)}
-        </Button>
+      <SpaceBetween size="xs">
+        <SpaceBetween size="xs" direction="horizontal" alignItems="center">
+          <Box data-testid={`briefing-failed-${known}`}>{t(`${P}failed.${known}`)}</Box>
+          <Button onClick={() => onCreate(false)} data-testid="briefing-retry">
+            {t(`${P}retry`)}
+          </Button>
+        </SpaceBetween>
+        <FailureGuide code={known} />
       </SpaceBetween>
     );
   }

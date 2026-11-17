@@ -74,6 +74,8 @@ export const SECTION_OWNERS: Readonly<Record<string, string>> = {
   'baseline-demo': 'u10-value-insights',
   // U31 (BR314.3): the large files a person allowed to be read.
   [LARGE_FILES_SECTION]: 'u31-read-robustness',
+  // U35 (BR355.1, ADR-004): the real-mode briefing profile name, Region and model.
+  briefing: 'u35-bedrock-client',
 };
 
 /** The saved part of a registered source (entities.md SourceRegistration). */

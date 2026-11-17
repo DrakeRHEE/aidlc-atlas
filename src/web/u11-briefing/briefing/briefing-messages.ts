@@ -48,12 +48,25 @@ export const BRIEFING_MESSAGES = bundlesOf(
     ],
     evidence: ['근거', 'Evidence'],
     'evidence.of': ['{section} {n}의 근거', 'Evidence for {section} {n}'],
-    meta: ['{time} · {model}', '{time} · {model}'],
+    // U35 (BR357.1, Q2 A): the head line gains the model name and the estimated cost.
+    meta: ['{time} · {model} · {cost}', '{time} · {model} · {cost}'],
+    'cost.estimated': ['{amount} (추정)', '{amount} (estimated)'],
+    'cost.unknown': ['비용 모름', 'Cost unknown'],
     'failed.refusal': ['모델이 답을 거부했습니다', 'The model refused'],
     'failed.timeout': ['시간이 초과되었습니다', 'The request timed out'],
     'failed.credentials': ['자격 증명을 확인하세요', 'Check the credentials'],
     'failed.invalid-output': ['답의 형식이 맞지 않았습니다', 'The answer had the wrong shape'],
     'failed.service-error': ['서비스 오류가 났습니다', 'The service failed'],
+    // U35 (BR357.2, AC4.3.4): the credentials guide with its settings link, and the service line.
+    'failed.credentials.guide': [
+      '설정에서 프로필 이름을 확인하세요.',
+      'Check the profile name in the settings.',
+    ],
+    'failed.credentials.link': ['설정 열기', 'Open settings'],
+    'failed.service-error.guide': [
+      '권한(bedrock:InvokeModel), 모델 id와 그 모델의 접근 허용, 리전도 확인하세요.',
+      'Also check the permission (bedrock:InvokeModel), the model id and access to that model, and the Region.',
+    ],
     retry: ['다시 시도', 'Try again'],
     'announce.done': ['브리핑을 만들었습니다', 'The briefing was created'],
     'announce.failed': ['브리핑을 만들지 못했습니다', 'The briefing could not be created'],

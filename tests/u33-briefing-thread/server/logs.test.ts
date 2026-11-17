@@ -19,7 +19,20 @@ import { SAMPLE_EMAIL, SAMPLE_TEXT } from '../fixtures/packs.ts';
 
 const FIELDS: Record<string, string[]> = {
   'briefing-job-started': ['event', 'scopeKind', 'lang', 'facts', 'key'],
-  'briefing-job-done': ['event', 'scopeKind', 'lang', 'key', 'result', 'code', 'dropped', 'ms'],
+  // U35 (OD-1, BR358.1): the job-done line adds the token counts and the estimated cost.
+  'briefing-job-done': [
+    'event',
+    'scopeKind',
+    'lang',
+    'key',
+    'result',
+    'code',
+    'dropped',
+    'ms',
+    'inputTokens',
+    'outputTokens',
+    'estimatedCostCents',
+  ],
   'briefing-job-joined': ['event', 'scopeKind', 'lang'],
   'briefing-cache-discarded': ['event', 'reason'],
   'briefing-cache-write-failed': ['event', 'errorName', 'errorCode'],

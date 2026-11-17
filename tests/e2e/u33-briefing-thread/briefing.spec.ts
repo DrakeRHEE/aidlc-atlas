@@ -57,7 +57,8 @@ test('makes a briefing on the team detail and shows the card with fake as the mo
   const problems = watchProblems(page);
   const card = await teamBriefing(page);
   await expect(card.getByTestId('briefing-verdict')).toBeVisible();
-  await expect(card.getByTestId('briefing-meta')).toHaveText(/ · fake$/);
+  // U35 (BR357.1): the head adds the cost; the fake model has none ("비용 모름").
+  await expect(card.getByTestId('briefing-meta')).toHaveText(/ · fake · 비용 모름$/);
   await expect(card.getByTestId('briefing-ai-badge')).toHaveText('AI 생성');
   expect(await card.getByTestId('briefing-sentence').count()).toBeGreaterThanOrEqual(4);
   // The anomaly list gave its place to the card.

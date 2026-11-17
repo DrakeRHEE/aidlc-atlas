@@ -15,6 +15,7 @@ import {
   openAppSettings,
   prepareDataDir,
   resolveDataDir,
+  secretValues,
   type AppSettings,
 } from './app-settings/index.ts';
 import { BIND_HOST, loadConfig, portInUseMessage, type AppConfig } from './config.ts';
@@ -44,12 +45,32 @@ import {
   AnomalyService,
   anomalyRoutes,
   BriefingService,
+  BriefingSettingsStore,
   briefingRoutes,
+  briefingSettingsRoutes,
   createFakeBriefingPort,
+  createRealBriefingPort,
   FAKE_MODEL_CONFIG,
   fakeBriefingPolicy,
   guardPeopleDoor,
+  type BedrockClientLoader,
 } from './u11-briefing/index.ts';
+
+/**
+ * U35 (BR355.2 (3), security-design.md SD-7): the token values a briefing setting must never hold,
+ * gathered once at start-up - the registered sources' token variables and every AIDLC_ATLAS_*
+ * value (secretValues), plus the AWS secret key, session token and Bedrock API key values. They
+ * are compared only; never stored, logged or answered.
+ */
+export function briefingSecretValues(
+  tokenEnvVars: readonly (string | null)[],
+  env: NodeJS.ProcessEnv,
+): string[] {
+  const aws = ['AWS_SECRET_ACCESS_KEY', 'AWS_SESSION_TOKEN', 'AWS_BEARER_TOKEN_BEDROCK']
+    .map((name) => env[name])
+    .filter((value): value is string => typeof value === 'string' && value !== '');
+  return [...secretValues(tokenEnvVars, env), ...aws];
+}
 
 export interface StartOptions {
   readonly env: NodeJS.ProcessEnv;
@@ -60,6 +81,8 @@ export interface StartOptions {
   readonly readOptions?: Omit<ReadOptions, 'logger' | 'state' | 'signal'>;
   /** U8 (NFR8.8): the server's time zone (tests); default this computer's. */
   readonly timeZone?: string;
+  /** U35: the loader of the real Bedrock client (tests count it); default its import(). */
+  readonly loadBedrockClient?: BedrockClientLoader;
 }
 
 export interface RunningServer {
@@ -223,6 +246,17 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
   // rows as a pure function). The test-only fake switch is read here once; it turns briefings on
   // in sample mode only, with the fake port and the fake model settings. Without it briefings are
   // off everywhere in U33 (U35 and U36 add the real client and the switch on the screen).
+  // U35 (BR352.1, BR352.3; logical-components.md LC-11): the settings store reads its section
+  // once, and the real port loads bedrock-client.ts with import() on its first call only. Both go
+  // to the service for real mode, but enabledFor stays the U33 policy, so real-mode briefings are
+  // still off (U36 turns them on with the consent) and the real port is never called.
+  const briefingSettings = await BriefingSettingsStore.open(
+    settings,
+    briefingSecretValues(
+      settings.listSources().map((s) => s.tokenEnvVar),
+      options.env,
+    ),
+  );
   const briefings = new BriefingService({
     store: manager,
     doors: {
@@ -250,6 +284,12 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
     sampleAsOf,
     port: createFakeBriefingPort(),
     model: FAKE_MODEL_CONFIG,
+    real: {
+      port: createRealBriefingPort(
+        options.loadBedrockClient ?? (() => import('./u11-briefing/briefing/bedrock-client.ts')),
+      ),
+      settings: briefingSettings,
+    },
     enabledFor: fakeBriefingPolicy(options.env.ATLAS_E2E_FAKE_BRIEFING === '1', logger),
     disk: createBriefingCacheStore({ dataDir, logger }),
     logger,
@@ -276,6 +316,10 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
       { plugin: u10Routes, options: { insights: u10, logger } },
       { plugin: anomalyRoutes, options: { anomalies } },
       { plugin: briefingRoutes, options: { briefings } },
+      {
+        plugin: briefingSettingsRoutes,
+        options: { settings: briefingSettings, snapshot: () => manager.get() },
+      },
     ],
   });
   try {

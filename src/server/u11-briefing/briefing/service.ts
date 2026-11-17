@@ -27,6 +27,15 @@
 //     back into names right after viewOf. Without its table an earlier briefing keeps its
 //     pseudonyms and says so (pseudonymsKept). The table never reaches the disk, a log, the port
 //     or the cache file - the entries keep the pseudonyms.
+//   U35 (rules.md BR352.1, BR354, BR358.1; reliability-design.md RD-6; observability-design.md
+//     OD-1): in real mode every request makes its model settings from the settings store's copy
+//     (REAL_MODEL_LIMITS + profile, Region, model) and uses the real port; sample mode keeps the
+//     fixed fake settings and port. The key's modelId comes from those settings, and a job keeps
+//     the settings and the port it started with to its end, so the answer's model, the entry,
+//     the cost and the log line agree even when the settings change meanwhile. A success stores
+//     its estimated cost (BR354.1) in the version 2 entry and the answer; the job-done line adds
+//     the token counts and the cost, also for a failure with usage (BR354.2) - never an error
+//     name, a profile, a Region or a model id.
 import {
   BRIEFING_LANGS,
   type BriefingFailureCode,
@@ -47,6 +56,7 @@ import {
   type SnapshotStore,
 } from '../../snapshot/index.ts';
 import {
+  CACHE_ENTRY_VERSION,
   decodeEntry,
   encodeEntry,
   type BriefingCacheEntry,
@@ -55,8 +65,15 @@ import {
 import { buildFactPack, type BuiltPack } from './fact-pack.ts';
 import { fileNameOf, keyIdOf, scopeLangKeyOf, type BriefingKey } from './key.ts';
 import { gatherMaterials, type BriefingDoors, type BriefingScope } from './materials.ts';
+import { estimateCostCents } from './model-prices.ts';
 import type { BriefingPeopleAnswer } from './people-door.ts';
-import type { BriefingGenerateResult, BriefingModelConfig, BriefingModelPort } from './port.ts';
+import {
+  REAL_MODEL_LIMITS,
+  type BriefingGenerateResult,
+  type BriefingModelConfig,
+  type BriefingModelPort,
+  type BriefingModelUsage,
+} from './port.ts';
 import {
   buildNameMatcher,
   hasPseudonym,
@@ -66,6 +83,7 @@ import {
   type PseudonymEntry,
 } from './privacy.ts';
 import { BRIEFING_INSTRUCTIONS, OUTPUT_SCHEMA, PROMPT_VERSION } from './prompt.ts';
+import type { BriefingSettingsValue } from './settings-rules.ts';
 import { verifyBriefing, type VerifiedSentence } from './verify.ts';
 
 /** reliability-design.md section 2: the watch time beyond the port's own limit. */
@@ -113,6 +131,11 @@ export type BriefingLog =
       readonly code: BriefingFailureCode | null;
       readonly dropped: number;
       readonly ms: number;
+      /** U35 (OD-1, BR358.1): the answer's usage, null when the call gave none. */
+      readonly inputTokens: number | null;
+      readonly outputTokens: number | null;
+      /** U35 (BR354): the estimate of that usage, null when there is none or no price. */
+      readonly estimatedCostCents: number | null;
     }
   | {
       readonly event: 'briefing-job-joined';
@@ -205,8 +228,17 @@ export interface BriefingServiceOptions {
   readonly doors: BriefingDoors;
   /** demo-guide.json anomalyAsOf (U7 through main.ts); null = readAt. */
   readonly sampleAsOf: Promise<string | null>;
+  /** The sample-mode port and model settings (the e2e fake; U36's sample briefing). */
   readonly port: BriefingModelPort;
   readonly model: BriefingModelConfig;
+  /**
+   * U35 (BR352.1): the real-mode port and the settings copy the model settings come from; absent
+   * = the port and model above in both modes (the U33 tests' setup).
+   */
+  readonly real?: {
+    readonly port: BriefingModelPort;
+    readonly settings: { current(): BriefingSettingsValue };
+  };
   /** SC-7: asked per request with the snapshot's data mode. */
   readonly enabledFor: (dataMode: DataMode) => boolean;
   /** The real-mode disk cache; null = memory only. */
@@ -276,8 +308,33 @@ interface Job {
   readonly packHash: string;
   readonly pack: FactPack;
   readonly key: BriefingKey;
+  /** U35 (RD-6): the settings and the port the job started with, kept to its end. */
+  readonly model: BriefingModelConfig;
+  readonly port: BriefingModelPort;
   readonly controller: AbortController;
   timer: TimerHandle | null;
+}
+
+/** U35 (BR352.1): one call's model settings - the fixed real values with the saved settings. */
+export function modelConfigOf(settings: BriefingSettingsValue): BriefingModelConfig {
+  return {
+    ...REAL_MODEL_LIMITS,
+    modelId: settings.modelId,
+    region: settings.region,
+    profileName: settings.profileName,
+  };
+}
+
+/** U35 (OD-1): the log numbers of a result's usage (null when there is none). */
+function usageLogOf(usage: BriefingModelUsage | undefined, modelId: string) {
+  if (usage === undefined) {
+    return { inputTokens: null, outputTokens: null, estimatedCostCents: null };
+  }
+  return {
+    inputTokens: usage.inputTokens,
+    outputTokens: usage.outputTokens,
+    estimatedCostCents: estimateCostCents(usage, modelId),
+  };
 }
 
 interface Failure {
@@ -342,6 +399,7 @@ export function viewOf(entry: BriefingCacheEntry): BriefingView {
     generatedAt: entry.generatedAt,
     model: entry.model,
     asOf: entry.asOf,
+    estimatedCostCents: entry.estimatedCostCents,
     inputTokens: entry.usage.inputTokens,
     outputTokens: entry.usage.outputTokens,
     summary: b.summary === null ? null : sentenceView(b.summary),
@@ -548,6 +606,9 @@ export class BriefingService {
       job.controller.abort();
     }
     this.jobs.clear();
+    // U35 (RD-7): the ports end their clients after the jobs' signals were cut.
+    this.options.port.close?.();
+    this.options.real?.port.close?.();
     await this.waitAtMost(this.queue, CLOSE_WAIT_MS);
   }
 
@@ -590,7 +651,8 @@ export class BriefingService {
     const again = this.jobs.get(scopeLang);
     if (again !== undefined) return this.join(place, request.lang, again, snapshot);
     if (request.packHash !== built.packHash) throw new BriefingConflictError('pack-changed');
-    const key = this.keyOf(place, request.lang, built.packHash);
+    const model = this.modelFor(snapshot.dataMode);
+    const key = this.keyOf(place, request.lang, built.packHash, model);
     const keyId = keyIdOf(key);
     const slot = this.slots[SLOT_OF[snapshot.dataMode]];
     const entry = slot.entries.get(keyId);
@@ -605,17 +667,35 @@ export class BriefingService {
       };
     }
     if (this.closed) return this.offAnswer(place, request.lang, snapshot);
-    const job = this.start({ key, keyId, scopeLang, built, dataMode: snapshot.dataMode });
+    const job = this.start({ key, keyId, scopeLang, built, dataMode: snapshot.dataMode, model });
     return this.generatingAnswer(place, request.lang, job, 202, snapshot);
   }
 
-  private keyOf(place: Place, lang: BriefingLang, packHash: string): BriefingKey {
+  /** U35 (BR352.1): this request's model settings - from the settings copy in real mode. */
+  private modelFor(dataMode: DataMode): BriefingModelConfig {
+    const real = this.options.real;
+    if (real === undefined || dataMode !== 'real') return this.options.model;
+    return modelConfigOf(real.settings.current());
+  }
+
+  /** U35: the real port in real mode, the sample-mode port otherwise. */
+  private portFor(dataMode: DataMode): BriefingModelPort {
+    const real = this.options.real;
+    return real !== undefined && dataMode === 'real' ? real.port : this.options.port;
+  }
+
+  private keyOf(
+    place: Place,
+    lang: BriefingLang,
+    packHash: string,
+    model: BriefingModelConfig,
+  ): BriefingKey {
     return {
       scopeKind: place.ref.kind,
       scopeKey: place.ref.key,
       lang,
       packHash,
-      modelId: this.options.model.modelId,
+      modelId: model.modelId,
       promptVersion: PROMPT_VERSION,
     };
   }
@@ -692,7 +772,7 @@ export class BriefingService {
     built: BuiltPack,
     dataMode: DataMode,
   ): BriefingState {
-    const key = this.keyOf(place, lang, built.packHash);
+    const key = this.keyOf(place, lang, built.packHash, this.modelFor(dataMode));
     const keyId = keyIdOf(key);
     const scopeLang = scopeLangKeyOf(place.ref.kind, place.ref.key, lang);
     const base = { ...this.base(place, lang), packHash: built.packHash };
@@ -754,6 +834,7 @@ export class BriefingService {
     readonly scopeLang: string;
     readonly built: BuiltPack;
     readonly dataMode: DataMode;
+    readonly model: BriefingModelConfig;
   }): Job {
     const job: Job = {
       keyId: parts.keyId,
@@ -766,6 +847,8 @@ export class BriefingService {
       packHash: parts.built.packHash,
       pack: parts.built.pack,
       key: parts.key,
+      model: parts.model,
+      port: this.portFor(parts.dataMode),
       controller: new AbortController(),
       timer: null,
     };
@@ -778,11 +861,10 @@ export class BriefingService {
       facts: job.pack.facts.length,
       key: job.keyId.slice(0, 8),
     });
-    const { model } = this.options;
     job.timer = this.clock.setTimer(() => {
       job.controller.abort();
       this.finish(job, { ok: false, code: 'timeout', errorName: null });
-    }, model.timeoutMs + WATCH_EXTRA_MS);
+    }, job.model.timeoutMs + WATCH_EXTRA_MS);
     job.timer.unref?.();
     this.clock.defer(() => void this.call(job));
     return job;
@@ -792,8 +874,8 @@ export class BriefingService {
     if (this.jobs.get(job.scopeLang) !== job) return;
     let result: BriefingGenerateResult;
     try {
-      result = await this.options.port.generate({
-        ...this.options.model,
+      result = await job.port.generate({
+        ...job.model,
         instructions: BRIEFING_INSTRUCTIONS,
         pack: job.pack,
         outputSchema: OUTPUT_SCHEMA,
@@ -813,6 +895,8 @@ export class BriefingService {
     if (job.timer !== null) this.clock.clearTimer(job.timer);
     this.jobs.delete(job.scopeLang);
     const ms = Math.max(0, this.clock.now() - job.startedAt);
+    // U35 (OD-1, BR354.2): the usage numbers and their estimate, a failure's too when it has usage.
+    const numbers = usageLogOf(result.usage, job.model.modelId);
     const done = (code: BriefingFailureCode | null, dropped: number) =>
       logBriefing(this.options.logger, {
         event: 'briefing-job-done',
@@ -823,6 +907,7 @@ export class BriefingService {
         code,
         dropped,
         ms,
+        ...numbers,
       });
     const verified = result.ok ? verifyBriefing(job.pack, result.output) : null;
     if (!result.ok || verified === null || !verified.ok) {
@@ -832,13 +917,15 @@ export class BriefingService {
       return;
     }
     const entryData: BriefingCacheEntry = {
-      version: 1,
+      version: CACHE_ENTRY_VERSION,
       key: job.key,
       generatedAt: new Date(this.clock.now()).toISOString(),
       asOf: job.pack.asOf,
-      model: this.options.model.modelId,
+      model: job.model.modelId,
       usage: { inputTokens: result.usage.inputTokens, outputTokens: result.usage.outputTokens },
       briefing: verified.briefing,
+      // BR354.1: worked out once here, so the cache gives the same value later.
+      estimatedCostCents: numbers.estimatedCostCents,
     };
     const slotName = SLOT_OF[job.dataMode];
     const entry = this.entryOf(job.keyId, entryData, null, false);

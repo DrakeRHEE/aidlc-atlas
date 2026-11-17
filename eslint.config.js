@@ -477,10 +477,21 @@ const u33PureSelectors = [
   { selector: "MemberExpression[object.name='performance']", message: u33PureMessage },
 ];
 // U34 (nfr-design/logical-components.md section 2): privacy.ts joins the list (six files); the
-// same message, so the boundary message count stays.
-const BRIEFING_PURE_FILES = ['fact-pack', 'numbers', 'verify', 'key', 'cache-codec', 'privacy'].map(
-  (name) => `src/server/u11-briefing/briefing/${name}.ts`,
-);
+// same message, so the boundary message count stays. U35 (logical-components.md LC-3, LC-5, LC-6,
+// LC-7): the request body, the prices, the result codes and the settings rules join (ten files),
+// with the same message again.
+const BRIEFING_PURE_FILES = [
+  'fact-pack',
+  'numbers',
+  'verify',
+  'key',
+  'cache-codec',
+  'privacy',
+  'wire-request',
+  'model-prices',
+  'gateway-errors',
+  'settings-rules',
+].map((name) => `src/server/u11-briefing/briefing/${name}.ts`);
 
 /** The u11-briefing server import rule (one function, so the Bedrock exception block matches). */
 const u11ServerImportRule = () => [
@@ -516,7 +527,13 @@ const u11ServerSyntaxRule = () => ['error', ...u11Syntax];
 // rules to every .ts / .tsx file, withBedrockBoundary adds the same group and selectors to every
 // later block that sets either rule (flat config replaces a list), and the exception block at
 // the end gives the client file the u11 server rules without them.
-const BEDROCK_MODULES = ['@aws-sdk/client-bedrock-runtime', '@anthropic-ai/bedrock-sdk'];
+// U35 (rules.md BR351.1, logical-components.md LC-16): the profile provider package is part of the
+// one server-only dependency, so it joins the list (same message).
+const BEDROCK_MODULES = [
+  '@aws-sdk/client-bedrock-runtime',
+  '@anthropic-ai/bedrock-sdk',
+  '@aws-sdk/credential-provider-ini',
+];
 const bedrockMessage =
   'Bedrock client packages are imported only in src/server/u11-briefing/briefing/bedrock-client.ts ' +
   '(BR337.3, NFR11.331).';
@@ -534,11 +551,23 @@ const bedrockSelectors = (() => {
   ];
 })();
 
+// U35 (performance-design.md section 4, logical-components.md LC-2): outside the tests the real
+// client file is never imported statically - real-port.ts loads it with the import() main.ts
+// passes, so the Bedrock packages are read on the first real call only. Added to every block of
+// src/ files that sets the import rule (the tests' blocks keep their static imports).
+const bedrockClientStatic = {
+  regex: '(^|/)bedrock-client(\\.ts)?$',
+  message:
+    'bedrock-client.ts loads only through the import() main.ts passes to real-port.ts; no static ' +
+    'import outside the tests (U35 LC-2, NFR8.352).',
+};
+
 /** Adds the Bedrock boundary to one rule value ('error' lists; 'off' becomes the boundary only). */
-function withBedrock(ruleName, value) {
+function withBedrock(ruleName, value, sourceOnly = false) {
+  const added = sourceOnly ? [bedrockPattern, bedrockClientStatic] : [bedrockPattern];
   if (value === 'off' || value === 0) {
     return ruleName === 'no-restricted-imports'
-      ? ['error', { patterns: [bedrockPattern] }]
+      ? ['error', { patterns: added }]
       : ['error', ...bedrockSelectors];
   }
   if (!Array.isArray(value)) return value;
@@ -548,21 +577,25 @@ function withBedrock(ruleName, value) {
   }
   const options = rest[0] ?? {};
   const patterns = options.patterns ?? [];
-  if (patterns.includes(bedrockPattern)) return value;
-  return [level, { ...options, patterns: [...patterns, bedrockPattern] }, ...rest.slice(1)];
+  const missing = added.filter((p) => !patterns.includes(p));
+  if (missing.length === 0) return value;
+  return [level, { ...options, patterns: [...patterns, ...missing] }, ...rest.slice(1)];
 }
 
 /** Every block that sets either rule gets the boundary too, except the client's own block. */
 function withBedrockBoundary(blocks, exception) {
   const isException = (block) =>
     block === exception || (block.files?.length === 1 && block.files[0] === exception.files[0]);
+  // U35: a block of src/ files only (never a test file) also bans the static client import.
+  const isSourceOnly = (block) =>
+    Array.isArray(block.files) && block.files.every((f) => f.startsWith('src/'));
   return blocks.map((block) => {
     if (isException(block) || block.rules === undefined) return block;
     const rules = { ...block.rules };
     let changed = false;
     for (const name of ['no-restricted-imports', 'no-restricted-syntax']) {
       if (rules[name] === undefined) continue;
-      rules[name] = withBedrock(name, rules[name]);
+      rules[name] = withBedrock(name, rules[name], isSourceOnly(block));
       changed = true;
     }
     return changed ? { ...block, rules } : block;
@@ -618,6 +651,19 @@ const WEB_RESTRICTED_PATTERNS = [
 ];
 /** The web rules without the U24 folder ban: for that folder itself and for web-u2. */
 const WEB_PATTERNS_WITH_U10 = WEB_RESTRICTED_PATTERNS.filter((p) => p !== u10WebWhole);
+// U35 (rules.md BR357.3, ADR-007, domain-design review R-03): web-u2 places the briefing settings
+// part through its one door file, settings/boundary.tsx; every other u11-briefing file stays out.
+// A regex, not a group: a gitignore group cannot re-include a file under an excluded folder.
+const u11WebFromU2 = {
+  regex: '(^|/)u11-briefing(/(?!settings/boundary\\.tsx$).*)?$',
+  message:
+    'web-u2 imports only src/web/u11-briefing/settings/boundary.tsx of the briefing screens ' +
+    '(BR357.3, ADR-007).',
+};
+/** U35: the web-u2 list - the U24 exception, and the briefing ban with its one door open. */
+const WEB_PATTERNS_FOR_U2 = WEB_PATTERNS_WITH_U10.map((p) =>
+  p === u11WebWhole ? u11WebFromU2 : p,
+);
 /** U32: the web rules without the u11-briefing screen ban, for that folder itself. */
 const WEB_PATTERNS_WITH_U11 = WEB_RESTRICTED_PATTERNS.filter((p) => p !== u11WebWhole);
 const visualKitMessage =
@@ -1432,12 +1478,13 @@ const blocks = tseslint.config(
   },
   {
     // U24 (ADR-002, NFR11.241): web-u2 places the baseline settings section of the value
-    // screens directly (screen to screen is allowed there); every other web rule stays.
+    // screens directly (screen to screen is allowed there); every other web rule stays. U35
+    // (BR357.3): it places the briefing settings part through its door file only.
     files: ['src/web/u2-ingestion/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
-        { paths: WEB_RESTRICTED_PATHS, patterns: WEB_PATTERNS_WITH_U10 },
+        { paths: WEB_RESTRICTED_PATHS, patterns: WEB_PATTERNS_FOR_U2 },
       ],
     },
   },

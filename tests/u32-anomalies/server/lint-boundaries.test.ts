@@ -80,13 +80,14 @@ describe('U32 lint boundaries (S9)', () => {
       'src/web/u3-hierarchy-people/Sample.tsx',
     );
     expect(screen).toContain('registered places (C59, ADR-007');
-    // web-u2 is not an exception for this unit yet (U35 adds it).
+    // U35 (BR357.3) made web-u2 an exception for its one door file only (settings/boundary.tsx);
+    // any other u11-briefing screen file is still refused there, with the U35 door message.
     expect(
       await messages(
         "import { AnomalySlot } from '../u11-briefing/AnomalySlot.tsx';\nexport const x = AnomalySlot;\n",
         'src/web/u2-ingestion/Sample.tsx',
       ),
-    ).toContain('registered places (C59, ADR-007');
+    ).toContain('web-u2 imports only src/web/u11-briefing/settings/boundary.tsx');
   });
 
   it('(u11ScreenBoundary) keeps the screens to the shell, the kit, the api client and slot helpers', async () => {
@@ -118,9 +119,10 @@ describe('U32 lint boundaries (S9)', () => {
     );
   });
 
-  it('counts 52 boundary messages in the config (41 before U32, 47 before U31, 50 before U33)', () => {
+  it('counts 54 boundary messages in the config (41 before U32, 47 before U31, 50 before U33, 52 before U35)', () => {
     const config = readFileSync(new URL('../../../eslint.config.js', import.meta.url), 'utf8');
-    // U31 (B1-B3, NFR11.311) adds three messages; U33 (NFR11.331) two more.
-    expect(config.match(/message:/g)).toHaveLength(52);
+    // U31 (B1-B3, NFR11.311) adds three messages; U33 (NFR11.331) two more; U35 two more (the
+    // static bedrock-client.ts ban and the web-u2 settings door).
+    expect(config.match(/message:/g)).toHaveLength(54);
   });
 });

@@ -80,6 +80,8 @@ async function keptBriefing(page: Page): Promise<void> {
           generatedAt: '2026-11-03T09:10:00.000Z',
           model: 'fake',
           asOf: '2026-11-03T09:00:00.000Z',
+          // U35 (C50): every view carries the estimated cost; the fake model has no price.
+          estimatedCostCents: null,
           inputTokens: 120,
           outputTokens: 40,
           summary: sentence('사람 1이 결정 3건을 내렸습니다', 3),

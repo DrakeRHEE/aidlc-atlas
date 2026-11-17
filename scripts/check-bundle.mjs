@@ -309,6 +309,10 @@ export const BRIEFING_LIMIT_BYTES = 16_384;
 export const GANTT_CHUNK = 'gantt';
 /** U40: the gantt path limit - 16 KB, the `anomalies` and `briefing` value (NFR8.402). */
 export const GANTT_LIMIT_BYTES = 16_384;
+/** U35 (NFR8.353): the settings screen's briefing part (form, requests, wordings). */
+export const BRIEFING_SETTINGS_CHUNK = 'briefing-settings';
+/** U35: the briefing-settings path limit - the 4 KB `read-settings` value (performance-design.md 5). */
+export const BRIEFING_SETTINGS_LIMIT_BYTES = 4_096;
 export const CHART_CHUNKS = [
   { name: COST_CHARTS_CHUNK, limit: COST_CHARTS_LIMIT_BYTES },
   { name: REPORT_CHARTS_CHUNK, limit: REPORT_CHARTS_LIMIT_BYTES },
@@ -323,6 +327,7 @@ export const CHART_CHUNKS = [
   { name: READ_SETTINGS_CHUNK, limit: READ_SETTINGS_LIMIT_BYTES },
   { name: BRIEFING_CHUNK, limit: BRIEFING_LIMIT_BYTES },
   { name: GANTT_CHUNK, limit: GANTT_LIMIT_BYTES },
+  { name: BRIEFING_SETTINGS_CHUNK, limit: BRIEFING_SETTINGS_LIMIT_BYTES },
 ];
 
 const gzipOf = (readFile, file) => gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;
@@ -426,6 +431,43 @@ export function checkEntryTexts(manifest, readFile) {
   return { lines, errors };
 }
 
+/**
+ * U35 (NFR8.352, performance-design.md section 5): texts of the two server-only Bedrock packages
+ * that survive bundling and minification - string constants of their dist files, checked absent
+ * from the web build when chosen. They must be in no JS file the build writes: the entry, the lazy
+ * chunks and the shared chunks Vite makes (ENTRY_FORBIDDEN_TEXTS keeps its own entry-only job).
+ *   - client: the service target of @aws-sdk/client-bedrock-runtime (dist-cjs/index.js and
+ *     dist-es/runtimeConfig.shared.js, commandBuilder.js);
+ *   - provider: the debug line of fromIni in @aws-sdk/credential-provider-ini (dist-cjs/index.js
+ *     and dist-es/fromIni.js). `credential_process` was the design's candidate, but it is a
+ *     property name there, not a string constant.
+ */
+export const SERVER_ONLY_TEXTS = [
+  { what: 'Bedrock runtime client package', text: 'AmazonBedrockFrontendService' },
+  {
+    what: 'profile credentials provider package',
+    text: '@aws-sdk/credential-provider-ini - fromIni',
+  },
+];
+
+/** Every .js file of the manifest (entries, lazy chunks, shared chunks) holds no SERVER_ONLY_TEXTS. */
+export function checkServerOnlyTexts(manifest, readFile) {
+  const files = [...new Set(Object.values(manifest).map((chunk) => chunk.file))].filter((f) =>
+    f.endsWith('.js'),
+  );
+  const errors = [];
+  for (const file of files) {
+    const text = Buffer.from(readFile(file)).toString('utf8');
+    for (const { what, text: marker } of SERVER_ONLY_TEXTS) {
+      if (text.includes(marker)) errors.push(`${file} holds the ${what} ("${marker}")`);
+    }
+  }
+  const lines = [
+    `server-only texts: ${files.length} JS files checked for ${SERVER_ONLY_TEXTS.length} texts, ${errors.length} found`,
+  ];
+  return { lines, errors };
+}
+
 function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const web = join(root, 'dist', 'web');
@@ -439,8 +481,9 @@ function main() {
   const base = checkChunks(manifest, read);
   const charts = checkChartChunks(manifest, read);
   const texts = checkEntryTexts(manifest, read);
-  const lines = [...base.lines, ...charts.lines, ...texts.lines];
-  const errors = [...base.errors, ...charts.errors, ...texts.errors];
+  const server = checkServerOnlyTexts(manifest, read);
+  const lines = [...base.lines, ...charts.lines, ...texts.lines, ...server.lines];
+  const errors = [...base.errors, ...charts.errors, ...texts.errors, ...server.errors];
   for (const line of lines) console.log(`check:bundle: ${line}`);
   for (const error of errors) console.error(`check:bundle: ${error}`);
   if (errors.length > 0) process.exit(1);
