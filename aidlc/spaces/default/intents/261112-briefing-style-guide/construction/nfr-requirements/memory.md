@@ -63,6 +63,17 @@
   - 진입 묶음은 +60B(U34 몫 없음)다.
   - 사람 문이 실패하면 닫힌 쪽으로 실패한다(실명을 가리지 못한 묶음은 보내지 않음).
   - 이름 찾기 방식은 NFR 설계가 실측해 고른다.
+- 2026-11-17T00:20:00Z — [unit u35-bedrock-client] 요청자 답은 Q1 A, Q2 A다.
+  - Q1 A: effort·상한·시간 제한은 실제 호출 없이 정하고, Build and Test 1회로 확인한다. 시간 제한은 60초로 시작한다.
+  - Q2 A: 프로필 공급자 패키지는 트리에 이미 있는 같은 판일 때만 직접 의존 둘째로 둔다.
+  - 진입 판정선은 공용 여유에서 +300B다(U35 몫 없음, 기대 +150~300B).
+  - 스로틀링도 다시 보내지 않는다. 보낸 호출 수와 비용을 맞추기 위해서다.
+  - FR4.4·NFR2의 "SDK 기본 체인" 변경 메모를 이 단계에서 더했다.
+- 2026-11-17T01:10:00Z — [unit u35-bedrock-client] 검토는 NOT-READY였다(Major 3·Minor 6). 판정 뒤 모두 반영했다.
+  - (1) 네트워크 차단 도우미(다섯 길, 루프백 통과, 자체 시험)
+  - (2) 자격 증명·엔드포인트는 실제 SDK + 요청 처리기 주입으로 증명
+  - (3) 깨진 설정 섹션은 지금 `sections.ts` 규칙(이름 바꿈, warn, 섹션 기본값)
+  - Minor: 판정 방법, 모든 JS 표지 검사, 선택 기준 필수와 비교, ARN 출처
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

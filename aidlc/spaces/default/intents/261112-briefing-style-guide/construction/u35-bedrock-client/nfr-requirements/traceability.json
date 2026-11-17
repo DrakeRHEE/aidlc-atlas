@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u35-bedrock-client",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.351, NFR1.352, NFR1.353, NFR1.354, NFR1.355, NFR1.356, NFR1.357" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.351, NFR2.352, NFR2.353, NFR2.354, NFR2.355, NFR2.356, NFR2.357, NFR2.358, NFR2.359, NFR2.360, NFR2.361, NFR2.362" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.351" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.351" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.351, NFR5.352" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.351, NFR6.352, NFR6.353, NFR6.354, NFR6.355, NFR6.356" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.351, NFR7.352, NFR7.353, NFR7.354" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.351, NFR8.352, NFR8.353, NFR8.354" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.351, NFR9.352" },
+    { "id": "NFR10", "status": "OK", "target": "NFR10.351, NFR10.352, NFR10.353, NFR10.354, NFR10.355" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.351" },
+    { "id": "NFR12", "status": "OK", "target": "NFR12.351, NFR12.352" }
+  ]
+}

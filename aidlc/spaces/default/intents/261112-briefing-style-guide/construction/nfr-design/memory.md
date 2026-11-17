@@ -75,6 +75,12 @@
 - 2026-11-15T04:50:00Z — [unit u33-briefing-thread] Bedrock 가져오기 경계는 블록 28곳을 손으로 고치지 않는다. 내보내기 직전에 `withBedrockBoundary`가 모든 블록에 덧붙이고, 예외 블록 하나를 맨 뒤에 둔다. 빠뜨림은 `calculateConfigForFile` 설정 시험이 잡는다. 대가로 설정 파일에 후처리 함수가 하나 생긴다. 실측(Node 22, 메모리 안): 사실 150개 묶음 정렬·해시 0.43ms(36,682B), 가장 큰 항목 47,430B, 그 항목 200개 parse 6.39ms. 측정은 `node -e`로만 했고 파일을 쓰지 않았다.
 - 2026-11-16T03:05:00Z — [unit u40-screens-intent-detail] 간트는 자리 전체가 아니라 몸통만 청크로 뺐다(U37 그래프와 다름). 머리(h2, 선택 안내, [선택 해제], 표 전환)는 진입에 남는다. 진입 감소가 그만큼 줄지만, 불러오는 중에도 제목 순서와 `aria-labelledby` 대상이 그대로다. 그래프 눈금 계산은 새 순수 파일 `axis-ticks.ts`에 둔다. U27 소유 `label-visibility.ts`에 더하면 U27 단독 실행의 95%가 깨진다. 그래서 PATH_TARGETS는 69 → 71이다. 추적 칸 링크는 지금 문구를 그대로 쓰고, 단계 띠 아이콘은 글자로 그려 진입 바이트를 아낀다. 질문은 두지 않았다.
 - 2026-11-13T01:05:00Z — [unit u32-anomalies] 응답 크기는 바이트가 아니라 줄 수(500)로 묶었다. 키가 4,096자에 가까운 비정상 입력은 바이트가 묶이지 않는다. 그 대신 계약 모양(`total`이 따로 있음)을 그대로 쓰고, 화면은 높은 순 500줄을 보인다. perf 문은 U23처럼 가짜로 둔다. 실제 문 슬롯 만들기는 각 문 단위의 perf가 잰다.
+- 2026-11-17T02:30:00Z — [unit u35-bedrock-client] 클라이언트는 `@aws-sdk/client-bedrock-runtime` InvokeModel로 정했다. 프로필은 `@aws-sdk/credential-provider-ini` `fromIni`로 읽고, 인증은 SigV4로 고정하고, 엔드포인트는 명시하고, 다시 보내기는 0이다.
+  - Mantle은 모델 id·IAM 동작이 FD와 달라 탈락했다. 근거는 Anthropic 문서다.
+  - 새 패키지는 27개 대 106개였고, 두 audit 모두 0건이다.
+  - 값: effort `medium`, 출력 상한 16,000, 입력 상한 40,000, 시간 제한 60초. 최악 묶음 어림은 31,800토큰이다(측정 스크립트는 `.aidlc-scratch/`에 두고 커밋하지 않음).
+  - 스키마는 지원 부분집합으로 줄여 보낸다. 질문은 두지 않았다.
+  - 검토는 READY였다(Major 2·Minor 6). 판정 뒤 모두 반영했다. 인증은 세 겹으로 고정하고, 자격 증명 오류는 고정 이름으로 바꾼다. 가드레일도 거부로 본다. 그 밖에 스키마 허용 목록, 클라이언트 은퇴, 차단 길 여덟, 표지 목록 분리를 넣었다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

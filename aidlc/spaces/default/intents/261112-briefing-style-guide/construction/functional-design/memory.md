@@ -15,6 +15,11 @@
   - Q4: 이름 글에는 정해진 문자만 남긴다.
   - Q5(후속): 가명표가 메모리에 없는 이전 브리핑은 가명을 그대로 두고 안내를 보인다.
   - U33 사실 묶음에 사람 값이 아예 없다는 코드 조사 결과에서 Q1을, 가명표를 메모리에만 두는 ADR-006과 '데이터 바뀜' 응답이 부딪치는 곳에서 Q5를 냈다.
+- 2026-11-16T14:50:00Z — [unit u35-bedrock-client] 요청자 답은 Q1~Q3 모두 A다.
+  - Q1: 자격 증명은 설정의 프로필 하나에서만 얻는다. 환경 변수 키와 기본 프로필로는 넘어가지 않는다.
+  - Q2: 아는 모델 id는 이름으로 보인다.
+  - Q3: 모델은 제안 입력란에 꼴 검사를 둔다.
+  - 동의 화면의 계정 확인은 U36으로 남겼다.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
@@ -72,6 +77,14 @@
     - 빈 단계는 null이고 범례 글자는 "해당 없음"이다. 포커스 줄을 두고, title은 aria-hidden 채움에 단다. 히트맵 머리는 h2이고, 상태에 따라 토글이 없다.
     - 스켈레톤 `minColumnWidth`를 맞췄다. 알림 줄은 페이지 머리에 둔다. PDF 그림 모양이 바뀌는 해석과 60%의 엄격한 해석을 적었다.
     - `<synthetic>`의 적용 자리를 좁히고, 증거는 시험으로 한다. unit-of-work U41 경계에 web-u4·web-u7·app-shell을 더했다.
+- 2026-11-16T15:30:00Z — [unit u35-bedrock-client] 자문 검토는 READY였다(Major 2·Minor 9). 판정 뒤 모두 반영했다(Guard Policy off, 다시 검토하지 않음).
+  - (1) 자격 증명은 명시한 프로필 공급자에서만 얻는다. Bedrock API 키·엔드포인트 환경 변수도 끈다. 공급자 패키지는 NFR 설계로 넘긴다.
+  - (2) 새 BR352.3: U36 전에는 실제 모드가 꺼져 있다.
+  - Minor:
+    - 키 꼴은 40자 혼합으로 좁혔다. `default`를 거절한다. PUT 일부는 저장값을 유지한다.
+    - 시간 초과 판정은 하나다. 오류 이름 표를 두고, 한 번 보낸다.
+    - 캐시 항목은 버전 2다. `errorName`은 로그에 싣지 않는다(project.md Forbidden 글자 그대로).
+    - 문 파일 하나로 가져온다.
 - 2026-11-16T03:10:00Z — [unit u40-screens-intent-detail] 자문 검토가 NOT-READY였다(Major 3·Minor 9). 판정 뒤 모두 반영했다(Guard Policy off, 다시 검토하지 않음).
   - (1) KPI 줄 배치: `ColumnLayout text-grid columns={칸 수}`는 4열을 넘으면 폭이 정해지지 않았다. `minColumnWidth={160}`을 더해 1440px 한 줄, 좁으면 줄넘김으로 정했다.
   - (2) 칸 수와 상태: 지렛대·추적 부품이 값이 없으면 `null`을 돌려 칸이 사라졌다. 칸 수를 등록으로 정하고, 칸마다 불러오는 중·없음·실패 표를 두었다(BR402.7). 숫자 자리에는 숫자나 "—"만 둔다.

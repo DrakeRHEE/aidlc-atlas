@@ -1,0 +1,25 @@
+{
+  "stage": "functional-design",
+  "unit": "u35-bedrock-client",
+  "upstream_ids": ["AC3.5.1", "AC3.5.2", "AC3.5.3", "AC3.5.4", "AC3.6.1", "AC3.6.2", "AC3.6.3", "AC4.3.1", "AC4.3.2", "AC4.3.3", "AC4.3.4", "AC4.3.5", "AC4.5.1", "AC4.5.2"],
+  "coverage": [
+    { "id": "AC3.5.1", "status": "OK", "target": "BR356.1, BR357.1" },
+    { "id": "AC3.5.2", "status": "OK", "target": "BR354.1, BR357.1" },
+    { "id": "AC3.5.3", "status": "OK", "target": "BR354.1, BR357.1" },
+    { "id": "AC3.5.4", "status": "OK", "target": "BR354.1, BR357.1" },
+    { "id": "AC3.6.1", "status": "OK", "target": "BR353.1, BR353.2, BR357.2" },
+    { "id": "AC3.6.2", "status": "OK", "target": "BR357.2" },
+    { "id": "AC3.6.3", "status": "OK", "target": "BR353.1" },
+    { "id": "AC4.3.1", "status": "OK", "target": "BR351.1, BR355.1, BR355.2, BR357.3" },
+    { "id": "AC4.3.2", "status": "OK", "target": "BR355.2, BR357.3" },
+    { "id": "AC4.3.3", "status": "OK", "target": "BR359.1" },
+    { "id": "AC4.3.4", "status": "OK", "target": "BR351.2, BR357.2" },
+    { "id": "AC4.3.5", "status": "OK", "target": "BR352.1, BR352.2, BR355.1, BR357.3" },
+    { "id": "AC4.5.1", "status": "OK", "target": "BR354.2, BR358.1" },
+    { "id": "AC4.5.2", "status": "OK", "target": "BR353.2, BR358.1" }
+  ],
+  "reverse": [
+    { "id": "BR355.3", "status": "N/A", "target": "C53 샘플 모드 규칙(설정 없음, mockups Q7 A) — 계약 모양을 지키는 규칙" },
+    { "id": "BR352.3", "status": "N/A", "target": "U36 전 실제 모드 꺼짐(FR4.1, AC4.1.1은 U36 몫) — 동의 없이 보내지 않게 막는 경계 규칙(U35 검토 Major 2)" }
+  ]
+}

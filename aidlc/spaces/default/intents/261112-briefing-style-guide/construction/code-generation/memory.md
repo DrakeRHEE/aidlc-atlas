@@ -50,6 +50,14 @@
   - 작업 규칙 어긋남이 하나다. 개발 에이전트가 `sed -i … /dev/null`을 한 번 실행했다. 실패해서 바뀐 것이 없다.
   - 첫 기준선 `npm test`는 기기 부하로 26개가 실패했다(80분). 작업자를 줄여 다시 돌려 확인했다.
   - 검토 반영 뒤 결과는 이렇다. `npm run verify`는 종료 코드 0이다. 시험은 2,908개(97.2%)이고 e2e는 199개다. 진입은 Node 22 기준 +63B이고, `briefing` 경로는 8,130B다. 체크포인트는 확인하고 승인했다.
+- 2026-11-17T12:30:00Z — [unit u35-bedrock-client] 16단계를 모두 마쳤고, verify는 종료 0이다.
+  - 시험 3,313개(97.27%), e2e 232개
+  - 진입 Node 22·24 705,019B(+272, 판정선 안), `briefing` 9,073B, `briefing-settings` 3,134B
+  - 새 패키지 27개, audit high 0
+  - 편차 18개(code-summary 2장). 계획 밖 `vite.config.ts`, H2 처리기라 연결 제한 없음, RD-6 합류 대신 U33 규칙(변경 줄 적음)
+  - 추적 target 여러 경로 실수(78건)는 lead가 고쳤다.
+  - 자문 코드 검토는 READY였다(Minor 6). 코드는 고치지 않았다.
+  - 작업 규칙 어긋남은 verify 도중 시험 파일 둘 고침 하나다. 그 실행은 버리고 다시 돌렸다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->

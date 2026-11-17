@@ -44,6 +44,7 @@
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
 - 2026-11-12T13:16:00Z — [unit u30-shared-helpers] 로컬에 Node 22가 없어 Node 22 측정은 `npx -y node@22 scripts/check-bundle.mjs`로 한다. 프로젝트 의존과 lockfile은 그대로다. 코드 계획에 명령으로 적어 승인받는다.
 - 2026-11-13T01:10:00Z — [unit u32-anomalies] 작업을 나누지 않고 제한만 올렸다. 같은 `verify`를 그대로 돌린다는 팀 관행을 지키기 위해서다. 대가는 멈춘 실행을 15분 늦게 알아채는 것이다. 그래도 시험 단위 제한(Playwright 30초, Vitest 5초, webServer 180초)이 먼저 걸린다. 38분을 넘으면 다시 올리지 않고 작업 나누기를 요청자와 정한다.
+- 2026-11-17T03:30:00Z — [unit u35-bedrock-client] CI 설정은 바꾸지 않는다. 새 의존 둘은 `npm ci`로 들어오고(새 패키지 27개), CI에는 AWS 자격 증명이 없다. 실제 SDK 시험은 요청 처리기 주입이라 네트워크가 필요 없다. 실제 Bedrock과의 호환은 Build and Test 수동 1회가 증명한다. AWS 쪽 준비는 요청자가 손으로 하고 README가 안내한다. 준비할 것은 IAM 세 부분 정책, 전용 프로필, 모델 접근, 호출 로깅 확인이다. IaC는 두지 않는다. 질문은 두지 않았다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
