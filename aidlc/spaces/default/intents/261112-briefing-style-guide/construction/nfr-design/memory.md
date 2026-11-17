@@ -81,6 +81,18 @@
   - 값: effort `medium`, 출력 상한 16,000, 입력 상한 40,000, 시간 제한 60초. 최악 묶음 어림은 31,800토큰이다(측정 스크립트는 `.aidlc-scratch/`에 두고 커밋하지 않음).
   - 스키마는 지원 부분집합으로 줄여 보낸다. 질문은 두지 않았다.
   - 검토는 READY였다(Major 2·Minor 6). 판정 뒤 모두 반영했다. 인증은 세 겹으로 고정하고, 자격 증명 오류는 고정 이름으로 바꾼다. 가드레일도 거부로 본다. 그 밖에 스키마 허용 목록, 클라이언트 은퇴, 차단 길 여덟, 표지 목록 분리를 넣었다.
+- 2026-11-17T15:10:00Z — [unit u43-space-status-glossary] 질문은 두지 않았다.
+  - 메모 칸: `spaceCounts`·`pending`을 넓혀 판정 1회
+  - 문: `listSpaces`
+  - 진입: 어림 +340~500B, 줄이는 순서 셋
+  - 청크: 카드는 `anomalies`, 풀이는 새 `glossary`
+  - 경계 메시지: +2
+  - 검토는 NOT-READY였다(Major 3·Minor 7). 판정 뒤 모두 반영했다.
+    - 스페이스 목록은 스냅샷에서
+    - 봉투는 `{ data, meta }`
+    - 지렛대 칸은 `labelRef` 밖, 감사 가능성은 `Header` `info`
+    - 진입 어림은 +370~550B, 넘으면 먼저 묻기
+    - ADR-U43-1
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

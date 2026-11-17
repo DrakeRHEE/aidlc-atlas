@@ -1,0 +1,22 @@
+{
+  "stage": "functional-design",
+  "unit": "u43-space-status-glossary",
+  "upstream_ids": ["AC10.1.1", "AC10.1.2", "AC10.1.3", "AC10.1.4", "AC11.1.1", "AC11.1.2", "AC11.1.3", "AC11.2.1", "AC11.2.2"],
+  "coverage": [
+    { "id": "AC10.1.1", "status": "OK", "target": "BR431.1, BR432.1, BR433.1, BR435.1, BR435.3" },
+    { "id": "AC10.1.2", "status": "OK", "target": "BR435.1" },
+    { "id": "AC10.1.3", "status": "OK", "target": "BR435.2" },
+    { "id": "AC10.1.4", "status": "OK", "target": "BR433.1, BR434.1" },
+    { "id": "AC11.1.1", "status": "OK", "target": "BR436.1, BR437.1, BR437.2" },
+    { "id": "AC11.1.2", "status": "OK", "target": "BR436.1, BR436.2" },
+    { "id": "AC11.1.3", "status": "OK", "target": "BR437.2" },
+    { "id": "AC11.2.1", "status": "OK", "target": "BR436.2, BR438.1, BR438.3" },
+    { "id": "AC11.2.2", "status": "OK", "target": "BR438.2" }
+  ],
+  "reverse": [
+    { "id": "BR435.4", "status": "N/A", "target": "불러오는 중·실패의 기존 자리 규칙(U30 LazyPlace·useResource, NFR6) — 화면 상태를 지키는 규칙" },
+    { "id": "BR436.3", "status": "N/A", "target": "용어집 표를 진입에 넣지 않음(C62, unit-of-work U43 메모 R-01) — 묶음 크기 제약" },
+    { "id": "BR439.1", "status": "N/A", "target": "C49 경로와 C59 자리 등록 — 계약 모양을 지키는 규칙" },
+    { "id": "BR341.1", "status": "N/A", "target": "U34 규칙 참조(사실 묶음 JSON 자리·형식 표) — BR438.1이 termId 자리를 그 표에 더함" }
+  ]
+}

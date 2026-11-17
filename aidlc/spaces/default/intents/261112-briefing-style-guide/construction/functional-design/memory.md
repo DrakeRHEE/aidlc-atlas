@@ -20,6 +20,12 @@
   - Q2: 아는 모델 id는 이름으로 보인다.
   - Q3: 모델은 제안 입력란에 꼴 검사를 둔다.
   - 동의 화면의 계정 확인은 U36으로 남겼다.
+- 2026-11-17T13:20:00Z — [unit u43-space-status-glossary] 요청자 답은 Q1~Q3 모두 A다.
+  - Q1: 막힘은 승인 대기·단계 머묾 medium 이상이다.
+  - Q2: 용어는 지표 여섯이다.
+  - Q3: 모든 스페이스를 급한 순으로 보인다.
+  - 위치는 C59 대시보드 맨 아래다. 동점 순서는 U32 정렬 그대로다.
+  - 근거 줄 termId는 응답 때 정해 캐시 판이 그대로다. 사실 묶음 판은 3이다.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->

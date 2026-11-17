@@ -1,0 +1,32 @@
+{
+  "stage": "nfr-design",
+  "unit": "u43-space-status-glossary",
+  "upstream_ids": ["NFR1.321", "NFR1.431", "NFR1.432", "NFR1.433", "NFR8.431", "NFR8.432", "NFR8.433", "NFR10.431", "NFR2.431", "NFR2.432", "NFR2.433", "NFR2.434", "NFR3.431", "NFR3.432", "NFR4.431", "NFR5.431", "NFR1.323", "NFR1.434", "NFR1.435", "NFR1.436", "NFR6.431", "NFR6.432", "NFR6.433", "NFR6.434", "NFR6.435"],
+  "coverage": [
+    { "id": "NFR1.321", "status": "N/A", "target": "U32 요구 참조(/anomalies cold·warm 한도) — performance-design.md PD-1이 같은 정의로 새 경로에 적용" },
+    { "id": "NFR1.431", "status": "OK", "target": "performance-design.md PD-1: 메모 칸 공유, 구간 몫 표, U32 perf 파일 항목(anomalyWorld)" },
+    { "id": "NFR1.432", "status": "OK", "target": "performance-design.md PD-1: pending 약속 공유, spaceCounts를 listed로 같은 칸에서 셈" },
+    { "id": "NFR1.433", "status": "OK", "target": "performance-design.md PD-3·PD-4: 자리는 지연 청크와 자기 요청, 풀이는 처음 열 때만" },
+    { "id": "NFR8.431", "status": "OK", "target": "performance-design.md PD-2: 판정선 기준 + 400B, 진입 여섯 항목 표, 줄이는 순서" },
+    { "id": "NFR8.432", "status": "OK", "target": "performance-design.md PD-3: anomalies·briefing 경로 어림, team-status 분리 판정" },
+    { "id": "NFR8.433", "status": "OK", "target": "performance-design.md PD-3: glossary 그룹, GLOSSARY_* 상수, 진입 표지" },
+    { "id": "NFR10.431", "status": "OK", "target": "performance-design.md PD-5: draft()의 termOf, 판 3, termId 실린 최악 시험" },
+    { "id": "NFR2.431", "status": "OK", "target": "security-design.md SD-1: 쿼리 400, no-store, 봉투, Host 훅" },
+    { "id": "NFR2.432", "status": "OK", "target": "security-design.md SD-2: pack-scan 자리 표에 termId, 값은 용어집 id" },
+    { "id": "NFR2.433", "status": "OK", "target": "security-design.md SD-3: React 글자 자식, react/no-danger" },
+    { "id": "NFR2.434", "status": "OK", "target": "observability-design.md OD-1: 새 로그 줄 없음" },
+    { "id": "NFR3.431", "status": "OK", "target": "security-design.md SD-6: h2·h3 구조, 글자 수, TintedBadge, 토큰 간격, 정적 시험" },
+    { "id": "NFR3.432", "status": "OK", "target": "security-design.md SD-5 + performance-design.md PD-4: 접근 이름, labelAddon 위치, 키보드, 높이, 다시 열기" },
+    { "id": "NFR4.431", "status": "OK", "target": "logical-components.md LC-9·LC-13: 새 문구 ko·en(진입 문구는 app-shell, 카드 문구는 anomalies 청크)" },
+    { "id": "NFR5.431", "status": "OK", "target": "security-design.md SD-7: 계약 더하기만, 기대값 이동" },
+    { "id": "NFR1.323", "status": "N/A", "target": "U32 요구 참조(응답 1 MB) — scalability-design.md SCD-1이 새 경로를 200KB로 묶음" },
+    { "id": "NFR1.434", "status": "OK", "target": "scalability-design.md SCD-1: 줄당 1KB, 메모 칸 둘" },
+    { "id": "NFR1.435", "status": "OK", "target": "scalability-design.md SCD-2: ColumnLayout, 가상 스크롤 없음" },
+    { "id": "NFR1.436", "status": "OK", "target": "scalability-design.md SCD-3: 표 여섯 줄, Map 한 번" },
+    { "id": "NFR6.431", "status": "OK", "target": "reliability-design.md RD-1: withStableSnapshot, RETRY, 409" },
+    { "id": "NFR6.432", "status": "OK", "target": "reliability-design.md RD-2: 프로젝트별 staleAsOf, 전부 실패 200" },
+    { "id": "NFR6.433", "status": "OK", "target": "reliability-design.md RD-3: LazyPlace·useResource 두 겹, 펼침 안 실패" },
+    { "id": "NFR6.434", "status": "OK", "target": "reliability-design.md RD-4: packHash 판 3, 코덱 판 2" },
+    { "id": "NFR6.435", "status": "OK", "target": "reliability-design.md RD-5: termOf undefined, 대응 표 ⊂ 용어집 시험" }
+  ]
+}

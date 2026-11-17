@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u43-space-status-glossary",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.431, NFR1.432, NFR1.433, NFR1.434, NFR1.435, NFR1.436" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.431, NFR2.432, NFR2.433, NFR2.434" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.431, NFR3.432" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.431" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.431" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.431, NFR6.432, NFR6.433, NFR6.434, NFR6.435" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.431" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.431, NFR8.432, NFR8.433" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.431" },
+    { "id": "NFR10", "status": "OK", "target": "NFR10.431" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.431" },
+    { "id": "NFR12", "status": "OK", "target": "NFR12.431, NFR12.432" }
+  ]
+}

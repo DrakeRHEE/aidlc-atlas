@@ -58,6 +58,19 @@
   - 추적 target 여러 경로 실수(78건)는 lead가 고쳤다.
   - 자문 코드 검토는 READY였다(Minor 6). 코드는 고치지 않았다.
   - 작업 규칙 어긋남은 verify 도중 시험 파일 둘 고침 하나다. 그 실행은 버리고 다시 돌렸다.
+- 2026-11-17T07:40:00Z — [unit u43-space-status-glossary] 14단계를 모두 마쳤고, verify는 종료 0이다.
+  - 시험 3,379개(97.28%), e2e 237개
+  - 진입 Node 22·24 705,737B(+718B). 요청자 A로 몫을 +750B로 넓혀 판정선 705,769B 안이다. `anomalies` 4,107B, `briefing` 9,768B, `glossary` 991B
+  - 경계 메시지 54 → 56, PATH_TARGETS 84, 새 의존 없음
+  - 편차 셋은 타당하다. 출처 여섯, 최악 묶음 시험 자리, 팝오버 앞 공백 없음이다.
+  - 추적의 `missing_from_upstream_ids`(BR341.1·NFR1.321·NFR1.323)는 lead가 N/A 줄로 고쳤다.
+  - 자문 코드 검토는 READY였다(Minor 5). 넷을 고쳤다.
+    - 풀이 대체 문구
+    - `glossary-text` 정적 가져오기 린트(메시지 수 그대로)
+    - 카드 링크 접근 이름에 프로젝트 키
+    - `spaceRefsOf` 주석과 시험
+  - 진입 여유 32B는 기록만 했다. 다음 단위는 새 기준으로 판정선을 잡는다.
+  - 작업 규칙 어긋남은 둘이다. 개발자가 빈 `python3` heredoc을 한 번 썼고, lead가 `2>&1 | tail`을 한 번 썼다. 둘 다 파일 쓰기는 없다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->

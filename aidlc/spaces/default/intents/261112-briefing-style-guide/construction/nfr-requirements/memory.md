@@ -74,6 +74,18 @@
   - (2) 자격 증명·엔드포인트는 실제 SDK + 요청 처리기 주입으로 증명
   - (3) 깨진 설정 섹션은 지금 `sections.ts` 규칙(이름 바꿈, warn, 섹션 기본값)
   - Minor: 판정 방법, 모든 JS 표지 검사, 선택 기준 필수와 비교, ARN 출처
+- 2026-11-17T14:10:00Z — [unit u43-space-status-glossary] 질문은 두지 않았다.
+  - 시간 한도: U32 한도 그대로
+  - 진입: +400B(몫 표)
+  - 청크: 카드는 `anomalies` 청크에, 새 `glossary` 청크는 4 KB로 시작
+  - 카드: 상한은 없고, 스페이스 200개에서 응답 200KB 이하
+  - termId 대응 표: 용어집 옆 순수 표(U33 경로 보호)
+- 2026-11-17T14:40:00Z — [unit u43-space-status-glossary] 검토는 NOT-READY였다(Major 4·Minor 7). 판정 뒤 모두 반영했다.
+  - perf 세계: `anomalyWorld`
+  - 동시 호출: 판정 1회(메모 칸에 약속)
+  - 진입: 판정선 하나(705,419B), 진입 목록 여섯
+  - 청크: `briefing` 경로도 함께 보고, `glossary` 청크 설정
+  - PATH_TARGETS: 84
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
