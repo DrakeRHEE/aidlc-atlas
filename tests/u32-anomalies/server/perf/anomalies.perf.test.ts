@@ -112,4 +112,34 @@ describe('U32 anomaly timings (NFR1.321-NFR1.326)', () => {
     await world.service.anomalies({ kind: 'space', key: world.spaceKeys[0]! });
     expect(world.service.builds - before).toBe(1);
   });
+
+  // U43 (NFR1.431-NFR1.434; performance-design.md PD-1, scalability-design.md SCD-1): the team
+  // status of the same world - 200 spaces - through the same held list.
+  const spaces = async () => JSON.stringify((await world.service.spaceStatuses()).data);
+
+  it('answers the team status within cold 1,000 ms and warm 300 ms (NFR1.431)', async () => {
+    const builds = world.service.builds;
+    const cold = await medianOf(spaces, () => world.service.clearMemo());
+    expect(world.service.builds - builds).toBe(RUNS + 1);
+    const afterCold = world.service.builds;
+    const warm = await medianOf(spaces);
+    expect(world.service.builds).toBe(afterCold);
+    console.info(`u43 perf spaces: cold ${fmt(cold)}, warm ${fmt(warm)}`);
+    expect(cold.median).toBeLessThanOrEqual(1_000 * FACTOR);
+    expect(warm.median).toBeLessThanOrEqual(300 * FACTOR);
+  });
+
+  it('keeps the team status of 200 spaces within 200 KB, sharing one build (NFR1.434)', async () => {
+    world.service.clearMemo();
+    const before = world.service.builds;
+    const [answer] = await Promise.all([
+      world.service.spaceStatuses(),
+      world.service.anomalies({ kind: 'org' }),
+    ]);
+    const bytes = Buffer.byteLength(JSON.stringify({ data: answer.data }));
+    console.info(`u43 perf spaces answer: ${answer.data.items.length} spaces, ${bytes} bytes`);
+    expect(answer.data.items).toHaveLength(world.spaceKeys.length);
+    expect(bytes).toBeLessThanOrEqual(200 * 1024);
+    expect(world.service.builds - before).toBe(1);
+  });
 });

@@ -206,6 +206,12 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   ['src/server/u11-briefing/briefing/bedrock-client.ts', ['u35-bedrock-client']],
   ['src/server/u11-briefing/briefing/real-port.ts', ['u35-bedrock-client']],
   ['src/web/u11-briefing/settings/boundary.tsx', ['u35-bedrock-client']],
+  // U43 path targets (NFR9.431, nfr-design/logical-components.md LC-1, LC-5, LC-6): the pure team
+  // status, the glossary table and the source -> term map - three new pure files. Owned by U43
+  // only: its own tests import and call each file directly, so a U43-scoped run covers all three.
+  ['src/server/u11-briefing/anomalies/space-status.ts', ['u43-space-status-glossary']],
+  ['src/shared/glossary/glossary.ts', ['u43-space-status-glossary']],
+  ['src/shared/glossary/term-of-source.ts', ['u43-space-status-glossary']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -321,6 +327,9 @@ export default defineConfig({
             // settings store, route, service, start-up, lint, bundle and document tests are
             // plain .ts; nothing of it is a timing test (the perf group is unchanged).
             'tests/u35-bedrock-client/server/**/*.test.ts',
+            // U43: glossary, term map, team status, fact pack terms, service, route, evidence
+            // terms, lint and bundle tests are plain .ts; its two timings join the U32 perf file.
+            'tests/u43-space-status-glossary/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -476,6 +485,9 @@ export default defineConfig({
             'tests/u34-briefing-privacy/web/**/*.test.tsx',
             // U35: the card head cost and name, the failure guides and the settings part (jsdom).
             'tests/u35-bedrock-client/web/**/*.test.tsx',
+            // U43: the explanation button, the hero / KPI / assurance places, the team status
+            // cards and the evidence button (jsdom).
+            'tests/u43-space-status-glossary/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

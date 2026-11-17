@@ -83,6 +83,11 @@ const PARTS: Readonly<Record<string, readonly [ko: string, en: string]>> = {
   'tableView.showCards': ['카드로 보기', 'View as cards'],
   'tableView.nowCards': ['카드로 바뀜', 'Now showing cards'],
   'empty.positive': ['좋은 소식', 'Good news'],
+  // U43 (BR437.1, PD-2): the explanation button's name and its failure words (the loading word
+  // is hero.loading); the explanation texts themselves load with the `glossary` chunk.
+  'glossary.trigger': ['{name} 풀이', '{name}: what it means'],
+  'glossary.failed': ['풀이를 불러오지 못했습니다', 'Could not load the explanation'],
+  'glossary.retry': ['다시 시도', 'Try again'],
   // U22 (NFR8.221): the hour texts of value-format.ts - with and without the day aside.
   'format.hours': ['{hours}h', '{hours}h'],
   'format.hoursDay': ['{hours}h ({days}일)', '{hours}h ({days} day)'],

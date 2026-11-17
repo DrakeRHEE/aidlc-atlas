@@ -16,6 +16,8 @@
 // its right, which swaps the four cards and the weekly table in one place (the focus stays on
 // the toggle, one polite line says which view shows). The section itself is the onboarding
 // card's focus target. Cards, values and table columns are unchanged.
+// U43 (BR437.2): each of the four cards with data has the glossary button beside its label (not
+// the loading / error frames, and not the leverage line, whose visible text is aria-hidden).
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
@@ -35,7 +37,9 @@ import type { Lang } from '../app-shell/registry.ts';
 import { useT } from '../app-shell/messages.ts';
 import type { SlotProps } from '../app-shell/registry.ts';
 import { useShell } from '../app-shell/shell-context.tsx';
+import type { TermId } from '../../shared/glossary/glossary.ts';
 import {
+  GlossaryPopover,
   HeroMetricCard,
   numberColumn,
   TableViewToggle,
@@ -91,6 +95,14 @@ function leverageLine(metric: HeroMetric, t: Translate, lang: Lang): ReactNode |
   );
 }
 
+/** U43 (BR437.2): the glossary term of each hero card (the leverage line gets none). */
+const HERO_TERMS: Readonly<Record<HeroMetricKind, TermId>> = {
+  'human-share': 'human-turn',
+  cost: 'cost',
+  'trace-rate': 'trace-rate',
+  'automation-rate': 'automation-rate',
+};
+
 /** U25: the card props of one metric - the U12 props plus the chip and the leverage line. */
 function cardOf(
   metric: HeroMetric,
@@ -103,6 +115,8 @@ function cardOf(
   const { Chip, delta } = chip;
   return {
     ...base,
+    // U43 (BR437.2): the explanation button beside the label of a card with data only.
+    labelAddon: <GlossaryPopover termId={HERO_TERMS[metric.kind]} name={base.label} />,
     ...(leverage !== null ? { secondary: leverage } : {}),
     ...(delta !== null
       ? {

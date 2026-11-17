@@ -56,6 +56,9 @@ export const GANTT_LIMIT_BYTES: number;
 // U35 (NFR8.353): the briefing-settings chunk of the settings screen's briefing part.
 export const BRIEFING_SETTINGS_CHUNK: string;
 export const BRIEFING_SETTINGS_LIMIT_BYTES: number;
+// U43 (NFR8.432): the glossary chunk of the explanation text and the glossary table.
+export const GLOSSARY_CHUNK: string;
+export const GLOSSARY_LIMIT_BYTES: number;
 export const CHART_CHUNKS: readonly { readonly name: string; readonly limit: number }[];
 export function lazyPathGzipBytes(
   manifest: Manifest,

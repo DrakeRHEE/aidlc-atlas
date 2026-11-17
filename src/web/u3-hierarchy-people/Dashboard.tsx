@@ -183,6 +183,8 @@ export function DashboardPage() {
                     <NumberSlot id="dashboard.savings" />
                   </Grid>
                 </div>
+                {/* U43 (C59): the team status cards, last on the dashboard. */}
+                <NumberSlot id="dashboard.team-status" />
               </SpaceBetween>
             </>
           )}

@@ -5,7 +5,12 @@
 // messages are in the entry bundle; the parts load lazily into the `anomalies` chunk. The slot
 // owners (web-u3, web-u4) never import this folder (ADR-007, u11WebWhole); the shell gathers it.
 import type { UnitRegistration } from '../app-shell/registry.ts';
-import { DashboardAnomaliesPlace, IntentBriefingPlace, SpaceBriefingPlace } from './boundary.tsx';
+import {
+  DashboardAnomaliesPlace,
+  DashboardTeamStatusPlace,
+  IntentBriefingPlace,
+  SpaceBriefingPlace,
+} from './boundary.tsx';
 import { U11_MESSAGES } from './messages.ts';
 
 const registration: UnitRegistration = {
@@ -17,6 +22,8 @@ const registration: UnitRegistration = {
     'space-detail.briefing': SpaceBriefingPlace,
     'intent-summary.briefing': IntentBriefingPlace,
     'dashboard.lead-anomalies': DashboardAnomaliesPlace,
+    // U43 (C59, BR439.1): the team status cards at the bottom of the dashboard.
+    'dashboard.team-status': DashboardTeamStatusPlace,
   },
 };
 

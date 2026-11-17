@@ -38,6 +38,7 @@
 //     name, a profile, a Region or a model id.
 import {
   BRIEFING_LANGS,
+  type BriefingEvidence,
   type BriefingFailureCode,
   type BriefingLang,
   type BriefingScopeKind,
@@ -47,6 +48,7 @@ import {
   type DataMode,
   type FactPack,
 } from '../../../shared/contracts/index.ts';
+import { termOf } from '../../../shared/glossary/term-of-source.ts';
 import { errorFields } from '../../error-fields.ts';
 import { HttpError } from '../../http/errors.ts';
 import {
@@ -349,9 +351,18 @@ interface Place {
 
 const SLOT_OF: Readonly<Record<DataMode, 'real' | 'sample'>> = { real: 'real', demo: 'sample' };
 
+/**
+ * U43 (BR438.3): the evidence row of the answer gets the glossary term of its source here, when
+ * the answer is made - the cache entry never holds it (the entry stays version 2).
+ */
+const evidenceView = (e: BriefingEvidence): BriefingEvidence => {
+  const termId = termOf(e.source);
+  return termId === undefined ? { ...e } : { ...e, termId };
+};
+
 const sentenceView = (s: VerifiedSentence): BriefingSentence => ({
   text: s.text,
-  evidence: s.evidence.map((e) => ({ ...e })),
+  evidence: s.evidence.map(evidenceView),
 });
 
 /** U34 (BR347.1): a sentence with its text and evidence labels turned back into names. */

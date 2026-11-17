@@ -27,6 +27,8 @@
 //                         text (cut with -webkit-line-clamp beyond them; the whole text stays
 //                         in the DOM for screen readers), so every cell of a row has one height
 // Without them the DOM is exactly as before, so no other screen changes.
+// U43 (BR437.2, C61): one optional `labelAddon` drawn on the label line after the label, so the
+// glossary button sits beside a name without joining it; without it the DOM is as before.
 import Box from '@cloudscape-design/components/box';
 import Link, { type LinkProps } from '@cloudscape-design/components/link';
 import type { CSSProperties, ReactNode } from 'react';
@@ -62,6 +64,11 @@ export interface MetricCardProps {
   readonly numberSize?: 'display' | 'metric';
   /** U40 (NFR1.402): the secondary place is exactly this many small lines, cut beyond them. */
   readonly secondaryLines?: number;
+  /**
+   * U43 (BR437.2, C61): drawn on the label line right after the label (and its link), outside
+   * the label's own element - e.g. the GlossaryPopover button.
+   */
+  readonly labelAddon?: ReactNode;
 }
 
 /** U38: the label line - the hero's small bold line, else Cloudscape's key label. */
@@ -160,6 +167,7 @@ export function MetricCard(props: MetricCardProps) {
           ) : (
             props.label
           )}
+          {props.labelAddon}
         </Label>
         <div data-testid={ids.body}>
           <ValueLine props={props} ids={ids} /> <SecondaryLine props={props} ids={ids} />

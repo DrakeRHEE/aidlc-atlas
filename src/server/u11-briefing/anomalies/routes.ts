@@ -62,4 +62,14 @@ export const anomalyRoutes: FastifyPluginAsync<AnomalyRouteOptions> = async (app
     const answer = await anomalies.anomalies(scopeOf(req));
     return { data: answer.data, meta: metaOf(answer.snapshot) };
   });
+  // U43 (C49, BR439.1; security-design.md SD-1): the team status of every space. It takes no
+  // query at all - any name is 400 with the fixed field `query` - and answers in the same
+  // { data, meta } envelope with no-store; 409 / 500 go through the shared error handler.
+  app.get('/anomalies/spaces', async (req, reply) => {
+    noStore(reply);
+    const raw = req.url.includes('?') ? req.url.slice(req.url.indexOf('?') + 1) : '';
+    if ([...new URLSearchParams(raw).keys()].length > 0) throw invalid('query');
+    const answer = await anomalies.spaceStatuses();
+    return { data: answer.data, meta: metaOf(answer.snapshot) };
+  });
 };

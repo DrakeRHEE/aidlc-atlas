@@ -13,12 +13,19 @@
 //      list is kept only while the snapshot is still the same one (never an older one).
 // The fixed sample instant comes from main.ts as a Promise (U7 loadAnomalyAsOf); this folder
 // never imports U7. Logs carry fixed event names, numbers and the read-state value only.
+// U43 (C49; performance-design.md PD-1, reliability-design.md RD-1, RD-2): the held list also
+// keeps the per-space status counts and the in-progress keys counted from the same directory
+// list, and the team status items once worked out; a computation running for a key is shared
+// by every request of that key (`pending`), so GET /anomalies and GET /anomalies/spaces at the
+// same time judge once. spaceStatuses() runs inside withStableSnapshot like anomalies().
 import {
   toStatusGroup,
   type AnomalyList,
   type AnomalyReadState,
   type AnomalyScopeRef,
   type DecisionEvent,
+  type SpaceStatus,
+  type SpaceStatusList,
   type StageChecklistItem,
   type StageRun,
 } from '../../../shared/contracts/index.ts';
@@ -53,6 +60,7 @@ import {
   type ScopePlace,
   type SourceFacts,
 } from './scope.ts';
+import { spaceStatusesOf, type SpaceCount, type SpaceRef } from './space-status.ts';
 
 /** The pino methods this unit uses (U23 InsightsLogger shape). */
 export interface AnomaliesLogger {
@@ -193,6 +201,24 @@ interface Memo {
   readonly key: string;
   readonly snapshotId: string;
   readonly index: ScopeIndex;
+  /** U43 (BR432.1, PD-1): the status group counts per space, from the same directory list. */
+  readonly spaceCounts: ReadonlyMap<string, SpaceCount>;
+  /** U43 (BR431.1): the intents in the status group in-progress. */
+  readonly inProgressKeys: ReadonlySet<string>;
+  /** U43 (PD-1): the C49 items of this list, worked out on the first /anomalies/spaces. */
+  statuses: readonly SpaceStatus[] | null;
+}
+
+/** U43 (C49): the team status answer and the snapshot it was made from. */
+export interface SpaceStatusesAnswer {
+  readonly data: SpaceStatusList;
+  readonly snapshot: Snapshot;
+}
+
+/** The list of one attempt with the snapshot it belongs to (both checked to be current). */
+interface Held {
+  readonly memo: Memo;
+  readonly snapshot: Snapshot;
 }
 
 type View = Awaited<ReturnType<AnomaliesDecisionsDoor['view']>>;
@@ -265,6 +291,13 @@ export class AnomalyService {
    * id is dropped before a new one goes in.
    */
   private readonly memos = new Map<string, Memo>();
+  /**
+   * U43 (performance-design.md PD-1): the computation running for a list key. A request that
+   * finds no held list but a running computation of the same key waits for it instead of
+   * starting another, so /anomalies and /anomalies/spaces at once judge once (one build, one
+   * log line, one door read each). Removed when it ends, only while it is still that entry.
+   */
+  private readonly pending = new Map<string, Promise<Memo | typeof RETRY>>();
   /** How many organization lists were computed (cache and perf tests). */
   builds = 0;
 
@@ -328,7 +361,34 @@ export class AnomalyService {
     options: AnomalyQueryOptions = {},
   ): Promise<AnomaliesAnswer> {
     const sampleAsOf = await this.options.sampleAsOf;
-    return withStableSnapshot(() => this.attempt(scope, sampleAsOf, options.asOf), {
+    return this.stable(() => this.attempt(scope, sampleAsOf, options.asOf));
+  }
+
+  /**
+   * U43 C49 GET /anomalies/spaces (BR431-BR435.3, RD-1): every space of the snapshot with its
+   * counts, its first anomaly and its stale flag, from the same held list as GET /anomalies (the
+   * reference instant of the organization list). The items are worked out once per held list.
+   */
+  async spaceStatuses(): Promise<SpaceStatusesAnswer> {
+    const sampleAsOf = await this.options.sampleAsOf;
+    return this.stable(async () => {
+      const held = await this.held(this.options.store.get(), sampleAsOf, undefined);
+      if (held === RETRY) return RETRY;
+      const { memo, snapshot } = held;
+      memo.statuses ??= spaceStatusesOf({
+        spaces: spaceRefsOf(snapshot),
+        spaceCounts: memo.spaceCounts,
+        index: memo.index,
+        inProgressKeys: memo.inProgressKeys,
+        staleProjects: new Set(staleAsOfByProject(snapshot).keys()),
+      });
+      return { data: { items: memo.statuses }, snapshot };
+    });
+  }
+
+  /** NFR6.323: five attempts, then the logged 409 (both routes). */
+  private stable<T>(attempt: () => Promise<T | typeof RETRY>): Promise<T> {
+    return withStableSnapshot(attempt, {
       maxAttempts: RETRY_ATTEMPTS,
       exhausted: () => {
         logLine(this.options.logger, {
@@ -345,22 +405,70 @@ export class AnomalyService {
     sampleAsOf: string | null,
     given: string | undefined,
   ) {
-    const { store, decisions, directory, cost, trace } = this.options;
-    const first = store.get();
-    const id = first.snapshotId;
+    const first = this.options.store.get();
+    // A scope key this snapshot does not carry is 404 before any door is read.
     const place = placeOf(first, scope);
-    const view = await decisions.view();
-    const fellBack = given === undefined && first.dataMode === 'demo' && sampleAsOf === null;
+    const held = await this.held(first, sampleAsOf, given);
+    if (held === RETRY) return RETRY;
+    return this.answer(held.memo.index, scope, place, held.snapshot);
+  }
+
+  /**
+   * The held list of the key of `first` - kept, being computed by another request (U43 PD-1:
+   * waited for, not started again) or computed here - checked against the current snapshot after
+   * the wait: a list of another snapshot id is RETRY, so a waiter checks too.
+   */
+  private async held(
+    first: Snapshot,
+    sampleAsOf: string | null,
+    given: string | undefined,
+  ): Promise<Held | typeof RETRY> {
+    const id = first.snapshotId;
+    const view = await this.options.decisions.view();
     const asOf =
       given ?? (first.dataMode === 'demo' && sampleAsOf !== null ? sampleAsOf : first.readAt);
     const key = memoKeyOf(id, view.mappingVersion, first.dataMode, asOfKeyOf(asOf));
-    const held = this.memos.get(key) ?? null;
-    if (held !== null) {
-      const snapshot = store.get();
-      if (snapshot.snapshotId !== id || view.snapshotId !== id) return RETRY;
-      this.touch(held);
-      return this.answer(held.index, scope, place, snapshot);
+    let memo: Memo | typeof RETRY;
+    const kept = this.memos.get(key);
+    if (kept !== undefined) {
+      this.touch(kept);
+      memo = kept;
+    } else {
+      const fellBack = given === undefined && first.dataMode === 'demo' && sampleAsOf === null;
+      memo = await this.shared(key, () => this.compute({ key, id, view, asOf, fellBack }));
     }
+    const snapshot = this.options.store.get();
+    if (memo === RETRY || memo.snapshotId !== id) return RETRY;
+    if (snapshot.snapshotId !== id || view.snapshotId !== id) return RETRY;
+    return { memo, snapshot };
+  }
+
+  /** U43 (PD-1): one running computation per key; the entry goes when it ends (still that one). */
+  private async shared(
+    key: string,
+    start: () => Promise<Memo | typeof RETRY>,
+  ): Promise<Memo | typeof RETRY> {
+    const running = this.pending.get(key);
+    if (running !== undefined) return running;
+    const work = start();
+    this.pending.set(key, work);
+    try {
+      return await work;
+    } finally {
+      if (this.pending.get(key) === work) this.pending.delete(key);
+    }
+  }
+
+  /** The organization list of one key: the doors, the pure judgement, the index (one build). */
+  private async compute(read: {
+    readonly key: string;
+    readonly id: string;
+    readonly view: View;
+    readonly asOf: string;
+    readonly fellBack: boolean;
+  }): Promise<Memo | typeof RETRY> {
+    const { store, directory, cost, trace } = this.options;
+    const { key, id, view, asOf } = read;
     const listed = await directory.listIntents();
     const inFlight = listed.filter((i) => {
       const group = toStatusGroup(i.status);
@@ -378,14 +486,15 @@ export class AnomalyService {
     ) {
       return RETRY;
     }
-    if (fellBack) logLine(this.options.logger, { event: 'anomalies-asof-fallback' });
+    if (read.fellBack) logLine(this.options.logger, { event: 'anomalies-asof-fallback' });
     const started = performance.now();
     const input = inputOf({ snapshot, asOf, view, inFlight, costs, traced });
     const all = detectAnomalies(input);
     const index = indexOf(all, new Map(inFlight.map((i) => [i.intentKey, i.spaceKey])));
     this.builds += 1;
+    const memo: Memo = { key, snapshotId: id, index, ...spaceCountsOf(listed), statuses: null };
     // NFR1.327: only the current snapshot's list is kept.
-    if (store.get().snapshotId === id) this.keep({ key, snapshotId: id, index });
+    if (store.get().snapshotId === id) this.keep(memo);
     const orgState = readStateOf(
       { kind: 'org' },
       sourcesOf(snapshot),
@@ -402,7 +511,7 @@ export class AnomalyService {
       ms: Math.round(performance.now() - started),
       readState: orgState,
     });
-    return this.answer(index, scope, place, snapshot);
+    return memo;
   }
 
   private answer(
@@ -500,6 +609,50 @@ function spacesOf(snapshot: Snapshot): SpaceFacts[] {
         decisionRows: space.decisionRows ?? [],
         ...staleField(stale.get(ws.projectKey)),
       });
+    }
+  }
+  return out;
+}
+
+/**
+ * U43 (BR432.1, BR431.1): the in-progress and complete counts per space and the in-progress
+ * intent keys, from the whole directory list the judgement read (archived and other in neither).
+ */
+function spaceCountsOf(listed: readonly Listed[]): {
+  spaceCounts: Map<string, SpaceCount>;
+  inProgressKeys: Set<string>;
+} {
+  const spaceCounts = new Map<string, SpaceCount>();
+  const inProgressKeys = new Set<string>();
+  for (const i of listed) {
+    const group = toStatusGroup(i.status);
+    if (group !== 'in-progress' && group !== 'complete') continue;
+    const held = spaceCounts.get(i.spaceKey) ?? { inProgress: 0, completed: 0 };
+    if (group === 'in-progress') inProgressKeys.add(i.intentKey);
+    spaceCounts.set(i.spaceKey, {
+      inProgress: held.inProgress + (group === 'in-progress' ? 1 : 0),
+      completed: held.completed + (group === 'complete' ? 1 : 0),
+    });
+  }
+  return { spaceCounts, inProgressKeys };
+}
+
+/** U43 (BR434.1, PD-1): every space of the snapshot, intents or not, with its project. */
+function spaceRefsOf(snapshot: Snapshot): SpaceRef[] {
+  const out: SpaceRef[] = [];
+  const seen = new Set<string>();
+  for (const ws of snapshot.workspaces) {
+    for (const space of ws.spaces) {
+      const spaceKey = `${ws.projectKey}/${space.name}`;
+      // One card per space key (a duplicate project's second copy adds none). A space the U3
+      // directory list (snapshot.index.spaceByKey) does not hold has no team page (U3 answers
+      // 404), so it gets no card: the same guard as spacesOf (C60). Both lists come from one
+      // read, so this only stops a card linking to a missing page (code review Minor 4).
+      if (seen.has(spaceKey) || lookupKey(snapshot.index.spaceByKey, spaceKey) === undefined) {
+        continue;
+      }
+      seen.add(spaceKey);
+      out.push({ spaceKey, label: space.name, projectKey: ws.projectKey });
     }
   }
   return out;

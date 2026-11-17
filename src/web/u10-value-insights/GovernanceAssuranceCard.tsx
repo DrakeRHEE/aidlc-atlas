@@ -12,6 +12,7 @@ import { useT } from '../app-shell/messages.ts';
 import type { SlotProps } from '../app-shell/registry.ts';
 import { followHandler } from '../app-shell/router.ts';
 import { useShell } from '../app-shell/shell-context.tsx';
+import { GlossaryPopover } from '../app-shell/visual/index.ts';
 import { FailedInPlace, PlaceSkeleton } from './boundary.tsx';
 import { assuranceRows, type AssuranceRow } from './insights-view.ts';
 import { useValueInsights } from './use-value-insights.ts';
@@ -55,9 +56,18 @@ export function GovernanceAssuranceCard(_props: SlotProps) {
   const { lang } = useShell();
   const state = useValueInsights(null);
   if (state.status === 'loading') return <PlaceSkeleton kind="card" />;
+  const title = t('u10.value.assurance.title');
   return (
     <div data-testid="u10-assurance">
-      <Container header={<Header variant="h2">{t('u10.value.assurance.title')}</Header>}>
+      <Container
+        header={
+          // U43 (BR437.2, SD-5): the explanation in the Header's info place, outside the h2, so
+          // the heading's name stays the title.
+          <Header variant="h2" info={<GlossaryPopover termId="assurance" name={title} />}>
+            {title}
+          </Header>
+        }
+      >
         {state.status === 'error' ? (
           <FailedInPlace testId="u10-assurance" retry={state.retry} />
         ) : (

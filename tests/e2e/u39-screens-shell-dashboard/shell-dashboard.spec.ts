@@ -341,6 +341,14 @@ test('lays the dashboard out at 1440 px: order, 8:4 cells, row heights, 20 px ga
   for (let i = 0; i < bottoms.length; i += 1) {
     expect(boxes[i + 2]!.y - bottoms[i]!).toBeGreaterThanOrEqual(19.5);
   }
+  // U43 (SD-6): the team status container is the last group, 20 px below the organization row.
+  const savings = await box(page, 'slot-dashboard.savings');
+  const team = page.getByTestId('team-status');
+  await expect(team).toBeVisible({ timeout: 15_000 });
+  const teamBox = (await team.boundingBox())!;
+  expect(
+    teamBox.y - Math.max(boxes[4]!.y + boxes[4]!.height, savings.y + savings.height),
+  ).toBeGreaterThanOrEqual(19.5);
   const pairs: Array<[string, string]> = [
     ['slot-dashboard.recentDecisions', 'slot-dashboard.assurance'],
     ['dashboard-org-table', 'slot-dashboard.savings'],

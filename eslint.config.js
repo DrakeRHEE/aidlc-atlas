@@ -476,6 +476,38 @@ const u33PureSelectors = [
   ...clockSelectorsWith(u33PureMessage),
   { selector: "MemberExpression[object.name='performance']", message: u33PureMessage },
 ];
+// U43 (security-design.md SD-4, C62): the glossary files are values only - no clock or
+// performance, no process, no network global and no node: module. One message for the block
+// (the globals reuse asPaths, which gives the same { name, message } shape).
+const glossaryPureMessage =
+  'src/shared/glossary is values only: no clock, no process, no network and no node: module (C62).';
+const glossaryNodeModules = { group: ['node:*'], message: glossaryPureMessage };
+const glossaryGlobals = asPaths(
+  ['process', 'fetch', 'XMLHttpRequest', 'WebSocket'],
+  glossaryPureMessage,
+);
+const glossaryPureSelectors = [
+  ...clockSelectorsWith(glossaryPureMessage),
+  performanceSelector(glossaryPureMessage),
+];
+// U43 (security-design.md SD-4, BR436.3): in the web UI only the lazy glossary-text.tsx imports
+// the glossary table (its own `glossary` chunk); every other web file may import its types only.
+// Code review Minor 2: a static import of glossary-text.tsx itself (a re-export from
+// visual/index.ts, or the anomalies / briefing chunks) is blocked too, with the same message, so
+// the table cannot ride into a chunk that stays under its own limit; GlossaryPopover's import()
+// and its `typeof import()` type are not imports this rule sees.
+const glossaryWebStatic = {
+  group: [
+    '**/shared/glossary',
+    '**/shared/glossary/**',
+    '**/glossary-text',
+    '**/glossary-text.tsx',
+  ],
+  allowTypeImports: true,
+  message:
+    'Only src/web/app-shell/visual/glossary-text.tsx imports the glossary table, through ' +
+    "GlossaryPopover's import(); other web files take its types only (BR436.3).",
+};
 // U34 (nfr-design/logical-components.md section 2): privacy.ts joins the list (six files); the
 // same message, so the boundary message count stays. U35 (logical-components.md LC-3, LC-5, LC-6,
 // LC-7): the request body, the prices, the result codes and the settings rules join (ten files),
@@ -648,7 +680,10 @@ const WEB_RESTRICTED_PATTERNS = [
   u10WebWhole,
   u11ServerWhole,
   u11WebWhole,
+  glossaryWebStatic,
 ];
+/** U43: the web rules without the glossary ban, for glossary-text.tsx (the exception block). */
+const WEB_PATTERNS_WITH_GLOSSARY = WEB_RESTRICTED_PATTERNS.filter((p) => p !== glossaryWebStatic);
 /** The web rules without the U24 folder ban: for that folder itself and for web-u2. */
 const WEB_PATTERNS_WITH_U10 = WEB_RESTRICTED_PATTERNS.filter((p) => p !== u10WebWhole);
 // U35 (rules.md BR357.3, ADR-007, domain-design review R-03): web-u2 places the briefing settings
@@ -1206,7 +1241,11 @@ const blocks = tseslint.config(
   },
   {
     // U32 anomaly judgement (AC1.5.2): the same list plus no clock (the service passes asOf).
-    files: ['src/server/u11-briefing/anomalies/detect.ts'],
+    // U43 (security-design.md SD-4): the pure team status joins it with the same message.
+    files: [
+      'src/server/u11-briefing/anomalies/detect.ts',
+      'src/server/u11-briefing/anomalies/space-status.ts',
+    ],
     rules: { 'no-restricted-syntax': ['error', ...u11Syntax, ...u11PureSelectors] },
   },
   {
@@ -1232,6 +1271,16 @@ const blocks = tseslint.config(
     // U4 time rules (C12): pure functions; the caller passes `now` (NFR6.33).
     files: ['src/shared/time-rules/**/*.ts'],
     rules: { 'no-restricted-syntax': ['error', ...clockSelectors] },
+  },
+  {
+    // U43 glossary (security-design.md SD-4, C62): values only - no clock, no process, no
+    // network and no node: module.
+    files: ['src/shared/glossary/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [glossaryNodeModules] }],
+      'no-restricted-globals': ['error', ...glossaryGlobals],
+      'no-restricted-syntax': ['error', ...glossaryPureSelectors],
+    },
   },
   {
     // The app data folder and Git clones: may write files, still no processes or threads.
@@ -1370,6 +1419,7 @@ const blocks = tseslint.config(
             u8ServerWhole,
             u11ServerWhole,
             u11WebWhole,
+            glossaryWebStatic,
           ],
         },
       ],
@@ -1401,6 +1451,7 @@ const blocks = tseslint.config(
             u8ServerWhole,
             u11ServerWhole,
             u11WebWhole,
+            glossaryWebStatic,
             u13ReportChartsBoundary,
           ],
         },
@@ -1508,6 +1559,21 @@ const blocks = tseslint.config(
     files: ['src/web/u4-decisions-time/markdown/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [webServerImports, timeRulesInternals] }],
+    },
+  },
+  {
+    // U43 (security-design.md SD-4, BR436.3): the one web file that imports the glossary table -
+    // the VisualKit rules again without the glossary ban (flat config replaces the list, so this
+    // block comes after the VisualKit block).
+    files: ['src/web/app-shell/visual/glossary-text.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: WEB_RESTRICTED_PATHS,
+          patterns: [...WEB_PATTERNS_WITH_GLOSSARY, visualKitBoundary],
+        },
+      ],
     },
   },
   prettier,

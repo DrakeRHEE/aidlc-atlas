@@ -64,7 +64,8 @@ function spaceWithPeople(extra: Partial<FactPackInput> = {}): FactPackInput {
 }
 
 describe('U34 strings of the pack (BR341.1, NFR2.342, AC2.2.2)', () => {
-  it('has every string of both scopes in a table place in its form, and schemaVersion 2', () => {
+  // U43 (BR438.1): the pack version moved 2 -> 3 with the facts' termId (expected value only).
+  it('has every string of both scopes in a table place in its form, and schemaVersion 3', () => {
     const space = buildFactPack(spaceWithPeople({ staleAsOf: '2026-11-03T21:15:00.000Z' }));
     const intent = buildFactPack({
       ...intentPackInput({
@@ -74,8 +75,8 @@ describe('U34 strings of the pack (BR341.1, NFR2.342, AC2.2.2)', () => {
     } as FactPackInput);
     expect(stringViolations(space.pack)).toEqual([]);
     expect(stringViolations(intent.pack)).toEqual([]);
-    expect(space.pack.schemaVersion).toBe(2);
-    expect(FACT_PACK_SCHEMA_VERSION).toBe(2);
+    expect(space.pack.schemaVersion).toBe(3);
+    expect(FACT_PACK_SCHEMA_VERSION).toBe(3);
     for (const pack of [space.pack, intent.pack]) {
       for (const name of NAMES) expect(packText(pack)).not.toContain(name);
     }

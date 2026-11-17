@@ -25,6 +25,7 @@ import {
 import { useT } from '../app-shell/messages.ts';
 import type { SlotProps } from '../app-shell/registry.ts';
 import {
+  GlossaryPopover,
   MetricCard,
   Skeleton,
   ValueSkeleton,
@@ -53,13 +54,16 @@ export function LeverageCellFrame({
   labelRef?: Ref<HTMLSpanElement>;
 }) {
   const t = useT();
+  const name = t('u10.value.leverage.label');
   return (
     <MetricCard
       label={
         <span ref={labelRef} tabIndex={-1}>
-          {t('u10.value.leverage.label')}
+          {name}
         </span>
       }
+      // U43 (BR437.2, SD-5): the leverage explanation, outside the focusable label span.
+      labelAddon={<GlossaryPopover termId="leverage" name={name} />}
       value={value}
       secondary={secondary}
       numberSize="metric"

@@ -47,6 +47,9 @@ export {
   type DecisionKindLetter,
 } from './DecisionKindBadge.tsx';
 export { formatDateTime, formatRelative, type VisualLang } from './format.ts';
+// U43 (C61, BR437.1): the explanation button beside a metric name. Its text file
+// (glossary-text.tsx) is never re-exported here: it loads only through the button's import().
+export { GlossaryPopover, type GlossaryPopoverProps } from './GlossaryPopover.tsx';
 export {
   HeroMetricCard,
   type HeroMetricCardProps,

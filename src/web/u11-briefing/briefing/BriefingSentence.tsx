@@ -4,6 +4,8 @@
 // whether it is open (aria-expanded) and is named with the sentence's place ("안건 2의 근거"),
 // so each one sounds different. Every text - the model's sentence and the fact labels too - is
 // a React text child; nothing is parsed as markup.
+// U43 (BR438.3, BR437.2): a row whose fact has a glossary term (the answer's termId) shows the
+// explanation button right after the source name - the same text as everywhere else (BR436.2).
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import { useState } from 'react';
@@ -11,6 +13,8 @@ import type {
   BriefingEvidence,
   BriefingSentence as Sentence,
 } from '../../../shared/contracts/index.ts';
+import type { TermId } from '../../../shared/glossary/glossary.ts';
+import { GlossaryPopover } from '../../app-shell/visual/index.ts';
 import { hasBriefingMessage, useBriefingT } from './briefing-messages.ts';
 
 const P = 'u11.briefing.';
@@ -51,10 +55,14 @@ export function BriefingSentence({ sentence, section, position, testId }: Briefi
         <ul data-testid="briefing-evidence">
           {sentence.evidence.map((e) => {
             const sourceKey = `${P}source.${e.source}`;
+            const sourceName = hasBriefingMessage(sourceKey) ? t(sourceKey) : e.source;
+            // U43 (BR438.3): the server sets termId from its fixed source table only (SD-2).
+            const termId = e.termId as TermId | undefined;
             return (
               <li key={e.factId} data-testid="briefing-evidence-row">
                 <Box variant="span">
-                  {hasBriefingMessage(sourceKey) ? t(sourceKey) : e.source}
+                  {sourceName}
+                  {termId !== undefined && <GlossaryPopover termId={termId} name={sourceName} />}
                   {e.label === '' ? '' : ` · ${e.label}`}: {valueText(e, t)} ({e.source})
                 </Box>
               </li>

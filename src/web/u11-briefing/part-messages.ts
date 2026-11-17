@@ -60,6 +60,14 @@ export const PART_MESSAGES = bundlesOf({
   // U31 (BR317.3): the stale mark of a line from a source shown with its last good data.
   stale: ['오래됨', 'Stale'],
   'stale.asOf': ['{time} 기준', 'as of {time}'],
+  // U43 (BR435.1-BR435.3): the dashboard's team status cards (lazy, with the `anomalies` chunk).
+  'team.title': ['팀 상황', 'Team status'],
+  'team.counts': [
+    '진행 중 {inProgress} · 완료 {completed} · 막힘 {blocked}',
+    'In progress {inProgress} · Completed {completed} · Blocked {blocked}',
+  ],
+  'team.none': ['눈에 띄는 특이점이 없습니다', 'No anomalies stand out'],
+  'team.stale': ['마지막으로 읽은 데이터 기준', 'As of the last data read'],
 });
 
 /** Whether a lazy wording exists (unknown kinds and evidence names fall back to raw text). */

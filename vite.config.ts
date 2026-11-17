@@ -274,6 +274,21 @@ function isReadSettingsModule(id: string): boolean {
   return normalized.includes(READ_SETTINGS_FOLDER) && !normalized.endsWith(READ_SETTINGS_PLACES);
 }
 
+/**
+ * U43 `glossary` (NFR8.432, performance-design.md PD-3): the explanation text and the glossary
+ * table, reached only through GlossaryPopover's import(). GlossaryPopover itself (the button)
+ * stays in the entry.
+ */
+const GLOSSARY_FILES = [
+  '/src/web/app-shell/visual/glossary-text.tsx',
+  '/src/shared/glossary/glossary.ts',
+];
+
+function isGlossaryModule(id: string): boolean {
+  const normalized = id.split('\\').join('/');
+  return GLOSSARY_FILES.some((file) => normalized.endsWith(file));
+}
+
 // Web UI build (performance-design.md, security-design.md):
 // - assetsInlineLimit 0: the build generates no data: URIs; the CSP's only image exception
 //   (img-src data:) is for the U8 report export, whose pictures are made in the browser;
@@ -445,6 +460,15 @@ export default defineConfig({
               priority: -2,
               includeDependenciesRecursively: false,
               test: (id: string) => isBriefingSettingsModule(id),
+            },
+            {
+              // U43 (NFR8.432): the glossary text and table, reached only through
+              // GlossaryPopover's import(). Below '$initial' (priority -2) like the other lazy
+              // chunks, so modules the first screen loads stay in the entry.
+              name: 'glossary',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isGlossaryModule(id),
             },
             {
               // U9 (NFR10.31, NFR10.33): every module the first screen already loads (Rolldown's

@@ -111,6 +111,30 @@ export interface AnomalyList {
   readonly readState: AnomalyReadState;
 }
 
+/** U43 (C49, BR431.1, BR432.1): the three numbers of a team status card. */
+export interface SpaceStatusCounts {
+  readonly inProgress: number;
+  readonly completed: number;
+  /** In-progress intents with a medium or high approval wait or stage dwell (at most inProgress). */
+  readonly blocked: number;
+}
+
+/** U43 (C49): one space of GET /api/v1/anomalies/spaces. */
+export interface SpaceStatus {
+  readonly spaceKey: string;
+  readonly label: string;
+  readonly counts: SpaceStatusCounts;
+  /** The space's first anomaly in the C48 order (BR433.1), null when there is none. */
+  readonly top: Anomaly | null;
+  /** A source of the space's project is shown with its last good data (BR435.3). */
+  readonly stale: boolean;
+}
+
+/** U43 (C49) data: every space, the most urgent first (BR434.1). */
+export interface SpaceStatusList {
+  readonly items: readonly SpaceStatus[];
+}
+
 /** performance-design.md section 4: rows one answer carries (the highest first). */
 export const ANSWER_ITEMS_LIMIT = 500;
 

@@ -313,6 +313,10 @@ export const GANTT_LIMIT_BYTES = 16_384;
 export const BRIEFING_SETTINGS_CHUNK = 'briefing-settings';
 /** U35: the briefing-settings path limit - the 4 KB `read-settings` value (performance-design.md 5). */
 export const BRIEFING_SETTINGS_LIMIT_BYTES = 4_096;
+/** U43 (NFR8.432): the explanation text and the glossary table (GlossaryPopover's import()). */
+export const GLOSSARY_CHUNK = 'glossary';
+/** U43: the glossary path limit - the 4 KB starting value of performance-design.md PD-3. */
+export const GLOSSARY_LIMIT_BYTES = 4_096;
 export const CHART_CHUNKS = [
   { name: COST_CHARTS_CHUNK, limit: COST_CHARTS_LIMIT_BYTES },
   { name: REPORT_CHARTS_CHUNK, limit: REPORT_CHARTS_LIMIT_BYTES },
@@ -328,6 +332,7 @@ export const CHART_CHUNKS = [
   { name: BRIEFING_CHUNK, limit: BRIEFING_LIMIT_BYTES },
   { name: GANTT_CHUNK, limit: GANTT_LIMIT_BYTES },
   { name: BRIEFING_SETTINGS_CHUNK, limit: BRIEFING_SETTINGS_LIMIT_BYTES },
+  { name: GLOSSARY_CHUNK, limit: GLOSSARY_LIMIT_BYTES },
 ];
 
 const gzipOf = (readFile, file) => gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;
@@ -402,6 +407,9 @@ export const ENTRY_FORBIDDEN_TEXTS = [
   // in the real client build when it brings the package in.
   { what: 'Bedrock runtime client package', text: '@aws-sdk/client-bedrock-runtime' },
   { what: 'Anthropic Bedrock client package', text: '@anthropic-ai/bedrock-sdk' },
+  // U43 (BR436.3, NFR8.432): the glossary table stays in the lazy `glossary` chunk; its marker is
+  // a value inside the table, so it is in any bundle the table reaches.
+  { what: 'glossary table (glossary.ts)', text: 'atlas-glossary-v1' },
 ];
 
 /** Every file (JS + CSS) the entry loads first holds none of ENTRY_FORBIDDEN_TEXTS. */

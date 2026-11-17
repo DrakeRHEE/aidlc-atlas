@@ -32,6 +32,7 @@ import {
   type FactSubjectKind,
   type FactUnit,
 } from '../../../shared/contracts/index.ts';
+import { termOf } from '../../../shared/glossary/term-of-source.ts';
 import {
   cleanLabel as labelSegments,
   LABEL_MAX_CODE_POINTS,
@@ -44,8 +45,11 @@ import {
   type PseudonymEntry,
 } from './privacy.ts';
 
-/** U34 (BR341.3): 1 -> 2, the pack carries person facts, pseudonyms and the stale fields. */
-export const FACT_PACK_SCHEMA_VERSION = 2;
+/**
+ * U34 (BR341.3): 1 -> 2, the pack carries person facts, pseudonyms and the stale fields. U43
+ * (BR438.1): 2 -> 3, a fact of a glossary source carries its termId (the hash changes with it).
+ */
+export const FACT_PACK_SCHEMA_VERSION = 3;
 export { LABEL_MAX_CODE_POINTS };
 
 /** BR331.2: the only source names a fact may carry. */
@@ -216,6 +220,8 @@ function draft(
   if (!SOURCE_SET.has(source)) throw new FactPackError('source');
   if (typeof value === 'string' && !ENUM_VALUE.test(value)) throw new FactPackError('enum');
   // The raw label stays until nameTableOf closes it after the limit (U34, BR342.1 step 6).
+  // U43 (BR438.1, BR438.2): a glossary source adds its term id; any other source adds nothing.
+  const termId = termOf(source);
   return {
     kind,
     subject: { kind: subject.kind, label: subject.label },
@@ -223,6 +229,7 @@ function draft(
     unit,
     source,
     stale: false,
+    ...(termId === undefined ? {} : { termId }),
   };
 }
 

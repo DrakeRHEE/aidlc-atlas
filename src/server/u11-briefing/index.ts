@@ -12,6 +12,7 @@ export {
   type AnomaliesLogger,
   type AnomalyScopeQuery,
   type AnomalyServiceOptions,
+  type SpaceStatusesAnswer,
 } from './anomalies/service.ts';
 export { anomalyRoutes, type AnomalyRouteOptions } from './anomalies/routes.ts';
 export {

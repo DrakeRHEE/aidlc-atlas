@@ -59,6 +59,8 @@ export const SLOT_OWNERS = {
   'space-detail.briefing': 'u11-briefing',
   'intent-summary.briefing': 'u11-briefing',
   'dashboard.lead-anomalies': 'u11-briefing',
+  // U43 (C59, BR439.1): the team status cards at the bottom of the dashboard (context {}).
+  'dashboard.team-status': 'u11-briefing',
 } as const;
 
 export type SlotId = keyof typeof SLOT_OWNERS;

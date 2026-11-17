@@ -92,6 +92,8 @@ export interface Fact {
   /** The existing server value (rules.md BR331.2 table). */
   readonly source: string;
   readonly stale: boolean;
+  /** U43 (BR438.1): the glossary term of the source; only for the sources that have one. */
+  readonly termId?: string;
 }
 
 /** C55 the pack: the same object the model receives. */
@@ -138,6 +140,11 @@ export interface BriefingEvidence {
   readonly value: number | boolean | string;
   readonly unit: string;
   readonly source: string;
+  /**
+   * U43 (BR438.3): the glossary term of the source, set when the answer is made (never stored
+   * in the cache entry, so the entry stays version 2).
+   */
+  readonly termId?: string;
 }
 
 /** C50 a sentence of the view. */

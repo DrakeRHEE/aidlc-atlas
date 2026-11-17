@@ -47,6 +47,8 @@ const BRIEFING = 'u11-briefing/briefing/BriefingSlot.tsx';
 const GANTT = 'u4-decisions-time/timeline/GanttBody.tsx';
 // U35 (NFR8.353): and the briefing-settings chunk of the settings screen's briefing part.
 const SETTINGS = 'u11-briefing/settings/BriefingSettingsPart.tsx';
+// U43 (NFR8.432): and the glossary chunk of the explanation text (GlossaryPopover's import()).
+const GLOSSARY = 'app-shell/visual/glossary-text.tsx';
 
 /** A build shaped like the real one: each dynamic entry and its named chunk import each other. */
 function good(): {
@@ -74,6 +76,7 @@ function good(): {
           BRIEFING,
           GANTT,
           SETTINGS,
+          GLOSSARY,
         ],
         css: ['assets/index.css'],
       },
@@ -221,6 +224,16 @@ function good(): {
         name: 'briefing-settings',
         imports: ['_runtime.js', 'index.html', SETTINGS],
       },
+      [GLOSSARY]: {
+        file: 'assets/glossary-text.js',
+        isDynamicEntry: true,
+        imports: ['_runtime.js', '_glossary.js', 'index.html'],
+      },
+      '_glossary.js': {
+        file: 'assets/glossary.js',
+        name: 'glossary',
+        imports: ['_runtime.js', 'index.html', GLOSSARY],
+      },
     },
     files: {
       'assets/index.js': 'app code',
@@ -257,6 +270,8 @@ function good(): {
       'assets/gantt.css': 'gantt css',
       'assets/BriefingSettingsPart.js': 'briefing settings part',
       'assets/briefing-settings.js': 'briefing settings form',
+      'assets/glossary-text.js': 'glossary text',
+      'assets/glossary.js': 'glossary table',
     },
   };
 }
@@ -319,6 +334,8 @@ describe('U13 check:bundle chart chunks', () => {
       BRIEFING,
       GANTT,
       SETTINGS,
+      // U43: the glossary chunk stays reached (the fixture list gained it; expected value only).
+      GLOSSARY,
     ];
     expect(run(unreached).errors).toEqual([
       "the report-charts chunk is not loaded through an entry's import()",

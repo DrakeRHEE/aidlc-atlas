@@ -62,3 +62,12 @@ export function IntentBriefingPlace({ context }: SlotProps) {
 export function DashboardAnomaliesPlace() {
   return <BriefingPlace load={loadCount} scope={null} />;
 }
+
+// U43 (C59, BR435.1, BR435.4): the team status cards load with the `anomalies` chunk too.
+const loadTeamStatus = (): PartModule =>
+  import('./anomalies/TeamStatus.tsx').then((m) => ({ default: m.TeamStatus }));
+
+/** dashboard.team-status: every space's team status card (context {}). */
+export function DashboardTeamStatusPlace() {
+  return <BriefingPlace load={loadTeamStatus} scope={null} />;
+}

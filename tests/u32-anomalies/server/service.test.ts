@@ -162,6 +162,8 @@ describe('U32 AnomalyService', () => {
       '../../u4-decisions-time/index.ts',
       './detect.ts',
       './scope.ts',
+      // U43 (LC-1): the pure team status in the same folder (no new door, expected value only).
+      './space-status.ts',
     ]);
   });
 });

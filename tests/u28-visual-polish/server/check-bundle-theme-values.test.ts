@@ -56,11 +56,13 @@ describe('check:bundle entry texts - colour token table out of the entry (NFR10.
       'atlas-token-table-v1',
       '@aws-sdk/client-bedrock-runtime',
       '@anthropic-ai/bedrock-sdk',
+      // U43 (BR436.3): the glossary table marker joined the list (expected value only).
+      'atlas-glossary-v1',
     ]);
     const result = run(world());
     expect(result.errors).toEqual([]);
     expect(result.lines).toEqual([
-      'entry texts index.html: 3 files checked for 4 forbidden texts, 0 found',
+      'entry texts index.html: 3 files checked for 5 forbidden texts, 0 found',
     ]);
   });
 

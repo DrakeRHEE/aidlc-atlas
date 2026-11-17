@@ -24,6 +24,8 @@
 // so a row of cards is one height with or without a sparkline. The meaning line leaves the card
 // face: it stays as screen-reader text (testid hero-metric-meaning kept) that the region names
 // through aria-describedby. The props and the seven states are unchanged (C61).
+// U43 (BR437.2, C61): an optional `labelAddon` (the glossary button) after the label span, in the
+// states with a MetricCard face only.
 import Box from '@cloudscape-design/components/box';
 import Container from '@cloudscape-design/components/container';
 import { useId, type ReactNode } from 'react';
@@ -49,6 +51,11 @@ export interface HeroMetricCardProps {
   readonly points: readonly (number | null)[];
   readonly currentWeekPartial?: boolean;
   readonly status?: HeroMetricStatus;
+  /**
+   * U43 (BR437.2): drawn right after the label, outside the span the region is named by (so its
+   * button text never joins the card's name); only in the states that show data.
+   */
+  readonly labelAddon?: ReactNode;
 }
 
 export type HeroMetricState =
@@ -89,6 +96,8 @@ function Body(
 ) {
   const t = useT();
   const label = <span id={props.labelId}>{props.label}</span>;
+  // U43: the label addon in the MetricCard states only (never in the loading / error frame).
+  const addon = props.labelAddon === undefined ? {} : { labelAddon: props.labelAddon };
   switch (props.state) {
     case 'loading':
       return (
@@ -107,6 +116,7 @@ function Body(
         <MetricCard
           hero
           label={label}
+          {...addon}
           value={t('u10.visual.hero.noCost')}
           secondary={props.secondary}
           testids={HERO_IDS}
@@ -119,6 +129,7 @@ function Body(
         <MetricCard
           hero
           label={label}
+          {...addon}
           value={props.value ?? '—'}
           secondary={props.secondary}
           {...(props.state !== 'empty' && props.valueAside !== undefined

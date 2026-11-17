@@ -137,11 +137,31 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // U35: seventy-three -> eighty-one, because U35 added wire-request.ts, model-prices.ts,
   // gateway-errors.ts, settings-rules.ts, briefing-models.ts, bedrock-client.ts, real-port.ts and
   // the settings door boundary.tsx (NFR9.351).
-  it('applies all eighty-one targets at 95% to a full run', () => {
+  // U43: eighty-one -> eighty-four, because U43 added space-status.ts, glossary.ts and
+  // term-of-source.ts (NFR9.431).
+  it('applies all eighty-four targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(81);
+    expect(Object.keys(targets)).toHaveLength(84);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
+  });
+
+  it('applies only the three U43 targets to a U43-scoped run and includes the U43 globs (NFR9.431)', () => {
+    const U43_FILES = [
+      'src/server/u11-briefing/anomalies/space-status.ts',
+      'src/shared/glossary/glossary.ts',
+      'src/shared/glossary/term-of-source.ts',
+    ];
+    const targets = pathTargets(scopedUnits(['run', 'tests/u43-space-status-glossary']));
+    expect(Object.keys(targets)).toEqual(U43_FILES);
+    expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
+    // The owners of the U32 and U33 paths U43 changes (detect.ts, fact-pack.ts) keep them.
+    expect(targets['src/server/u11-briefing/briefing/fact-pack.ts']).toBeUndefined();
+    expect(pathTargets(['u32-anomalies'])[U43_FILES[0]!]).toBeUndefined();
+    expect(include('server')).toContain('tests/u43-space-status-glossary/server/**/*.test.ts');
+    expect(include('web')).toContain('tests/u43-space-status-glossary/web/**/*.test.tsx');
+    // Its two timings join the U32 perf file: the perf group stays at ten files.
+    expect(include('perf')).toHaveLength(10);
   });
 
   it('applies only the eight U35 targets to a U35-scoped run and includes the U35 globs (NFR9.351)', () => {

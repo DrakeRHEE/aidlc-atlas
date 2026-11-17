@@ -1,7 +1,8 @@
 // U34 test helper (BR341.1, NFR2.342; security-design.md section 7): walks every string of a fact
 // pack's JSON and returns the ones that are not in an allowed place in the allowed form. The
 // places are the BR341.1 table: scope.kind, scope.label, asOf, staleAsOf, facts[].id / kind /
-// subject.kind / subject.label / value (an enum value) / unit / source. A name text holds the
+// subject.kind / subject.label / value (an enum value) / unit / source, and U43's termId (a glossary
+// id). A name text holds the
 // BR342.2 kept characters only, at most 120 code points; a person label is '사람 N' only.
 import {
   FACT_KINDS,
@@ -10,6 +11,7 @@ import {
   type FactPack,
 } from '../../../src/shared/contracts/index.ts';
 import { FACT_SOURCES } from '../../../src/server/u11-briefing/briefing/fact-pack.ts';
+import { GLOSSARY_IDS } from '../../../src/shared/glossary/glossary.ts';
 
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const NAME_TEXT = /^[\p{L}\p{M}\p{N} _.,:/()#&+'-]+$/u;
@@ -20,6 +22,8 @@ const KINDS: ReadonlySet<string> = new Set(FACT_KINDS);
 const SUBJECTS: ReadonlySet<string> = new Set(FACT_SUBJECT_KINDS);
 const UNITS: ReadonlySet<string> = new Set(FACT_UNITS);
 const SOURCES: ReadonlySet<string> = new Set(FACT_SOURCES);
+/** U43 (security-design.md SD-2): the place facts[].termId holds a glossary id only. */
+const TERM_IDS: ReadonlySet<string> = new Set(GLOSSARY_IDS);
 
 const isNameText = (s: string): boolean => NAME_TEXT.test(s) && Array.from(s).length <= 120;
 
@@ -64,7 +68,10 @@ export function stringViolations(pack: FactPack): string[] {
                         ? UNITS.has(s)
                         : field === 'source'
                           ? SOURCES.has(s)
-                          : false;
+                          : // U43 (BR438.1, SD-2): a term id is one of the six glossary ids.
+                            field === 'termId'
+                            ? TERM_IDS.has(s)
+                            : false;
     if (!ok) bad.push(`${path}=${s}`);
   }
   return bad;
