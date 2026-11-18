@@ -28,13 +28,6 @@ export const DEFAULT_BRIEFING_SETTINGS: BriefingSettingsValue = {
   modelId: DEFAULT_MODEL_ID,
 };
 
-/** FD Assumptions: U36's fields are ignored in a U35 PUT body (never saved, never refused). */
-export const LATER_FIELDS: ReadonlySet<string> = new Set([
-  'enabled',
-  'periodLimit',
-  'consentAccepted',
-]);
-
 const PROFILE = /^[A-Za-z0-9_.@+=-]{1,64}$/;
 const REGION = /^[a-z]{2,4}(?:-[a-z]{2,12})+-[0-9]{1,2}$/;
 const MODEL = /^(?:(?:global|us|eu|apac|jp|au|ca|us-gov)\.)?anthropic\.[A-Za-z0-9.:-]+$/;
@@ -93,9 +86,11 @@ const isField = (name: string): name is BriefingSettingsField =>
 
 /**
  * C53 PUT (BR355.1, BR355.2): the sent fields over the saved ones. A body that is not an object
- * or has a name other than the three fields and U36's is `body`; a value of the wrong type or
- * shape is its field's reason; a key-like value in any field refuses the request as secret-like
- * before any shape is looked at.
+ * or has a name other than the three fields is `body`; a value of the wrong type or shape is its
+ * field's reason; a key-like value in any field refuses the request as secret-like before any
+ * shape is looked at. U36 (security-design.md SD-3): the settings route splits the PUT body first
+ * and passes the three fields only (the U35 list of ignored U36 names is gone - the body is
+ * closed).
  */
 export function mergeUpdate(
   current: BriefingSettingsValue,
@@ -104,7 +99,7 @@ export function mergeUpdate(
 ): MergeResult {
   if (!isPlain(raw)) return { ok: false, body: true };
   const names = Object.keys(raw);
-  if (names.some((n) => !isField(n) && !LATER_FIELDS.has(n))) return { ok: false, body: true };
+  if (names.some((n) => !isField(n))) return { ok: false, body: true };
   const sent = names.filter(isField);
   const values = new Map<BriefingSettingsField, string | null>(
     sent.map((f) => [f, typeof raw[f] === 'string' ? (raw[f] as string).trim() : null]),

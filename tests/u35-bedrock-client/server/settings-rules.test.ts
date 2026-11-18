@@ -78,10 +78,15 @@ describe('U35 key shapes (BR355.2)', () => {
 describe('U35 PUT merge (BR355.1, BR355.2, C53)', () => {
   const current = { ...DEFAULT_BRIEFING_SETTINGS, profileName: 'atlas-saved' };
 
-  it('changes only the sent fields, trimmed, and ignores the U36 fields', () => {
-    const result = mergeUpdate(current, { region: '  ap-northeast-2 ', enabled: true }, []);
+  // U36 (security-design.md SD-3): the U35 list of ignored U36 names is gone - the settings route
+  // splits the body first, so mergeUpdate sees the three fields only and a U36 name here is `body`.
+  it('changes only the sent fields, trimmed, and refuses a U36 name it is never given', () => {
+    const result = mergeUpdate(current, { region: '  ap-northeast-2 ' }, []);
     expect(result).toEqual({ ok: true, value: { ...current, region: 'ap-northeast-2' } });
-    expect(mergeUpdate(current, {}, [])).toEqual({ ok: true, value: current });
+    expect(mergeUpdate(current, { region: 'eu-west-3', enabled: true }, [])).toEqual({
+      ok: false,
+      body: true,
+    });
   });
 
   it('gives each wrong field its reason and default the invalid reason', () => {

@@ -311,7 +311,7 @@ const u6ClockSelectors = clockSelectorsWith(
 
 // U7 (nfr-design/logical-components.md boundary rules, security-design.md NFR5.9, BR60.1).
 const u7ReadOnlyMessage =
-  'U7 reads the snapshot and demo/demo-guide.json only: no process, no file writes and no ' +
+  'U7 reads the snapshot and the demo/ files only: no process, no file writes and no ' +
   'network (NFR5.9).';
 const u7Whole = {
   // U1-U6 are below U7 in the unit order: no U7 file at all (no cycle). main.ts is outside
@@ -511,7 +511,9 @@ const glossaryWebStatic = {
 // U34 (nfr-design/logical-components.md section 2): privacy.ts joins the list (six files); the
 // same message, so the boundary message count stays. U35 (logical-components.md LC-3, LC-5, LC-6,
 // LC-7): the request body, the prices, the result codes and the settings rules join (ten files),
-// with the same message again.
+// with the same message again. U36 (security-design.md SD-7, logical-components.md LC-1, LC-2,
+// LC-3, LC-6): the consent rules, the count window, the sample file and the mode join (fourteen
+// files), with the same message again.
 const BRIEFING_PURE_FILES = [
   'fact-pack',
   'numbers',
@@ -523,6 +525,10 @@ const BRIEFING_PURE_FILES = [
   'model-prices',
   'gateway-errors',
   'settings-rules',
+  'consent-rules',
+  'usage-window',
+  'sample-briefings',
+  'mode',
 ].map((name) => `src/server/u11-briefing/briefing/${name}.ts`);
 
 /** The u11-briefing server import rule (one function, so the Bedrock exception block matches). */

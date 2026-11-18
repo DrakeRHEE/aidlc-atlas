@@ -49,6 +49,9 @@ const GANTT = 'u4-decisions-time/timeline/GanttBody.tsx';
 const SETTINGS = 'u11-briefing/settings/BriefingSettingsPart.tsx';
 // U43 (NFR8.432): and the glossary chunk of the explanation text (GlossaryPopover's import()).
 const GLOSSARY = 'app-shell/visual/glossary-text.tsx';
+// U36 (NFR8.363, requester decision A): and the briefing-controls chunk of the briefing controls
+// and the consent modal (settings/boundary.tsx's import()).
+const CONTROLS = 'u11-briefing/settings/BriefingControls.tsx';
 
 /** A build shaped like the real one: each dynamic entry and its named chunk import each other. */
 function good(): {
@@ -77,6 +80,7 @@ function good(): {
           GANTT,
           SETTINGS,
           GLOSSARY,
+          CONTROLS,
         ],
         css: ['assets/index.css'],
       },
@@ -234,6 +238,16 @@ function good(): {
         name: 'glossary',
         imports: ['_runtime.js', 'index.html', GLOSSARY],
       },
+      [CONTROLS]: {
+        file: 'assets/BriefingControls.js',
+        isDynamicEntry: true,
+        imports: ['_runtime.js', '_briefing-controls.js', 'index.html'],
+      },
+      '_briefing-controls.js': {
+        file: 'assets/briefing-controls.js',
+        name: 'briefing-controls',
+        imports: ['_runtime.js', 'index.html', CONTROLS],
+      },
     },
     files: {
       'assets/index.js': 'app code',
@@ -272,6 +286,8 @@ function good(): {
       'assets/briefing-settings.js': 'briefing settings form',
       'assets/glossary-text.js': 'glossary text',
       'assets/glossary.js': 'glossary table',
+      'assets/BriefingControls.js': 'briefing controls',
+      'assets/briefing-controls.js': 'consent modal',
     },
   };
 }
@@ -336,6 +352,8 @@ describe('U13 check:bundle chart chunks', () => {
       SETTINGS,
       // U43: the glossary chunk stays reached (the fixture list gained it; expected value only).
       GLOSSARY,
+      // U36: the briefing-controls chunk stays reached too (expected value only).
+      CONTROLS,
     ];
     expect(run(unreached).errors).toEqual([
       "the report-charts chunk is not loaded through an entry's import()",

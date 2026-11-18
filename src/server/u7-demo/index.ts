@@ -17,6 +17,8 @@ export { loadDemoGuide, type DemoLogger, type GuideKeys } from './featured.ts';
 export { loadReportPeriod, type ReportPeriodDates } from './featured.ts';
 // U32 (BR323.1, BR328.1): the fixed reference instant of the sample-mode anomalies.
 export { loadAnomalyAsOf } from './featured.ts';
+// U36 (BR368.1, LC-7): the text of the fixed sample briefings, passed by main.ts to the service.
+export { BRIEFING_SAMPLES_FILE, loadBriefingSamples } from './briefing-samples.ts';
 
 /**
  * The part of U4's DecisionIndex (src/server/u4-decisions-time/index.ts) U7 uses: the

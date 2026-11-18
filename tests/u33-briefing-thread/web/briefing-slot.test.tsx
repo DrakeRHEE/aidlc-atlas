@@ -45,16 +45,21 @@ describe('U33 briefing place (BR339.1)', () => {
     expect(screen.queryByTestId('briefing-card')).toBeNull();
   });
 
+  // U36 (interaction-spec BriefingCard States: ready = the list + [만들기]): the anomaly list now
+  // stays under a ready card; a done card still replaces it.
   it('swaps in the card when the state is not off', async () => {
     answer.mockReturnValue(state());
     place();
     expect(await screen.findByTestId('briefing-card')).toBeTruthy();
-    expect(screen.queryByTestId('anomaly-slot')).toBeNull();
+    expect(await screen.findByTestId('anomaly-slot')).toBeTruthy();
   });
 
+  // U36 (BR369.7): the three POST-flow tests below answer a sample-mode ready card, whose
+  // [만들기] POSTs at once; real mode and the simulation go through the preview first (tested in
+  // tests/u36-briefing-controls/web/preview-modal.test.tsx).
   it('asks again every second while generating and stops once done (BR339.3)', async () => {
     answer
-      .mockReturnValueOnce(state())
+      .mockReturnValueOnce(state({ sample: true }))
       .mockReturnValueOnce(state({ state: 'generating' }))
       .mockReturnValue(done());
     posted.mockReturnValue(state({ state: 'generating' }));
@@ -72,7 +77,9 @@ describe('U33 briefing place (BR339.1)', () => {
   });
 
   it('asks again and says so after a 409 pack-changed', async () => {
-    answer.mockReturnValueOnce(state()).mockReturnValue(state({ packHash: 'b'.repeat(64) }));
+    answer
+      .mockReturnValueOnce(state({ sample: true }))
+      .mockReturnValue(state({ sample: true, packHash: 'b'.repeat(64) }));
     posted.mockReturnValue(
       new ApiClientError('CONFLICT', 409, 'req-1', { reason: 'pack-changed' }),
     );
@@ -99,7 +106,7 @@ describe('U33 briefing place (BR339.1)', () => {
   });
 
   it('shows a failure line inside the card when a POST fails for another reason', async () => {
-    answer.mockReturnValue(state());
+    answer.mockReturnValue(state({ sample: true }));
     posted.mockReturnValue(new ApiClientError('NETWORK', null, null));
     place();
     fireEvent.click(await screen.findByTestId('briefing-create'));

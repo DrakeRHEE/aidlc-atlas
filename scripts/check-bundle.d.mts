@@ -56,6 +56,9 @@ export const GANTT_LIMIT_BYTES: number;
 // U35 (NFR8.353): the briefing-settings chunk of the settings screen's briefing part.
 export const BRIEFING_SETTINGS_CHUNK: string;
 export const BRIEFING_SETTINGS_LIMIT_BYTES: number;
+// U36 (NFR8.363): the briefing-controls chunk of the controls, the consent modal and wordings.
+export const BRIEFING_CONTROLS_CHUNK: string;
+export const BRIEFING_CONTROLS_LIMIT_BYTES: number;
 // U43 (NFR8.432): the glossary chunk of the explanation text and the glossary table.
 export const GLOSSARY_CHUNK: string;
 export const GLOSSARY_LIMIT_BYTES: number;

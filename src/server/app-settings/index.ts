@@ -76,6 +76,10 @@ export const SECTION_OWNERS: Readonly<Record<string, string>> = {
   [LARGE_FILES_SECTION]: 'u31-read-robustness',
   // U35 (BR355.1, ADR-004): the real-mode briefing profile name, Region and model.
   briefing: 'u35-bedrock-client',
+  // U36 (BR361.1, BR366.3; reliability-design.md RD-2): the switch, the count limit and the
+  // consent, and the instants of the calls that went out - two new files an earlier app ignores.
+  'briefing-controls': 'u36-briefing-controls',
+  'briefing-usage': 'u36-briefing-controls',
 };
 
 /** The saved part of a registered source (entities.md SourceRegistration). */

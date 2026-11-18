@@ -212,6 +212,15 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   ['src/server/u11-briefing/anomalies/space-status.ts', ['u43-space-status-glossary']],
   ['src/shared/glossary/glossary.ts', ['u43-space-status-glossary']],
   ['src/shared/glossary/term-of-source.ts', ['u43-space-status-glossary']],
+  // U36 path targets (NFR9.361, nfr-design/reliability-design.md RD-6, logical-components.md
+  // LC-1, LC-2, LC-3, LC-5, LC-6): the consent rules, the count window, the sample file, the mode
+  // and the count ledger - five new files. Owned by U36 only: its own tests import and call each
+  // file directly, so a U36-scoped run covers all five whole.
+  ['src/server/u11-briefing/briefing/consent-rules.ts', ['u36-briefing-controls']],
+  ['src/server/u11-briefing/briefing/usage-window.ts', ['u36-briefing-controls']],
+  ['src/server/u11-briefing/briefing/sample-briefings.ts', ['u36-briefing-controls']],
+  ['src/server/u11-briefing/briefing/mode.ts', ['u36-briefing-controls']],
+  ['src/server/u11-briefing/briefing/usage-ledger.ts', ['u36-briefing-controls']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -330,6 +339,10 @@ export default defineConfig({
             // U43: glossary, term map, team status, fact pack terms, service, route, evidence
             // terms, lint and bundle tests are plain .ts; its two timings join the U32 perf file.
             'tests/u43-space-status-glossary/server/**/*.test.ts',
+            // U36: pure, stores, rollback, settings routes, preview, POST order, counting, samples,
+            // simulation, log, lint and bundle tests are plain .ts; its three timings join the U33
+            // perf file (the perf group keeps ten files).
+            'tests/u36-briefing-controls/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -488,6 +501,9 @@ export default defineConfig({
             // U43: the explanation button, the hero / KPI / assurance places, the team status
             // cards and the evidence button (jsdom).
             'tests/u43-space-status-glossary/web/**/*.test.tsx',
+            // U36: the card head and body order, the preview modal, the blocked warnings, the
+            // settings controls and the consent modal (jsdom).
+            'tests/u36-briefing-controls/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

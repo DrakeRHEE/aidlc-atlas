@@ -22,8 +22,14 @@ import {
   BriefingService,
   type BriefingScopeQuery,
 } from '../../../../src/server/u11-briefing/briefing/service.ts';
+import { DEFAULT_BRIEFING_SETTINGS } from '../../../../src/server/u11-briefing/briefing/settings-rules.ts';
+import { UsageLedger } from '../../../../src/server/u11-briefing/briefing/usage-ledger.ts';
 import { verifyBriefing } from '../../../../src/server/u11-briefing/briefing/verify.ts';
 import { memoryLogger } from '../../../u1-walking-skeleton/server/helpers/log.ts';
+import {
+  consentOf,
+  memorySections,
+} from '../../../u36-briefing-controls/fixtures/controls-setup.ts';
 import { makeTmpDataDir, type TmpDataDir } from '../../../u2-ingestion/fixtures/tmp-data-dir.ts';
 import { restamp, settle, testPort, type TestPort } from '../../fixtures/briefing-doors.ts';
 import {
@@ -300,5 +306,128 @@ describe('U33 briefing timings (NFR1.331-NFR1.334)', () => {
     console.info(`u33 perf start index: 200 files (largest ${bytes} bytes) ${fmt(load)}`);
     expect(bytes).toBeGreaterThan(40_000);
     expect(load.median).toBeLessThanOrEqual(200 * FACTOR);
+  });
+});
+
+// U36 (NFR1.361-NFR1.363; performance-design.md PD-2): three entries of this file - the preview
+// (cold and warm), a blocked POST (warm) and a sample POST of one intent (cold and warm) - on the
+// same 2,000-intent world, the same five-run median after one warm-up and CI x2. The perf group
+// keeps ten files.
+const SETTINGS = { ...DEFAULT_BRIEFING_SETTINGS, profileName: 'atlas-test' };
+const one = (text: string) => ({ text, factIds: ['f-1'] });
+
+async function controlledOf(
+  w: BriefingWorld,
+  options: { fakeFlag: boolean; samples?: string; consent?: boolean },
+): Promise<BriefingService> {
+  const ledger = await UsageLedger.open(memorySections(), { now: () => Date.now() });
+  const controls = {
+    enabled: true,
+    periodLimit: 200,
+    consent: options.consent === false ? null : consentOf(SETTINGS),
+  };
+  return new BriefingService({
+    store: w.store,
+    doors: w.doors,
+    sampleAsOf: Promise.resolve(AS_OF),
+    port: testPort(),
+    model: FAKE_MODEL_CONFIG,
+    real: { port: testPort(), settings: { current: () => SETTINGS } },
+    controls: {
+      fakeFlag: options.fakeFlag,
+      store: { current: () => controls },
+      ledger,
+      samples: Promise.resolve(options.samples ?? null),
+    },
+    disk: null,
+  });
+}
+
+describe('U36 briefing timings (NFR1.361-NFR1.363)', () => {
+  it('answers the preview within cold 1,000 ms and warm 300 ms (NFR1.361)', async () => {
+    const scope = { kind: 'space', key: world.spaceKeys[11]! } as const;
+    let service = await controlledOf(world, { fakeFlag: true });
+    const fresh = async () => {
+      world.store.set(restamp(world.store.get(), `cold-preview-${(round += 1)}`));
+      world.anomalies.clearMemo();
+      service = await controlledOf(world, { fakeFlag: true });
+    };
+    await fresh();
+    await service.preview(scope, 'ko');
+    const coldTimes: number[] = [];
+    for (let i = 0; i < RUNS; i += 1) {
+      await fresh();
+      const started = performance.now();
+      await service.preview(scope, 'ko');
+      coldTimes.push(performance.now() - started);
+    }
+    const cold = { median: median(coldTimes), all: coldTimes };
+    const warm = await medianOf(() => service.preview(scope, 'ko'));
+    expect((await service.preview(scope, 'ko')).data.blocked).toBeUndefined();
+    console.info(`u36 perf preview: cold ${fmt(cold)}, warm ${fmt(warm)}`);
+    expect(cold.median).toBeLessThanOrEqual(1_000 * FACTOR);
+    expect(warm.median).toBeLessThanOrEqual(300 * FACTOR);
+  });
+
+  it('answers a blocked POST within 300 ms warm (NFR1.362)', async () => {
+    const scope = { kind: 'space', key: world.spaceKeys[12]! } as const;
+    const service = await controlledOf(world, { fakeFlag: true, consent: false });
+    const { packHash } = (await service.state(scope, 'ko')).data;
+    const post = () => service.generate({ scope, lang: 'ko', packHash, regenerate: false });
+    const warm = await medianOf(post);
+    expect((await post()).data.state).toBe('blocked');
+    console.info(`u36 perf blocked POST: warm ${fmt(warm)}`);
+    expect(warm.median).toBeLessThanOrEqual(300 * FACTOR);
+  });
+
+  it('answers a sample POST of one intent within cold 1,000 ms and warm 300 ms (NFR1.363)', async () => {
+    const key = world.intentKeys[3]!;
+    const scope = { kind: 'intent', key } as const;
+    const samples = JSON.stringify({
+      schemaVersion: 1,
+      marker: 'atlas-briefing-samples-v1',
+      samples: [
+        {
+          scope: { kind: 'intent', key },
+          lang: 'ko',
+          packHash: 'e'.repeat(64),
+          output: {
+            summary: one('요약'),
+            verdict: 'watch',
+            items: [one('하나'), one('둘'), one('셋')],
+            anomalyNotes: [],
+            nextDecisions: [],
+          },
+        },
+      ],
+    });
+    let service = await controlledOf(world, { fakeFlag: false, samples });
+    const fresh = async () => {
+      world.store.set(restamp(world.store.get(), `cold-sample-${(round += 1)}`));
+      world.anomalies.clearMemo();
+      service = await controlledOf(world, { fakeFlag: false, samples });
+    };
+    const timed = async () => {
+      const started = performance.now();
+      const { packHash } = (await service.state(scope, 'ko')).data;
+      const answer = await service.generate({ scope, lang: 'ko', packHash, regenerate: false });
+      expect(answer.data.state).toBe('done');
+      return performance.now() - started;
+    };
+    await fresh();
+    await timed();
+    const coldTimes: number[] = [];
+    for (let i = 0; i < RUNS; i += 1) {
+      await fresh();
+      coldTimes.push(await timed());
+    }
+    const cold = { median: median(coldTimes), all: coldTimes };
+    const { packHash } = (await service.state(scope, 'ko')).data;
+    const warm = await medianOf(() =>
+      service.generate({ scope, lang: 'ko', packHash, regenerate: false }),
+    );
+    console.info(`u36 perf sample POST: cold (state + POST) ${fmt(cold)}, warm ${fmt(warm)}`);
+    expect(cold.median).toBeLessThanOrEqual(1_000 * FACTOR);
+    expect(warm.median).toBeLessThanOrEqual(300 * FACTOR);
   });
 });

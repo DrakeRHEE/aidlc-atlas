@@ -35,7 +35,7 @@ import { createU3 } from './u3-hierarchy-people/register.ts';
 import { createU4 } from './u4-decisions-time/register.ts';
 import { createU5 } from './u5-cost/register.ts';
 import { createU6 } from './u6-governance/register.ts';
-import { loadAnomalyAsOf, loadReportPeriod } from './u7-demo/index.ts';
+import { loadAnomalyAsOf, loadBriefingSamples, loadReportPeriod } from './u7-demo/index.ts';
 import { createU7 } from './u7-demo/register.ts';
 import { createU8 } from './u8-reports-analytics/register.ts';
 import { createU9 } from './u9-traceability/register.ts';
@@ -44,6 +44,7 @@ import { u10Routes } from './u10-value-insights/routes.ts';
 import {
   AnomalyService,
   anomalyRoutes,
+  BriefingControlsStore,
   BriefingService,
   BriefingSettingsStore,
   briefingRoutes,
@@ -51,8 +52,8 @@ import {
   createFakeBriefingPort,
   createRealBriefingPort,
   FAKE_MODEL_CONFIG,
-  fakeBriefingPolicy,
   guardPeopleDoor,
+  UsageLedger,
   type BedrockClientLoader,
 } from './u11-briefing/index.ts';
 
@@ -248,15 +249,20 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
   // off everywhere in U33 (U35 and U36 add the real client and the switch on the screen).
   // U35 (BR352.1, BR352.3; logical-components.md LC-11): the settings store reads its section
   // once, and the real port loads bedrock-client.ts with import() on its first call only. Both go
-  // to the service for real mode, but enabledFor stays the U33 policy, so real-mode briefings are
-  // still off (U36 turns them on with the consent) and the real port is never called.
-  const briefingSettings = await BriefingSettingsStore.open(
-    settings,
-    briefingSecretValues(
-      settings.listSources().map((s) => s.tokenEnvVar),
-      options.env,
-    ),
+  // to the service for real mode.
+  // U36 (BR361.4, BR368.8; logical-components.md LC-12): the controls store (switch, count limit,
+  // consent) and the count ledger read their sections once; U7 reads the sample file text; the
+  // test-only switch is read here once and passed as a flag - briefingModeOf decides per request
+  // (sample mode: the fixed samples; the switch with sample data: the controls over the fake
+  // port; real data: the controls over the real port, the switch ignored).
+  const briefingSecrets = briefingSecretValues(
+    settings.listSources().map((s) => s.tokenEnvVar),
+    options.env,
   );
+  const briefingSettings = await BriefingSettingsStore.open(settings, briefingSecrets);
+  const briefingControls = await BriefingControlsStore.open(settings, briefingSecrets);
+  const briefingLedger = await UsageLedger.open(settings, { now: () => Date.now(), logger });
+  const fakeFlag = options.env.ATLAS_E2E_FAKE_BRIEFING === '1';
   const briefings = new BriefingService({
     store: manager,
     doors: {
@@ -290,7 +296,12 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
       ),
       settings: briefingSettings,
     },
-    enabledFor: fakeBriefingPolicy(options.env.ATLAS_E2E_FAKE_BRIEFING === '1', logger),
+    controls: {
+      fakeFlag,
+      store: briefingControls,
+      ledger: briefingLedger,
+      samples: loadBriefingSamples(appRoot),
+    },
     disk: createBriefingCacheStore({ dataDir, logger }),
     logger,
   });
@@ -318,7 +329,13 @@ export async function startServer(options: StartOptions): Promise<StartResult> {
       { plugin: briefingRoutes, options: { briefings } },
       {
         plugin: briefingSettingsRoutes,
-        options: { settings: briefingSettings, snapshot: () => manager.get() },
+        options: {
+          settings: briefingSettings,
+          controls: briefingControls,
+          snapshot: () => manager.get(),
+          fakeFlag,
+          logger,
+        },
       },
     ],
   });

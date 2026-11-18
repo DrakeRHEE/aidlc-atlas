@@ -85,9 +85,12 @@ describe('U35 start-up (BR352.3, LC-11)', () => {
     );
     const { counter, load } = countingLoader();
     const { server, base } = await start({ AWS_BEARER_TOKEN_BEDROCK: FAKE_TOKEN }, load);
-    expect((await json(await fetch(`${base}/briefings/settings`))).data).toEqual({
+    // U36 (BR361.4): briefings are off with the default settings (no briefing-controls file); the
+    // view adds the U36 fields around the three saved ones.
+    expect((await json(await fetch(`${base}/briefings/settings`))).data).toMatchObject({
       sampleMode: false,
       ...saved,
+      enabled: false,
     });
     const space = server.manager.get().spaces[0]!.spaceKey;
     const state = await json(
@@ -122,14 +125,16 @@ describe('U35 start-up (BR352.3, LC-11)', () => {
     expect(counter.loads).toBe(0);
   });
 
-  it('keeps the U33 fake switch path in sample mode (ready), still without the client', async () => {
+  // U36 (BR368.8): the switch with sample data now runs the real-mode controls over the fake port,
+  // so the default answer is off (the switch is off until a consent) instead of U33's ready.
+  it('keeps the U33 fake switch path in sample mode (off by default), still without the client', async () => {
     const { counter, load } = countingLoader();
     const { server, base } = await start({ ATLAS_E2E_FAKE_BRIEFING: '1' }, load);
     const space = server.manager.get().spaces[0]!.spaceKey;
     const state = await json(
       await fetch(`${base}/briefings?spaceKey=${encodeURIComponent(space)}&lang=ko`),
     );
-    expect(state.data.state).toBe('ready');
+    expect(state.data.state).toBe('off');
     expect(counter.loads).toBe(0);
   });
 });

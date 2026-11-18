@@ -74,10 +74,13 @@ describe('U33 check:bundle briefing chunk and entry texts', () => {
     const line = result.lines.find((l: string) => l.startsWith('briefing path:'));
     expect(line).toMatch(/assets\/anomalies\.js, assets\/briefing\.js$/);
     // U35: this made-up build has no `briefing-settings` chunk, so only the briefing chunk's own
-    // errors are looked at.
+    // errors are looked at. U36: nor a `briefing-controls` chunk (expected value only).
     expect(
       result.errors.filter(
-        (e: string) => e.includes('briefing') && !e.includes('briefing-settings'),
+        (e: string) =>
+          e.includes('briefing') &&
+          !e.includes('briefing-settings') &&
+          !e.includes('briefing-controls'),
       ),
     ).toEqual([]);
   });

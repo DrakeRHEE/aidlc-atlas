@@ -73,7 +73,8 @@ describe('U33 briefing card states (BR339.2, BR339.3)', () => {
     card(done());
     const badge = screen.getByTestId('briefing-verdict');
     expect(badge.textContent).toBe('주의');
-    expect(badge.dataset.meaning).toBe('verdict.unverified');
+    // U36 (BR369.4): every verdict is a neutral badge now; the words carry the meaning.
+    expect(badge.dataset.meaning).toBe('neutral');
     for (const part of ['summary', 'items', 'anomalyNotes', 'nextDecisions']) {
       expect(screen.getByTestId(`briefing-${part}`)).toBeTruthy();
     }
@@ -81,14 +82,16 @@ describe('U33 briefing card states (BR339.2, BR339.3)', () => {
     expect(items.getAllByTestId('briefing-sentence')).toHaveLength(3);
     // U35 (BR357.1, Q2 A): the head adds the cost; the fake model has none ("비용 모름").
     expect(screen.getByTestId('briefing-meta').textContent).toMatch(/ · fake · 비용 모름$/);
-    expect(screen.queryByTestId('briefing-dropped')).toBeNull();
+    // U36 (BR369.3): the dropped count is always shown, 0 too.
+    expect(screen.getByTestId('briefing-dropped').textContent).toBe('검증에서 버린 문장 0개');
   });
 
+  // U36 (BR369.4): the four verdicts keep their words; every badge meaning is neutral.
   it('maps the four verdicts to their badges and draws an unknown one neutral', () => {
     const expected = [
-      ['on-track', '순조', 'verdict.met'],
-      ['watch', '주의', 'verdict.unverified'],
-      ['at-risk', '위험', 'verdict.not-met'],
+      ['on-track', '순조', 'neutral'],
+      ['watch', '주의', 'neutral'],
+      ['at-risk', '위험', 'neutral'],
       ['unclear', '판단 어려움', 'neutral'],
       ['great', 'great', 'neutral'],
     ];
@@ -106,18 +109,19 @@ describe('U33 briefing card states (BR339.2, BR339.3)', () => {
       '요약 문장이 근거와 맞지 않아 버렸습니다',
     );
     const dropped = screen.getByTestId('briefing-dropped');
-    expect(dropped.textContent).toBe('근거와 맞지 않는 문장 2개를 버렸습니다');
+    expect(dropped.textContent).toBe('검증에서 버린 문장 2개');
     const items = within(screen.getByTestId('briefing-items'));
     expect(items.getAllByTestId('briefing-sentence')).toHaveLength(2);
   });
 
-  it('shows the data-changed line with [브리핑 만들기] over the earlier briefing (BR336.4)', () => {
+  // U36 (BR369.2): the line's button moved to the head's [다시 만들기] (regenerate false).
+  it('shows the data-changed line with [다시 만들기] over the earlier briefing (BR336.4)', () => {
     onCreate.mockReset();
     card(done({}, { dataChanged: true }));
     expect(screen.getByTestId('briefing-data-changed').textContent).toBe(
       '데이터가 바뀌었습니다. 새 데이터로 다시 만들 수 있습니다',
     );
-    fireEvent.click(screen.getByTestId('briefing-create'));
+    fireEvent.click(screen.getByTestId('briefing-regenerate'));
     expect(onCreate).toHaveBeenCalledWith(false);
     expect(screen.getByTestId('briefing-verdict')).toBeTruthy();
   });
@@ -146,7 +150,7 @@ describe('U33 briefing card states (BR339.2, BR339.3)', () => {
     expect(screen.getByText('Situation briefing')).toBeTruthy();
     expect(screen.getByTestId('briefing-verdict').textContent).toBe('At risk');
     expect(screen.getByTestId('briefing-dropped').textContent).toBe(
-      '1 sentences that did not match their evidence were removed',
+      '1 sentences removed by the checks',
     );
   });
 

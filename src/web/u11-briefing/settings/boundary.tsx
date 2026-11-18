@@ -5,6 +5,10 @@
 // place is drawn (the U31 read-settings way). The place is a U30 LazyPlace - its own error
 // boundary, so a failed chunk shows one line with [다시 시도] and the rest of the screen stays.
 // The three place texts are the settings screen's existing lazy wordings (no new entry text).
+// U36 (performance-design.md PD-3, PD-4 with the 2026-11-17 change line, logical-components.md
+// LC-22): the briefing controls and the consent modal are one lazy `briefing-controls` chunk; its
+// import() stays in this entry file (check-bundle reaches a lazy chunk only through an entry
+// module's import()) and goes to the part as a property.
 import { createElement } from 'react';
 import { LazyPlace } from '../../app-shell/LazyPlace.tsx';
 import { useT } from '../../app-shell/messages.ts';
@@ -12,10 +16,18 @@ import { useT } from '../../app-shell/messages.ts';
 const loadSettingsPart = () =>
   import('./BriefingSettingsPart.tsx').then((m) => ({ default: m.BriefingSettingsPart }));
 
+/** U36 (LC-22): the controls and consent modal module, loaded once by the real-mode part. */
+export const loadBriefingControls = () => import('./BriefingControls.tsx');
+
+/** What the lazy settings part receives from this door. */
+export interface BriefingSettingsPartProps {
+  readonly loadControls: typeof loadBriefingControls;
+}
+
 /** The briefing part of the settings screen (real mode: the form; sample mode: one line). */
 export function BriefingSettingsPlace() {
   const t = useT();
-  return createElement(LazyPlace<object>, {
+  return createElement(LazyPlace<BriefingSettingsPartProps>, {
     load: loadSettingsPart,
     texts: {
       loading: t('u2.lazy.loading'),
@@ -27,6 +39,6 @@ export function BriefingSettingsPlace() {
       failed: 'briefing-settings-place-failed',
     },
     errorLog: 'u35-briefing-settings-failed',
-    props: {},
+    props: { loadControls: loadBriefingControls },
   });
 }

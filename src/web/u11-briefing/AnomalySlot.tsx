@@ -36,7 +36,23 @@ function Retry({ testId, text, onRetry }: { testId: string; text: string; onRetr
   );
 }
 
-function Body({ scope }: BriefingPartProps) {
+/**
+ * U36 (BR368.3, BR369.6): what the list ends with - the enable link (off in real mode, the default),
+ * the "no sample" line (sample mode without a sample for the scope; no link), or nothing (beside a
+ * briefing card, which has its own [만들기]).
+ */
+export type AnomalyFooter = 'enable' | 'no-sample' | 'none';
+
+function Footer({ footer }: { footer: AnomalyFooter }) {
+  const t = usePartT();
+  if (footer === 'enable') return <EnableLink />;
+  if (footer === 'no-sample') {
+    return <Box data-testid="anomaly-no-sample">{t('u11.anomalies.no-sample')}</Box>;
+  }
+  return null;
+}
+
+function Body({ scope, footer }: BriefingPartProps & { footer: AnomalyFooter }) {
   const t = usePartT();
   const { value, failed, reload } = useAnomalies(scope);
   if (failed)
@@ -74,17 +90,20 @@ function Body({ scope }: BriefingPartProps) {
       ) : (
         <AnomalyList items={value.items} total={value.total} />
       )}
-      <EnableLink />
+      <Footer footer={footer} />
     </SpaceBetween>
   );
 }
 
-export function AnomalySlot({ scope }: BriefingPartProps) {
+export function AnomalySlot({
+  scope,
+  footer = 'enable',
+}: BriefingPartProps & { readonly footer?: AnomalyFooter }) {
   const t = usePartT();
   return (
     <div data-testid="anomaly-slot">
       <Container header={<Header variant="h2">{t('u11.anomalies.title')}</Header>}>
-        <Body scope={scope} />
+        <Body scope={scope} footer={footer} />
       </Container>
     </div>
   );

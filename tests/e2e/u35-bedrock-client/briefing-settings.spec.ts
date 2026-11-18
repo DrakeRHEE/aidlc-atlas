@@ -10,6 +10,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { E2E_BRIEFING_PORT } from '../../../playwright.config.ts';
 import { axeViolations } from '../helpers/axe.ts';
+import { enableFakeBriefing, resetFakeBriefing } from '../helpers/briefing.ts';
 import { watchProblems } from '../helpers/problems.ts';
 
 test.use({ channel: 'chromium' });
@@ -81,7 +82,8 @@ test.describe('settings briefing part (BR357.3)', () => {
     const part = page.getByTestId('briefing-settings');
     await expect(part.getByTestId('briefing-settings-form')).toBeVisible({ timeout: 15_000 });
     await expect(part.getByRole('heading', { name: '브리핑' })).toBeVisible();
-    await expect(part.locator('input')).toHaveCount(3);
+    // U36 (BR361.5): the switch and the limit sit above the form now; the form keeps its three.
+    await expect(part.getByTestId('briefing-settings-form').locator('input')).toHaveCount(3);
     await expect(part.getByLabel('프로필 이름')).toHaveValue('atlas-e2e');
     await part.getByLabel('프로필 이름').fill('default');
     await part.getByTestId('briefing-settings-save').click();
@@ -126,8 +128,16 @@ test.describe('briefing card head and credentials link (BR357.1, BR357.2)', () =
   const ORDERS = 'github.com/demo-platform/orders/default';
   const SPACE_PATH = `/spaces/${encodeURIComponent(ORDERS)}`;
   test.use({ baseURL: ORIGIN });
-  test.beforeEach(async ({ request }) => reset(request, 'light', ORIGIN));
-  test.afterEach(async ({ request }) => reset(request, 'light', ORIGIN));
+  // U36 (BR368.8, infrastructure-specification.md section 4): the simulation starts off, so each
+  // test switches it on and off again; [브리핑 만들기] goes through the preview modal's [보내기].
+  test.beforeEach(async ({ request }) => {
+    await reset(request, 'light', ORIGIN);
+    await enableFakeBriefing(request, { periodLimit: 200 });
+  });
+  test.afterEach(async ({ request }) => {
+    await reset(request, 'light', ORIGIN);
+    await resetFakeBriefing(request);
+  });
 
   /** The team detail's card in the done state (made by the fake when it is not there yet). */
   async function doneCard(page: Page) {
@@ -136,6 +146,7 @@ test.describe('briefing card head and credentials link (BR357.1, BR357.2)', () =
     await expect(card).toBeVisible({ timeout: 15_000 });
     if ((await card.getAttribute('data-state')) === 'ready') {
       await page.getByTestId('briefing-create').click();
+      await page.getByTestId('briefing-preview-send').click();
     }
     await expect(card).toHaveAttribute('data-state', 'done', { timeout: 15_000 });
     return card;

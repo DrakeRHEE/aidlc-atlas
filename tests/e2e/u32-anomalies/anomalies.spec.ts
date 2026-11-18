@@ -9,6 +9,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { E2E_PORT } from '../../../playwright.config.ts';
 import { axeViolations } from '../helpers/axe.ts';
+import { BRIEFING_ORIGIN, resetFakeBriefing } from '../helpers/briefing.ts';
 import { watchProblems } from '../helpers/problems.ts';
 
 test.use({ channel: 'chromium' });
@@ -58,10 +59,9 @@ test('lists the orders team gate and its deferred decision with no decision butt
   await expect(
     page.getByTestId('anomaly-slot').getByTestId('anomaly-row').getByRole('button'),
   ).toHaveCount(0);
-  await expect(page.getByTestId('anomaly-enable-link')).toHaveAttribute(
-    'href',
-    '/settings#briefing',
-  );
+  // U36 (BR368.3, infrastructure-specification.md section 4): sample mode shows the team's fixed
+  // sample card (ready) above the list, with no enable link; the link moved to the 4782 test below.
+  await expect(page.getByTestId('briefing-card')).toHaveAttribute('data-sample', 'true');
   // The place sits above the intent table.
   const slotBox = await page.getByTestId('anomaly-slot').boundingBox();
   const tableBox = await page.getByTestId('space-intents').boundingBox();
@@ -85,14 +85,15 @@ test('opens the intent detail from a row link, with the pointer and with Enter (
   expect(problems()).toEqual([]);
 });
 
-test('shows the gate and the enable link at the top of the summary tab (AC1.3.1)', async ({
+test('shows the gate with the sample card at the top of the summary tab (AC1.3.1)', async ({
   page,
 }) => {
   const problems = watchProblems(page);
   await page.goto(INTENT_PATH);
   const rows = await rowsOf(page);
   await expect(rows.filter({ hasText: GATE_LABEL })).toHaveCount(1);
-  await expect(page.getByTestId('anomaly-enable-link')).toBeVisible();
+  // U36: the intent has a fixed sample, so [브리핑 만들기] shows instead of the enable link.
+  await expect(page.getByTestId('briefing-create')).toBeVisible();
   const slotBox = await page.getByTestId('anomaly-slot').boundingBox();
   const numbersBox = await page.getByTestId('u4-summary').boundingBox();
   expect(slotBox!.y).toBeLessThan(numbersBox!.y);
@@ -134,12 +135,52 @@ test('follows the language: English wording on the team detail and the dashboard
   await expect(
     page.getByTestId('anomaly-slot').getByRole('heading', { name: 'Anomalies' }),
   ).toBeVisible();
-  await expect(page.getByTestId('anomaly-enable-link')).toHaveText('Turn on briefings in settings');
+  await expect(page.getByTestId('briefing-create')).toHaveText('Create briefing');
   await page.goto('/');
   await expect(page.getByTestId('anomaly-count-text')).toHaveText(/^Anomalies \d+ · high \d+/, {
     timeout: 15_000,
   });
   expect(problems()).toEqual([]);
+});
+
+// U36 (BR369.6, infrastructure-specification.md section 4): the enable link shows where briefings
+// are off in the real-mode sense - on the second server (4782) after resetFakeBriefing. The three
+// enable-link assertions of the first server's tests above moved here (same targets and texts).
+test.describe('enable link where briefings are off (4782 simulation)', () => {
+  test.use({ baseURL: BRIEFING_ORIGIN });
+  const briefingHeaders = { origin: BRIEFING_ORIGIN };
+  const settingsOf = (request: APIRequestContext, language: 'ko' | 'en') =>
+    request.put('/api/v1/settings', {
+      headers: briefingHeaders,
+      data: { dataMode: 'demo', language, theme: 'light', autoIntervalMinutes: 5 },
+    });
+  test.beforeEach(async ({ request }) => {
+    await settingsOf(request, 'ko');
+    await resetFakeBriefing(request);
+  });
+  test.afterEach(async ({ request }) => settingsOf(request, 'ko'));
+
+  test('links the team detail and the summary tab to the settings, in ko and en (BR326.2)', async ({
+    page,
+    request,
+  }) => {
+    const problems = watchProblems(page);
+    await page.goto(SPACE_PATH);
+    await expect(page.getByTestId('anomaly-enable-link')).toHaveAttribute(
+      'href',
+      '/settings#briefing',
+      { timeout: 15_000 },
+    );
+    await page.goto(INTENT_PATH);
+    await expect(page.getByTestId('anomaly-enable-link')).toBeVisible({ timeout: 15_000 });
+    await settingsOf(request, 'en');
+    await page.goto(SPACE_PATH);
+    await expect(page.getByTestId('anomaly-enable-link')).toHaveText(
+      'Turn on briefings in settings',
+      { timeout: 15_000 },
+    );
+    expect(problems()).toEqual([]);
+  });
 });
 
 for (const theme of ['light', 'dark'] as const) {

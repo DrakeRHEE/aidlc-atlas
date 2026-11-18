@@ -113,6 +113,14 @@ export const briefingRoutes: FastifyPluginAsync<BriefingRouteOptions> = async (a
     return { data: answer.data, meta: metaOf(answer.snapshot) };
   });
 
+  // U36 (C51; rules.md BR364.1; security-design.md NFR2.367): the preview takes the same closed
+  // query as GET /briefings; sample mode is 400 `mode` (the service decides); no-store as above.
+  app.get('/briefings/preview', async (req) => {
+    const { scope, lang } = stateQueryOf(req);
+    const answer = await briefings.preview(scope, lang);
+    return { data: answer.data, meta: metaOf(answer.snapshot) };
+  });
+
   app.post(
     '/briefings',
     { bodyLimit: BRIEFING_BODY_LIMIT, preValidation: jsonOnly },

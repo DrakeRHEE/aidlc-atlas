@@ -313,6 +313,13 @@ export const GANTT_LIMIT_BYTES = 16_384;
 export const BRIEFING_SETTINGS_CHUNK = 'briefing-settings';
 /** U35: the briefing-settings path limit - the 4 KB `read-settings` value (performance-design.md 5). */
 export const BRIEFING_SETTINGS_LIMIT_BYTES = 4_096;
+/**
+ * U36 (NFR8.363, PD-4 with the 2026-11-17 change line): the briefing controls and the consent
+ * modal with their wordings (settings/boundary.tsx's import()).
+ */
+export const BRIEFING_CONTROLS_CHUNK = 'briefing-controls';
+/** U36: the briefing-controls path limit - the 4 KB starting value of performance-design.md PD-4. */
+export const BRIEFING_CONTROLS_LIMIT_BYTES = 4_096;
 /** U43 (NFR8.432): the explanation text and the glossary table (GlossaryPopover's import()). */
 export const GLOSSARY_CHUNK = 'glossary';
 /** U43: the glossary path limit - the 4 KB starting value of performance-design.md PD-3. */
@@ -333,6 +340,7 @@ export const CHART_CHUNKS = [
   { name: GANTT_CHUNK, limit: GANTT_LIMIT_BYTES },
   { name: BRIEFING_SETTINGS_CHUNK, limit: BRIEFING_SETTINGS_LIMIT_BYTES },
   { name: GLOSSARY_CHUNK, limit: GLOSSARY_LIMIT_BYTES },
+  { name: BRIEFING_CONTROLS_CHUNK, limit: BRIEFING_CONTROLS_LIMIT_BYTES },
 ];
 
 const gzipOf = (readFile, file) => gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;
@@ -456,6 +464,9 @@ export const SERVER_ONLY_TEXTS = [
     what: 'profile credentials provider package',
     text: '@aws-sdk/credential-provider-ini - fromIni',
   },
+  // U36 (NFR8.364, performance-design.md PD-5): the sample briefing file is read by the server
+  // only; its marker value would be in any web file that held it.
+  { what: 'sample briefing file (demo/briefing-samples.json)', text: 'atlas-briefing-samples-v1' },
 ];
 
 /** Every .js file of the manifest (entries, lazy chunks, shared chunks) holds no SERVER_ONLY_TEXTS. */

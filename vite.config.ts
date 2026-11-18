@@ -244,8 +244,27 @@ const BRIEFING_SETTINGS_PLACE = `${BRIEFING_SETTINGS_FOLDER}boundary.tsx`;
 function isBriefingSettingsModule(id: string): boolean {
   const normalized = id.split('\\').join('/');
   return (
-    normalized.includes(BRIEFING_SETTINGS_FOLDER) && !normalized.endsWith(BRIEFING_SETTINGS_PLACE)
+    normalized.includes(BRIEFING_SETTINGS_FOLDER) &&
+    !normalized.endsWith(BRIEFING_SETTINGS_PLACE) &&
+    !isBriefingControlsModule(id)
   );
+}
+
+/**
+ * U36 `briefing-controls` (NFR8.363 and performance-design.md PD-4 with their 2026-11-17 change
+ * lines; requester decision A): the briefing controls, the consent modal and their lazy wordings,
+ * reached only through the import() of settings/boundary.tsx (the loader goes to the settings part
+ * as a property). Out of the `briefing-settings` group above.
+ */
+const BRIEFING_CONTROLS_FILES = [
+  `${BRIEFING_SETTINGS_FOLDER}BriefingControls.tsx`,
+  `${BRIEFING_SETTINGS_FOLDER}ConsentModal.tsx`,
+  `${BRIEFING_SETTINGS_FOLDER}consent-messages.ts`,
+];
+
+function isBriefingControlsModule(id: string): boolean {
+  const normalized = id.split('\\').join('/');
+  return BRIEFING_CONTROLS_FILES.some((file) => normalized.endsWith(file));
 }
 
 /**
@@ -460,6 +479,15 @@ export default defineConfig({
               priority: -2,
               includeDependenciesRecursively: false,
               test: (id: string) => isBriefingSettingsModule(id),
+            },
+            {
+              // U36 (NFR8.363): the briefing controls and the consent modal, reached only through
+              // the loader of settings/boundary.tsx. Below '$initial' (priority -2) like the other
+              // lazy chunks, so modules the first screen loads (Modal, RadioGroup) stay in the entry.
+              name: 'briefing-controls',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isBriefingControlsModule(id),
             },
             {
               // U43 (NFR8.432): the glossary text and table, reached only through

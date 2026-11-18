@@ -17,7 +17,7 @@ export {
 export { anomalyRoutes, type AnomalyRouteOptions } from './anomalies/routes.ts';
 export {
   BriefingService,
-  fakeBriefingPolicy,
+  type BriefingControlOptions,
   type BriefingDiskCache,
   type BriefingLog,
   type BriefingLogger,
@@ -51,3 +51,7 @@ export {
   type BedrockClientLoader,
   type BedrockClientModule,
 } from './briefing/real-port.ts';
+// U36 (logical-components.md LC-4, LC-5, LC-12): main.ts opens the controls store and the count
+// ledger and passes them, the test-only switch and U7's sample text to the service.
+export { BriefingControlsStore, CONTROLS_SECTION } from './briefing/controls-store.ts';
+export { UsageLedger, USAGE_SECTION } from './briefing/usage-ledger.ts';

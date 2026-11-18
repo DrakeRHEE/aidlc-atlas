@@ -51,6 +51,8 @@ export const PART_MESSAGES = bundlesOf({
   'partial.link': ['읽기 문제 보기', 'View read issues'],
   unreadable: ['특이점을 읽지 못함', 'Could not read the anomalies'],
   enable: ['브리핑을 켜려면 설정', 'Turn on briefings in settings'],
+  // U36 (BR368.3, BR369.6): sample mode without a sample for the scope (no enable link).
+  'no-sample': ['이 범위에는 샘플 브리핑이 없습니다', 'There is no sample briefing for this scope'],
   'count.some': ['특이점 {total}건 · 높음 {high}', 'Anomalies {total} · high {high}'],
   'count.none': ['특이점 0건', 'Anomalies 0'],
   'count.unreadable': ['특이점: 읽지 못함', 'Anomalies: could not read'],

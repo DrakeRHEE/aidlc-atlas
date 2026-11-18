@@ -3,11 +3,10 @@
 // model output and a thrown error never reaches a line; ten GETs and a cached POST write no
 // briefing line; the fake switch writes one warn line when on and none when off. Made-up values.
 import { describe, expect, it } from 'vitest';
-import {
-  fakeBriefingPolicy,
-  logBriefing,
-} from '../../../src/server/u11-briefing/briefing/service.ts';
+import { briefingModeOf } from '../../../src/server/u11-briefing/briefing/mode.ts';
+import { logBriefing } from '../../../src/server/u11-briefing/briefing/service.ts';
 import { memoryLogger } from '../../u1-walking-skeleton/server/helpers/log.ts';
+import { controlledSetup } from '../../u36-briefing-controls/fixtures/controls-setup.ts';
 import {
   briefingSetup,
   briefingSnapshot,
@@ -121,14 +120,17 @@ describe('U33 log lines (O1, S5)', () => {
     expect(before).toBe(2);
   });
 
-  it('writes one warn line when the fake is switched on, none when off (O4)', () => {
+  // U36 (SD-4): fakeBriefingPolicy is gone - the service writes the warn line when its controls
+  // carry the switch, and briefingModeOf gives the simulation for sample data only.
+  it('writes one warn line when the fake is switched on, none when off (O4)', async () => {
     const on = memoryLogger('debug');
-    const enabled = fakeBriefingPolicy(true, on.logger);
+    await controlledSetup({ fakeFlag: true, log: on });
     expect(on.lines().map((l) => [l.event, l.level])).toEqual([['briefing-fake-enabled', 40]]);
-    expect(enabled('demo')).toBe(true);
-    expect(enabled('real')).toBe(false);
+    expect(briefingModeOf({ dataMode: 'demo', fakeFlag: true })).toBe('simulated');
+    expect(briefingModeOf({ dataMode: 'real', fakeFlag: true })).toBe('real');
     const off = memoryLogger('debug');
-    expect(fakeBriefingPolicy(false, off.logger)('demo')).toBe(false);
+    await controlledSetup({ fakeFlag: false, log: off });
+    expect(briefingModeOf({ dataMode: 'demo', fakeFlag: false })).toBe('sample');
     expect(off.lines()).toHaveLength(0);
   });
 

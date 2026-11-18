@@ -34,7 +34,8 @@ export const BRIEFING_BLOCK_CODES = [
   'consent-required',
   'disabled',
 ] as const;
-export type BriefingOutcomeCode = BriefingFailureCode | (typeof BRIEFING_BLOCK_CODES)[number];
+export type BriefingBlockCode = (typeof BRIEFING_BLOCK_CODES)[number];
+export type BriefingOutcomeCode = BriefingFailureCode | BriefingBlockCode;
 
 export const BRIEFING_LANGS = ['ko', 'en'] as const;
 export type BriefingLang = (typeof BRIEFING_LANGS)[number];
@@ -191,6 +192,24 @@ export interface BriefingScopeRef {
   readonly label: string;
 }
 
+/**
+ * U36 (C50 usage, BR366.1, BR366.2): the generation count of the current period - the calls sent
+ * in the last `periodDays` days, the limit, and when the next one is allowed (only at the limit).
+ */
+export interface BriefingUsage {
+  readonly used: number;
+  readonly limit: number;
+  readonly periodDays: number;
+  readonly nextAt?: string;
+}
+
+/** C50 the outcome of a failed or blocked answer (U36 adds the token-limit numbers, BR365.2). */
+export interface BriefingOutcome {
+  readonly code: BriefingOutcomeCode;
+  readonly estimatedInputTokens?: number;
+  readonly maxInputTokens?: number;
+}
+
 /** C50 data of GET /briefings and of every POST answer. */
 export interface BriefingState {
   readonly scope: BriefingScopeRef;
@@ -198,12 +217,42 @@ export interface BriefingState {
   readonly state: BriefingStateName;
   /** The current pack's hash ('' when off; the running job's hash while generating). */
   readonly packHash: string;
-  /** U36's sample briefing; false in U33. */
+  /**
+   * U36 (BR368.2, BR368.3): true in sample mode (the fixed sample briefings); `off` with sample
+   * true means the scope has no sample. False in real mode and in the test-only simulation.
+   */
   readonly sample: boolean;
   readonly dataChanged?: boolean;
   readonly regenerateAllowed?: boolean;
   readonly briefing?: BriefingView;
-  readonly outcome?: { readonly code: BriefingOutcomeCode };
+  readonly outcome?: BriefingOutcome;
+  /** U36 (BR365.3): the period count, in real mode and in the simulation only. */
+  readonly usage?: BriefingUsage;
+}
+
+/** C51 one row of the preview's fact counts (FACT_KINDS order, kinds without facts left out). */
+export interface BriefingFactCount {
+  readonly kind: FactKind;
+  readonly count: number;
+}
+
+/**
+ * U36 C51 GET /api/v1/briefings/preview data (BR364.1, BR364.2): the pack as it would be sent
+ * (pseudonyms, never names) and its numbers. `pack` is absent when the answer stops before the
+ * pack is built (blocked disabled, a running job); `running` means a job of the same scope and
+ * language runs already (the screen opens no modal and asks the state again).
+ */
+export interface BriefingPreview {
+  readonly packHash: string;
+  readonly pack?: FactPack;
+  readonly factCounts: readonly BriefingFactCount[];
+  readonly pseudonymCount: number;
+  readonly estimatedInputTokens: number;
+  readonly model: string;
+  readonly usage: BriefingUsage;
+  /** token-limit adds the limit the estimate went over (the card's warning names both). */
+  readonly blocked?: { readonly code: BriefingBlockCode; readonly maxInputTokens?: number };
+  readonly running?: boolean;
 }
 
 /** C52 the POST body. Exactly one of spaceKey and intentKey (BR338.1). */
@@ -215,17 +264,68 @@ export interface BriefingRequest {
   readonly regenerate?: boolean;
 }
 
-/** C52 the reasons of a 409 CONFLICT. */
-export const BRIEFING_CONFLICT_REASONS = ['pack-changed', 'regenerate-not-needed'] as const;
+/**
+ * C52 the reasons of a 409 CONFLICT. U36 (BR362.1) adds `consent-stale`: the settings PUT's
+ * consentFor (what the consent modal showed) differs from the values after the PUT.
+ */
+export const BRIEFING_CONFLICT_REASONS = [
+  'pack-changed',
+  'regenerate-not-needed',
+  'consent-stale',
+] as const;
 export type BriefingConflictReason = (typeof BRIEFING_CONFLICT_REASONS)[number];
+
+/**
+ * U36 (C53, security-design.md SD-3): the other 409 reasons of the settings PUT - switching on (or
+ * changing the recipient while on) without a valid consent, and any PUT in sample mode.
+ */
+export const BRIEFING_SETTINGS_CONFLICTS = ['consent-required', 'sample-mode'] as const;
+export type BriefingSettingsConflict = (typeof BRIEFING_SETTINGS_CONFLICTS)[number];
 
 /** C53 (U35, BR355.1): the three settings a person types (no key or token field, AC4.3.1). */
 export const BRIEFING_SETTINGS_FIELDS = ['profileName', 'region', 'modelId'] as const;
 export type BriefingSettingsField = (typeof BRIEFING_SETTINGS_FIELDS)[number];
 
+/** U36 (C53, BR362.2): the consent states. */
+export const BRIEFING_CONSENT_STATES = ['none', 'valid', 'needs-renewal'] as const;
+export type BriefingConsentState = (typeof BRIEFING_CONSENT_STATES)[number];
+
+/** U36 (BR362.2): what a consent is bound to, in this order (`changed` keeps it). */
+export const BRIEFING_CONSENT_FIELDS = [
+  'profileName',
+  'region',
+  'modelId',
+  'packSchemaVersion',
+] as const;
+export type BriefingConsentField = (typeof BRIEFING_CONSENT_FIELDS)[number];
+
+/** U36 (BR363.1): where the model id says the call may be processed. */
+export const BRIEFING_ROUTINGS = ['single', 'geography', 'global'] as const;
+export type BriefingRouting = (typeof BRIEFING_ROUTINGS)[number];
+
+/** U36 (C53 consent): the consent state with the recorded recipient (no account id, Q2 A). */
+export interface BriefingConsentView {
+  readonly state: BriefingConsentState;
+  readonly changed?: readonly BriefingConsentField[];
+  readonly consentedAt?: string;
+  readonly profileName?: string;
+  readonly region?: string;
+  readonly modelId?: string;
+}
+
+/** U36 (C53 recipient, BR363.1, BR363.2): the consent modal's recipient (no account id). */
+export interface BriefingRecipientView {
+  readonly profileName: string;
+  readonly region: string;
+  readonly modelId: string;
+  readonly routing: BriefingRouting;
+  readonly crossRegion: boolean;
+}
+
 /**
  * C53 GET / PUT /api/v1/briefings/settings data (U35). Sample mode has no settings (Q7 A); U36
- * adds the switch, the consent and the count fields to the real-mode shape.
+ * adds the switch, the count limit, the period, the consent and the recipient to the real-mode
+ * shape (and to the test-only simulation, BR368.8) - optional fields, read as off when absent.
  */
 export type BriefingSettingsView =
   | { readonly sampleMode: true }
@@ -234,21 +334,48 @@ export type BriefingSettingsView =
       readonly profileName: string;
       readonly region: string;
       readonly modelId: string;
+      readonly enabled?: boolean;
+      readonly periodLimit?: number;
+      readonly periodDays?: number;
+      /** U36: the current FACT_PACK_SCHEMA_VERSION (the consentFor of the consent modal). */
+      readonly packSchemaVersion?: number;
+      readonly consent?: BriefingConsentView;
+      readonly recipient?: BriefingRecipientView;
     };
 
-/** C53 PUT body (U35 part): only the fields sent are saved; the others keep their saved value. */
+/** U36 (BR362.1): the recipient the consent modal showed. */
+export interface BriefingConsentFor {
+  readonly profileName: string;
+  readonly region: string;
+  readonly modelId: string;
+  readonly packSchemaVersion: number;
+}
+
+/**
+ * C53 PUT body: only the fields sent are saved; the others keep their saved value. U35 has the
+ * three recipient fields; U36 adds the switch, the count limit and the consent (BR361.2).
+ */
 export interface BriefingSettingsUpdate {
   readonly profileName?: string;
   readonly region?: string;
   readonly modelId?: string;
+  readonly enabled?: boolean;
+  readonly periodLimit?: number;
+  readonly consentAccepted?: boolean;
+  readonly consentFor?: BriefingConsentFor;
 }
 
-/** C53 400 INVALID_INPUT reasons of U35 (BR355.1, BR355.2); U36 adds `not-positive`. */
+/**
+ * C53 400 INVALID_INPUT reasons of U35 (BR355.1, BR355.2); U36 adds `not-positive` (a count limit
+ * below 1, BR366.6) and `empty` (switching on with an empty profile name, BR361.2).
+ */
 export const BRIEFING_SETTINGS_REASONS = [
   'invalid',
   'unknown-region',
   'invalid-model',
   'secret-like',
+  'not-positive',
+  'empty',
 ] as const;
 export type BriefingSettingsReason = (typeof BRIEFING_SETTINGS_REASONS)[number];
 

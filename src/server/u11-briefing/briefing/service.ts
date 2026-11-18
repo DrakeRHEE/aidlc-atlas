@@ -38,12 +38,19 @@
 //     name, a profile, a Region or a model id.
 import {
   BRIEFING_LANGS,
+  FACT_KINDS,
+  type BriefingBlockCode,
   type BriefingEvidence,
+  type BriefingFactCount,
   type BriefingFailureCode,
   type BriefingLang,
+  type BriefingOutcome,
+  type BriefingPreview,
+  type BriefingRouting,
   type BriefingScopeKind,
   type BriefingSentence,
   type BriefingState,
+  type BriefingUsage,
   type BriefingView,
   type DataMode,
   type FactPack,
@@ -64,9 +71,12 @@ import {
   type BriefingCacheEntry,
   type DiscardReason,
 } from './cache-codec.ts';
-import { buildFactPack, type BuiltPack } from './fact-pack.ts';
+import { consentStateOf, isOn, type BriefingControlsValue } from './consent-rules.ts';
+import { buildFactPack, FACT_PACK_SCHEMA_VERSION, type BuiltPack } from './fact-pack.ts';
+import { safeErrorName } from './gateway-errors.ts';
 import { fileNameOf, keyIdOf, scopeLangKeyOf, type BriefingKey } from './key.ts';
 import { gatherMaterials, type BriefingDoors, type BriefingScope } from './materials.ts';
+import { briefingModeOf } from './mode.ts';
 import { estimateCostCents } from './model-prices.ts';
 import type { BriefingPeopleAnswer } from './people-door.ts';
 import {
@@ -85,8 +95,11 @@ import {
   type PseudonymEntry,
 } from './privacy.ts';
 import { BRIEFING_INSTRUCTIONS, OUTPUT_SCHEMA, PROMPT_VERSION } from './prompt.ts';
-import type { BriefingSettingsValue } from './settings-rules.ts';
+import { parseSampleFile, type SampleBriefing, type SampleFileReason } from './sample-briefings.ts';
+import { DEFAULT_BRIEFING_SETTINGS, type BriefingSettingsValue } from './settings-rules.ts';
+import { wasNotSent } from './usage-window.ts';
 import { verifyBriefing, type VerifiedSentence } from './verify.ts';
+import { dataTextOf, estimateTokens, toWireSchema } from './wire-request.ts';
 
 /** reliability-design.md section 2: the watch time beyond the port's own limit. */
 export const WATCH_EXTRA_MS = 5_000;
@@ -108,12 +121,32 @@ const RETRY_ATTEMPTS = 5;
 /** BR345.2 (review R-07): pseudonym tables kept at most (twice BRIEFING_MAX_ITEMS). */
 export const PSEUDONYM_TABLES_MAX = 400;
 
-/** The pino methods this unit uses. */
+/** The pino methods this unit uses (U36: `error` for a ledger write failure; warn without it). */
 export interface BriefingLogger {
   info(obj: object, msg: string): void;
   warn(obj: object, msg: string): void;
   debug(obj: object, msg: string): void;
+  error?(obj: object, msg: string): void;
 }
+
+/** U36 (PD-1a): why a job ended before its call went out. */
+export type BriefingAbortReason =
+  'disabled' | 'consent' | 'recipient-changed' | 'mode-changed' | 'closed' | 'timeout';
+
+/**
+ * U36 (observability-design.md OD-1, NFR2.365): the fields of each new line, in order - the log
+ * tests compare every line's keys with these lists. Numbers, enum values and error names only.
+ */
+export const BRIEFING_U36_LOG_FIELDS = {
+  'briefing-blocked': ['event', 'scopeKind', 'lang', 'code'],
+  'briefing-preview': ['event', 'scopeKind', 'lang', 'facts', 'estimatedInputTokens'],
+  'briefing-consent-recorded': ['event', 'packSchemaVersion', 'routing'],
+  'briefing-usage-write-failed': ['event', 'errorName', 'code'],
+  'briefing-usage-reset': ['event', 'reason'],
+  'briefing-usage-clock': ['event', 'pulled'],
+  'briefing-send-aborted': ['event', 'scopeKind', 'lang', 'reason'],
+  'briefing-samples-unreadable': ['event', 'reason'],
+} as const;
 
 /** observability-design.md section 1: the only log objects (SC-4). */
 export type BriefingLog =
@@ -153,14 +186,60 @@ export type BriefingLog =
       readonly errorName: string | null;
       readonly errorCode: string | null;
     }
-  | { readonly event: 'briefing-fake-enabled' };
+  | { readonly event: 'briefing-fake-enabled' }
+  // U36 (OD-1): the eight new lines.
+  | {
+      readonly event: 'briefing-blocked';
+      readonly scopeKind: BriefingScopeKind;
+      readonly lang: BriefingLang;
+      readonly code: BriefingBlockCode;
+    }
+  | {
+      readonly event: 'briefing-preview';
+      readonly scopeKind: BriefingScopeKind;
+      readonly lang: BriefingLang;
+      readonly facts: number;
+      readonly estimatedInputTokens: number;
+    }
+  | {
+      readonly event: 'briefing-consent-recorded';
+      readonly packSchemaVersion: number;
+      readonly routing: BriefingRouting;
+    }
+  | {
+      readonly event: 'briefing-usage-write-failed';
+      readonly errorName: string | null;
+      readonly code: string | null;
+    }
+  | { readonly event: 'briefing-usage-reset'; readonly reason: 'broken' }
+  | { readonly event: 'briefing-usage-clock'; readonly pulled: number }
+  | {
+      readonly event: 'briefing-send-aborted';
+      readonly scopeKind: BriefingScopeKind;
+      readonly lang: BriefingLang;
+      readonly reason: BriefingAbortReason;
+    }
+  | {
+      readonly event: 'briefing-samples-unreadable';
+      readonly reason: SampleFileReason | 'read-failed' | 'bad-sample';
+    };
 
 /** The one place a line is written (one type, fixed levels). */
 export function logBriefing(logger: BriefingLogger | undefined, line: BriefingLog): void {
   if (logger === undefined) return;
   switch (line.event) {
     case 'briefing-job-started':
+    case 'briefing-blocked':
+    case 'briefing-consent-recorded':
+    case 'briefing-send-aborted':
       logger.info(line, line.event);
+      return;
+    case 'briefing-preview':
+      logger.debug(line, line.event);
+      return;
+    case 'briefing-usage-write-failed':
+      if (logger.error) logger.error(line, line.event);
+      else logger.warn(line, line.event);
       return;
     case 'briefing-job-done':
       if (line.result === 'done') logger.info(line, line.event);
@@ -178,13 +257,28 @@ export function logBriefing(logger: BriefingLogger | undefined, line: BriefingLo
   }
 }
 
-/** SC-7: the U33 policy - the test-only fake in sample mode only; one warn line when it is on. */
-export function fakeBriefingPolicy(
-  fakeFlag: boolean,
-  logger?: BriefingLogger,
-): (dataMode: DataMode) => boolean {
-  if (fakeFlag) logBriefing(logger, { event: 'briefing-fake-enabled' });
-  return (dataMode) => fakeFlag && dataMode === 'demo';
+/**
+ * U36 (LC-5): the count ledger as the service sees it (usage-ledger.ts UsageLedger; tests pass a
+ * double that holds or fails the write).
+ */
+export interface BriefingLedger {
+  usage(now: number, limit: number): BriefingUsage;
+  reserve(now: number): number;
+  release(token: number): void;
+  persist(): Promise<void>;
+}
+
+/**
+ * U36 (BR361.4, BR368.8; security-design.md SD-4): what replaces U33's fakeBriefingPolicy - the
+ * test-only switch, the controls copy (switch, count limit, consent), the ledger and U7's text of
+ * the sample file. With these the mode is briefingModeOf per request: sample mode answers the
+ * fixed samples, the simulation and real mode run the controls.
+ */
+export interface BriefingControlOptions {
+  readonly fakeFlag: boolean;
+  readonly store: { current(): BriefingControlsValue };
+  readonly ledger: BriefingLedger;
+  readonly samples: Promise<string | null>;
 }
 
 /** The disk cache (app-settings/briefing-cache.ts) as this unit sees it (structural). */
@@ -241,8 +335,14 @@ export interface BriefingServiceOptions {
     readonly port: BriefingModelPort;
     readonly settings: { current(): BriefingSettingsValue };
   };
-  /** SC-7: asked per request with the snapshot's data mode. */
-  readonly enabledFor: (dataMode: DataMode) => boolean;
+  /**
+   * U36: the controls of main.ts (BR361.4). Without them the service keeps the U33-U35 shape for
+   * the earlier units' tests: `enabledFor` alone turns briefings on, with no consent, count or
+   * sample (main.ts always passes the controls, so the app has one policy).
+   */
+  readonly controls?: BriefingControlOptions;
+  /** SC-7: asked per request with the snapshot's data mode (without `controls` only). */
+  readonly enabledFor?: (dataMode: DataMode) => boolean;
   /** The real-mode disk cache; null = memory only. */
   readonly disk: BriefingDiskCache | null;
   readonly logger?: BriefingLogger;
@@ -315,6 +415,90 @@ interface Job {
   readonly port: BriefingModelPort;
   readonly controller: AbortController;
   timer: TimerHandle | null;
+  /**
+   * U36 (PD-1, PD-1a): a controlled job's mode, the recipient it started with and its ledger
+   * token (null for the U33-U35 setup without controls, which reserves nothing).
+   */
+  readonly controlled: {
+    readonly mode: 'simulated' | 'real';
+    readonly recipient: BriefingSettingsValue;
+    readonly token: number;
+  } | null;
+}
+
+/** U36: the request's policy - what the mode and the saved switch say (BR361.4). */
+type Policy =
+  | { readonly kind: 'off' }
+  | { readonly kind: 'open' }
+  | { readonly kind: 'sample' }
+  | { readonly kind: 'controlled'; readonly mode: 'simulated' | 'real' };
+
+/**
+ * Review R-02: a policy as one comparable value - the controlled ones keep their mode, so a data
+ * mode change between the simulation and real mode during the awaits is seen as a change.
+ */
+const policyKey = (p: Policy): string =>
+  p.kind === 'controlled' ? `controlled:${p.mode}` : p.kind;
+
+/** U36: what start() needs to register one job. */
+interface StartParts {
+  readonly key: BriefingKey;
+  readonly keyId: string;
+  readonly scopeLang: string;
+  readonly built: BuiltPack;
+  readonly dataMode: DataMode;
+  readonly model: BriefingModelConfig;
+  readonly controlled: Job['controlled'];
+}
+
+/** U36 (BR365.1 (8)-(10)): the checks' answer with the numbers every answer carries. */
+interface Gate {
+  readonly blocked: BriefingOutcome | null;
+  readonly usage: BriefingUsage;
+  readonly tokens: number;
+}
+
+/** U36 C51: the preview's data with the snapshot of its meta. */
+export interface PreviewAnswer {
+  readonly data: BriefingPreview;
+  readonly snapshot: Snapshot;
+}
+
+/** C51 blocked: the code, and the limit of a token-limit (the card's warning names it). */
+function previewBlockOf(outcome: BriefingOutcome): NonNullable<BriefingPreview['blocked']> {
+  const code = outcome.code as BriefingBlockCode;
+  return outcome.maxInputTokens === undefined
+    ? { code }
+    : { code, maxInputTokens: outcome.maxInputTokens };
+}
+
+/** BR368.2: the model name of a sample briefing. */
+export const SAMPLE_MODEL = 'sample';
+
+/** BR364.1: the preview is not used in sample mode (400 with the field `mode`). */
+const modeInvalid = (): HttpError =>
+  new HttpError(400, 'INVALID_INPUT', { fields: [{ field: 'mode', reason: 'invalid' }] });
+
+/** U36 (BR367.1, PD-2): the fixed part of every request - the instructions and the output shape. */
+let fixedTokens: number | null = null;
+function fixedTokensOf(): number {
+  fixedTokens ??=
+    estimateTokens(BRIEFING_INSTRUCTIONS) +
+    estimateTokens(JSON.stringify(toWireSchema(OUTPUT_SCHEMA)));
+  return fixedTokens;
+}
+
+/** BR367.1: the estimate of the whole request - the fixed part and the data area. */
+export function requestTokensOf(pack: FactPack, lang: BriefingLang): number {
+  return fixedTokensOf() + estimateTokens(dataTextOf(pack, lang));
+}
+
+/** C51 factCounts: FACT_KINDS order, kinds without facts left out. */
+function factCountsOf(pack: FactPack): BriefingFactCount[] {
+  return FACT_KINDS.map((kind) => ({
+    kind,
+    count: pack.facts.filter((f) => f.kind === kind).length,
+  })).filter((row) => row.count > 0);
 }
 
 /** U35 (BR352.1): one call's model settings - the fixed real values with the saved settings. */
@@ -462,10 +646,19 @@ export class BriefingService {
     readonly matcher: NameMatcher;
   } | null = null;
 
+  /** U36 (BR368.2): the samples shown since start-up, by (scope, lang), with their pack hash. */
+  private readonly shownSamples = new Map<string, string>();
+  /** U36 (PD-5): the parsed sample file, made once on first use. */
+  private samplesTable: Promise<ReadonlyMap<string, SampleBriefing>> | null = null;
+
   constructor(options: BriefingServiceOptions) {
     this.options = options;
     this.clock = options.clock ?? systemClock;
     this.diskOn = options.disk !== null;
+    // SC-7 (kept from U33's policy): one warn line when the test-only switch is on.
+    if (options.controls?.fakeFlag === true) {
+      logBriefing(options.logger, { event: 'briefing-fake-enabled' });
+    }
   }
 
   /** The current snapshot, for the answer envelope's meta. */
@@ -625,42 +818,63 @@ export class BriefingService {
 
   // ---- requests ---------------------------------------------------------------------------
 
-  /** C50 GET /briefings. */
+  /** C50 GET /briefings (U36: sample mode answers the fixed samples, BR368.3; usage, BR365.3). */
   async state(scope: BriefingScopeQuery, lang: BriefingLang): Promise<BriefingAnswer> {
     const first = this.options.store.get();
     const place = placeOf(first, scope);
     const scopeLang = scopeLangKeyOf(place.ref.kind, place.ref.key, lang);
-    if (!this.options.enabledFor(first.dataMode)) return this.offAnswer(place, lang, first);
+    const policy = this.policyOf(first.dataMode);
+    if (policy.kind === 'sample') return this.sampleState(place, lang);
+    if (policy.kind === 'off') return this.offAnswer(place, lang, first);
     const running = this.jobs.get(scopeLang);
-    if (running !== undefined) return this.generatingAnswer(place, lang, running, 200, first);
+    if (running !== undefined) {
+      return this.counted(this.generatingAnswer(place, lang, running, 200, first), policy);
+    }
     await this.loaded();
     const built = await this.buildPack(place);
     const snapshot = this.options.store.get();
     // Review R-04: the data mode may have changed during the awaits.
-    if (!this.options.enabledFor(snapshot.dataMode)) return this.offAnswer(place, lang, snapshot);
+    const now = this.policyOf(snapshot.dataMode);
+    if (now.kind === 'sample') return this.sampleState(place, lang);
+    if (now.kind === 'off') return this.offAnswer(place, lang, snapshot);
     const again = this.jobs.get(scopeLang);
-    if (again !== undefined) return this.generatingAnswer(place, lang, again, 200, snapshot);
-    return { status: 200, data: this.decide(place, lang, built, snapshot.dataMode), snapshot };
+    if (again !== undefined) {
+      return this.counted(this.generatingAnswer(place, lang, again, 200, snapshot), now);
+    }
+    const data = this.decide(place, lang, built, snapshot.dataMode);
+    return this.counted({ status: 200, data, snapshot }, now);
   }
 
-  /** C52 POST /briefings (checks 2-8 of the order table). */
+  /**
+   * C52 POST /briefings (U36 BR365.1: the order of functional-spec.md section 4.1 with the sample
+   * answer first and, for a controlled mode, the consent, count and token checks, then the ledger
+   * reservation in the same synchronous stretch as the job registration).
+   */
   async generate(request: BriefingRequestInput): Promise<BriefingAnswer> {
     const first = this.options.store.get();
     const place = placeOf(first, request.scope);
     const scopeLang = scopeLangKeyOf(place.ref.kind, place.ref.key, request.lang);
-    if (!this.options.enabledFor(first.dataMode)) return this.offAnswer(place, request.lang, first);
+    const policy = this.policyOf(first.dataMode);
+    if (policy.kind === 'sample') return this.sampleGenerate(place, request);
+    if (policy.kind === 'off') return this.offAnswer(place, request.lang, first);
     const running = this.jobs.get(scopeLang);
-    if (running !== undefined) return this.join(place, request.lang, running, first);
+    if (running !== undefined) {
+      return this.counted(this.join(place, request.lang, running, first), policy);
+    }
     await this.loaded();
     const built = await this.buildPack(place);
     // From here to the registration there is no await (review Major 1).
     const snapshot = this.options.store.get();
-    // Review R-04: the data mode may have changed during the awaits (SC-7: sample mode only).
-    if (!this.options.enabledFor(snapshot.dataMode)) {
-      return this.offAnswer(place, request.lang, snapshot);
+    // Review R-04: the data mode may have changed during the awaits.
+    const now = this.policyOf(snapshot.dataMode);
+    if (now.kind === 'off') return this.offAnswer(place, request.lang, snapshot);
+    if (now.kind !== policy.kind || policyKey(now) !== policyKey(policy)) {
+      throw new BriefingRetryError();
     }
     const again = this.jobs.get(scopeLang);
-    if (again !== undefined) return this.join(place, request.lang, again, snapshot);
+    if (again !== undefined) {
+      return this.counted(this.join(place, request.lang, again, snapshot), now);
+    }
     if (request.packHash !== built.packHash) throw new BriefingConflictError('pack-changed');
     const model = this.modelFor(snapshot.dataMode);
     const key = this.keyOf(place, request.lang, built.packHash, model);
@@ -671,15 +885,306 @@ export class BriefingService {
       throw new BriefingConflictError('regenerate-not-needed');
     }
     if (!request.regenerate && entry !== undefined) {
-      return {
-        status: 200,
-        data: this.decide(place, request.lang, built, snapshot.dataMode),
-        snapshot,
-      };
+      const data = this.decide(place, request.lang, built, snapshot.dataMode);
+      return this.counted({ status: 200, data, snapshot }, now);
     }
     if (this.closed) return this.offAnswer(place, request.lang, snapshot);
-    const job = this.start({ key, keyId, scopeLang, built, dataMode: snapshot.dataMode, model });
-    return this.generatingAnswer(place, request.lang, job, 202, snapshot);
+    const parts = { key, keyId, scopeLang, built, dataMode: snapshot.dataMode, model };
+    if (now.kind === 'open') {
+      const job = this.start({ ...parts, controlled: null });
+      return this.generatingAnswer(place, request.lang, job, 202, snapshot);
+    }
+    return this.controlledStart(place, request.lang, parts, now.mode, snapshot);
+  }
+
+  /** BR365.1 (8)-(11): the three checks, then the ledger and the job in one synchronous step. */
+  private controlledStart(
+    place: Place,
+    lang: BriefingLang,
+    parts: Omit<StartParts, 'controlled'>,
+    mode: 'simulated' | 'real',
+    snapshot: Snapshot,
+  ): BriefingAnswer {
+    const gate = this.gateOf(parts.built, lang, parts.model);
+    if (gate.blocked !== null) {
+      logBriefing(this.options.logger, {
+        event: 'briefing-blocked',
+        scopeKind: place.ref.kind,
+        lang,
+        code: gate.blocked.code as BriefingBlockCode,
+      });
+      return this.blockedAnswer(place, lang, parts.built.packHash, gate, snapshot);
+    }
+    const token = this.options.controls!.ledger.reserve(this.clock.now());
+    const recipient = this.recipientNow();
+    const job = this.start({ ...parts, controlled: { mode, recipient, token } });
+    const policy: Policy = { kind: 'controlled', mode };
+    return this.counted(this.generatingAnswer(place, lang, job, 202, snapshot), policy);
+  }
+
+  /**
+   * U36 C51 GET /briefings/preview (BR364.1, BR364.2; PD-2): the same checks as the POST in the
+   * same order - sample mode 400, unknown scope 404, off, a running job, the pack, consent, count,
+   * tokens - and the pack as it would be sent. It never counts, caches or calls the port.
+   */
+  async preview(scope: BriefingScopeQuery, lang: BriefingLang): Promise<PreviewAnswer> {
+    const first = this.options.store.get();
+    const policy = this.policyOf(first.dataMode);
+    if (policy.kind === 'sample' || policy.kind === 'open') throw modeInvalid();
+    const place = placeOf(first, scope);
+    if (policy.kind === 'off') return this.previewStop(place, lang, first, { code: 'disabled' });
+    const scopeLang = scopeLangKeyOf(place.ref.kind, place.ref.key, lang);
+    if (this.jobs.has(scopeLang)) return this.previewStop(place, lang, first, 'running');
+    const built = await this.buildPack(place);
+    const snapshot = this.options.store.get();
+    const now = this.policyOf(snapshot.dataMode);
+    if (now.kind === 'off') return this.previewStop(place, lang, snapshot, { code: 'disabled' });
+    if (now.kind !== policy.kind || policyKey(now) !== policyKey(policy)) {
+      throw new BriefingRetryError();
+    }
+    if (this.jobs.has(scopeLang)) return this.previewStop(place, lang, snapshot, 'running');
+    const model = this.modelFor(snapshot.dataMode);
+    const gate = this.gateOf(built, lang, model);
+    const data: BriefingPreview = {
+      packHash: built.packHash,
+      pack: built.pack,
+      factCounts: factCountsOf(built.pack),
+      pseudonymCount: built.pseudonymCount,
+      estimatedInputTokens: gate.tokens,
+      model: model.modelId,
+      usage: gate.usage,
+      ...(gate.blocked === null ? {} : { blocked: previewBlockOf(gate.blocked) }),
+    };
+    const base = { scopeKind: place.ref.kind, lang } as const;
+    if (gate.blocked === null) {
+      logBriefing(this.options.logger, {
+        event: 'briefing-preview',
+        ...base,
+        facts: built.pack.facts.length,
+        estimatedInputTokens: gate.tokens,
+      });
+    } else {
+      logBriefing(this.options.logger, {
+        event: 'briefing-blocked',
+        ...base,
+        code: data.blocked!.code,
+      });
+    }
+    return { data, snapshot };
+  }
+
+  /** BR364.1: an answer that stops before the pack - off (blocked disabled) or a running job. */
+  private previewStop(
+    place: Place,
+    lang: BriefingLang,
+    snapshot: Snapshot,
+    stop: { readonly code: 'disabled' } | 'running',
+  ): PreviewAnswer {
+    const job = this.jobs.get(scopeLangKeyOf(place.ref.kind, place.ref.key, lang));
+    const data: BriefingPreview = {
+      packHash: stop === 'running' ? job!.packHash : '',
+      factCounts: [],
+      pseudonymCount: 0,
+      estimatedInputTokens: 0,
+      model: this.modelFor(snapshot.dataMode).modelId,
+      usage: this.usageNow(),
+      ...(stop === 'running' ? { running: true } : { blocked: stop }),
+    };
+    if (stop !== 'running') {
+      logBriefing(this.options.logger, {
+        event: 'briefing-blocked',
+        scopeKind: place.ref.kind,
+        lang,
+        code: 'disabled',
+      });
+    }
+    return { data, snapshot };
+  }
+
+  // ---- U36 policy, checks and usage ---------------------------------------------------------
+
+  /** BR361.4: the request's policy from its data mode and the saved switch. */
+  private policyOf(dataMode: DataMode): Policy {
+    const controls = this.options.controls;
+    if (controls === undefined) {
+      return this.options.enabledFor?.(dataMode) === true ? { kind: 'open' } : { kind: 'off' };
+    }
+    const mode = briefingModeOf({ dataMode, fakeFlag: controls.fakeFlag });
+    if (mode === 'sample') return { kind: 'sample' };
+    return isOn(controls.store.current(), this.recipientNow())
+      ? { kind: 'controlled', mode }
+      : { kind: 'off' };
+  }
+
+  /** The saved recipient (U35's settings copy; the defaults when there is none). */
+  private recipientNow(): BriefingSettingsValue {
+    return this.options.real?.settings.current() ?? DEFAULT_BRIEFING_SETTINGS;
+  }
+
+  /** BR366.1: the period count now (controlled modes only). */
+  private usageNow(): BriefingUsage {
+    const controls = this.options.controls!;
+    return controls.ledger.usage(this.clock.now(), controls.store.current().periodLimit);
+  }
+
+  /** BR365.3: a controlled answer carries the period count. */
+  private counted(answer: BriefingAnswer, policy: Policy): BriefingAnswer {
+    if (policy.kind !== 'controlled') return answer;
+    return { ...answer, data: { ...answer.data, usage: this.usageNow() } };
+  }
+
+  /** BR365.1 (8)-(10), BR364.1: consent, then the count, then the request's input tokens. */
+  private gateOf(built: BuiltPack, lang: BriefingLang, model: BriefingModelConfig): Gate {
+    const controls = this.options.controls!;
+    const usage = this.usageNow();
+    const tokens = requestTokensOf(built.pack, lang);
+    const consent = consentStateOf(
+      this.recipientNow(),
+      controls.store.current().consent,
+      FACT_PACK_SCHEMA_VERSION,
+    );
+    if (consent.state !== 'valid') return { blocked: { code: 'consent-required' }, usage, tokens };
+    if (usage.used >= usage.limit) return { blocked: { code: 'count-limit' }, usage, tokens };
+    if (tokens > model.maxInputTokens) {
+      const blocked: BriefingOutcome = {
+        code: 'token-limit',
+        estimatedInputTokens: tokens,
+        maxInputTokens: model.maxInputTokens,
+      };
+      return { blocked, usage, tokens };
+    }
+    return { blocked: null, usage, tokens };
+  }
+
+  /** BR365.2: blocked - not sent, not counted, not cached, never a failure record. */
+  private blockedAnswer(
+    place: Place,
+    lang: BriefingLang,
+    packHash: string,
+    gate: Gate,
+    snapshot: Snapshot,
+  ): BriefingAnswer {
+    return {
+      status: 200,
+      data: {
+        ...this.base(place, lang),
+        state: 'blocked',
+        packHash,
+        regenerateAllowed: false,
+        outcome: gate.blocked!,
+        usage: gate.usage,
+      },
+      snapshot,
+    };
+  }
+
+  // ---- U36 sample mode (BR368.1-BR368.7) ------------------------------------------------------
+
+  /** PD-5: the sample file parsed once; a file that gives nothing logs one warn line. */
+  private samples(): Promise<ReadonlyMap<string, SampleBriefing>> {
+    this.samplesTable ??= (this.options.controls?.samples ?? Promise.resolve(null)).then(
+      (text) => this.parseSamples(text),
+      () => this.parseSamples(null),
+    );
+    return this.samplesTable;
+  }
+
+  private parseSamples(text: string | null): ReadonlyMap<string, SampleBriefing> {
+    const unreadable = (reason: SampleFileReason | 'read-failed' | 'bad-sample') =>
+      logBriefing(this.options.logger, { event: 'briefing-samples-unreadable', reason });
+    if (text === null) {
+      unreadable('read-failed');
+      return new Map();
+    }
+    const parsed = parseSampleFile(text);
+    if (!parsed.ok) {
+      unreadable(parsed.reason);
+      return new Map();
+    }
+    if (parsed.dropped > 0) unreadable('bad-sample');
+    return parsed.samples;
+  }
+
+  private sampleBase(place: Place, lang: BriefingLang) {
+    return { scope: { ...place.ref }, lang, sample: true } as const;
+  }
+
+  /** BR368.3: done once shown, ready when the scope has a sample, off + sample otherwise. */
+  private async sampleState(place: Place, lang: BriefingLang): Promise<BriefingAnswer> {
+    const scopeLang = scopeLangKeyOf(place.ref.kind, place.ref.key, lang);
+    const sample = (await this.samples()).get(scopeLang);
+    if (sample === undefined) return this.noSampleAnswer(place, lang);
+    const built = await this.buildPack(place);
+    const snapshot = this.options.store.get();
+    const base = { ...this.sampleBase(place, lang), packHash: built.packHash };
+    if (this.shownSamples.get(scopeLang) === built.packHash) {
+      return { status: 200, data: this.sampleDone(place, lang, built, sample), snapshot };
+    }
+    return { status: 200, data: { ...base, state: 'ready', regenerateAllowed: false }, snapshot };
+  }
+
+  /** BR368.2: the sample checked by the real verifier against the current demo pack. */
+  private async sampleGenerate(
+    place: Place,
+    request: BriefingRequestInput,
+  ): Promise<BriefingAnswer> {
+    const scopeLang = scopeLangKeyOf(place.ref.kind, place.ref.key, request.lang);
+    const sample = (await this.samples()).get(scopeLang);
+    if (sample === undefined) return this.noSampleAnswer(place, request.lang);
+    const built = await this.buildPack(place);
+    const snapshot = this.options.store.get();
+    if (this.policyOf(snapshot.dataMode).kind !== 'sample') throw new BriefingRetryError();
+    if (request.packHash !== built.packHash) throw new BriefingConflictError('pack-changed');
+    this.shownSamples.set(scopeLang, built.packHash);
+    return { status: 200, data: this.sampleDone(place, request.lang, built, sample), snapshot };
+  }
+
+  private noSampleAnswer(place: Place, lang: BriefingLang): BriefingAnswer {
+    const snapshot = this.options.store.get();
+    return {
+      status: 200,
+      data: { ...this.sampleBase(place, lang), state: 'off', packHash: '' },
+      snapshot,
+    };
+  }
+
+  /** BR368.2, BR368.6: model 'sample', the demo reference time, zero tokens and cost. */
+  private sampleDone(
+    place: Place,
+    lang: BriefingLang,
+    built: BuiltPack,
+    sample: SampleBriefing,
+  ): BriefingState {
+    const verified = verifyBriefing(built.pack, sample.output);
+    const briefing = verified.ok
+      ? verified.briefing
+      : {
+          summary: null,
+          verdict: 'unclear' as const,
+          items: [],
+          anomalyNotes: [],
+          nextDecisions: [],
+          droppedCount: 0,
+          allDropped: true,
+        };
+    const entry: BriefingCacheEntry = {
+      version: CACHE_ENTRY_VERSION,
+      key: this.keyOf(place, lang, built.packHash, { modelId: SAMPLE_MODEL }),
+      generatedAt: built.pack.asOf,
+      asOf: built.pack.asOf,
+      model: SAMPLE_MODEL,
+      usage: { inputTokens: 0, outputTokens: 0 },
+      briefing,
+      estimatedCostCents: 0,
+    };
+    return {
+      ...this.sampleBase(place, lang),
+      state: 'done',
+      packHash: built.packHash,
+      dataChanged: false,
+      regenerateAllowed: false,
+      briefing: revealView(viewOf(entry), built.pseudonyms),
+    };
   }
 
   /** U35 (BR352.1): this request's model settings - from the settings copy in real mode. */
@@ -699,7 +1204,7 @@ export class BriefingService {
     place: Place,
     lang: BriefingLang,
     packHash: string,
-    model: BriefingModelConfig,
+    model: { readonly modelId: string },
   ): BriefingKey {
     return {
       scopeKind: place.ref.kind,
@@ -839,14 +1344,7 @@ export class BriefingService {
 
   // ---- jobs -------------------------------------------------------------------------------
 
-  private start(parts: {
-    readonly key: BriefingKey;
-    readonly keyId: string;
-    readonly scopeLang: string;
-    readonly built: BuiltPack;
-    readonly dataMode: DataMode;
-    readonly model: BriefingModelConfig;
-  }): Job {
+  private start(parts: StartParts): Job {
     const job: Job = {
       keyId: parts.keyId,
       scopeLang: parts.scopeLang,
@@ -862,6 +1360,7 @@ export class BriefingService {
       port: this.portFor(parts.dataMode),
       controller: new AbortController(),
       timer: null,
+      controlled: parts.controlled,
     };
     this.jobs.set(job.scopeLang, job);
     this.failures.delete(job.scopeLang);
@@ -877,8 +1376,99 @@ export class BriefingService {
       this.finish(job, { ok: false, code: 'timeout', errorName: null });
     }, job.model.timeoutMs + WATCH_EXTRA_MS);
     job.timer.unref?.();
-    this.clock.defer(() => void this.call(job));
+    this.clock.defer(() => void (job.controlled === null ? this.call(job) : this.send(job)));
     return job;
+  }
+
+  /**
+   * U36 PD-1 (12)-(14): after the 202 the ledger is written; then the switch, the consent, the
+   * recipient and the mode are read once from the two copies in one tick and compared with what
+   * the job started with; only then the port is called with the job's own settings.
+   */
+  private async send(job: Job): Promise<void> {
+    const controlled = job.controlled!;
+    const ledger = this.options.controls!.ledger;
+    try {
+      await ledger.persist();
+    } catch (err) {
+      // BR366.4 (RD-1): the count cannot be written, so nothing is sent; the joined requests see
+      // the same failure through the job's end.
+      ledger.release(controlled.token);
+      this.logWriteFailed(err);
+      this.finish(job, { ok: false, code: 'service-error', errorName: null });
+      return;
+    }
+    if (this.jobs.get(job.scopeLang) !== job) {
+      // PD-1a: the service closed or the watch time ran out while the ledger was written.
+      await this.abortBeforeSend(job, this.closed ? 'closed' : 'timeout');
+      return;
+    }
+    const reason = this.recheck(job);
+    if (reason !== null) {
+      await this.abortBeforeSend(job, reason);
+      return;
+    }
+    await this.call(job);
+  }
+
+  /** PD-1 (13), SD-1: the one read of both copies against what the job started with. */
+  private recheck(job: Job): BriefingAbortReason | null {
+    const controlled = job.controlled!;
+    const options = this.options.controls!;
+    const dataMode = this.options.store.get().dataMode;
+    const settings = this.recipientNow();
+    const controls = options.store.current();
+    if (briefingModeOf({ dataMode, fakeFlag: options.fakeFlag }) !== controlled.mode) {
+      return 'mode-changed';
+    }
+    if (!isOn(controls, settings)) return 'disabled';
+    const consent = consentStateOf(settings, controls.consent, FACT_PACK_SCHEMA_VERSION);
+    if (consent.state !== 'valid') return 'consent';
+    const before = controlled.recipient;
+    const same =
+      before.profileName === settings.profileName &&
+      before.region === settings.region &&
+      before.modelId === settings.modelId;
+    return same ? null : 'recipient-changed';
+  }
+
+  /**
+   * PD-1a: the one way a job ends before its call - the reservation leaves the ledger (written
+   * again), the port is not called, the job leaves the index without a failure record (a timeout
+   * already left its own), and one `briefing-send-aborted` line.
+   */
+  private async abortBeforeSend(job: Job, reason: BriefingAbortReason): Promise<void> {
+    if (this.jobs.get(job.scopeLang) === job) {
+      if (job.timer !== null) this.clock.clearTimer(job.timer);
+      this.jobs.delete(job.scopeLang);
+    }
+    logBriefing(this.options.logger, {
+      event: 'briefing-send-aborted',
+      scopeKind: job.scopeKind,
+      lang: job.lang,
+      reason,
+    });
+    await this.releaseReservation(job);
+  }
+
+  /** BR366.3 (b), (c): a call that never went out leaves the ledger (written again). */
+  private async releaseReservation(job: Job): Promise<void> {
+    const ledger = this.options.controls!.ledger;
+    ledger.release(job.controlled!.token);
+    try {
+      await ledger.persist();
+    } catch (err) {
+      // RD-1: the file keeps the one more count (more, never fewer).
+      this.logWriteFailed(err);
+    }
+  }
+
+  private logWriteFailed(err: unknown): void {
+    logBriefing(this.options.logger, {
+      event: 'briefing-usage-write-failed',
+      errorName: safeErrorName(err),
+      code: errorFields(err).code,
+    });
   }
 
   private async call(job: Job): Promise<void> {
@@ -897,6 +1487,11 @@ export class BriefingService {
       result = { ok: false, code: 'service-error', errorName: errorFields(err).name };
     }
     this.finish(job, result);
+    // SD-2 (BR366.3 (b)): the credentials wrapper, an empty profile and a client that did not load
+    // never sent anything, so they leave the ledger; every other result counts.
+    if (job.controlled !== null && !result.ok && wasNotSent(result)) {
+      await this.releaseReservation(job);
+    }
   }
 
   /** The one end of a job (synchronous): only while the index still holds this very job. */

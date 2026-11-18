@@ -77,6 +77,19 @@ export class BriefingSettingsStore {
   }
 
   /**
+   * U36 (security-design.md SD-3): the PUT's three fields over the memory copy, judged without
+   * writing - the settings route checks both sections before it writes either of them.
+   */
+  check(raw: unknown): MergeResult {
+    return mergeUpdate(this.copy, raw, this.secrets);
+  }
+
+  /** U36: the start-up token values (the consent texts of a PUT are checked against them too). */
+  get tokenValues(): readonly string[] {
+    return this.secrets;
+  }
+
+  /**
    * C53 PUT: the sent fields over the latest saved value. A refusal comes back as a value and
    * writes nothing; a write failure rejects (500) and leaves the copy as it was (RD-5).
    */

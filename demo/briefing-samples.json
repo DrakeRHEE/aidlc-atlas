@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "marker": "atlas-briefing-samples-v1",
+  "samples": [
+    {
+      "scope": { "kind": "space", "key": "github.com/demo-platform/orders/default" },
+      "lang": "ko",
+      "packHash": "7160ddcd3767ddb9416a38e0141c1e301355df1e378c2e9732fc344bffa3aeb1",
+      "output": {
+        "summary": {
+          "text": "default 팀은 인텐트 상태별로 1개씩이며, 요구사항 단계의 결정 대기가 높음 특이점으로 남아 있습니다.",
+          "factIds": ["f-1", "f-2", "f-22", "f-23"]
+        },
+        "verdict": "at-risk",
+        "items": [
+          {
+            "text": "팀 전체 비용은 $52.02이고, 그중 checkout-redesign이 $10.62입니다.",
+            "factIds": ["f-9", "f-10"]
+          },
+          {
+            "text": "사람 결정은 26건이며 사람 1이 17건, 사람 2가 9건을 맡았습니다.",
+            "factIds": ["f-13", "f-14", "f-15"]
+          },
+          {
+            "text": "AI 리뷰 7건 가운데 변경 요청은 1건이었습니다.",
+            "factIds": ["f-11", "f-12"]
+          },
+          {
+            "text": "팀 대기 시간은 17시간이고, checkout-redesign의 대기는 4시간입니다.",
+            "factIds": ["f-6", "f-7"]
+          }
+        ],
+        "anomalyNotes": [
+          {
+            "text": "checkout-redesign / requirements-analysis 단계에 결정 대기가 있고 심각도는 높음입니다.",
+            "factIds": ["f-22", "f-23"]
+          },
+          {
+            "text": "'내보내기 파일 보관 기간' 결정이 대기 중이며 심각도는 주의입니다.",
+            "factIds": ["f-19", "f-20", "f-21"]
+          }
+        ],
+        "nextDecisions": [
+          {
+            "text": "requirements-analysis 단계가 470시간째 머물러 있어 이 단계의 결정을 먼저 내려야 합니다.",
+            "factIds": ["f-5", "f-22"]
+          },
+          {
+            "text": "'내보내기 파일 보관 기간'의 보관 기간을 정해야 합니다.",
+            "factIds": ["f-19", "f-20"]
+          }
+        ]
+      }
+    },
+    {
+      "scope": { "kind": "space", "key": "github.com/demo-platform/orders/default" },
+      "lang": "en",
+      "packHash": "7160ddcd3767ddb9416a38e0141c1e301355df1e378c2e9732fc344bffa3aeb1",
+      "output": {
+        "summary": {
+          "text": "The default team has 1 intent in each status, and the decision pending in requirements-analysis is a high anomaly.",
+          "factIds": ["f-1", "f-2", "f-22", "f-23"]
+        },
+        "verdict": "at-risk",
+        "items": [
+          {
+            "text": "The team cost is $52.02, of which checkout-redesign is $10.62.",
+            "factIds": ["f-9", "f-10"]
+          },
+          {
+            "text": "There were 26 human decisions: Person 1 made 17 and Person 2 made 9.",
+            "factIds": ["f-13", "f-14", "f-15"]
+          },
+          {
+            "text": "Of 7 AI reviews, 1 asked for changes.",
+            "factIds": ["f-11", "f-12"]
+          },
+          {
+            "text": "The team waited 17 hours, checkout-redesign 4 hours of it.",
+            "factIds": ["f-6", "f-7"]
+          }
+        ],
+        "anomalyNotes": [
+          {
+            "text": "checkout-redesign / requirements-analysis has a pending decision with high severity.",
+            "factIds": ["f-22", "f-23"]
+          },
+          {
+            "text": "The decision on 내보내기 파일 보관 기간 is pending with medium severity.",
+            "factIds": ["f-19", "f-20", "f-21"]
+          }
+        ],
+        "nextDecisions": [
+          {
+            "text": "requirements-analysis has stayed for 470 hours, so its decision comes first.",
+            "factIds": ["f-5", "f-22"]
+          },
+          {
+            "text": "Decide how long export files are kept (내보내기 파일 보관 기간).",
+            "factIds": ["f-19", "f-20"]
+          }
+        ]
+      }
+    },
+    {
+      "scope": { "kind": "space", "key": "github.com/demo-platform/orders/payments" },
+      "lang": "ko",
+      "packHash": "e158fd79a03cd6116899bcf93f7ce334969987a162b4aeb2f5bca2f96765410b",
+      "output": {
+        "summary": {
+          "text": "payments 팀은 refund-automation 1개가 진행 중이고, code-generation 단계가 313시간째 머물러 높음 특이점입니다.",
+          "factIds": ["f-2", "f-3", "f-5", "f-21", "f-22"]
+        },
+        "verdict": "at-risk",
+        "items": [
+          {
+            "text": "팀 비용은 $26.74이며 모두 refund-automation에서 나왔습니다.",
+            "factIds": ["f-9", "f-10"]
+          },
+          {
+            "text": "사람 결정은 16건이고 사람 1이 9건, 사람 2가 7건입니다.",
+            "factIds": ["f-13", "f-14", "f-15"]
+          },
+          {
+            "text": "AI 리뷰는 2건이었고 변경 요청은 0건입니다.",
+            "factIds": ["f-11", "f-12"]
+          },
+          {
+            "text": "팀 대기 시간은 9시간입니다.",
+            "factIds": ["f-6", "f-7"]
+          }
+        ],
+        "anomalyNotes": [
+          {
+            "text": "refund-automation / code-generation 단계가 오래 머물러 심각도는 높음입니다.",
+            "factIds": ["f-21", "f-22"]
+          },
+          {
+            "text": "refund-automation에 이름 없는 승인이 4건 있어 심각도는 주의입니다.",
+            "factIds": ["f-18", "f-19", "f-20"]
+          }
+        ],
+        "nextDecisions": [
+          {
+            "text": "code-generation 단계를 마칠지 결정해야 합니다.",
+            "factIds": ["f-5", "f-21"]
+          },
+          {
+            "text": "이름 없는 승인 4건의 승인자를 확인해야 합니다.",
+            "factIds": ["f-18", "f-19"]
+          }
+        ]
+      }
+    },
+    {
+      "scope": { "kind": "space", "key": "github.com/demo-platform/orders/payments" },
+      "lang": "en",
+      "packHash": "e158fd79a03cd6116899bcf93f7ce334969987a162b4aeb2f5bca2f96765410b",
+      "output": {
+        "summary": {
+          "text": "The payments team has 1 intent in progress, refund-automation, and code-generation has stayed for 313 hours, a high anomaly.",
+          "factIds": ["f-2", "f-3", "f-5", "f-21", "f-22"]
+        },
+        "verdict": "at-risk",
+        "items": [
+          {
+            "text": "The team cost is $26.74, all of it from refund-automation.",
+            "factIds": ["f-9", "f-10"]
+          },
+          {
+            "text": "There were 16 human decisions: Person 1 made 9 and Person 2 made 7.",
+            "factIds": ["f-13", "f-14", "f-15"]
+          },
+          {
+            "text": "There were 2 AI reviews and 0 change requests.",
+            "factIds": ["f-11", "f-12"]
+          },
+          {
+            "text": "The team waited 9 hours.",
+            "factIds": ["f-6", "f-7"]
+          }
+        ],
+        "anomalyNotes": [
+          {
+            "text": "refund-automation / code-generation has stayed long, with high severity.",
+            "factIds": ["f-21", "f-22"]
+          },
+          {
+            "text": "refund-automation has 4 approvals without a name, with medium severity.",
+            "factIds": ["f-18", "f-19", "f-20"]
+          }
+        ],
+        "nextDecisions": [
+          {
+            "text": "Decide whether code-generation can be finished.",
+            "factIds": ["f-5", "f-21"]
+          },
+          {
+            "text": "Check who gave the 4 approvals without a name.",
+            "factIds": ["f-18", "f-19"]
+          }
+        ]
+      }
+    },
+    {
+      "scope": {
+        "kind": "intent",
+        "key": "github.com/demo-platform/orders/default/261015-checkout-redesign"
+      },
+      "lang": "ko",
+      "packHash": "5ff36ac8305a1b185fa5f014afbb60a78921acc4579048accccf8cffe88e78ff",
+      "output": {
+        "summary": {
+          "text": "checkout-redesign은 15단계 가운데 6단계를 마쳤고, requirements-analysis 결정 대기가 높음 특이점입니다.",
+          "factIds": ["f-2", "f-3", "f-20", "f-21"]
+        },
+        "verdict": "at-risk",
+        "items": [
+          {
+            "text": "비용은 $10.62이고 값을 모르는 비용은 없습니다.",
+            "factIds": ["f-7", "f-8"]
+          },
+          {
+            "text": "사람 결정은 9건이며 모두 사람 1이 내렸습니다.",
+            "factIds": ["f-11", "f-12"]
+          },
+          {
+            "text": "AI 리뷰는 3건이었고 변경 요청은 0건입니다.",
+            "factIds": ["f-9", "f-10"]
+          },
+          {
+            "text": "확인 비율은 100%입니다.",
+            "factIds": ["f-17", "f-18", "f-19"]
+          }
+        ],
+        "anomalyNotes": [
+          {
+            "text": "requirements-analysis 단계의 결정이 470시간째 대기 중이며 심각도는 높음입니다.",
+            "factIds": ["f-5", "f-20", "f-21"]
+          }
+        ],
+        "nextDecisions": [
+          {
+            "text": "requirements-analysis 단계의 결정을 내려 다음 단계로 넘어가야 합니다.",
+            "factIds": ["f-20"]
+          },
+          {
+            "text": "추적 기록이 아직 없어 추적 상태를 확인해야 합니다.",
+            "factIds": ["f-15", "f-16"]
+          }
+        ]
+      }
+    },
+    {
+      "scope": {
+        "kind": "intent",
+        "key": "github.com/demo-platform/orders/default/261015-checkout-redesign"
+      },
+      "lang": "en",
+      "packHash": "5ff36ac8305a1b185fa5f014afbb60a78921acc4579048accccf8cffe88e78ff",
+      "output": {
+        "summary": {
+          "text": "checkout-redesign has finished 6 of 15 stages, and the decision pending in requirements-analysis is a high anomaly.",
+          "factIds": ["f-2", "f-3", "f-20", "f-21"]
+        },
+        "verdict": "at-risk",
+        "items": [
+          {
+            "text": "Its cost is $10.62 with no unpriced cost.",
+            "factIds": ["f-7", "f-8"]
+          },
+          {
+            "text": "There were 9 human decisions, all by Person 1.",
+            "factIds": ["f-11", "f-12"]
+          },
+          {
+            "text": "There were 3 AI reviews and 0 change requests.",
+            "factIds": ["f-9", "f-10"]
+          },
+          {
+            "text": "The assurance is 100%.",
+            "factIds": ["f-17", "f-18", "f-19"]
+          }
+        ],
+        "anomalyNotes": [
+          {
+            "text": "The decision of requirements-analysis has waited 470 hours, with high severity.",
+            "factIds": ["f-5", "f-20", "f-21"]
+          }
+        ],
+        "nextDecisions": [
+          {
+            "text": "Make the requirements-analysis decision to move to the next stage.",
+            "factIds": ["f-20"]
+          },
+          {
+            "text": "There is no trace record yet, so check the trace state.",
+            "factIds": ["f-15", "f-16"]
+          }
+        ]
+      }
+    }
+  ]
+}

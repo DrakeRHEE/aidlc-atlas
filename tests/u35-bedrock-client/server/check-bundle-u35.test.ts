@@ -71,9 +71,11 @@ describe('U35 check:bundle briefing-settings chunk and server-only texts', () =>
   });
 
   it('fails a build with a server-only text in any JS file and passes a clean one', () => {
+    // U36 (PD-5): the sample briefing file's marker joins the list (expected value only).
     expect(SERVER_ONLY_TEXTS.map((t) => t.text)).toEqual([
       'AmazonBedrockFrontendService',
       '@aws-sdk/credential-provider-ini - fromIni',
+      'atlas-briefing-samples-v1',
     ]);
     const clean = world();
     expect(checkServerOnlyTexts(clean.manifest, read(clean)).errors).toEqual([]);

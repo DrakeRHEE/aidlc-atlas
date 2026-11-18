@@ -4,8 +4,14 @@
 // suggests the known global profiles with their names) - no key or token field. Under them one
 // guide line, [저장] (one PUT of the three values), each 400 reason under its own field (the
 // default profile with its own wording) and a "saved" line. Sample mode has no settings: one line.
-// Saving starts no call; U36 adds the switch and the consent to this container (BR352.3).
 // Every text is a React text child; no new CSS value.
+// U36 (rules.md BR361.5, BR362.3, BR362.4, BR363.3, BR366.6; logical-components.md LC-20;
+// requester decision 2026-11-17 A): in real mode the part loads the `briefing-controls` module once
+// through the door's loader and draws its controls above the form (the switch, the limit, the
+// period and the consent line). Switching on without a valid consent, [다시 동의] and saving another
+// recipient while on open that module's consent modal first; [동의하고 켜기] sends the one PUT with
+// consentAccepted and the recipient the modal showed (consentFor); a 409 consent-stale asks the
+// settings again and shows the modal with the new values.
 import Autosuggest from '@cloudscape-design/components/autosuggest';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
@@ -20,17 +26,23 @@ import { useEffect, useState } from 'react';
 import {
   BRIEFING_SETTINGS_FIELDS,
   type BriefingSettingsField,
+  type BriefingSettingsUpdate,
   type BriefingSettingsView,
 } from '../../../shared/contracts/index.ts';
-import { MODEL_SUGGESTIONS } from '../../../shared/briefing-models.ts';
+import { MODEL_SUGGESTIONS, modelLabel } from '../../../shared/briefing-models.ts';
 import { ApiClientError } from '../../api/client.ts';
 import type { Translate } from '../../app-shell/messages.ts';
 import { useShell } from '../../app-shell/shell-context.tsx';
 import { fetchBriefingSettings, saveBriefingSettings } from './api.ts';
+import type { BriefingSettingsPartProps } from './boundary.tsx';
+import type { ControlsReason } from './BriefingControls.tsx';
 import { useSettingsT } from './settings-messages.ts';
+
+type ControlsModule = Awaited<ReturnType<BriefingSettingsPartProps['loadControls']>>;
 
 type Draft = Record<BriefingSettingsField, string>;
 type FieldErrors = Partial<Record<BriefingSettingsField, string>>;
+type RealView = Extract<BriefingSettingsView, { sampleMode: false }>;
 
 const P = 'u11.briefing-settings.';
 const REASONS = new Set(['invalid', 'unknown-region', 'invalid-model', 'secret-like']);
@@ -84,13 +96,33 @@ function useSettings(attempt: number) {
   return loaded !== null && loaded.key === key ? loaded.value : ({ kind: 'loading' } as const);
 }
 
-function SettingsForm({ view }: { view: Extract<BriefingSettingsView, { sampleMode: false }> }) {
+const draftOf = (v: RealView): Draft => ({
+  profileName: v.profileName,
+  region: v.region,
+  modelId: v.modelId,
+});
+const sameDraft = (a: Draft, b: Draft): boolean =>
+  a.profileName === b.profileName && a.region === b.region && a.modelId === b.modelId;
+
+/** U36: the consent the modal asks for - who it shows and what the PUT adds. */
+interface Ask {
+  readonly recipient: Draft;
+  readonly update: BriefingSettingsUpdate;
+  /** 'save': the recipient is the form's draft; otherwise the saved one (asked again if stale). */
+  readonly saved: boolean;
+}
+
+function SettingsForm({
+  view,
+  onSaved,
+  onAsk,
+}: {
+  view: RealView;
+  onSaved(next: BriefingSettingsView): void;
+  onAsk(ask: Ask): void;
+}) {
   const t = useSettingsT();
-  const [draft, setDraft] = useState<Draft>({
-    profileName: view.profileName,
-    region: view.region,
-    modelId: view.modelId,
-  });
+  const [draft, setDraft] = useState<Draft>(draftOf(view));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -104,6 +136,11 @@ function SettingsForm({ view }: { view: Extract<BriefingSettingsView, { sampleMo
 
   const submit = (): void => {
     if (saving) return;
+    // BR362.3: another recipient while on is saved only with a consent (the modal first).
+    if (view.enabled === true && !sameDraft(draft, draftOf(view))) {
+      onAsk({ recipient: draft, update: { ...draft }, saved: false });
+      return;
+    }
     setSaving(true);
     setSaved(false);
     setSaveError(null);
@@ -112,7 +149,8 @@ function SettingsForm({ view }: { view: Extract<BriefingSettingsView, { sampleMo
       .then(
         (next) => {
           if (!next.sampleMode) {
-            setDraft({ profileName: next.profileName, region: next.region, modelId: next.modelId });
+            setDraft(draftOf(next));
+            onSaved(next);
           }
           setSaved(true);
         },
@@ -191,7 +229,105 @@ function SettingsForm({ view }: { view: Extract<BriefingSettingsView, { sampleMo
   );
 }
 
-export function BriefingSettingsPart() {
+/** A 400 of the controls as its reason code (the controls module has the wordings). */
+function controlsReasonOf(err: unknown): ControlsReason {
+  if (!(err instanceof ApiClientError) || err.code !== 'INVALID_INPUT') return 'failed';
+  const first = (err.details.fields as Array<{ reason?: unknown }> | undefined)?.[0]?.reason;
+  if (first === 'not-positive' || first === 'empty') return first;
+  return first === 'invalid' ? 'limit' : 'failed';
+}
+
+const isStale = (err: unknown): boolean =>
+  err instanceof ApiClientError && err.status === 409 && err.details.reason === 'consent-stale';
+
+/** U36: the controls module, loaded once through the door's loader (null until it is there). */
+function useControls(load: BriefingSettingsPartProps['loadControls'] | undefined) {
+  const [module, setModule] = useState<ControlsModule | null>(null);
+  useEffect(() => {
+    let active = true;
+    load?.().then(
+      (m) => {
+        if (active) setModule(m);
+      },
+      () => undefined,
+    );
+    return () => {
+      active = false;
+    };
+  }, [load]);
+  return module;
+}
+
+function RealSettings({
+  initial,
+  loadControls,
+}: {
+  initial: RealView;
+  loadControls: BriefingSettingsPartProps['loadControls'] | undefined;
+}) {
+  const [view, setView] = useState(initial);
+  const [ask, setAsk] = useState<Ask | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const controls = useControls(loadControls);
+  const adopt = (next: BriefingSettingsView) => {
+    if (!next.sampleMode) setView(next);
+  };
+  const put = (update: BriefingSettingsUpdate): Promise<ControlsReason | null> =>
+    saveBriefingSettings(update).then((next) => {
+      adopt(next);
+      return null;
+    }, controlsReasonOf);
+  const accept = () => {
+    if (ask === null) return;
+    setSaving(true);
+    setFailed(false);
+    const consentFor = { ...ask.recipient, packSchemaVersion: view.packSchemaVersion ?? 0 };
+    saveBriefingSettings({ ...ask.update, consentAccepted: true, consentFor })
+      .then(
+        (next) => {
+          adopt(next);
+          setAsk(null);
+        },
+        async (err: unknown) => {
+          if (!isStale(err)) {
+            setFailed(true);
+            return;
+          }
+          // BR362.1: another tab changed the values - show the modal again with the new ones.
+          const fresh = await fetchBriefingSettings();
+          if (fresh.sampleMode) return;
+          setView(fresh);
+          setAsk(ask.saved ? { ...ask, recipient: draftOf(fresh) } : ask);
+        },
+      )
+      .finally(() => setSaving(false));
+  };
+  const open = (next: Ask) => {
+    setFailed(false);
+    setAsk(next);
+  };
+  const renew = () => open({ recipient: draftOf(view), update: { enabled: true }, saved: true });
+  return (
+    <SpaceBetween size="l">
+      {controls !== null && <controls.BriefingControls view={view} onPut={put} onAsk={renew} />}
+      <SettingsForm view={view} onSaved={adopt} onAsk={open} />
+      {ask !== null && controls !== null && (
+        <controls.ConsentModal
+          visible
+          recipient={{ ...ask.recipient, modelName: modelLabel(ask.recipient.modelId) }}
+          periodLimit={view.periodLimit ?? 20}
+          saving={saving}
+          failed={failed}
+          onAccept={accept}
+          onDismiss={() => setAsk(null)}
+        />
+      )}
+    </SpaceBetween>
+  );
+}
+
+export function BriefingSettingsPart({ loadControls }: Partial<BriefingSettingsPartProps>) {
   const t = useSettingsT();
   const [attempt, setAttempt] = useState(0);
   const loaded = useSettings(attempt);
@@ -213,7 +349,13 @@ export function BriefingSettingsPart() {
     body = <Box data-testid="briefing-settings-sample">{t(`${P}sample`)}</Box>;
   } else {
     const { view } = loaded;
-    body = <SettingsForm key={`${view.profileName}|${view.region}|${view.modelId}`} view={view} />;
+    body = (
+      <RealSettings
+        key={`${view.profileName}|${view.region}|${view.modelId}`}
+        initial={view}
+        loadControls={loadControls}
+      />
+    );
   }
   return (
     <div id="briefing" data-testid="briefing-settings">

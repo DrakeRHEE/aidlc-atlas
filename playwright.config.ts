@@ -11,8 +11,11 @@ export const E2E_DATA_DIR = join(tmpdir(), 'aidlc-atlas-e2e-data');
 /**
  * U33 (BR337.2, reliability-design.md section 7, infrastructure-specification.md section 4): the
  * second end-to-end server, the only one with the test-only fake briefing switch. It serves the
- * dist/ the first server built, from its own temporary app data folder, in sample mode; only the
- * U33 spec talks to it. The first server keeps briefings off, so the U32 specs see the list.
+ * dist/ the first server built, from its own temporary app data folder, in sample mode.
+ * U36 (BR368.8, infrastructure-specification.md section 4): the first server is sample mode (the
+ * fixed sample briefings, no outside call); the second one simulates the real-mode controls (off
+ * by default, consent, preview, count) over the fake port. The specs that use it switch the
+ * simulation on and off around each test (tests/e2e/helpers/briefing.ts).
  */
 export const E2E_BRIEFING_PORT = 4782;
 export const E2E_BRIEFING_DATA_DIR = join(tmpdir(), 'aidlc-atlas-e2e-briefing-data');

@@ -5,9 +5,9 @@
 // service answers from memory; a POST that reaches registration after close() starts no job.
 // Made-up values.
 import { describe, expect, it } from 'vitest';
+import type { DataMode } from '../../../src/shared/contracts/index.ts';
 import {
   BRIEFING_MAX_ITEMS,
-  fakeBriefingPolicy,
   type BriefingDiskCache,
 } from '../../../src/server/u11-briefing/briefing/service.ts';
 import {
@@ -20,6 +20,8 @@ import {
 } from '../fixtures/briefing-doors.ts';
 
 const real = () => briefingSnapshot({ dataMode: 'real' });
+/** U36: U33's fakeBriefingPolicy(true) is gone; its answer was on for sample data only. */
+const sampleOnly = (dataMode: DataMode) => dataMode === 'demo';
 const body = (packHash: string) => ({
   scope: spaceScope,
   lang: 'ko' as const,
@@ -46,12 +48,12 @@ describe('U33 review fixes (R-03 - R-06)', () => {
     let release: () => void = () => undefined;
     let gate = new Promise<void>((resolve) => (release = resolve));
     const options = {
-      enabled: fakeBriefingPolicy(true),
+      enabled: sampleOnly,
       get gate() {
         return gate;
       },
     };
-    const open = briefingSetup({ enabled: fakeBriefingPolicy(true) });
+    const open = briefingSetup({ enabled: sampleOnly });
     const { packHash } = (await open.service.state(spaceScope, 'ko')).data;
     const setup = briefingSetup(options);
     const posted = setup.service.generate(body(packHash));

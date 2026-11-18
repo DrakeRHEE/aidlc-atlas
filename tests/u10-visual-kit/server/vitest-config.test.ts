@@ -139,10 +139,12 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // the settings door boundary.tsx (NFR9.351).
   // U43: eighty-one -> eighty-four, because U43 added space-status.ts, glossary.ts and
   // term-of-source.ts (NFR9.431).
-  it('applies all eighty-four targets at 95% to a full run', () => {
+  // U36: eighty-four -> eighty-nine, because U36 added consent-rules.ts, usage-window.ts,
+  // sample-briefings.ts, mode.ts and usage-ledger.ts (NFR9.361, RD-6).
+  it('applies all eighty-nine targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(84);
+    expect(Object.keys(targets)).toHaveLength(89);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 

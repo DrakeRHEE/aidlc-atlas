@@ -9,6 +9,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { E2E_BRIEFING_PORT } from '../../../playwright.config.ts';
 import { axeViolations } from '../helpers/axe.ts';
+import { enableFakeBriefing, resetFakeBriefing } from '../helpers/briefing.ts';
 import { watchProblems } from '../helpers/problems.ts';
 
 const ORIGIN = `http://127.0.0.1:${E2E_BRIEFING_PORT}`;
@@ -30,8 +31,23 @@ async function reset(
     data: { dataMode: 'demo', language, theme, autoIntervalMinutes: 5 },
   });
 }
-test.beforeEach(async ({ request }) => reset(request));
-test.afterEach(async ({ request }) => reset(request));
+// U36 (BR368.8, infrastructure-specification.md section 4): the second server's simulation starts
+// off, so each test switches it on (limit 200) and off again; [브리핑 만들기] opens the preview
+// modal first, whose [보내기] the helpers below press (a changed first step, same assertions).
+test.beforeEach(async ({ request }) => {
+  await reset(request);
+  await enableFakeBriefing(request, { periodLimit: 200 });
+});
+test.afterEach(async ({ request }) => {
+  await reset(request);
+  await resetFakeBriefing(request);
+});
+
+/** U36 (BR369.7): [브리핑 만들기] -> the preview modal -> [보내기]. */
+async function createAndSend(page: Page): Promise<void> {
+  await page.getByTestId('briefing-create').click();
+  await page.getByTestId('briefing-preview-send').click();
+}
 
 async function stateOf(request: APIRequestContext, query: string): Promise<string> {
   const res = await request.get(`/api/v1/briefings?${query}`);
@@ -44,9 +60,7 @@ async function teamBriefing(page: Page) {
   await page.goto(SPACE_PATH);
   const card = page.getByTestId('briefing-card');
   await expect(card).toBeVisible({ timeout: 15_000 });
-  if ((await card.getAttribute('data-state')) === 'ready') {
-    await page.getByTestId('briefing-create').click();
-  }
+  if ((await card.getAttribute('data-state')) === 'ready') await createAndSend(page);
   await expect(card).toHaveAttribute('data-state', 'done', { timeout: 15_000 });
   return card;
 }
@@ -108,7 +122,7 @@ test('follows the language: an English briefing with English wording', async ({
   await expect(card.getByRole('heading', { name: 'Situation briefing' })).toBeVisible();
   if ((await card.getAttribute('data-state')) === 'ready') {
     await expect(page.getByTestId('briefing-create')).toHaveText('Create briefing');
-    await page.getByTestId('briefing-create').click();
+    await createAndSend(page);
   }
   await expect(card).toHaveAttribute('data-state', 'done', { timeout: 15_000 });
   await expect(card.getByTestId('briefing-sentence-text').first()).toHaveText(/^Summary/);

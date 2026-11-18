@@ -5,11 +5,11 @@
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { startServer, type RunningServer } from '../../../src/server/main.ts';
-import { fakeBriefingPolicy } from '../../../src/server/u11-briefing/briefing/service.ts';
 import { DEMO_ROOT } from '../../u1-walking-skeleton/server/helpers/demo.ts';
 import { freePort, memoryLogger } from '../../u1-walking-skeleton/server/helpers/log.ts';
 import { makeTmpDir, removeDir } from '../../u1-walking-skeleton/server/helpers/workspace.ts';
-import { briefingSetup, briefingSnapshot, settle, spaceScope } from '../fixtures/briefing-doors.ts';
+import { controlledSetup } from '../../u36-briefing-controls/fixtures/controls-setup.ts';
+import { settle, spaceScope } from '../fixtures/briefing-doors.ts';
 
 const running: RunningServer[] = [];
 const cleanups: Array<() => void> = [];
@@ -47,25 +47,30 @@ async function serve(flag: string | undefined) {
   return { status: res.status, state: body.data.state, warns };
 }
 
+// U36 (BR368.2, BR368.3, BR368.8, BR368.9): sample mode without the switch now answers the fixed
+// sample of the orders team (ready) instead of off; with the switch the sample data runs the
+// real-mode controls, off until a consent; real mode still ignores the switch. The service of the
+// third test is made with the U36 controls (fakeBriefingPolicy is gone).
 describe('U33 fake switch (S8)', () => {
-  it('keeps briefings off without the switch and writes no warn line', async () => {
+  it('answers the fixed sample without the switch and writes no warn line', async () => {
     const answer = await serve(undefined);
-    expect(answer).toMatchObject({ status: 200, state: 'off' });
+    expect(answer).toMatchObject({ status: 200, state: 'ready' });
     expect(answer.warns).toHaveLength(0);
-    expect((await serve('0')).state).toBe('off');
+    expect((await serve('0')).state).toBe('ready');
   });
 
-  it('turns the fake on in sample mode with one warn line at start-up', async () => {
+  it('turns the simulation on in sample mode (off by default) with one warn line at start-up', async () => {
     const answer = await serve('1');
-    expect(answer).toMatchObject({ status: 200, state: 'ready' });
+    expect(answer).toMatchObject({ status: 200, state: 'off' });
     expect(answer.warns).toHaveLength(1);
     expect(answer.warns[0]!.level).toBe(40);
   });
 
   it('ignores the switch in real mode: off, and the model is never called', async () => {
-    const setup = briefingSetup({
-      snapshot: briefingSnapshot({ dataMode: 'real' }),
-      enabled: fakeBriefingPolicy(true),
+    const setup = await controlledSetup({
+      mode: 'real',
+      fakeFlag: true,
+      controls: { enabled: false },
     });
     const state = await setup.service.state(spaceScope, 'ko');
     expect(state.data.state).toBe('off');
@@ -77,6 +82,6 @@ describe('U33 fake switch (S8)', () => {
     });
     expect(posted.data.state).toBe('off');
     await settle();
-    expect(setup.port.calls).toHaveLength(0);
+    expect(setup.port.calls.length + setup.real.calls.length).toBe(0);
   });
 });

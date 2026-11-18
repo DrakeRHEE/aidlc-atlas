@@ -31,10 +31,8 @@ export const BRIEFING_MESSAGES = bundlesOf(
       '요약 문장이 근거와 맞지 않아 버렸습니다',
       'The summary did not match its evidence and was removed',
     ],
-    dropped: [
-      '근거와 맞지 않는 문장 {n}개를 버렸습니다',
-      '{n} sentences that did not match their evidence were removed',
-    ],
+    // U36 (BR369.3): the dropped count is always shown, 0 too.
+    dropped: ['검증에서 버린 문장 {n}개', '{n} sentences removed by the checks'],
     'all-dropped': ['만들지 못함 — 버린 문장 {n}개', 'Could not create — {n} sentences removed'],
     regenerate: ['다시 만들기', 'Create again'],
     'data-changed': [
@@ -68,6 +66,63 @@ export const BRIEFING_MESSAGES = bundlesOf(
       'Also check the permission (bedrock:InvokeModel), the model id and access to that model, and the Region.',
     ],
     retry: ['다시 시도', 'Try again'],
+    // U36 (BR368.6, BR368.7, BR369.2): the head line of a sample and the two disabled reasons.
+    'meta.sample': ['샘플 브리핑 · 바깥 호출 없음', 'Sample briefing · nothing sent outside'],
+    'regenerate.not-needed': [
+      '데이터가 그대로라 다시 만들 필요가 없습니다',
+      'The data is unchanged, so there is no need to create it again',
+    ],
+    'regenerate.sample': [
+      '샘플 브리핑은 다시 만들 필요가 없습니다',
+      'A sample briefing never needs to be created again',
+    ],
+    // U36 (BR369.8, BR366.2, BR367.1): the card's warnings of a blocked answer.
+    'blocked.consent-required': [
+      '설정에서 다시 동의해 주세요.',
+      'Give your consent again in the settings.',
+    ],
+    'blocked.count-limit': [
+      '이번 기간 생성 {used}/{limit}회를 모두 썼습니다.',
+      'All {used}/{limit} briefings of this period are used.',
+    ],
+    'blocked.count-limit.next': [
+      '다음 생성은 {at} 이후에 됩니다.',
+      'The next one can be created after {at}.',
+    ],
+    'blocked.token-limit': [
+      '보낼 사실이 너무 많아 보내지 않았습니다(어림 {n} 토큰, 상한 {limit}).',
+      'There were too many facts, so nothing was sent (about {n} tokens, limit {limit}).',
+    ],
+    'blocked.disabled': ['브리핑이 꺼졌습니다.', 'Briefings were turned off.'],
+    // U36 (BR364.3): the preview modal.
+    'preview.title': ['보낼 내용 확인 — {scope}', 'Check what will be sent — {scope}'],
+    'preview.lead': [
+      '사실 {n}개를 {model}(으)로 보냅니다. 사람 값은 가명 {k}명으로 보냅니다.',
+      'Sends {n} facts to {model}. People are sent as {k} pseudonyms.',
+    ],
+    'preview.kind': ['사실 종류', 'Fact kind'],
+    'preview.count': ['개수', 'Count'],
+    'preview.tokens': ['어림 입력 토큰 {n}', 'Estimated input tokens {n}'],
+    'preview.usage': [
+      '이번 기간 생성 {used}/{limit}회(최근 {days}일)',
+      'Created this period {used}/{limit} (last {days} days)',
+    ],
+    'preview.json': ['보낼 내용 전체(JSON)', 'Everything that will be sent (JSON)'],
+    'preview.cancel': ['취소', 'Cancel'],
+    'preview.send': ['보내기', 'Send'],
+    'preview.loading': ['보낼 내용을 만드는 중', 'Preparing what will be sent'],
+    'preview.failed': ['보낼 내용을 만들지 못했습니다', 'Could not prepare what would be sent'],
+    'preview.close': ['닫기', 'Close'],
+    'kind.intent-status': ['인텐트 상태', 'Intent status'],
+    'kind.stage-progress': ['단계 진행', 'Stage progress'],
+    'kind.elapsed': ['경과 시간', 'Elapsed time'],
+    'kind.wait': ['대기', 'Wait'],
+    'kind.cost': ['비용', 'Cost'],
+    'kind.decisions': ['결정', 'Decisions'],
+    'kind.governance': ['거버넌스', 'Governance'],
+    'kind.trace': ['추적', 'Trace'],
+    'kind.value': ['가치', 'Value'],
+    'kind.anomaly': ['특이점', 'Anomalies'],
     'announce.done': ['브리핑을 만들었습니다', 'The briefing was created'],
     'announce.failed': ['브리핑을 만들지 못했습니다', 'The briefing could not be created'],
     reloaded: ['데이터가 바뀌어 다시 불러왔습니다', 'The data changed and was reloaded'],
