@@ -86,6 +86,15 @@
   - 진입: 판정선 하나(705,419B), 진입 목록 여섯
   - 청크: `briefing` 경로도 함께 보고, `glossary` 청크 설정
   - PATH_TARGETS: 84
+- 2026-11-17T11:00:00Z — [unit u36-briefing-controls] 요청자 Q1 A: 하루 20회, 최댓값 200회.
+  - 검토는 READY였다(Major 2·Minor 11). 모두 반영했다.
+    - 되돌리기는 `briefing.json` 키 불변식과 U35 고정 사본 시험으로 본다.
+    - 보내는 받는 곳은 POST (13)의 한 번 읽기에서만 온다.
+    - 하루 최악 금액 표를 두었다: 기본 $9.6, 200회 $96, 가장 비싼 모델 $240.
+    - 미리보기 응답은 160KB(토큰 상한에서 끌어냄)다.
+    - 동의 모달은 처음부터 `briefing-consent` 청크다.
+    - 설정 부분 axe, Bedrock 1회 확인 네 단계, 계정이 바뀌는 남는 위험, FR4.5·FR4.6 추적을 더했다.
+  - 진입 판정선은 706,138B(705,738 + 400)다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

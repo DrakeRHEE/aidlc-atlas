@@ -26,6 +26,19 @@
   - Q3: 모든 스페이스를 급한 순으로 보인다.
   - 위치는 C59 대시보드 맨 아래다. 동점 순서는 U32 정렬 그대로다.
   - 근거 줄 termId는 응답 때 정해 캐시 판이 그대로다. 사실 묶음 판은 3이다.
+- 2026-11-17T09:55:00Z — [unit u36-briefing-controls] 요청자 답은 Q1~Q4 모두 A다.
+  - Q1: 받는 곳 셋이나 묶음 판이 바뀌면 다시 동의를 받는다.
+  - Q2: 계정 번호는 확인하지 않는다.
+  - Q3: 샘플은 시연 범위 셋 × ko·en 여섯 편이다.
+  - Q4: e2e는 플래그 서버가 실제 모드를 흉내 낸다.
+  - 검토는 NOT-READY였다(Major 3 / Minor 6). 모두 반영했다.
+    - 장부는 동기 구간에서 미리 적고 작업 칸도 함께 등록한다. 나가지 않은 credentials는 지운다.
+    - 생성 정보는 Header actions에 둔다.
+    - 설정을 새 섹션 `briefing-controls`로 나눈다.
+    - PUT에는 consentFor·consent-stale를 둔다.
+    - 판정은 요청마다 한다. 먼 미래 시각은 지금으로 당긴다.
+    - 상한만 바꾸는 PUT은 허용한다. 미리보기에 running을 둔다.
+  - 계약 C50~C53과 interaction-spec(1.5, 반응형)에 변경 줄을 남겼다.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->

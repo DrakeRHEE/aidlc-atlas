@@ -264,6 +264,12 @@ components:
 - **변경(2026-11-15, U33 기능 설계 Q3 A)**: U36이 샘플 고정 브리핑과 켜짐을 더하기 전까지는 샘플 모드도 `off`다. e2e만 시험 전용 환경 변수(샘플 모드에서만 들음)로 가짜 클라이언트를 켜고, 그때 `model`은 `"fake"`다. `generating`은 같은 (범위, 언어)의 도는 작업이 있으면 지금 묶음의 키가 달라도 보인다(같은 범위·언어의 작업은 하나). `regenerateAllowed`는 지금 키의 브리핑이 모두 버려졌고 도는 작업이 없을 때 true다. `failed`는 메모리에 15분 남는다.
 - 조직 범위(U44, Could)도 같은 모양이다.
 - 변경(2026-11-16, U34 기능 설계 Q5 A): `briefing`에 선택 필드 `pseudonymsKept: boolean` 하나를 더한다. 데이터가 바뀐 뒤 보이는 이전 브리핑의 가명표가 서버 메모리에 없으면 참이다. 앱을 다시 켠 뒤가 그런 경우다. 이때 글자는 '사람 N' 그대로이고, 화면은 안내 한 줄을 보인다. 필드가 없으면 거짓으로 읽는다. 필수 필드 목록은 그대로다. 근거는 `construction/u34-briefing-privacy/functional-design/rules.md` BR347.3이다.
+- 변경(2026-11-17, U36 기능 설계 Q3 A): 근거는 `construction/u36-briefing-controls/functional-design/rules.md`다.
+  - 샘플 모드에서 고정 샘플이 없는 범위는 `off` + `sample: true`다(BR368.3). 위 "꺼짐(`off`)은 실제 모드에만 있다"는 이 경우를 빼고 그대로다.
+  - GET은 `blocked`를 돌려주지 않는다. `blocked`는 미리보기·POST의 답이다(BR365.3).
+  - `usage`에 선택 필드 `nextAt`(상한에 닿았을 때 다음에 될 시각)을 더한다(BR366.2).
+  - token-limit `outcome`에 선택 필드 `estimatedInputTokens`·`maxInputTokens`를 더한다(BR365.2).
+  - 샘플 브리핑은 `model: "sample"`, 토큰·비용 0이다(BR368.2).
 
 ## C51 — 보내기 직전 미리보기 (U36)
 
@@ -305,6 +311,13 @@ paths:
 
 - 샘플 모드에서는 쓰지 않는다(미리보기 없이 고정 샘플 — Q7 A). 샘플 모드에서 부르면 `blocked`가 아니라 400 `INVALID_INPUT`(details.fields[].field = mode)이다.
 - 이 응답에는 실명이 없다. 가명표는 서버 메모리에만 있다(ADR-006).
+- 변경(2026-11-17, U36 기능 설계): 근거는 `construction/u36-briefing-controls/functional-design/rules.md`다.
+  - 검사 순서는 꺼짐 → 도는 작업 → 묶음 → 동의 → 횟수 → 입력 토큰이다(BR364.1). 막혀도 `packHash`·`usage`·숫자를 싣는다.
+  - 같은 (범위, 언어)의 작업이 도는 중이면 선택 필드 `running: true`를 싣는다. 화면은 모달을 열지 않는다.
+  - 캐시는 보지 않는다.
+  - `estimatedInputTokens`는 요청 전체(지시문 + 데이터 + 출력 모양)로 잰다(BR367.1).
+  - `pack`은 같은 `packHash`로 보낼 때 요청 데이터 영역의 pack과 같은 값이다(BR364.2).
+  - 시험 흉내(`ATLAS_E2E_FAKE_BRIEFING=1` + 샘플 데이터)에서는 실제 모드처럼 답한다(BR368.8, Q4 A).
 
 ## C52 — 생성 요청 (U33, U36이 검사를 더함)
 
@@ -337,6 +350,12 @@ paths:
 - 검사 순서(interaction-spec 1.5): 샘플 모드 → 꺼짐 → 해시 일치 → 캐시 적중 → 동의 유효 → 횟수 상한 → 입력 토큰 상한 → 보내기. 보낸 호출만 횟수에 센다(FR4.5).
 - 응답 본문은 202·200 모두 C50과 같은 모양이라, 화면은 같은 그리기 코드를 쓴다.
 - U33 단계에서는 실제 클라이언트가 없고 가짜만 있다. 서빙된 앱에서 e2e가 가짜를 쓰는 시험 전용 설정은 FD가 정하고, 기본 실행과 실제 모드에서는 켜지지 않는다(단위 검토 R-03).
+- 변경(2026-11-17, U36 기능 설계 Q4 A): 근거는 `construction/u36-briefing-controls/functional-design/rules.md`다.
+  - 서버 검사는 14단계다(BR365.1). 순서는 샘플 → 꺼짐 → 합류 → 묶음 → 해시 → 다시 만들기 → 캐시 → 동의 → 횟수 → 입력 토큰 → (같은 동기 구간에서) 장부 미리 적기·작업 칸 등록·202 → 장부 쓰기 → 켜짐·동의 다시 확인 → 포트다.
+  - 서명 전에 끝난 `credentials`는 나가지 않은 호출이라 장부에서 지운다. 나간 호출(서버 인증 거절 포함)은 센다(BR366.3).
+  - 위 1.5의 "미리보기 모달"은 화면의 일이라 서버 순서에 없다.
+  - 장부를 쓰지 못하면 보내지 않고 `failed` + `service-error`다(BR366.4).
+  - 시험 전용 플래그는 샘플 데이터 모드에서만 듣는다. 들으면 브리핑 통제(켜기·동의·미리보기·장부·상한)가 실제 모드처럼 돌고, 포트는 가짜다(BR368.8). 실제 모드에서는 무시한다(BR368.9).
 
 ## C53 — 브리핑 설정과 동의 (U35, U36이 켜짐·동의를 더함)
 
@@ -400,6 +419,22 @@ paths:
 
 - 저장은 섹션 `briefing`(실제 모드만)에 app-settings 원자적 쓰기로 한다(ADR-004). 키처럼 보이는 값은 secret-guard 방향으로 거절한다(AC4.3.2).
 - 동의는 `consentAccepted: true`와 `enabled: true`를 한 요청에 보낼 때 그때의 받는 곳으로 기록된다. 받는 곳(프로필·리전·모델)이 바뀌면 `needs-renewal`이 되는 것을 출발점으로 하고, 확정은 FD다.
+- 변경(2026-11-17, U36 기능 설계 Q1 A·Q2 A): 근거는 `construction/u36-briefing-controls/functional-design/rules.md`다.
+  - `needs-renewal`은 프로필 이름·리전·모델·사실 묶음 판 가운데 하나가 동의 때와 다를 때다(BR362.2). `consent.changed`(무엇이 달라졌는지)를 선택 필드로 더한다.
+  - 같은 받는 곳으로 껐다 켜면 다시 묻지 않는다. 끄면 동의 기록은 남는다(BR361.3).
+  - 켜짐이 저장될 PUT은 동의가 valid여야 한다. 아니면 409 `consent-required`이고 저장하지 않는다(BR361.2·362.3). 켜진 채 받는 곳을 바꾸는 PUT도 같다.
+  - `consentAccepted: true`는 PUT 뒤 enabled가 true일 때만 받는다. 아니면 400 `INVALID_INPUT`(field `consentAccepted`, reason `invalid`)이다.
+  - `recipient.accountId`는 싣지 않는다. 앱은 계정 번호를 확인하지 않는다(Q2 A, BR363.2). 아래 열린 질문 C53의 계정 줄은 이것으로 닫는다.
+  - `recipient`에 `modelId`와 `routing`(single | geography | global)을 더한다(BR363.1).
+  - 위 "저장은 섹션 `briefing`에"는 이렇게 바뀐다.
+    - 켜짐·`periodLimit`·동의는 새 섹션 `briefing-controls`(판 1)에 둔다.
+    - `briefing.json`은 판 1 그대로다. 옛 코드로 되돌려도 그대로 읽힌다(BR361.1).
+    - 두 섹션을 함께 쓰는 PUT은 `briefing`을 먼저 쓴다(BR362.3).
+  - PUT 본문은 닫혀 있다. 받는 필드는 profileName·region·modelId·enabled·periodLimit·`consentAccepted`·`consentFor { profileName, region, modelId, packSchemaVersion }`다. 그 밖은 400이다.
+  - `consentFor`가 PUT 뒤의 서버 값과 다르면 409 `consent-stale`이다. 이 이유를 conflict 목록에 더한다(BR362.1).
+  - 켜짐을 저장할 때 프로필 이름이 비면 400 `empty`다. 이 이유를 reason 목록에 더한다(BR361.2).
+  - 동의 판정은 '켜짐을 false에서 true로' 또는 '켜진 채 받는 곳을 바꾸는' PUT에만 걸린다. needs-renewal 중에도 상한만 바꾸는 PUT과 끄는 PUT은 저장된다.
+  - 동의 기록에는 `packSchemaVersion`·`factKinds`가 함께 남는다(BR362.1).
 
 ## C54 — BedrockGateway 포트 (U33 포트·가짜, U35 실제 구현)
 

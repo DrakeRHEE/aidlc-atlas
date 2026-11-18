@@ -93,6 +93,14 @@
     - 지렛대 칸은 `labelRef` 밖, 감사 가능성은 `Header` `info`
     - 진입 어림은 +370~550B, 넘으면 먼저 묻기
     - ADR-U43-1
+- 2026-11-17T11:40:00Z — [unit u36-briefing-controls] 질문은 두지 않았다.
+  - 202 뒤에 장부를 쓰고, 두 저장소의 기억 사본을 한 틱에 읽어 작업과 대조한다(PD-1).
+  - 보내기 전에 끝나는 길은 `abortBeforeSend` 하나로 모았다. reason은 여섯이다.
+  - 동의 모달은 진입 파일이 부르는 `briefing-consent` 청크다. 미리보기는 `briefing` 청크다.
+  - 샘플은 u7-demo가 읽는다.
+  - '보내지 않음'은 오류 이름 허용 목록 셋으로 가른다.
+  - 새 순수·핵심 파일 다섯을 PATH_TARGETS에 넣어 89가 된다.
+  - 검토는 READY였다(Major 2·Minor 7). 모두 반영했다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

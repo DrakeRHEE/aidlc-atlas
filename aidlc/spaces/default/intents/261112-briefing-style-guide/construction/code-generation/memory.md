@@ -71,6 +71,19 @@
     - `spaceRefsOf` 주석과 시험
   - 진입 여유 32B는 기록만 했다. 다음 단위는 새 기준으로 판정선을 잡는다.
   - 작업 규칙 어긋남은 둘이다. 개발자가 빈 `python3` heredoc을 한 번 썼고, lead가 `2>&1 | tail`을 한 번 썼다. 둘 다 파일 쓰기는 없다.
+- 2026-11-18T00:30:00Z — [unit u36-briefing-controls] 15단계를 모두 마쳤고, verify는 종료 0이다.
+  - 시험 3,499개(97.31%), e2e 243개
+  - 진입 Node 22·24 705,807B(+69, 판정선 706,138B 안)
+  - 청크(Node 22·24)
+    - `briefing` 12,420B
+    - `briefing-settings` 3,742B
+    - `briefing-controls` 3,610B(새)
+  - 멈춤 한 번: `briefing-settings`가 7,248B였다. 요청자가 A를 골라 RadioGroup으로 바꾸고 통제 청크로 나눴다.
+  - PATH_TARGETS 89, 경계 메시지 56, 새 의존 없음
+  - 샘플 여섯 편은 모두 버린 문장 0이다.
+  - 편차 15개는 code-summary 2장에 있다.
+  - 자문 코드 검토는 READY(Minor 7)였다. 여섯을 고쳤고(미리보기 취소 경합, 모드 비교, 되돌리기 시험, 주석, 인라인 크기 값, 흉내 상한 한 줄), R-03은 deferred-backlog로 넘겼다.
+  - 작업 규칙 어긋남은 없다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->

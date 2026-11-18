@@ -46,6 +46,10 @@
 - 2026-11-13T01:10:00Z — [unit u32-anomalies] 작업을 나누지 않고 제한만 올렸다. 같은 `verify`를 그대로 돌린다는 팀 관행을 지키기 위해서다. 대가는 멈춘 실행을 15분 늦게 알아채는 것이다. 그래도 시험 단위 제한(Playwright 30초, Vitest 5초, webServer 180초)이 먼저 걸린다. 38분을 넘으면 다시 올리지 않고 작업 나누기를 요청자와 정한다.
 - 2026-11-17T03:30:00Z — [unit u35-bedrock-client] CI 설정은 바꾸지 않는다. 새 의존 둘은 `npm ci`로 들어오고(새 패키지 27개), CI에는 AWS 자격 증명이 없다. 실제 SDK 시험은 요청 처리기 주입이라 네트워크가 필요 없다. 실제 Bedrock과의 호환은 Build and Test 수동 1회가 증명한다. AWS 쪽 준비는 요청자가 손으로 하고 README가 안내한다. 준비할 것은 IAM 세 부분 정책, 전용 프로필, 모델 접근, 호출 로깅 확인이다. IaC는 두지 않는다. 질문은 두지 않았다.
 - 2026-11-17T16:00:00Z — [unit u43-space-status-glossary] CI 설정은 바꾸지 않는다. 새 경로 하나와 청크 하나(`glossary`)가 더해진다. U35의 "CI 없이 푸시"(C)는 그 단위에만 적용된다. 그래서 U43 커밋 전에 CI 상태를 다시 보고, 여전히 막혀 있으면 다시 묻는다.
+- 2026-11-17T11:25:00Z — [unit u36-briefing-controls] AWS 자원·CI 설정 변경은 없다. 앱 데이터 폴더에 새 파일 둘이 생기고, 옛 코드는 둘 다 무시한다. 질문은 두지 않았다. 검토는 READY였다(Major 2·Minor 3). 모두 반영했다.
+  - 둘째 e2e 서버는 명세 사이에 상태를 나눈다. 공용 도우미(`enableFakeBriefing`, `resetFakeBriefing`)를 쓴다. 동의 모달은 needs-renewal로 띄운다.
+  - U32 명세의 켜는 링크 단언은 흉내 서버로 옮긴다.
+  - 새 청크 설정 세 곳, README 다섯 곳, Bedrock 1회 준비 표를 더했다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

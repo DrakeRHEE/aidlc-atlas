@@ -1,0 +1,22 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u36-briefing-controls",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12", "FR4.5", "FR4.6"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.361, NFR1.362, NFR1.363, NFR1.364, NFR1.365, NFR1.366, NFR1.367, NFR1.368, NFR1.369" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.361, NFR2.362, NFR2.363, NFR2.364, NFR2.365, NFR2.366, NFR2.367, NFR2.368, NFR2.369, NFR2.370" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.361, NFR3.362, NFR3.363" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.361" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.361" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.361, NFR6.362, NFR6.363, NFR6.364, NFR6.365, NFR6.366, NFR6.367, NFR6.368, NFR6.369" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.361" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.361, NFR8.362, NFR8.363, NFR8.364" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.361" },
+    { "id": "NFR10", "status": "OK", "target": "NFR10.361, NFR10.362, NFR10.363, NFR10.364" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.361" },
+    { "id": "NFR12", "status": "OK", "target": "NFR12.361" },
+    { "id": "FR4.5", "status": "OK", "target": "NFR10.361, NFR10.362, NFR10.363, NFR1.367" },
+    { "id": "FR4.6", "status": "OK", "target": "NFR2.365, NFR2.369" }
+  ],
+  "reverse": []
+}

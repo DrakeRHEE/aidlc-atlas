@@ -1,0 +1,46 @@
+{
+  "stage": "functional-design",
+  "unit": "u36-briefing-controls",
+  "upstream_ids": [
+    "AC3.7.1", "AC3.7.2", "AC3.7.3", "AC3.7.4", "AC3.7.5",
+    "AC4.1.1", "AC4.1.2", "AC4.1.3", "AC4.1.4",
+    "AC4.2.1", "AC4.2.2",
+    "AC4.4.1", "AC4.4.2", "AC4.4.3", "AC4.4.4", "AC4.4.5",
+    "AC6.5.1", "AC6.5.2", "AC6.5.3", "AC6.5.4", "AC6.5.5", "AC6.5.6"
+  ],
+  "coverage": [
+    { "id": "AC3.7.1", "status": "OK", "target": "BR368.2, BR368.3, BR368.4, BR368.7" },
+    { "id": "AC3.7.2", "status": "OK", "target": "BR368.2, BR368.5" },
+    { "id": "AC3.7.3", "status": "OK", "target": "BR368.1" },
+    { "id": "AC3.7.4", "status": "OK", "target": "BR368.1" },
+    { "id": "AC3.7.5", "status": "OK", "target": "BR368.2, BR369.7" },
+    { "id": "AC4.1.1", "status": "OK", "target": "BR361.1, BR361.4" },
+    { "id": "AC4.1.2", "status": "OK", "target": "BR361.2, BR361.5, BR362.1, BR363.2, BR363.3" },
+    { "id": "AC4.1.3", "status": "OK", "target": "BR361.2, BR361.3, BR362.2, BR362.3, BR362.4" },
+    { "id": "AC4.1.4", "status": "OK", "target": "BR363.1" },
+    { "id": "AC4.2.1", "status": "OK", "target": "BR364.1, BR364.2, BR364.3, BR369.7" },
+    { "id": "AC4.2.2", "status": "OK", "target": "BR364.1, BR364.3, BR369.7" },
+    { "id": "AC4.4.1", "status": "OK", "target": "BR365.1, BR365.2, BR367.1, BR369.8" },
+    { "id": "AC4.4.2", "status": "OK", "target": "BR365.1, BR366.1, BR366.2, BR369.8" },
+    { "id": "AC4.4.3", "status": "OK", "target": "BR366.3" },
+    { "id": "AC4.4.4", "status": "OK", "target": "BR362.4, BR365.1, BR365.2, BR366.3" },
+    { "id": "AC4.4.5", "status": "OK", "target": "BR367.2" },
+    { "id": "AC6.5.1", "status": "OK", "target": "BR369.1, BR369.2, BR368.6" },
+    { "id": "AC6.5.2", "status": "OK", "target": "BR369.3, BR369.4" },
+    { "id": "AC6.5.3", "status": "OK", "target": "BR369.3" },
+    { "id": "AC6.5.4", "status": "OK", "target": "BR369.4, BR369.5" },
+    { "id": "AC6.5.5", "status": "OK", "target": "BR369.5" },
+    { "id": "AC6.5.6", "status": "OK", "target": "BR369.6, BR361.4" }
+  ],
+  "reverse": [
+    { "id": "BR361.5", "status": "N/A", "target": "설정 화면 배치 — AC4.1.2의 동의 흐름과 FR4.5의 상한 입력을 화면에 두는 규칙" },
+    { "id": "BR366.4", "status": "N/A", "target": "장부 쓰기 실패 처리 — FR4.5·NFR10의 비용 통제를 지키는 기술 규칙" },
+    { "id": "BR366.5", "status": "N/A", "target": "깨진 장부 처리 — app-settings 깨진 섹션 규칙을 따르는 기술 규칙" },
+    { "id": "BR366.6", "status": "N/A", "target": "상한 값 검사 — C53 PUT 400 규칙" },
+    { "id": "BR368.8", "status": "N/A", "target": "시험 전용 흉내 — Q4 A, C52(e2e 방법)" },
+    { "id": "BR368.9", "status": "N/A", "target": "실제 모드는 시험 플래그 무시 — C52" },
+    { "id": "BR365.3", "status": "N/A", "target": "GET은 막힘을 돌려주지 않음 — C50 상태 규칙" },
+    { "id": "BR352.3", "status": "N/A", "target": "U35 규칙 참조(실제 모드는 U36 전까지 꺼짐) — U36 BR361.4가 이 규칙을 바꿈" },
+    { "id": "BR351.2", "status": "N/A", "target": "U35 규칙 참조(서명 전 credentials의 셈은 U36이 정함) — U36 BR366.3 (b)가 닫음" }
+  ]
+}
