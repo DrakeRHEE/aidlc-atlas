@@ -16,8 +16,25 @@ import { useT } from '../../app-shell/messages.ts';
 const loadSettingsPart = () =>
   import('./BriefingSettingsPart.tsx').then((m) => ({ default: m.BriefingSettingsPart }));
 
-/** U36 (LC-22): the controls and consent modal module, loaded once by the real-mode part. */
-export const loadBriefingControls = () => import('./BriefingControls.tsx');
+type ControlsModule = typeof import('./BriefingControls.tsx');
+
+/** The lazy load (an object, so tests can replace `load` with a failing one; the U43 way). */
+export const controlsLoader = {
+  load: (): Promise<ControlsModule> => import('./BriefingControls.tsx'),
+};
+
+let controls: Promise<ControlsModule> | null = null;
+
+/**
+ * U36 (LC-22): the controls and consent modal module, loaded once by the real-mode part.
+ * U42 (PD-3, LC-10a): one module-level promise remembers the load, and a failure forgets it, so
+ * the part's [다시 시도] loads again.
+ */
+export const loadBriefingControls = (): Promise<ControlsModule> =>
+  (controls ??= controlsLoader.load().catch((error: unknown) => {
+    controls = null;
+    throw error;
+  }));
 
 /** What the lazy settings part receives from this door. */
 export interface BriefingSettingsPartProps {

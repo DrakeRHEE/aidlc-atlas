@@ -82,8 +82,9 @@ test.describe('settings briefing part (BR357.3)', () => {
     const part = page.getByTestId('briefing-settings');
     await expect(part.getByTestId('briefing-settings-form')).toBeVisible({ timeout: 15_000 });
     await expect(part.getByRole('heading', { name: '브리핑' })).toBeVisible();
-    // U36 (BR361.5): the switch and the limit sit above the form now; the form keeps its three.
-    await expect(part.getByTestId('briefing-settings-form').locator('input')).toHaveCount(3);
+    // U36 (BR361.5): the switch and the limit came in. U42 (BR425.3): they are inside the one
+    // form now - two switch radios, the three named fields and the limit; still no key field.
+    await expect(part.getByTestId('briefing-settings-form').locator('input')).toHaveCount(6);
     await expect(part.getByLabel('프로필 이름')).toHaveValue('atlas-e2e');
     await part.getByLabel('프로필 이름').fill('default');
     await part.getByTestId('briefing-settings-save').click();

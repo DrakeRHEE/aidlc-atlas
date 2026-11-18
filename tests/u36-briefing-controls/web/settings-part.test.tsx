@@ -91,12 +91,13 @@ describe('U36 settings switch and consent (BR361.5, BR362.1)', () => {
       ['1.5', '1부터 200까지의 정수를 넣으세요.'],
     ] as const) {
       fireEvent.change(input, { target: { value } });
-      fireEvent.click(screen.getByTestId('briefing-settings-limit-save'));
+      // U42 (BR425.3): the one [저장] of the briefing container saves the limit ([상한 저장] gone).
+      fireEvent.click(screen.getByTestId('briefing-settings-save'));
       await waitFor(() => expect(container.textContent).toContain(text));
     }
     expect(puts()).toEqual([]);
     fireEvent.change(input, { target: { value: '5' } });
-    fireEvent.click(screen.getByTestId('briefing-settings-limit-save'));
+    fireEvent.click(screen.getByTestId('briefing-settings-save'));
     await waitFor(() => expect(puts()).toEqual([{ periodLimit: 5 }]));
     expect(screen.getByTestId('briefing-settings-period').textContent).toBe('기간: 최근 1일');
   });

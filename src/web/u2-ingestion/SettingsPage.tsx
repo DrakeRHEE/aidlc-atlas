@@ -12,6 +12,9 @@
 // U38 (BR381.2, BR381.3, BR385.2): the breadcrumbs start at the dashboard ("대시보드 › 설정"),
 // the title is the shared PageHeader with a one-line description, and the sample badge is the
 // tinted name-tag badge.
+// U42 (BR425.1, BR425.2; requester FD Q1 A): every input of the add form and the read interval
+// sits in the visual-kit FieldWidth (480 px), and the read interval's [저장] moves into its
+// Form actions (one save button per container, lower right); saving, checks and wordings stay.
 import Alert from '@cloudscape-design/components/alert';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
@@ -39,7 +42,7 @@ import { useT, type Translate } from '../app-shell/messages.ts';
 import { PageHeader } from '../app-shell/PageHeader.tsx';
 import { ShellLayout } from '../app-shell/ShellLayout.tsx';
 import { useShell } from '../app-shell/shell-context.tsx';
-import { TintedBadge } from '../app-shell/visual/index.ts';
+import { FieldWidth, TintedBadge } from '../app-shell/visual/index.ts';
 import { BaselineSettingsPlace } from '../u10-value-insights/boundary.tsx';
 import { BriefingSettingsPlace } from '../u11-briefing/settings/boundary.tsx';
 import { addSource, fetchSources, removeSource, saveSettings } from './api.ts';
@@ -268,24 +271,28 @@ function AddSourceForm(props: { onAdded: () => void }) {
       >
         <SpaceBetween size="m">
           <FormField label={t('u2.settings.add.kind')}>
-            <div data-testid="settings-add-kind">
-              <Select
-                selectedOption={kindOptions.find((o) => o.value === kind) ?? null}
-                options={kindOptions}
-                onChange={(e) => setKind(e.detail.selectedOption.value as RegisteredSourceKind)}
-              />
-            </div>
+            <FieldWidth>
+              <div data-testid="settings-add-kind">
+                <Select
+                  selectedOption={kindOptions.find((o) => o.value === kind) ?? null}
+                  options={kindOptions}
+                  onChange={(e) => setKind(e.detail.selectedOption.value as RegisteredSourceKind)}
+                />
+              </div>
+            </FieldWidth>
           </FormField>
           <FormField
             label={t('u2.settings.add.location')}
             description={t(`u2.settings.add.location.${kind}`)}
             errorText={errors.location}
           >
-            <Input
-              value={location}
-              onChange={(e) => setLocation(e.detail.value)}
-              data-testid="settings-add-location"
-            />
+            <FieldWidth>
+              <Input
+                value={location}
+                onChange={(e) => setLocation(e.detail.value)}
+                data-testid="settings-add-location"
+              />
+            </FieldWidth>
           </FormField>
           {kind === 'git-hosting' && (
             <FormField
@@ -293,11 +300,13 @@ function AddSourceForm(props: { onAdded: () => void }) {
               description={t('u2.settings.add.token.hint')}
               errorText={errors.tokenEnvVar}
             >
-              <Input
-                value={tokenEnvVar}
-                onChange={(e) => setTokenEnvVar(e.detail.value)}
-                data-testid="settings-add-token"
-              />
+              <FieldWidth>
+                <Input
+                  value={tokenEnvVar}
+                  onChange={(e) => setTokenEnvVar(e.detail.value)}
+                  data-testid="settings-add-token"
+                />
+              </FieldWidth>
             </FormField>
           )}
           {done && (
@@ -347,30 +356,36 @@ function IntervalForm() {
       }}
       data-testid="settings-interval-form"
     >
-      <SpaceBetween size="s" direction="horizontal">
-        <FormField
-          label={t('u2.settings.interval.label')}
-          errorText={message && !message.ok ? message.text : undefined}
-        >
-          <Input
-            type="number"
-            inputMode="numeric"
-            value={value}
-            onChange={(e) => setValue(e.detail.value)}
-            data-testid="settings-interval-input"
-          />
-        </FormField>
-        <Box padding={{ top: 'xl' }}>
-          <Button formAction="submit" data-testid="settings-interval-save">
+      {/* U42 (BR425.2): the one [저장] at the container's lower right, as Form actions. */}
+      <Form
+        actions={
+          <Button variant="primary" formAction="submit" data-testid="settings-interval-save">
             {t('u2.settings.interval.save')}
           </Button>
-        </Box>
-      </SpaceBetween>
-      {message?.ok && (
-        <Box color="text-status-success" data-testid="settings-interval-saved">
-          {message.text}
-        </Box>
-      )}
+        }
+      >
+        <SpaceBetween size="s">
+          <FormField
+            label={t('u2.settings.interval.label')}
+            errorText={message && !message.ok ? message.text : undefined}
+          >
+            <FieldWidth>
+              <Input
+                type="number"
+                inputMode="numeric"
+                value={value}
+                onChange={(e) => setValue(e.detail.value)}
+                data-testid="settings-interval-input"
+              />
+            </FieldWidth>
+          </FormField>
+          {message?.ok && (
+            <Box color="text-status-success" data-testid="settings-interval-saved">
+              {message.text}
+            </Box>
+          )}
+        </SpaceBetween>
+      </Form>
     </form>
   );
 }

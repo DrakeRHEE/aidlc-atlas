@@ -3,7 +3,11 @@
 // U38 (BR381.4, BR384.3, BR384.6; AC6.4.4): the list header is an h2 (the explorer's h1 is the
 // page head now); the name column stays put while the table scrolls sideways; an empty cell is
 // the one empty mark; the "소속" column wraps (wrapLines) and the other columns keep a minimum
-// width, so every column fits beside the 280 px tree at 1440 px.
+// width, so every column fits beside the tree (320 px since U42) at 1440 px.
+// U42 (BR424.1, requester FD Q3 B; performance-design.md PD-6): the page's notice (the first
+// screen's empty-state kit, or the not-found line) goes into the table's filter place, so it is
+// inside the table container right under the h2 head and above the first row. While a new list
+// loads only the rows dim and only the table is busy; the notice keeps its colours.
 import Header from '@cloudscape-design/components/header';
 import Link from '@cloudscape-design/components/link';
 import Pagination from '@cloudscape-design/components/pagination';
@@ -14,6 +18,7 @@ import {
   type Envelope,
   type IntentSummary,
 } from '../../shared/contracts/index.ts';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { LazyEmptyState } from '../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT } from '../app-shell/messages.ts';
 import { followHandler, navigate } from '../app-shell/router.ts';
@@ -30,6 +35,8 @@ export interface IntentListProps {
   readonly loading: boolean;
   /** U19 (BR119.5): called when an intent is chosen (the page opens its detail panel). */
   readonly onSelect?: () => void;
+  /** U42 (BR424.1): drawn in the table's filter place, between the head and the rows. */
+  readonly notice?: ReactNode;
 }
 
 export function intentHref(intent: IntentSummary): string {
@@ -97,9 +104,15 @@ function useColumns(onSelect?: () => void): TableProps.ColumnDefinition<IntentSu
   ];
 }
 
-export function IntentList({ scope, response, loading, onSelect }: IntentListProps) {
+export function IntentList({ scope, response, loading, onSelect, notice }: IntentListProps) {
   const t = useT();
   const columns = useColumns(onSelect);
+  // PD-6: the busy state belongs to the table, not to the notice in its filter place; the
+  // Cloudscape Table takes no aria-busy property, so it is set on its table element.
+  const root = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    root.current?.querySelector('table')?.setAttribute('aria-busy', String(loading));
+  });
   const items = response?.data ?? [];
   const page = response?.meta.page ?? { page: scope.page, pageSize: PAGE_SIZE, total: 0 };
   const pagesCount = Math.max(1, Math.ceil(page.total / page.pageSize));
@@ -109,12 +122,13 @@ export function IntentList({ scope, response, loading, onSelect }: IntentListPro
 
   return (
     <div
-      className={loading && response ? 'atlas-dimmed' : undefined}
-      aria-busy={loading}
+      ref={root}
+      className={loading && response ? 'u1-intent-list--dimmed' : undefined}
       data-testid="intent-list"
     >
       <Table
         variant="container"
+        filter={notice}
         trackBy="intentKey"
         items={items}
         columnDefinitions={columns}

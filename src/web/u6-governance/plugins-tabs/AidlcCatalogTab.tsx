@@ -4,8 +4,10 @@
 // the folder path. A name that two folders offer gets one card each, told apart by its folder.
 // Read issues ride in one box (50 at most). Every text is a React text child (NFR2.162); there
 // is no install, compose or enable control anywhere (FR5.6).
+// U42 (BR422.1, BR422.2; SG-10, SG-22): the cards are the full-page variant - the title
+// 'AI-DLC 플러그인 (n)' is the head of the cards with no container of its own (no sticky head
+// inside a tab) - and each contribution is the tinted neutral name-tag badge, same words.
 import Alert from '@cloudscape-design/components/alert';
-import Badge from '@cloudscape-design/components/badge';
 import Box from '@cloudscape-design/components/box';
 import Cards from '@cloudscape-design/components/cards';
 import Header from '@cloudscape-design/components/header';
@@ -16,6 +18,7 @@ import type { AidlcPluginView } from '../../../shared/contracts/index.ts';
 import { LazyEmptyState } from '../../app-shell/empty-states/LazyEmptyState.tsx';
 import { useT, type Translate } from '../../app-shell/messages.ts';
 import { followHandler } from '../../app-shell/router.ts';
+import { TintedBadge } from '../../app-shell/visual/index.ts';
 import { useRequest } from '../../u3-hierarchy-people/use-request.ts';
 import { fetchAidlcPlugins } from '../api.ts';
 
@@ -99,6 +102,8 @@ export function AidlcCatalogTab() {
         </Alert>
       )}
       <Cards<AidlcPluginView>
+        // U42 (BR422.1): full-page, so the h2 head is the cards' own title, not a box of its own.
+        variant="full-page"
         data-testid="u6-aidlc-cards"
         items={[...data.plugins]}
         trackBy={(plugin) => `${plugin.sourceLabel}/${plugin.pluginDir}`}
@@ -153,9 +158,11 @@ export function AidlcCatalogTab() {
               content: (plugin) => (
                 <SpaceBetween direction="horizontal" size="xxs">
                   {plugin.contributionKeys.map((key) => (
-                    <span key={key} data-testid="u6-aidlc-card-contribution">
-                      <Badge>{t(`u6.aidlc.contribution.${key}`)}</Badge>
-                    </span>
+                    <TintedBadge
+                      key={key}
+                      text={t(`u6.aidlc.contribution.${key}`)}
+                      testId="u6-aidlc-card-contribution"
+                    />
                   ))}
                 </SpaceBetween>
               ),

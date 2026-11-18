@@ -8,6 +8,8 @@
 // error (ko / en, no shell notice), a success shows the saved values and invalidates the value
 // cache so the dashboard's savings card asks again (NFR1.242). [절감 추정 카드 보기 →] opens
 // the dashboard, where the card lives.
+// U42 (BR425.1, requester FD Q1 A): the rate, currency and hours inputs sit in the visual-kit
+// FieldWidth (480 px); [저장] stays the one Form action.
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import Container from '@cloudscape-design/components/container';
@@ -29,6 +31,7 @@ import { ApiClientError } from '../api/client.ts';
 import type { Translate } from '../app-shell/messages.ts';
 import { followHandler } from '../app-shell/router.ts';
 import { useShell } from '../app-shell/shell-context.tsx';
+import { FieldWidth } from '../app-shell/visual/index.ts';
 import { PlaceSkeleton } from './boundary.tsx';
 // The settings wordings load with this chunk, not the entry (part-messages.ts).
 import { usePartT } from './part-messages.ts';
@@ -216,30 +219,34 @@ export function BaselineSettingsSection() {
                   constraintText={t('u10.value.baseline.positiveOnly')}
                   errorText={fieldError('hourlyRate')}
                 >
-                  <Input
-                    type="number"
-                    inputMode="decimal"
-                    value={draft.hourlyRate}
-                    disabled={loading}
-                    onChange={(e) => change('hourlyRate', e.detail.value)}
-                    onBlur={() => setTouched((s) => ({ ...s, hourlyRate: true }))}
-                    data-testid="u10-baseline-rate"
-                  />
+                  <FieldWidth>
+                    <Input
+                      type="number"
+                      inputMode="decimal"
+                      value={draft.hourlyRate}
+                      disabled={loading}
+                      onChange={(e) => change('hourlyRate', e.detail.value)}
+                      onBlur={() => setTouched((s) => ({ ...s, hourlyRate: true }))}
+                      data-testid="u10-baseline-rate"
+                    />
+                  </FieldWidth>
                 </FormField>
                 <FormField
                   label={t('u10.value.baseline.currency')}
                   errorText={serverErrors.currency}
                 >
-                  <div data-testid="u10-baseline-currency">
-                    <Select
-                      selectedOption={
-                        currencyOptions.find((o) => o.value === draft.currency) ?? null
-                      }
-                      options={currencyOptions}
-                      disabled={loading}
-                      onChange={(e) => change('currency', e.detail.selectedOption.value ?? '')}
-                    />
-                  </div>
+                  <FieldWidth>
+                    <div data-testid="u10-baseline-currency">
+                      <Select
+                        selectedOption={
+                          currencyOptions.find((o) => o.value === draft.currency) ?? null
+                        }
+                        options={currencyOptions}
+                        disabled={loading}
+                        onChange={(e) => change('currency', e.detail.selectedOption.value ?? '')}
+                      />
+                    </div>
+                  </FieldWidth>
                 </FormField>
               </SpaceBetween>
               <FormField
@@ -247,15 +254,17 @@ export function BaselineSettingsSection() {
                 constraintText={t('u10.value.baseline.positiveOnly')}
                 errorText={fieldError('hoursPerTopFr')}
               >
-                <Input
-                  type="number"
-                  inputMode="decimal"
-                  value={draft.hoursPerTopFr}
-                  disabled={loading}
-                  onChange={(e) => change('hoursPerTopFr', e.detail.value)}
-                  onBlur={() => setTouched((s) => ({ ...s, hoursPerTopFr: true }))}
-                  data-testid="u10-baseline-hours"
-                />
+                <FieldWidth>
+                  <Input
+                    type="number"
+                    inputMode="decimal"
+                    value={draft.hoursPerTopFr}
+                    disabled={loading}
+                    onChange={(e) => change('hoursPerTopFr', e.detail.value)}
+                    onBlur={() => setTouched((s) => ({ ...s, hoursPerTopFr: true }))}
+                    data-testid="u10-baseline-hours"
+                  />
+                </FieldWidth>
               </FormField>
               {saved && (
                 <Box color="text-status-success">

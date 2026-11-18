@@ -5,6 +5,8 @@
   these variables (BR372.1, BR373.1; the static style test checks it). The spacing steps are
   the Cloudscape spacing step names. h1-h3 come from Cloudscape Header and have no variable;
   the bold weight of display and metric is set by the number rules (visual-kit.css).
+  U42 (BR424.2, BR425.1): the two layout widths - the settings field (FieldWidth, 480 px) and
+  the explorer tree pane's first width (320 px) - from the size table of tokens.ts.
   A static same-origin file loaded from main.tsx (no injected styles, NFR2.371).
 */
 :root {
@@ -23,4 +25,6 @@
   --atlas-font-body-line-height: 20px;
   --atlas-font-small-size: 12px;
   --atlas-font-small-line-height: 16px;
+  --atlas-size-field: 30rem;
+  --atlas-size-explorer-tree: 20rem;
 }

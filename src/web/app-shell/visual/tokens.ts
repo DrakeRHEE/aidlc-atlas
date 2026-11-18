@@ -12,6 +12,8 @@ export type SpaceStep = 'xxs' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl';
 export type TypeStep = 'display' | 'metric' | 'body' | 'small';
 /** The three heading steps Cloudscape Header draws (no variable of their own). */
 export type HeadingStep = 'h1' | 'h2' | 'h3';
+/** U42: the two layout widths with their own variables (--atlas-size-*). */
+export type SizeStep = 'field' | 'explorerTree';
 
 export interface TypeToken {
   /** e.g. '32px'. */
@@ -43,6 +45,12 @@ export const TOKEN_TABLE = {
     h2: 'cloudscape-header',
     h3: 'cloudscape-header',
   } satisfies Record<HeadingStep, 'cloudscape-header'>,
+  // U42 (BR424.2, BR425.1; performance-design.md PD-4): the two layout widths - every settings
+  // field (480 px at the 16 px root) and the explorer tree pane's first width (320 px).
+  size: {
+    field: '30rem',
+    explorerTree: '20rem',
+  } satisfies Record<SizeStep, string>,
 } as const;
 
 /** SPACE: step -> px value. */
@@ -58,6 +66,10 @@ export const spaceVar = (step: SpaceStep): string => `--atlas-space-${step}`;
 export const fontVar = (step: TypeStep, part: 'size' | 'line-height'): string =>
   `--atlas-font-${step}-${part}`;
 
+/** U42: '--atlas-size-field' for 'field', '--atlas-size-explorer-tree' for 'explorerTree'. */
+export const sizeVar = (step: SizeStep): string =>
+  `--atlas-size-${step.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
+
 /** Every variable tokens.css defines, with its value, in file order. */
 export function tokenVariables(): ReadonlyArray<readonly [name: string, value: string]> {
   const space = (Object.keys(SPACE) as SpaceStep[]).map(
@@ -67,5 +79,8 @@ export function tokenVariables(): ReadonlyArray<readonly [name: string, value: s
     [fontVar(step, 'size'), TOKEN_TABLE.type[step].size] as const,
     [fontVar(step, 'line-height'), TOKEN_TABLE.type[step].lineHeight] as const,
   ]);
-  return [...space, ...type];
+  const size = (Object.keys(TOKEN_TABLE.size) as SizeStep[]).map(
+    (step) => [sizeVar(step), TOKEN_TABLE.size[step]] as const,
+  );
+  return [...space, ...type, ...size];
 }

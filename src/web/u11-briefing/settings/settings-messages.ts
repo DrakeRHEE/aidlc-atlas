@@ -33,6 +33,13 @@ export const SETTINGS_MESSAGES = bundlesOf(
     'load-failed': ['브리핑 설정을 불러오지 못했습니다.', 'Could not load the briefing settings.'],
     retry: ['다시 시도', 'Try again'],
     sample: ['샘플 모드에서는 바깥으로 보내지 않습니다', 'Sample mode sends nothing outside'],
+    // U42 (PD-3, NFR6.421): the controls module could not be loaded. The first failure reuses
+    // the entry's lazy-place wording u2.lazy.failed; these two are shortened (requester A,
+    // 2026-11-18, the briefing-settings chunk was over its limit).
+    'controls.reload': ['페이지를 새로 고쳐 주세요', 'Reload the page'],
+    'controls.recipient': ['지금은 받는 곳을 바꿀 수 없습니다', 'The recipient cannot change now'],
+    // U42 (SD-1): switching on with an empty profile (U36 BR361.2).
+    'reason.empty': ['프로필 이름을 넣어 주세요', 'Enter a profile name'],
     'reason.invalid': [
       '프로필 이름은 영문, 숫자와 _ . @ + = - 로 64자까지 씁니다.',
       'A profile name has up to 64 letters, digits and _ . @ + = -.',

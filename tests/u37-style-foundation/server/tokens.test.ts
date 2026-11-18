@@ -54,8 +54,9 @@ describe('U37 tokens (BR371.1)', () => {
     expect(blocks.map((b) => b.selector)).toEqual([':root']);
     const css = blocks[0]!.declarations.map(([name, value]) => [name, value]);
     expect(css).toEqual(tokenVariables().map(([name, value]) => [name, value]));
-    // 7 spacing variables + 4 type steps x (size, line-height).
-    expect(css).toHaveLength(15);
+    // 7 spacing variables + 4 type steps x (size, line-height) + U42's 2 size variables (field,
+    // explorer tree; performance-design.md PD-4 - an expected value moved, the check is the same).
+    expect(css).toHaveLength(17);
   });
 
   it('is loaded by the entry beside the colours, and no screen imports the table (BR371.2)', () => {

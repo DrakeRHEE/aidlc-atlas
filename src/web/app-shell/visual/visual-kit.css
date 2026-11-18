@@ -31,6 +31,12 @@
   border-color: transparent;
 }
 
+/* U42 (BR425.1, PD-4): the settings field width - one token, never wider than the container. */
+.atlas-field-width {
+  width: var(--atlas-size-field);
+  max-width: 100%;
+}
+
 /* U38 (BR384.2, SG-25): a number cell and its header - end-aligned, tabular figures. Cloudscape
    column definitions have no horizontal alignment, so the cell content is this block. */
 .atlas-num-cell {

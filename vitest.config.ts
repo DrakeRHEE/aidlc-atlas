@@ -343,6 +343,8 @@ export default defineConfig({
             // simulation, log, lint and bundle tests are plain .ts; its three timings join the U33
             // perf file (the perf group keeps ten files).
             'tests/u36-briefing-controls/server/**/*.test.ts',
+            // U42: the size token and static width tests are plain .ts (no DOM, no timing).
+            'tests/u42-screens-lists-settings/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -504,6 +506,9 @@ export default defineConfig({
             // U36: the card head and body order, the preview modal, the blocked warnings, the
             // settings controls and the consent modal (jsdom).
             'tests/u36-briefing-controls/web/**/*.test.tsx',
+            // U42: the field width, plugin, explorer, settings and briefing save screen tests
+            // (jsdom).
+            'tests/u42-screens-lists-settings/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

@@ -9,7 +9,12 @@
 // U18 (BR118.3): the two project-summary card shapes (plugins enabled, versions) render
 // through the shared MetricCard frame instead of a hand-drawn key-label pair; the wording,
 // values, links and test ids are unchanged (the plugin cell wording is U16's).
-import Badge from '@cloudscape-design/components/badge';
+// U42 (BR422.3, SG-22): the version badge is the tinted name-tag badge - nobody has to act on
+// it. The colour meaning stays: the blue badge takes the status-info tint and the
+// severity-medium one the status-medium tint. The visual kit has no 'info' / 'warning' meaning,
+// so the two existing meanings with exactly those Cloudscape colours are used (trace.in-progress
+// = colorChartsStatusInfo, trace.unknown = colorChartsStatusMedium); both are in the U38
+// contrast test. The words are unchanged.
 import Box from '@cloudscape-design/components/box';
 import ExpandableSection from '@cloudscape-design/components/expandable-section';
 import Link from '@cloudscape-design/components/link';
@@ -20,7 +25,7 @@ import { useT } from '../../app-shell/messages.ts';
 import type { SlotProps } from '../../app-shell/registry.ts';
 import { followHandler } from '../../app-shell/router.ts';
 import { useShell } from '../../app-shell/shell-context.tsx';
-import { MetricCard } from '../../app-shell/visual/index.ts';
+import { MetricCard, TintedBadge, type SemanticMeaning } from '../../app-shell/visual/index.ts';
 import { fetchDocuments, fetchIntentVersion, fetchProjectVersions, fetchStatus } from '../api.ts';
 import {
   adoptionSummaryText,
@@ -31,6 +36,10 @@ import {
 } from '../format.ts';
 import { pluginsHref } from '../paths.ts';
 import { useGovernanceLoad } from './use-load.ts';
+
+/** BR422.3: the info tint (the old blue badge) and the warning tint (old severity-medium). */
+const VERSION_INFO: SemanticMeaning = 'trace.in-progress';
+const VERSION_WARNING: SemanticMeaning = 'trace.unknown';
 
 function Failed() {
   const t = useT();
@@ -110,12 +119,14 @@ export function ProjectVersions({ context }: SlotProps) {
     <SpaceBetween direction="horizontal" size="xs">
       {value.map((v) => (
         <span key={v.harness} data-testid="u6-slot-version-badge">
-          <Badge color={v.isOlder ? 'severity-medium' : 'blue'}>
-            {t('u6.version.badge', {
+          <TintedBadge
+            meaning={v.isOlder ? VERSION_WARNING : VERSION_INFO}
+            testId="u6-slot-version-tint"
+            text={t('u6.version.badge', {
               version: versionText(t, v.frameworkVersion, v.stampUnreadable),
               harness: harnessLabel(t, v.harness),
             })}
-          </Badge>
+          />
           {v.isOlder && v.newestVersion && (
             <Box variant="small" display="inline" data-testid="u6-slot-version-older">
               {' '}

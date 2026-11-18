@@ -46,6 +46,8 @@ export {
   type DecisionKindBadgeProps,
   type DecisionKindLetter,
 } from './DecisionKindBadge.tsx';
+// U42 (BR425.1): the settings field width wrapper (a class name only, no token table).
+export { FieldWidth } from './FieldWidth.tsx';
 export { formatDateTime, formatRelative, type VisualLang } from './format.ts';
 // U43 (C61, BR437.1): the explanation button beside a metric name. Its text file
 // (glossary-text.tsx) is never re-exported here: it loads only through the button's import().

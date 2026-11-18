@@ -7,6 +7,9 @@
 // (BR120.2) through one page-level keydown - no global listener.
 // U38 (BR381.2, AC6.1.1): the page head (the shared PageHeader h1 and its one-line description)
 // sits above the tree and the list; the list's own header is an h2 now.
+// U42 (BR424.1, BR424.2; requester FD Q3 B, Q4 A): the first-screen notice and the not-found
+// line move into the intent table container (its filter place), so nothing floats above the
+// table; the tree pane starts at 320 px with a divider (u1.css). F6 and the panel are unchanged.
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import SpaceBetween from '@cloudscape-design/components/space-between';
@@ -210,6 +213,23 @@ export function ExplorerPage() {
 
   const crumbs = useCrumbs(scope, data.tree, data.detail?.label ?? null);
   const noDemo = data.tree !== null && data.tree.orgs.length === 0;
+  // U42 (BR424.1, PD-6): the not-found line or the first screen's empty-state kit sits inside the
+  // intent table container, under its head. With nothing chosen and no intent at all, the table's
+  // own empty state says it and the first-screen kit is not drawn on top of it.
+  const listEmpty = data.list !== null && data.list.data.length === 0;
+  let notice;
+  if (verification.kind === 'not-found') {
+    notice = <Box data-testid="explorer-not-found">{t('u1.panel.notFound')}</Box>;
+  } else if (verification.kind === 'none' && !listEmpty) {
+    // U28 (BR263.1): the explorer's first screen draws the empty-state kit.
+    notice = (
+      <LazyEmptyState
+        place="explorer.first"
+        fallback={t('u1.panel.noSelection')}
+        testId="explorer-no-selection"
+      />
+    );
+  }
   return (
     <div className="u1-explorer-keys" ref={pageRef} onKeyDown={onKeyDown}>
       <ShellLayout breadcrumbs={crumbs}>
@@ -227,25 +247,13 @@ export function ExplorerPage() {
             <div className="u1-explorer-body">
               <TreePane data={data} scope={scope} onSelect={onUserSelect} />
               <div className="u1-explorer-main">
-                <SpaceBetween size="s">
-                  {verification.kind === 'not-found' && (
-                    <Box data-testid="explorer-not-found">{t('u1.panel.notFound')}</Box>
-                  )}
-                  {verification.kind === 'none' && (
-                    // U28 (BR263.1): the explorer's first screen draws the empty-state kit.
-                    <LazyEmptyState
-                      place="explorer.first"
-                      fallback={t('u1.panel.noSelection')}
-                      testId="explorer-no-selection"
-                    />
-                  )}
-                  <IntentList
-                    scope={scope}
-                    response={data.list}
-                    loading={data.listLoading}
-                    onSelect={onUserSelect}
-                  />
-                </SpaceBetween>
+                <IntentList
+                  scope={scope}
+                  response={data.list}
+                  loading={data.listLoading}
+                  onSelect={onUserSelect}
+                  notice={notice}
+                />
               </div>
             </div>
           )}

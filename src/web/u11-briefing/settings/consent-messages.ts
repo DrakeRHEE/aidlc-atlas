@@ -54,12 +54,12 @@ export const CONSENT_MESSAGES = bundlesOf(
     cancel: ['취소', 'Cancel'],
     accept: ['동의하고 켜기', 'Agree and turn on'],
     failed: ['저장하지 못했습니다. 다시 시도하세요.', 'Could not save. Try again.'],
-    // The controls above the settings form (BR361.5, BR362.4, BR366.6).
+    // The controls inside the settings form (BR361.5, BR362.4, BR366.6). U42 (BR425.3): one
+    // [저장] of the form saves the limit too; the separate "save limit" wording is gone.
     switch: ['브리핑 생성', 'Briefing creation'],
     'switch.off': ['꺼짐', 'Off'],
     'switch.on': ['켜짐 (바깥 모델로 보냄)', 'On (sent to an outside model)'],
     limit: ['기간 생성 횟수 상한', 'Briefings a period'],
-    'limit.save': ['상한 저장', 'Save limit'],
     period: ['기간: 최근 {days}일', 'Period: the last {days} days'],
     'consent.valid': ['동의함 · {time}', 'Consented · {time}'],
     'consent.renew': ['다시 동의 필요 — {changed}', 'Consent needed again - {changed}'],
@@ -70,7 +70,6 @@ export const CONSENT_MESSAGES = bundlesOf(
     'changed.packSchemaVersion': ['사실 묶음 판', 'fact pack version'],
     'reason.not-positive': ['1 이상의 정수를 넣으세요.', 'Enter a whole number of 1 or more.'],
     'reason.limit': ['1부터 200까지의 정수를 넣으세요.', 'Enter a whole number from 1 to 200.'],
-    'reason.empty': ['켜려면 프로필 이름을 먼저 넣으세요.', 'Enter a profile name first.'],
   },
   CONSENT_PREFIX,
 );

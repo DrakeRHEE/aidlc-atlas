@@ -13,7 +13,12 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { E2E_PORT } from '../../../playwright.config.ts';
 import { axeViolations } from '../helpers/axe.ts';
-import { BRIEFING_ORIGIN, enableFakeBriefing, resetFakeBriefing } from '../helpers/briefing.ts';
+import {
+  BRIEFING_ORIGIN,
+  E2E_PROFILE,
+  enableFakeBriefing,
+  resetFakeBriefing,
+} from '../helpers/briefing.ts';
 import { watchProblems } from '../helpers/problems.ts';
 
 test.use({ channel: 'chromium' });
@@ -50,9 +55,11 @@ async function openSettings(page: Page) {
 async function renewal(request: APIRequestContext) {
   await enableFakeBriefing(request, { periodLimit: 200 });
   await resetFakeBriefing(request);
+  // U42 (cicd-pipeline.md section 2): the reset now empties the profile too, so the consent's
+  // profile is put back here - the model stays the only difference.
   const res = await request.put(`${BRIEFING_ORIGIN}/api/v1/briefings/settings`, {
     headers: { origin: BRIEFING_ORIGIN },
-    data: { modelId: SINGLE },
+    data: { profileName: E2E_PROFILE, modelId: SINGLE },
   });
   expect(res.status()).toBe(200);
 }
@@ -78,7 +85,8 @@ test.describe('simulation (4782)', () => {
     await expect(part.getByLabel('꺼짐')).toBeChecked();
     found.push(...(await axeViolations(page, 'settings off')));
     await part.getByLabel('기간 생성 횟수 상한').fill('0');
-    await part.getByTestId('briefing-settings-limit-save').click();
+    // U42 (BR425.3): the container's one [저장] saves the limit ([상한 저장] is gone).
+    await part.getByTestId('briefing-settings-save').click();
     await expect(part).toContainText('1 이상의 정수를 넣으세요.');
     found.push(...(await axeViolations(page, 'settings limit 0')));
     await renewal(request);
