@@ -84,6 +84,18 @@
   - 편차 15개는 code-summary 2장에 있다.
   - 자문 코드 검토는 READY(Minor 7)였다. 여섯을 고쳤고(미리보기 취소 경합, 모드 비교, 되돌리기 시험, 주석, 인라인 크기 값, 흉내 상한 한 줄), R-03은 deferred-backlog로 넘겼다.
   - 작업 규칙 어긋남은 없다.
+- 2026-11-19T01:40:00Z — [unit u42-screens-lists-settings] 10단계를 모두 마쳤고, verify는 종료 0이다.
+  - 시험 3,548개(97.37%), e2e 251개. U42는 9파일 49개와 e2e 8개다.
+  - 진입 Node 22·24 704,938B(−869B, 판정선 706,307B 안). 진입의 `GovernanceSlots`에서 Cloudscape `Badge`가 빠졌다.
+  - 멈춤은 두 번이었다. `briefing-settings`가 PD-2 기본 길 뒤에도 4,200B였다.
+    - 요청자 A로 문구를 줄였다. 첫 실패 문구는 `u2.lazy.failed`를 다시 쓴다. 그 뒤 4,155B였다.
+    - 이어서 요청자 A로 새 코드를 줄였다. 그 뒤 4,088B였다.
+    - 검토 반영 뒤에는 4,079B다(여유 17B). deferred-backlog에 남겼다.
+  - `briefing-controls`는 3,909B다. PATH_TARGETS 89, 경계 메시지 56, 새 의존 없음.
+  - 편차 아홉은 code-summary 2절에 있다. 버전 배지는 visual-kit에 `info`·`warning` 뜻이 없어 `trace.in-progress`·`trace.unknown`을 쓴다. 400 필드 오류 매핑은 설정 부분에 남겼다.
+  - 첫 verify에서 U8 'CSV 300 ms' 시간 시험이 309ms로 한 번 흔들렸다. 따로 돌리면 통과했고, 제한 값은 바꾸지 않았다. deferred-backlog에 남겼다.
+  - 자문 코드 검토는 READY(Minor 4)였다. R-01(받는 곳 trim, 통제 청크)과 R-02(끄기 busy)를 고쳤다. R-03·R-04는 deferred-backlog로 넘겼다.
+  - 작업 규칙 어긋남은 둘이다. 개발자가 `npx prettier --write`를 한 번(자기 파일), 빈 `python3` heredoc을 한 번 썼다. 둘 다 파일 쓰기는 없다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->

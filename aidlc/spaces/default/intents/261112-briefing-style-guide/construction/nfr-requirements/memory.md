@@ -95,6 +95,16 @@
     - 동의 모달은 처음부터 `briefing-consent` 청크다.
     - 설정 부분 axe, Bedrock 1회 확인 네 단계, 계정이 바뀌는 남는 위험, FR4.5·FR4.6 추적을 더했다.
   - 진입 판정선은 706,138B(705,738 + 400)다.
+- 2026-11-18T12:40:00Z — [unit u42-screens-lists-settings] 질문은 두지 않았다(UI 단위). 진입 판정선은 706,307B(705,807 + 500)다.
+  - 검토는 READY였다(Major 2·Minor 8). 모두 반영했다.
+    - 통제 모듈 불러오기의 실패·다시 시도 상태를 더한다.
+    - `briefing-settings`에서 늘어나는 다섯을 적고, 넘을 때 기본 길(통제 청크로 옮기기)을 정했다.
+    - 스위치의 일곱 갈래 시험을 정했다.
+    - 설정 부분은 통제 모듈을 불러온 객체로만 쓴다.
+    - 탐색 본문은 `stretch`로 바꾼다.
+    - 잴 요소와 600px 판정을 정했다.
+    - `resetFakeBriefing`이 프로필·리전도 되돌린다.
+    - 캡처는 데모 데이터로만 찍는다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

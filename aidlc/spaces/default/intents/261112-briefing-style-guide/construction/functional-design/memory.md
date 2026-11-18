@@ -39,6 +39,15 @@
     - 판정은 요청마다 한다. 먼 미래 시각은 지금으로 당긴다.
     - 상한만 바꾸는 PUT은 허용한다. 미리보기에 running을 둔다.
   - 계약 C50~C53과 interaction-spec(1.5, 반응형)에 변경 줄을 남겼다.
+- 2026-11-18T12:45:00Z — [unit u42-screens-lists-settings] 요청자 답은 넷이다. Q1 A(입력란 480px), Q2 A(브리핑 [저장] 하나), Q4 A(트리 320px + 구분선)다. Q3은 처음 A였다. 검토 Major 1·2 뒤 다시 물어 B(안내를 표 컨테이너 안에)로 바뀌었다.
+  - 추적·사람·'소속' 열·이동 경로는 U37·U38이 이미 고쳤다. 확인만 한다.
+  - 검토는 NOT-READY였다(Major 4·Minor 4). 모두 반영했다.
+    - 플러그인은 `Cards variant="full-page"`다.
+    - 통제 모듈은 부품 다섯을 내보낸다.
+    - 입력란 대상 목록을 정했고, 리전은 Input이다.
+    - 스위치와 저장하지 않은 수정을 정했다.
+    - 분모 0 e2e를 더했다.
+    - 구분선 높이와 '소속' 열 확인을 정했다.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->

@@ -1,0 +1,20 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u42-screens-lists-settings",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.421, NFR1.422" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.421, NFR2.422, NFR2.423" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.421, NFR3.422, NFR3.423" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.421" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.421" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.421" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.421" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.421, NFR8.422, NFR8.423, NFR8.424" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.421" },
+    { "id": "NFR10", "status": "N/A", "target": "비용 통제는 U36이 맡음 — U42는 상한 입력의 자리만 옮기고 값·규칙은 그대로" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.421" },
+    { "id": "NFR12", "status": "OK", "target": "NFR12.421" }
+  ],
+  "reverse": []
+}

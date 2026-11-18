@@ -101,6 +101,12 @@
   - '보내지 않음'은 오류 이름 허용 목록 셋으로 가른다.
   - 새 순수·핵심 파일 다섯을 PATH_TARGETS에 넣어 89가 된다.
   - 검토는 READY였다(Major 2·Minor 7). 모두 반영했다.
+- 2026-11-18T12:55:00Z — [unit u42-screens-lists-settings] 질문은 두지 않았다.
+  - 동의 필요 판정은 GET의 `consent.state`와 받는 곳 바뀜으로 한다(`needsConsent`).
+  - 통제 모듈 불러오기는 약속을 기억하고 실패하면 지운다(진입 `boundary.tsx`).
+  - 구분선 색은 `--atlas-shell-border`, 토큰은 `--atlas-size-*`다.
+  - 탐색 안내는 `Table` `filter`(`notice` 속성) 자리다.
+  - 검토는 NOT-READY였다(Major 3·Minor 7). 모두 반영했다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

@@ -1,0 +1,38 @@
+{
+  "stage": "functional-design",
+  "unit": "u42-screens-lists-settings",
+  "upstream_ids": [
+    "AC9.9.1", "AC9.9.2", "AC9.9.3", "AC9.9.4",
+    "AC9.10.1", "AC9.10.2", "AC9.10.3", "AC9.10.4",
+    "AC9.11.1", "AC9.11.2", "AC9.11.3",
+    "AC9.12.1", "AC9.12.2", "AC9.12.3", "AC9.12.4",
+    "AC9.13.1", "AC9.13.2", "AC9.13.3", "AC9.13.4"
+  ],
+  "coverage": [
+    { "id": "AC9.9.1", "status": "OK", "target": "BR421.1, BR421.2, BR426.1" },
+    { "id": "AC9.9.2", "status": "OK", "target": "BR421.1" },
+    { "id": "AC9.9.3", "status": "OK", "target": "BR421.2" },
+    { "id": "AC9.9.4", "status": "OK", "target": "BR421.3" },
+    { "id": "AC9.10.1", "status": "OK", "target": "BR422.1, BR422.2, BR426.1" },
+    { "id": "AC9.10.2", "status": "OK", "target": "BR422.1" },
+    { "id": "AC9.10.3", "status": "OK", "target": "BR422.2, BR422.3" },
+    { "id": "AC9.10.4", "status": "OK", "target": "BR422.4" },
+    { "id": "AC9.11.1", "status": "OK", "target": "BR423.1, BR426.1" },
+    { "id": "AC9.11.2", "status": "OK", "target": "BR423.1" },
+    { "id": "AC9.11.3", "status": "OK", "target": "BR423.1" },
+    { "id": "AC9.12.1", "status": "OK", "target": "BR424.1, BR424.2, BR426.1" },
+    { "id": "AC9.12.2", "status": "OK", "target": "BR424.3" },
+    { "id": "AC9.12.3", "status": "OK", "target": "BR424.1" },
+    { "id": "AC9.12.4", "status": "OK", "target": "BR424.4" },
+    { "id": "AC9.13.1", "status": "OK", "target": "BR425.1, BR425.2, BR425.4, BR426.1" },
+    { "id": "AC9.13.2", "status": "OK", "target": "BR425.1" },
+    { "id": "AC9.13.3", "status": "OK", "target": "BR425.2, BR425.3" },
+    { "id": "AC9.13.4", "status": "OK", "target": "BR425.3" }
+  ],
+  "reverse": [
+    { "id": "BR361.5", "status": "N/A", "target": "U36 규칙 참조(설정의 스위치·동의 모달) — U42 BR425.3이 저장 단추만 합침" },
+    { "id": "BR362.3", "status": "N/A", "target": "U36 규칙 참조(켜진 채 받는 곳을 바꾸면 동의 먼저) — U42 BR425.3이 그대로 씀" },
+    { "id": "BR372.4", "status": "N/A", "target": "U37 규칙 참조(사람 화면 컨테이너 간격) — U42 BR423.1이 확인만" },
+    { "id": "BR461.1", "status": "N/A", "target": "U46 규칙 참조(빈 상태 부품 제목은 heading 아님) — U42 BR424.1이 그대로 씀" }
+  ]
+}

@@ -50,6 +50,12 @@
   - 둘째 e2e 서버는 명세 사이에 상태를 나눈다. 공용 도우미(`enableFakeBriefing`, `resetFakeBriefing`)를 쓴다. 동의 모달은 needs-renewal로 띄운다.
   - U32 명세의 켜는 링크 단언은 흉내 서버로 옮긴다.
   - 새 청크 설정 세 곳, README 다섯 곳, Bedrock 1회 준비 표를 더했다.
+- 2026-11-18T13:05:00Z — [unit u42-screens-lists-settings] AWS 자원·서버·데이터 파일·CI 설정 변경은 없다. UI 단위다. 질문은 두지 않았다. 검토는 READY였다(Major 2·Minor 4). 모두 반영했다.
+  - `vitest.config.ts` `include`에 U42 폴더 두 줄을 더한다. 빠지면 새 시험이 돌지 않아도 녹색이다.
+  - 추적표에 NFR 다섯 개를 더했다. NFR2.423은 태그가 든 값을 글자로 그리는지 보는 시험이다.
+  - `resetFakeBriefing`이 프로필도 되돌리면 U36 `renewal()`의 '다시 동의 필요 — 모델'이 깨진다. 그래서 그 PUT에 `profileName: E2E_PROFILE`을 더한다. 단언은 그대로다.
+  - 통제 청크 불러오기 실패를 `page.route`로 막는 e2e 장면 하나를 더한다(axe, [다시 시도] 키보드).
+  - 첫 서버를 쓰는 장면은 데모·한국어·밝은 테마로 정리한다. 넘침 때 옮길 목록은 PD-2에 맞췄다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
