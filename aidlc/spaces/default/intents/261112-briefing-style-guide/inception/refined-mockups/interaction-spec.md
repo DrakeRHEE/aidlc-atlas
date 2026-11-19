@@ -117,7 +117,7 @@ Error paths:
 | scope | object (`{ kind: 'space' \| 'intent' \| 'org', key }`) | yes | — | 브리핑 범위 |
 | mode | string (`'demo' \| 'real'`) | yes | — | 샘플 모드면 동의·미리보기 없이 고정 샘플 |
 | enabled | boolean | yes | false | 실제 모드의 브리핑 스위치 |
-| headingLevel | number | no | 2 | 카드 머리 수준(대시보드 조직 브리핑을 펼칠 때 3) |
+| headingLevel | number | no | 2 | 카드 머리 수준(대시보드 조직 브리핑을 펼칠 때 3). 변경(2026-11-19, U44 코드 생성, 요청자 A): 조직 카드도 2다. 대시보드에서 조직 줄 위의 머리는 h1뿐이라 3이면 axe heading-order 위반이 난다. 근거는 U44 `rules.md` BR447.1 change 줄이다 |
 
 ### Responsive Behaviour
 
@@ -131,7 +131,7 @@ Error paths:
 
 | Requirement | Implementation |
 |---|---|
-| ARIA role | `Container` 의 `region`, 머리 `h2`(조직 펼침은 `h3`)를 `aria-labelledby` |
+| ARIA role | `Container` 의 `region`, 머리 `h2`(조직 펼침은 `h3`)를 `aria-labelledby`. 변경(2026-11-19, U44 코드 생성, 요청자 A): 조직 펼침도 `h2`다(위 headingLevel 줄) |
 | Keyboard interaction | Tab으로 [만들기]/[다시 만들기] → 문장별 [근거] → 근거 안 링크 순서. Enter/Space로 펼침 |
 | Label / aria-label | [근거] 버튼 이름에 문장 번호를 붙인다("근거 — 안건 1"). 꺼진 [다시 만들기]는 `aria-disabled`와 툴팁 문장을 `aria-describedby`로 |
 | Contrast ratio | WCAG AA (4.5:1 글자, 3:1 부품), "AI 생성" 엷은 배지 4.5:1 |

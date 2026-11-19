@@ -96,6 +96,15 @@
   - 첫 verify에서 U8 'CSV 300 ms' 시간 시험이 309ms로 한 번 흔들렸다. 따로 돌리면 통과했고, 제한 값은 바꾸지 않았다. deferred-backlog에 남겼다.
   - 자문 코드 검토는 READY(Minor 4)였다. R-01(받는 곳 trim, 통제 청크)과 R-02(끄기 busy)를 고쳤다. R-03·R-04는 deferred-backlog로 넘겼다.
   - 작업 규칙 어긋남은 둘이다. 개발자가 `npx prettier --write`를 한 번(자기 파일), 빈 `python3` heredoc을 한 번 썼다. 둘 다 파일 쓰기는 없다.
+- 2026-11-19T17:30:00Z — [unit u44-org-briefing] 14단계를 모두 마쳤고, verify는 종료 0이다.
+  - 시험 3,626개(97.39%), e2e 257개. U44 시험은 14파일 75개, e2e 6장면이다.
+  - 진입 Node 22·24 704,973B(+35, 판정선 705,238B 안), `briefing` 경로 15,345B / 16,384B
+  - PATH_TARGETS 89 → 92. U33 단독 실행으로 `fact-pack.ts`·`fact-drafts.ts` 모두 100%다.
+  - 조직 GET cold 86.9ms·warm 0.0ms. 토큰 최악은 20,878이다.
+  - 멈춤 한 번: 조직 카드 머리 h3이 h1 바로 아래라 axe heading-order 위반이 났다. 요청자 A로 h2로 바꾸고 설계 넷에 변경 줄을 남겼다.
+  - 편차 아홉은 code-summary 2절에 있다. 라벨은 프로젝트 이름을 쓴다(키는 로컬 경로일 수 있음). 메모 키에 기준 시각을 넣었다.
+  - 자문 코드 검토는 READY(Minor 3)였다. 셋 다 시험과 함께 고쳤다: 다시 펼칠 때 초점, 프로젝트 요약 없음의 키 조각, ' #k' 충돌.
+  - 작업 규칙 어긋남은 셸 읽기 다섯 번이다(`python3 -c`, `node -e`, `diff <(…)` 셋). 셸로 쓴 파일은 없다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->

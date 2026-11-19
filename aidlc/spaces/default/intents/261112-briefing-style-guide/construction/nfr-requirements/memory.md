@@ -3,6 +3,14 @@
 
 ## Interpretations
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
+- 2026-11-19T09:00:00Z — [unit u44-org-briefing] 요청자 Q1 A: 진입 몫 +300B(판정선 705,238B). 시간은 NFR1 그대로(조직 GET·미리보기 cold 1,000ms·warm 300ms). 검토는 READY였다(Major 2·Minor 5). 판정 뒤 모두 반영했다.
+  - perf 세계에 사람 300명과 라벨 이름을 넣는다(`briefingWorld`는 사람 문이 비어 있음).
+  - 메모를 둘(스페이스 상황, 조직 묶음)로 정했다. 키, 보관 하나, 무효화 조건을 적었다.
+  - 부분 예산을 코드 생성 첫 단계에서 잰다.
+  - 토큰 어림은 약 33,700이다.
+  - 다른 범위의 동시 POST와 장부를 시험한다.
+  - 라벨 가명 출처 다섯을 시험한다.
+  - 규칙 → NFR 대응표를 둔다.
 - 2026-11-12T13:02:00Z — [unit u30-shared-helpers] 종류가 library라 보안·기술 선택 문서만 만들고, 이 단위에 걸리는 성능·호환·견고성·묶음·시험 요구는 tech-stack-decisions 2절에 함께 적었다. 파생 ID는 단위 번호를 붙인 NFRx.30y로 했다(직전 인텐트의 NFR3.282 선례).
 - 2026-11-13T00:20:00Z — [unit u37-style-foundation] 조건 (c)를 "같은 화면"으로 좁혔다(요청자 NFR 요구 Q1 A). 모델·에이전트 비교는 빼고 플러그인 비교는 남겼다. 사람 레인 색은 의사결정 탭 전용이고, 그 탭에는 다른 범주 색이 없다. 검토가 코드로 확인했다.
 - 2026-11-13T00:40:00Z — [unit u32-anomalies] 질문은 두지 않았다. 한도는 요구사항 NFR1·NFR8과 U23 perf 선례(예열 뒤 중앙값, CI ×2)에서, 보안은 project.md Forbidden 세 규칙에서 바로 나온다. 동시 요청은 새 공유 장치 없이 U8 캐시 방식(다 만든 뒤 현재 스냅샷일 때만 넣음)을 따른다.

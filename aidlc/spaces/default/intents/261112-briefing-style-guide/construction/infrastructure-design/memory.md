@@ -56,6 +56,12 @@
   - `resetFakeBriefing`이 프로필도 되돌리면 U36 `renewal()`의 '다시 동의 필요 — 모델'이 깨진다. 그래서 그 PUT에 `profileName: E2E_PROFILE`을 더한다. 단언은 그대로다.
   - 통제 청크 불러오기 실패를 `page.route`로 막는 e2e 장면 하나를 더한다(axe, [다시 시도] 키보드).
   - 첫 서버를 쓰는 장면은 데모·한국어·밝은 테마로 정리한다. 넘침 때 옮길 목록은 PD-2에 맞췄다.
+- 2026-11-19T10:00:00Z — [unit u44-org-briefing] AWS 자원·CI 설정 변경은 없다. 질문은 두지 않았다. 검토는 READY였다(Major 2·Minor 4). 모두 반영했다.
+  - U33 단독 실행에서 `fact-pack.ts`·`fact-drafts.ts`가 95%를 지키게, org만 지나는 줄을 10줄 이하로 둔다.
+  - 추적표에 NFR ID 15개를 더했다. 동시 POST·되돌리기 고정 사본의 판정 줄도 적었다.
+  - 첫 서버 e2e는 읽기만 한다. U44 뒤 명세 여섯으로 상태가 새기 때문이다.
+  - 움직이는 대시보드 시험 파일 이름을 적었다. 순서는 새 명세가 단언한다.
+  - 순수 시험은 server `.ts`에 둔다. 웹 ESLint 블록은 새로 만들지 않는다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

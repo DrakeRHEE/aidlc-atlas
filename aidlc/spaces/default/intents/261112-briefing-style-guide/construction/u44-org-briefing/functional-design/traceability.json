@@ -1,0 +1,13 @@
+{
+  "stage": "functional-design",
+  "unit": "u44-org-briefing",
+  "upstream_ids": ["AC3.8.1", "AC3.8.2", "AC3.8.3"],
+  "coverage": [
+    { "id": "AC3.8.1", "status": "OK", "target": "BR446.1, BR446.2, BR446.4, BR446.5, BR447.1" },
+    { "id": "AC3.8.2", "status": "OK", "target": "BR441.1, BR441.2, BR441.3, BR441.4, BR442.1, BR442.2, BR442.3, BR442.4, BR442.5, BR442.6, BR442.7, BR442.8, BR442.9, BR443.1, BR444.1, BR445.1, BR449.1" },
+    { "id": "AC3.8.3", "status": "OK", "target": "BR446.2, BR446.3, BR446.6, BR448.1" }
+  ],
+  "reverse": [
+    { "id": "BR364.1", "status": "N/A", "target": "U36 규칙(미리보기 검사 순서)을 BR441.4가 인용만 한다. U36 소유" }
+  ]
+}

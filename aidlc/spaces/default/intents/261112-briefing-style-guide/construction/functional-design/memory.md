@@ -3,6 +3,13 @@
 
 ## Interpretations
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
+- 2026-11-19T03:10:00Z — [unit u44-org-briefing] 요청자 답은 Q1~Q4 모두 A다.
+  - 묶음: 합계 + 특이점 + 스페이스 요약, 상한 150
+  - 진입점: 대시보드 한 줄 + 그 자리 펼침
+  - 사람 사실 없음
+  - 다시 동의 없음(판 3)
+  - API는 `scope=org`, 키 ('org','org',lang), 조직 지시문 판 `u44-1`이다.
+  - 검토는 NOT-READY였다(Major 3·Minor 7). 판정 뒤 모두 반영했다(Guard Policy off). 라벨 가명은 있음, 스페이스 요약 입력은 특이점 문의 `spaceStatuses`, 조회 하나를 위해 `BriefingPanel`을 떼어 냄.
 - 2026-11-12T13:00:00Z — [unit u30-shared-helpers] FR8.1의 "쌍둥이 두 쌍" 중 LazyCostCharts ↔ ReportChartsSlot은 데이터 요청이 아니라 지연 청크 자리라, useResource 대신 공용 LazyPlace로 모으는 것으로 읽었다. 대상 목록은 그대로이고 모으는 도구만 맞췄다.
 - 2026-11-12T14:50:00Z — [unit u37-style-foundation] AC5.1.1의 "글자 7단계"는 변수 넷(display·metric·body·small)과 Cloudscape 머리 셋(h1·h2·h3)으로 읽었다. 스타일 가이드 2.2 표가 그렇게 적혀 있고, 검토도 맞다고 했다.
 - 2026-11-12T14:50:00Z — [unit u37-style-foundation] 종류가 ui라 entities.md는 없다. 대신 rules.md(BR371~BR376)를 두었다. 직전 인텐트의 ui 단위(U24·U25)도 그렇게 했다.
