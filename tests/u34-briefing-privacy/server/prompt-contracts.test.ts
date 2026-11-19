@@ -36,7 +36,8 @@ describe('U34 instructions (BR343.2, BR341.3)', () => {
 
 describe('U34 contracts (C50, C52, C55; NFR5.341)', () => {
   it('ends the subject kinds with person and keeps the required-field lists', () => {
-    expect(FACT_SUBJECT_KINDS).toEqual(['space', 'intent', 'stage', 'person']);
+    // U44 (BR442.7): org comes first (the organization totals); person still ends the list.
+    expect(FACT_SUBJECT_KINDS).toEqual(['org', 'space', 'intent', 'stage', 'person']);
     expect(BRIEFING_REQUIRED_FIELDS.BriefingView).not.toContain('pseudonymsKept');
     expect(FACT_PACK_REQUIRED_FIELDS.Fact).toEqual([
       'id',
@@ -65,10 +66,13 @@ describe('U34 no real-name switch (BR347.5, AC2.3.5, NFR2.348)', () => {
     await app.close();
   });
 
-  it('has exactly five request fields; a sixth one is refused before any pack or call', async () => {
+  // U44 (BR441.1, BR449.1): the org scope adds the optional `scope: 'org'` - six fields now; any
+  // other one (a "real names" switch among them) is still refused.
+  it('has exactly six request fields; another one is refused before any pack or call', async () => {
     const every: Required<BriefingRequest> = {
       spaceKey: 's',
       intentKey: 'i',
+      scope: 'org',
       lang: 'ko',
       packHash: 'a'.repeat(64),
       regenerate: false,
@@ -78,6 +82,7 @@ describe('U34 no real-name switch (BR347.5, AC2.3.5, NFR2.348)', () => {
       'lang',
       'packHash',
       'regenerate',
+      'scope',
       'spaceKey',
     ]);
     const { packHash } = (await setup.service.state(spaceScope, 'ko')).data;

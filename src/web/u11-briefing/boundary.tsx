@@ -71,3 +71,13 @@ const loadTeamStatus = (): PartModule =>
 export function DashboardTeamStatusPlace() {
   return <BriefingPlace load={loadTeamStatus} scope={null} />;
 }
+
+// U44 (C59, BR446.1; NFR8.441): the org briefing line loads with the `briefing` chunk, through the
+// same module as the briefing places (no chunk of its own).
+const loadOrgLine = (): PartModule =>
+  import('./briefing/BriefingSlot.tsx').then((m) => ({ default: m.OrgBriefingLine }));
+
+/** dashboard.org-briefing: the organization briefing line under the lead sentence (context {}). */
+export function DashboardOrgBriefingPlace() {
+  return <BriefingPlace load={loadOrgLine} scope={null} />;
+}

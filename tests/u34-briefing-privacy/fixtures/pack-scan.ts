@@ -47,7 +47,8 @@ export function stringViolations(pack: FactPack): string[] {
     const subjectKind = fact ? pack.facts[Number(fact[1])]!.subject.kind : null;
     const ok =
       field === 'scope.kind'
-        ? s === 'space' || s === 'intent'
+        ? // U44 (SD-2): the org scope is an allowed place too (its label 'organization').
+          s === 'org' || s === 'space' || s === 'intent'
         : field === 'scope.label'
           ? isNameText(s)
           : field === 'asOf' || field === 'staleAsOf'

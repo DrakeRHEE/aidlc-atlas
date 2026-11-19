@@ -161,6 +161,8 @@ export function DashboardPage() {
             <>
               {/* U24 (BR225.1): the lead sentence first; it loads on its own (NFR1.241). */}
               <NumberSlot id="dashboard.lead" />
+              {/* U44 (C59, BR446.1): the org briefing line between the lead and the count. */}
+              <NumberSlot id="dashboard.org-briefing" />
               {/* U32 (C59): the organization's anomaly count right under the lead sentence. */}
               <NumberSlot id="dashboard.lead-anomalies" />
               <Onboarding data={data} empty={false} />

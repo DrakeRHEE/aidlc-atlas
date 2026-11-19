@@ -15,8 +15,17 @@ import {
   encodeEntry,
   type BriefingCacheEntry,
 } from '../../../../src/server/u11-briefing/briefing/cache-codec.ts';
+import { RETRY } from '../../../../src/server/snapshot/index.ts';
 import { buildFactPack } from '../../../../src/server/u11-briefing/briefing/fact-pack.ts';
 import { fileNameOf, keyIdOf } from '../../../../src/server/u11-briefing/briefing/key.ts';
+import {
+  asOfHourOf,
+  gatherMaterials,
+} from '../../../../src/server/u11-briefing/briefing/materials.ts';
+import {
+  buildNameMatcher,
+  peopleIdentities,
+} from '../../../../src/server/u11-briefing/briefing/privacy.ts';
 import { FAKE_MODEL_CONFIG } from '../../../../src/server/u11-briefing/briefing/port.ts';
 import {
   BriefingService,
@@ -39,6 +48,7 @@ import {
   type BriefingWorld,
 } from '../../fixtures/briefing-world.ts';
 import { anomalyInput, packOf, row, spacePackInput } from '../../fixtures/packs.ts';
+import { orgWorld, type OrgWorld } from '../../../u44-org-briefing/fixtures/org-world.ts';
 
 const FACTOR = process.env.CI === 'true' ? 2 : 1;
 const RUNS = 5;
@@ -429,5 +439,95 @@ describe('U36 briefing timings (NFR1.361-NFR1.363)', () => {
     console.info(`u36 perf sample POST: cold (state + POST) ${fmt(cold)}, warm ${fmt(warm)}`);
     expect(cold.median).toBeLessThanOrEqual(1_000 * FACTOR);
     expect(warm.median).toBeLessThanOrEqual(300 * FACTOR);
+  });
+});
+
+// U44 (NFR1.441, NFR1.442; performance-design.md PD-4, PD-5): three entries of this file on the
+// org world - the same 2,000 intents and 200 spaces with 300 made-up people and a name in every
+// tenth intent label - the org GET (cold and warm, with the cold part budget printed once), the
+// org preview (cold and warm) and an org cache hit (GET done and POST 200 done). The same
+// five-run median after one warm-up and CI x2; a cold run is a new snapshot id, an empty anomaly
+// list and a new service (so an empty org pack memo). The perf group keeps ten files.
+describe('U44 org briefing timings (NFR1.441, NFR1.442)', () => {
+  const ORG = { kind: 'org' } as const;
+  let org: OrgWorld;
+  beforeAll(() => {
+    org = orgWorld();
+  }, 180_000);
+
+  it('answers the org GET within cold 1,000 ms and warm 300 ms (NFR1.441)', async () => {
+    await coldWarm('org', org, ORG);
+    // PD-4: the cold path's parts, measured once (a new snapshot id, an empty anomaly list).
+    org.store.set(restamp(org.store.get(), `cold-parts-${(round += 1)}`));
+    org.anomalies.clearMemo();
+    const hour = asOfHourOf(AS_OF);
+    let t = performance.now();
+    await Promise.all([
+      org.anomalies.anomalies({ kind: 'org' }, { asOf: hour }),
+      org.anomalies.spaceStatuses({ asOf: hour }),
+    ]);
+    const judge = performance.now() - t;
+    const people = await org.doors.people();
+    t = performance.now();
+    buildNameMatcher(peopleIdentities(people));
+    const matcher = performance.now() - t;
+    t = performance.now();
+    const input = await gatherMaterials(org.doors, org.store, {
+      scope: { kind: 'org', key: 'org', label: 'organization' },
+      asOf: AS_OF,
+    });
+    const materials = performance.now() - t;
+    if (input === RETRY) throw new Error('unexpected RETRY');
+    t = performance.now();
+    const built = buildFactPack(input);
+    const pack = performance.now() - t;
+    const parts = { judge, materials, matcher, pack };
+    const sum = judge + materials + pack;
+    console.info(
+      `u44 perf org cold parts: ${Object.entries(parts)
+        .map(([k, v]) => `${k} ${v.toFixed(1)} ms`)
+        .join(', ')}, sum ${sum.toFixed(1)} ms, ${built.pack.facts.length} facts`,
+    );
+    expect(built.pack.facts.length).toBeLessThanOrEqual(FACT_LIMITS.org);
+  });
+
+  it('answers the org preview within cold 1,000 ms and warm 300 ms (NFR1.442)', async () => {
+    let service = await controlledOf(org, { fakeFlag: true });
+    const fresh = async () => {
+      org.store.set(restamp(org.store.get(), `cold-org-preview-${(round += 1)}`));
+      org.anomalies.clearMemo();
+      service = await controlledOf(org, { fakeFlag: true });
+    };
+    await fresh();
+    await service.preview(ORG, 'ko');
+    const coldTimes: number[] = [];
+    for (let i = 0; i < RUNS; i += 1) {
+      await fresh();
+      const started = performance.now();
+      await service.preview(ORG, 'ko');
+      coldTimes.push(performance.now() - started);
+    }
+    const cold = { median: median(coldTimes), all: coldTimes };
+    const warm = await medianOf(() => service.preview(ORG, 'ko'));
+    const preview = (await service.preview(ORG, 'ko')).data;
+    expect([preview.blocked, preview.pack?.scope.kind]).toEqual([undefined, 'org']);
+    console.info(`u44 perf org preview: cold ${fmt(cold)}, warm ${fmt(warm)}`);
+    expect(cold.median).toBeLessThanOrEqual(1_000 * FACTOR);
+    expect(warm.median).toBeLessThanOrEqual(300 * FACTOR);
+  });
+
+  it('answers an org cache hit (GET done and POST 200 done) within 300 ms warm', async () => {
+    const service = serviceOf(org);
+    const { packHash } = (await service.state(ORG, 'ko')).data;
+    await service.generate({ scope: ORG, lang: 'ko', packHash, regenerate: false });
+    await settle();
+    const get = await medianOf(() => service.state(ORG, 'ko'));
+    const post = await medianOf(() =>
+      service.generate({ scope: ORG, lang: 'ko', packHash, regenerate: false }),
+    );
+    console.info(`u44 perf org cache hit: GET ${fmt(get)}, POST ${fmt(post)}`);
+    expect((await service.state(ORG, 'ko')).data.state).toBe('done');
+    expect(get.median).toBeLessThanOrEqual(300 * FACTOR);
+    expect(post.median).toBeLessThanOrEqual(300 * FACTOR);
   });
 });

@@ -36,6 +36,12 @@
 //     its estimated cost (BR354.1) in the version 2 entry and the answer; the job-done line adds
 //     the token counts and the cost, also for a failure with usage (BR354.2) - never an error
 //     name, a profile, a Region or a model id.
+//   U44 (rules.md BR441, BR443.1, BR449.1; performance-design.md PD-1, PD-7; security-design.md
+//     SD-1): the org scope is { kind: 'org' } - its place needs no look-up (key 'org' inside the
+//     cache and job keys only; the answers carry no key and the label 'organization'), the key,
+//     the request and the token estimate take the scope kind's version and instructions from
+//     promptFor, and the org pack is memoised in one slot (orgPack). Every check, job, ledger,
+//     consent, preview and sample rule is the same for every scope; the log lines too.
 import {
   BRIEFING_LANGS,
   FACT_KINDS,
@@ -48,6 +54,7 @@ import {
   type BriefingPreview,
   type BriefingRouting,
   type BriefingScopeKind,
+  type BriefingScopeRef,
   type BriefingSentence,
   type BriefingState,
   type BriefingUsage,
@@ -78,6 +85,7 @@ import { fileNameOf, keyIdOf, scopeLangKeyOf, type BriefingKey } from './key.ts'
 import { gatherMaterials, type BriefingDoors, type BriefingScope } from './materials.ts';
 import { briefingModeOf } from './mode.ts';
 import { estimateCostCents } from './model-prices.ts';
+import { ORG_LABEL } from './org-pack.ts';
 import type { BriefingPeopleAnswer } from './people-door.ts';
 import {
   REAL_MODEL_LIMITS,
@@ -94,8 +102,13 @@ import {
   type NameMatcher,
   type PseudonymEntry,
 } from './privacy.ts';
-import { BRIEFING_INSTRUCTIONS, OUTPUT_SCHEMA, PROMPT_VERSION } from './prompt.ts';
-import { parseSampleFile, type SampleBriefing, type SampleFileReason } from './sample-briefings.ts';
+import { OUTPUT_SCHEMA, promptFor } from './prompt.ts';
+import {
+  ORG_SCOPE_KEY,
+  parseSampleFile,
+  type SampleBriefing,
+  type SampleFileReason,
+} from './sample-briefings.ts';
 import { DEFAULT_BRIEFING_SETTINGS, type BriefingSettingsValue } from './settings-rules.ts';
 import { wasNotSent } from './usage-window.ts';
 import { verifyBriefing, type VerifiedSentence } from './verify.ts';
@@ -349,7 +362,9 @@ export interface BriefingServiceOptions {
   readonly clock?: BriefingClock;
 }
 
+/** U44 (BR441.1, SD-1): `org` is the whole organization (no key; 'org' is its cache key). */
 export type BriefingScopeQuery =
+  | { readonly kind: 'org' }
   | { readonly kind: 'space'; readonly key: string }
   | { readonly kind: 'intent'; readonly key: string };
 
@@ -479,18 +494,25 @@ export const SAMPLE_MODEL = 'sample';
 const modeInvalid = (): HttpError =>
   new HttpError(400, 'INVALID_INPUT', { fields: [{ field: 'mode', reason: 'invalid' }] });
 
-/** U36 (BR367.1, PD-2): the fixed part of every request - the instructions and the output shape. */
-let fixedTokens: number | null = null;
-function fixedTokensOf(): number {
-  fixedTokens ??=
-    estimateTokens(BRIEFING_INSTRUCTIONS) +
-    estimateTokens(JSON.stringify(toWireSchema(OUTPUT_SCHEMA)));
-  return fixedTokens;
+/**
+ * U36 (BR367.1, PD-2): the fixed part of every request - the instructions and the output shape.
+ * U44 (PD-7): once per scope kind, as the org scope has its own instructions.
+ */
+const fixedTokens = new Map<BriefingScopeKind, number>();
+function fixedTokensOf(kind: BriefingScopeKind): number {
+  let known = fixedTokens.get(kind);
+  if (known === undefined) {
+    known =
+      estimateTokens(promptFor(kind).instructions) +
+      estimateTokens(JSON.stringify(toWireSchema(OUTPUT_SCHEMA)));
+    fixedTokens.set(kind, known);
+  }
+  return known;
 }
 
 /** BR367.1: the estimate of the whole request - the fixed part and the data area. */
 export function requestTokensOf(pack: FactPack, lang: BriefingLang): number {
-  return fixedTokensOf() + estimateTokens(dataTextOf(pack, lang));
+  return fixedTokensOf(pack.scope.kind) + estimateTokens(dataTextOf(pack, lang));
 }
 
 /** C51 factCounts: FACT_KINDS order, kinds without facts left out. */
@@ -607,8 +629,27 @@ export function viewOf(entry: BriefingCacheEntry): BriefingView {
   };
 }
 
+/** U44 (BR441.2, BR441.3): the org scope's place - always there, so never a 404. */
+const ORG_PLACE: Place = { ref: { kind: 'org', key: ORG_SCOPE_KEY, label: ORG_LABEL } };
+
+/** BR441.2: the answer's scope - the org scope's key stays inside the cache and job keys. */
+const scopeRefOf = (ref: Place['ref']): BriefingScopeRef =>
+  ref.kind === 'org' ? { kind: ref.kind, label: ref.label } : { ...ref };
+
+/**
+ * U44 (PD-1): the org pack memo key - snapshot, mapping version, data mode and the reference
+ * instant of that snapshot (sample instant or readAt), so a pack is built once per snapshot.
+ */
+const orgMemoKeyOf = (snapshot: Snapshot, mappingVersion: number, asOf: string): string =>
+  JSON.stringify([snapshot.snapshotId, mappingVersion, snapshot.dataMode, asOf]);
+
+/** The request's unfloored reference instant (the sample instant in sample data, else readAt). */
+const asOfOf = (snapshot: Snapshot, sampleAsOf: string | null): string =>
+  snapshot.dataMode === 'demo' && sampleAsOf !== null ? sampleAsOf : snapshot.readAt;
+
 /** A scope key of this snapshot with its label; 404 otherwise (lookupKey, no door read). */
 function placeOf(snapshot: Snapshot, scope: BriefingScopeQuery): Place {
+  if (scope.kind === 'org') return ORG_PLACE;
   if (scope.kind === 'space') {
     const space = lookupKey(snapshot.index.spaceByKey, scope.key);
     if (space === undefined) throw new BriefingNotFoundError();
@@ -650,6 +691,12 @@ export class BriefingService {
   private readonly shownSamples = new Map<string, string>();
   /** U36 (PD-5): the parsed sample file, made once on first use. */
   private samplesTable: Promise<ReadonlyMap<string, SampleBriefing>> | null = null;
+  /** U44 (PD-1): the one org pack slot and the org builds running by memo key. */
+  private orgMemo: { readonly key: string; readonly built: BuiltPack } | null = null;
+  private readonly orgRunning = new Map<
+    string,
+    Promise<{ readonly built: BuiltPack; readonly made: string; readonly snapshotId: string }>
+  >();
 
   constructor(options: BriefingServiceOptions) {
     this.options = options;
@@ -1106,7 +1153,7 @@ export class BriefingService {
   }
 
   private sampleBase(place: Place, lang: BriefingLang) {
-    return { scope: { ...place.ref }, lang, sample: true } as const;
+    return { scope: scopeRefOf(place.ref), lang, sample: true } as const;
   }
 
   /** BR368.3: done once shown, ready when the scope has a sample, off + sample otherwise. */
@@ -1212,25 +1259,41 @@ export class BriefingService {
       lang,
       packHash,
       modelId: model.modelId,
-      promptVersion: PROMPT_VERSION,
+      // U44 (BR443.1): u44-1 for the org scope, u34-1 for the space and intent scopes.
+      promptVersion: promptFor(place.ref.kind).version,
     };
   }
 
   private async buildPack(place: Place): Promise<BuiltPack> {
     const sampleAsOf = await this.options.sampleAsOf;
-    const scope: BriefingScope = {
-      kind: place.ref.kind,
-      key: place.ref.key,
-      label: place.ref.label,
-    };
+    if (place.ref.kind === 'org') return this.orgPack(sampleAsOf);
+    return (await this.freshPack(place, sampleAsOf)).built;
+  }
+
+  /**
+   * One pack built from the doors inside withStableSnapshot, with the org memo key of the attempt
+   * that passed its snapshot comparison (the people answer of that attempt gives its mapping
+   * version: the name index is made only after the comparison).
+   */
+  private async freshPack(
+    place: Place,
+    sampleAsOf: string | null,
+  ): Promise<{ readonly built: BuiltPack; readonly made: string; readonly snapshotId: string }> {
+    const scope = { ...place.ref } as BriefingScope;
+    let made = '';
+    let snapshotId = '';
     const input = await withStableSnapshot(
       () => {
         const first = this.options.store.get();
-        const asOf = first.dataMode === 'demo' && sampleAsOf !== null ? sampleAsOf : first.readAt;
+        const asOf = asOfOf(first, sampleAsOf);
         return gatherMaterials(this.options.doors, this.options.store, {
           scope,
           asOf,
-          baseMatcher: this.baseMatcherOf,
+          baseMatcher: (answer) => {
+            made = orgMemoKeyOf(first, answer.mappingVersion, asOf);
+            snapshotId = first.snapshotId;
+            return this.baseMatcherOf(answer);
+          },
         });
       },
       { maxAttempts: RETRY_ATTEMPTS, exhausted: () => new BriefingRetryError() },
@@ -1238,11 +1301,49 @@ export class BriefingService {
     this.packBuilds += 1;
     const built = buildFactPack(input);
     this.keepPseudonyms(built.packHash, built.pseudonyms);
+    return { built, made, snapshotId };
+  }
+
+  /**
+   * U44 (PD-1): the org pack, built once per (snapshot, mapping version, data mode, reference
+   * instant). The look-up key is the current one (the store and the people door); a build of the
+   * same key that runs already is waited for. A build is kept only when the key of its passing
+   * attempt is that key and its snapshot is still the current one, so a late build never takes
+   * the slot of a newer key. A hit renews the pack's pseudonym table in the LRU (U34 BR345.2).
+   */
+  private async orgPack(sampleAsOf: string | null): Promise<BuiltPack> {
+    const people = await this.options.doors.people();
+    const now = this.options.store.get();
+    const key = orgMemoKeyOf(now, people.mappingVersion, asOfOf(now, sampleAsOf));
+    const held = this.orgMemo;
+    if (held !== null && held.key === key) {
+      this.keepPseudonyms(held.built.packHash, held.built.pseudonyms);
+      return held.built;
+    }
+    let work = this.orgRunning.get(key);
+    if (work === undefined) {
+      const started = this.freshPack(ORG_PLACE, sampleAsOf);
+      const forget = () => {
+        if (this.orgRunning.get(key) === started) this.orgRunning.delete(key);
+      };
+      started.then(forget, forget);
+      this.orgRunning.set(key, started);
+      work = started;
+    }
+    const { built, made, snapshotId } = await work;
+    if (made === key && this.options.store.get().snapshotId === snapshotId) {
+      this.orgMemo = { key, built };
+    }
     return built;
   }
 
+  /** U44 (PD-1): forgets the org pack memo (cold-path tests). */
+  clearMemo(): void {
+    this.orgMemo = null;
+  }
+
   private base(place: Place, lang: BriefingLang) {
-    return { scope: { ...place.ref }, lang, sample: false } as const;
+    return { scope: scopeRefOf(place.ref), lang, sample: false } as const;
   }
 
   private offAnswer(place: Place, lang: BriefingLang, snapshot: Snapshot): BriefingAnswer {
@@ -1477,7 +1578,7 @@ export class BriefingService {
     try {
       result = await job.port.generate({
         ...job.model,
-        instructions: BRIEFING_INSTRUCTIONS,
+        instructions: promptFor(job.scopeKind).instructions,
         pack: job.pack,
         outputSchema: OUTPUT_SCHEMA,
         lang: job.lang,

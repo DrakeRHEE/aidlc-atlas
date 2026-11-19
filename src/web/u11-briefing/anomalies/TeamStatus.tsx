@@ -27,6 +27,9 @@ import { hasPartMessage, usePartT } from '../part-messages.ts';
 /** C49: the one request of the place. */
 export const TEAM_STATUS_PATH = '/anomalies/spaces';
 
+/** U44 (BR446.3): the head's id - the dashboard org line's '팀별 브리핑 보기' goes there. */
+export const TEAM_STATUS_HEAD_ID = 'atlas-team-status';
+
 /** The team detail of a space (the web-u3 path, built here: BR435.1). */
 export const teamHref = (spaceKey: string): string => `/spaces/${encodeURIComponent(spaceKey)}`;
 
@@ -136,7 +139,18 @@ export function TeamStatus() {
   }
   return (
     <div data-testid="team-status">
-      <Container header={<Header variant="h2">{t(`${P}team.title`)}</Header>}>{body}</Container>
+      {/* U44 (BR446.3, SD-7): the head text is the dashboard org line's team link target. */}
+      <Container
+        header={
+          <Header variant="h2">
+            <span id={TEAM_STATUS_HEAD_ID} tabIndex={-1} data-testid="team-status-head">
+              {t(`${P}team.title`)}
+            </span>
+          </Header>
+        }
+      >
+        {body}
+      </Container>
     </div>
   );
 }

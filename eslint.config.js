@@ -529,6 +529,9 @@ const BRIEFING_PURE_FILES = [
   'usage-window',
   'sample-briefings',
   'mode',
+  // U44 (security-design.md SD-6): the shared fact drafts and the organization layers.
+  'fact-drafts',
+  'org-pack',
 ].map((name) => `src/server/u11-briefing/briefing/${name}.ts`);
 
 /** The u11-briefing server import rule (one function, so the Bedrock exception block matches). */

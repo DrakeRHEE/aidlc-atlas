@@ -59,8 +59,10 @@ describe('U12 dashboard layout (BR89.1)', () => {
     use(fewIntents());
     renderApp('/');
     const card = await screen.findByTestId('onboarding-card');
+    // U44 (BR446.1): the org briefing line's place comes before the onboarding card.
     const parts = [
       screen.getByRole('heading', { level: 1, name: '조직 대시보드' }),
+      screen.getByTestId('slot-dashboard.org-briefing'),
       card,
       screen.getByTestId('slot-dashboard.hero'),
       screen.getByTestId('dashboard-detailed-numbers'),

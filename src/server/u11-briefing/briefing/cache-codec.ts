@@ -138,7 +138,9 @@ function keyOf(value: unknown): BriefingKey {
   const packHash = text(k.packHash, 64, 64);
   if (!PACK_HASH.test(packHash)) throw new Reject('corrupt');
   return {
-    scopeKind: oneOf(k.scopeKind, new Set(['space', 'intent'])),
+    // U44 (BR441.3, BR445.1): the org scope's entries (scope key 'org'); the earlier versions of
+    // this codec read an org file as corrupt and remove that file only.
+    scopeKind: oneOf(k.scopeKind, new Set(['org', 'space', 'intent'])),
     scopeKey: text(k.scopeKey, 1, MAX_KEY_LENGTH),
     lang: oneOf(k.lang, new Set(['ko', 'en'])),
     packHash,

@@ -56,10 +56,11 @@ export const FACT_KINDS = [
 export type FactKind = (typeof FACT_KINDS)[number];
 
 /**
- * C55 subject kinds, in their sort order (org is U44's). U34 adds `person`: its label is a
- * pseudonym '사람 N' only (BR344.2, entities.md).
+ * C55 subject kinds, in their sort order. U34 adds `person`: its label is a pseudonym '사람 N'
+ * only (BR344.2, entities.md). U44 (BR442.7, BR449.1) puts `org` first - the organization totals
+ * of an org pack; the order of the other four among themselves stays, so no hash changes.
  */
-export const FACT_SUBJECT_KINDS = ['space', 'intent', 'stage', 'person'] as const;
+export const FACT_SUBJECT_KINDS = ['org', 'space', 'intent', 'stage', 'person'] as const;
 export type FactSubjectKind = (typeof FACT_SUBJECT_KINDS)[number];
 
 /** C55 units. */
@@ -77,10 +78,11 @@ export const FACT_UNITS = [
 ] as const;
 export type FactUnit = (typeof FACT_UNITS)[number];
 
-/** BR331.3: the fact limits of the two scopes. */
-export const FACT_LIMITS = { space: 150, intent: 80 } as const;
+/** BR331.3: the fact limits of the scopes (U44 BR442.5: the organization is 150 too). */
+export const FACT_LIMITS = { org: 150, space: 150, intent: 80 } as const;
 
-export type BriefingScopeKind = 'space' | 'intent';
+/** U44 (BR449.1): `org` is the whole organization - one scope with no key. */
+export type BriefingScopeKind = 'org' | 'space' | 'intent';
 
 /** C55 one fact. `value` is a number, a boolean or an enum value (never free text). */
 export interface Fact {
@@ -185,10 +187,13 @@ export interface BriefingView {
   readonly pseudonymsKept?: boolean;
 }
 
-/** C50 the scope a state answers for. */
+/**
+ * C50 the scope a state answers for. U44 (BR441.2): the org scope has no key and the label
+ * 'organization' (the screen shows its own wording instead).
+ */
 export interface BriefingScopeRef {
   readonly kind: BriefingScopeKind;
-  readonly key: string;
+  readonly key?: string;
   readonly label: string;
 }
 
@@ -255,10 +260,14 @@ export interface BriefingPreview {
   readonly running?: boolean;
 }
 
-/** C52 the POST body. Exactly one of spaceKey and intentKey (BR338.1). */
+/**
+ * C52 the POST body. Exactly one of spaceKey and intentKey (BR338.1), or U44 (BR441.1) `scope:
+ * 'org'` alone for the whole organization.
+ */
 export interface BriefingRequest {
   readonly spaceKey?: string;
   readonly intentKey?: string;
+  readonly scope?: 'org';
   readonly lang: BriefingLang;
   readonly packHash: string;
   readonly regenerate?: boolean;

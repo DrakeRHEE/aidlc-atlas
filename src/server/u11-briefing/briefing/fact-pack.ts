@@ -20,6 +20,10 @@
 // person facts are the last layer (BR344.3); the stale fields come from the input (BR349.1); the
 // hash takes the pseudonym digest as `people` (BR345.1), which the pack itself never carries.
 // The branching lives in privacy.ts: this file only calls it (NFR9.342 (a)).
+// U44 (rules.md BR442; performance-design.md PD-3): the draft helpers moved to fact-drafts.ts
+// (re-exported here with their names); an org input takes its layers from org-pack.ts, which
+// keeps the totals out of the limit and gives the space labels' candidates to the one name table
+// built here, then the space summaries with their final labels. This file only calls it.
 import { createHash } from 'node:crypto';
 import {
   FACT_KINDS,
@@ -27,12 +31,23 @@ import {
   FACT_SUBJECT_KINDS,
   type BriefingScopeKind,
   type Fact,
-  type FactKind,
   type FactPack,
-  type FactSubjectKind,
-  type FactUnit,
 } from '../../../shared/contracts/index.ts';
-import { termOf } from '../../../shared/glossary/term-of-source.ts';
+import {
+  anomalyGroup,
+  costFacts,
+  decisionFacts,
+  draft,
+  limitLayers,
+  totalFacts,
+  wholeHours,
+  type AnomalyPackInput,
+  type CostInput,
+  type Draft,
+  type Subject,
+  type TotalsInput,
+} from './fact-drafts.ts';
+import { orgDraftsOf, type OrgPackInput } from './org-pack.ts';
 import {
   cleanLabel as labelSegments,
   LABEL_MAX_CODE_POINTS,
@@ -45,64 +60,22 @@ import {
   type PseudonymEntry,
 } from './privacy.ts';
 
+export {
+  FACT_SOURCES,
+  FactPackError,
+  limitLayers,
+  type AnomalyPackInput,
+  type CostInput,
+  type FactSource,
+} from './fact-drafts.ts';
+
 /**
  * U34 (BR341.3): 1 -> 2, the pack carries person facts, pseudonyms and the stale fields. U43
  * (BR438.1): 2 -> 3, a fact of a glossary source carries its termId (the hash changes with it).
+ * U44 (BR442.7, Q4 A): still 3 - the org scope adds a subject kind and two source values only.
  */
 export const FACT_PACK_SCHEMA_VERSION = 3;
 export { LABEL_MAX_CODE_POINTS };
-
-/** BR331.2: the only source names a fact may carry. */
-export const FACT_SOURCES = [
-  'u3.directory.status',
-  'u3.progress',
-  'u4.aggregate.elapsedHours',
-  'u4.aggregate.waitHours',
-  'u4.timeline.stageDwellHours',
-  'u4.events.humanDecisions',
-  'u4.events.aiReviews',
-  'u4.events.changesRequested',
-  // U34 (BR344.2): one person's human decisions (subject kind person, label '사람 N').
-  'u4.events.humanDecisionsByPerson',
-  'u5.ledger.intentCents',
-  'u5.ledger.spaceTotalCents',
-  'u5.ledger.hasUnpriced',
-  'u5.ledger.noInfoReason',
-  'u6.version.isOlder',
-  'u6.documents.unresolvedLinks',
-  'u9.trace.state',
-  'u9.trace.frMet',
-  'u9.trace.frTotal',
-  'u9.trace.brokenCount',
-  'u10.value.leverage',
-  'u10.value.humanHours',
-  'u10.value.totalHours',
-  'u10.value.assurancePct',
-  'u11.anomaly.kind',
-  'u11.anomaly.severity',
-  'u11.anomaly.evidence',
-] as const;
-export type FactSource = (typeof FACT_SOURCES)[number];
-const SOURCE_SET: ReadonlySet<string> = new Set(FACT_SOURCES);
-
-/** The enum values a string fact may carry (status groups, trace states, kinds, ...). */
-const ENUM_VALUE = /^[a-z][a-z0-9-]{0,39}$/;
-
-/** Thrown for a fact this builder must never make (a coding error, never a record value). */
-export class FactPackError extends Error {
-  constructor(what: 'source' | 'enum') {
-    super(`fact pack: unknown ${what}`);
-    this.name = 'FactPackError';
-  }
-}
-
-export interface CostInput {
-  /** Whole-life cents, null when the intent has no cost information. */
-  readonly cents: number | null;
-  readonly hasUnpriced: boolean;
-  /** The U5 enum value when cents is null. */
-  readonly noInfoReason: string | null;
-}
 
 export interface TraceInput {
   /** The U9 trace state enum, null when none is known. */
@@ -154,28 +127,9 @@ export interface SpaceIntentRowInput {
 }
 
 /** The totals of a space scope. */
-export interface SpacePackInput {
-  readonly inProgress: number;
-  readonly complete: number;
-  readonly elapsedHours: number;
-  readonly waitHours: number;
-  readonly humanDecisions: number;
-  readonly aiReviews: number;
-  readonly changesRequested: number;
-  readonly totalCents: number;
-  readonly hasUnpriced: boolean;
-  readonly traceStates: readonly { readonly state: string; readonly count: number }[];
-  readonly unresolvedLinks: number | null;
+export interface SpacePackInput extends TotalsInput {
   /** In-flight intents, the longest wait first (at most 15). */
   readonly rows: readonly SpaceIntentRowInput[];
-}
-
-/** One anomaly of the scope: kind, severity and the evidence values that are not time. */
-export interface AnomalyPackInput {
-  readonly kind: string;
-  readonly severity: string;
-  readonly target: { readonly kind: FactSubjectKind; readonly label: string };
-  readonly evidence: readonly { readonly value: number; readonly unit: FactUnit }[];
 }
 
 /** U34: optional to the U33 input (the U33 tests give neither). */
@@ -198,6 +152,13 @@ export type FactPackInput =
       readonly asOfHour: string;
       readonly space: SpacePackInput;
       readonly anomalies: readonly AnomalyPackInput[];
+    })
+  // U44 (BR442.1): the organization - totals, anomalies and space summaries, no person layer.
+  | (PrivacyInput & {
+      readonly scope: { readonly kind: 'org'; readonly label: string };
+      readonly asOfHour: string;
+      readonly org: OrgPackInput;
+      readonly anomalies: readonly AnomalyPackInput[];
     });
 
 const NO_ONE: ReadonlySet<string> = new Set();
@@ -205,44 +166,6 @@ const NO_ONE: ReadonlySet<string> = new Set();
 /** BR331.6 / BR342 (no known names): the cleaned name text, 120 code points at most. */
 export function cleanLabel(text: string): string {
   return renderLabel(labelSegments(text, [], NO_ONE), new Map());
-}
-
-type Draft = Omit<Fact, 'id'>;
-type Subject = Fact['subject'];
-
-function draft(
-  kind: FactKind,
-  subject: Subject,
-  value: number | boolean | string,
-  unit: FactUnit,
-  source: FactSource,
-): Draft {
-  if (!SOURCE_SET.has(source)) throw new FactPackError('source');
-  if (typeof value === 'string' && !ENUM_VALUE.test(value)) throw new FactPackError('enum');
-  // The raw label stays until nameTableOf closes it after the limit (U34, BR342.1 step 6).
-  // U43 (BR438.1, BR438.2): a glossary source adds its term id; any other source adds nothing.
-  const termId = termOf(source);
-  return {
-    kind,
-    subject: { kind: subject.kind, label: subject.label },
-    value,
-    unit,
-    source,
-    stale: false,
-    ...(termId === undefined ? {} : { termId }),
-  };
-}
-
-const wholeHours = (hours: number): number => Math.max(0, Math.floor(hours));
-
-function costFacts(subject: Subject, cost: CostInput, centsSource: FactSource): Draft[] {
-  const out: Draft[] = [];
-  if (cost.cents !== null) out.push(draft('cost', subject, cost.cents, 'cents', centsSource));
-  else if (cost.noInfoReason !== null) {
-    out.push(draft('cost', subject, cost.noInfoReason, 'enum', 'u5.ledger.noInfoReason'));
-  }
-  out.push(draft('cost', subject, cost.hasUnpriced, 'none', 'u5.ledger.hasUnpriced'));
-  return out;
 }
 
 function dwellFact(stage: string | null, hours: number | null): Draft[] {
@@ -255,17 +178,6 @@ function dwellFact(stage: string | null, hours: number | null): Draft[] {
       'hours',
       'u4.timeline.stageDwellHours',
     ),
-  ];
-}
-
-function decisionFacts(
-  subject: Subject,
-  d: { humanDecisions: number; aiReviews: number; changesRequested: number },
-): Draft[] {
-  return [
-    draft('decisions', subject, d.humanDecisions, 'count', 'u4.events.humanDecisions'),
-    draft('decisions', subject, d.aiReviews, 'count', 'u4.events.aiReviews'),
-    draft('decisions', subject, d.changesRequested, 'count', 'u4.events.changesRequested'),
   ];
 }
 
@@ -302,19 +214,6 @@ function valueFacts(subject: Subject, value: ValueInput | null): Draft[] {
   return out;
 }
 
-/** BR331.3: one anomaly is one group (kind, severity, its non-time evidence values). */
-function anomalyGroup(a: AnomalyPackInput): Draft[] {
-  const out = [
-    draft('anomaly', a.target, a.kind, 'enum', 'u11.anomaly.kind'),
-    draft('anomaly', a.target, a.severity, 'enum', 'u11.anomaly.severity'),
-  ];
-  for (const e of a.evidence) {
-    if (e.unit === 'hours' || e.unit === 'days') continue;
-    out.push(draft('anomaly', a.target, e.value, e.unit, 'u11.anomaly.evidence'));
-  }
-  return out;
-}
-
 function intentTotals(label: string, i: IntentPackInput): Draft[] {
   const subject: Subject = { kind: 'intent', label };
   const out: Draft[] = [
@@ -346,37 +245,6 @@ function intentTotals(label: string, i: IntentPackInput): Draft[] {
   return out;
 }
 
-function spaceTotals(label: string, s: SpacePackInput): Draft[] {
-  const subject: Subject = { kind: 'space', label };
-  const out: Draft[] = [
-    draft('intent-status', subject, s.inProgress, 'count', 'u3.directory.status'),
-    draft('intent-status', subject, s.complete, 'count', 'u3.directory.status'),
-    draft('elapsed', subject, wholeHours(s.elapsedHours), 'hours', 'u4.aggregate.elapsedHours'),
-    draft('wait', subject, wholeHours(s.waitHours), 'hours', 'u4.aggregate.waitHours'),
-    ...decisionFacts(subject, s),
-    draft('cost', subject, s.totalCents, 'cents', 'u5.ledger.spaceTotalCents'),
-    draft('cost', subject, s.hasUnpriced, 'none', 'u5.ledger.hasUnpriced'),
-  ];
-  // The state name rides in the subject label (C55 has no name field): "<space>:<state>".
-  for (const t of s.traceStates) {
-    out.push(
-      draft(
-        'trace',
-        { kind: 'space', label: `${label}:${t.state}` },
-        t.count,
-        'count',
-        'u9.trace.state',
-      ),
-    );
-  }
-  if (s.unresolvedLinks !== null) {
-    out.push(
-      draft('governance', subject, s.unresolvedLinks, 'count', 'u6.documents.unresolvedLinks'),
-    );
-  }
-  return out;
-}
-
 function rowGroup(row: SpaceIntentRowInput): Draft[] {
   const subject: Subject = { kind: 'intent', label: row.label };
   return [
@@ -385,20 +253,6 @@ function rowGroup(row: SpaceIntentRowInput): Draft[] {
     ...dwellFact(row.currentStage, row.stageDwellHours),
     ...costFacts(subject, row.cost, 'u5.ledger.intentCents').slice(0, 1),
   ];
-}
-
-/**
- * BR331.3: keeps the layers in order (anomalies, totals, rows) and drops from the back until
- * the count fits. A row or an anomaly goes whole; totals go fact by fact (one group each).
- */
-export function limitLayers(layers: readonly (readonly Draft[])[][], limit: number): Draft[] {
-  const groups = layers.map((layer) => [...layer]);
-  let count = groups.reduce((n, layer) => n + layer.reduce((m, g) => m + g.length, 0), 0);
-  for (let l = groups.length - 1; l >= 0 && count > limit; l -= 1) {
-    const layer = groups[l]!;
-    while (layer.length > 0 && count > limit) count -= layer.pop()!.length;
-  }
-  return groups.flat(2);
 }
 
 const KIND_ORDER = new Map<string, number>(FACT_KINDS.map((k, i) => [k, i]));
@@ -467,37 +321,49 @@ const closed = (d: Draft, names: NameTable, stale: boolean): Draft => ({
   stale,
 });
 
+/** The space scope's layers in their limit order (anomalies, totals, rows, people). */
+function spaceDrafts(
+  label: string,
+  space: SpacePackInput,
+  anomalies: Draft[][],
+  persons: Draft[][],
+): Draft[] {
+  const rows = [...space.rows]
+    .sort((a, b) => b.waitHours - a.waitHours || textCompare(a.label, b.label))
+    .map(rowGroup);
+  const totals = totalFacts({ kind: 'space', label }, space).map((d) => [d]);
+  return limitLayers([anomalies, totals, rows, persons], FACT_LIMITS.space);
+}
+
 /** C55 the pack of one scope, sorted, numbered and hashed. */
 export function buildFactPack(input: FactPackInput): BuiltPack {
   const anomalies = input.anomalies.map(anomalyGroup);
   const kind: BriefingScopeKind = input.scope.kind;
   const persons = personLayer(input.people, kind);
+  const org = 'org' in input ? orgDraftsOf(input.org, input.anomalies, FACT_LIMITS.org) : null;
   const drafts =
     'intent' in input
       ? limitLayers(
           [anomalies, intentTotals(input.scope.label, input.intent).map((d) => [d]), persons],
           FACT_LIMITS.intent,
         )
-      : limitLayers(
-          [
-            anomalies,
-            spaceTotals(input.scope.label, input.space).map((d) => [d]),
-            [...input.space.rows]
-              .sort((a, b) => b.waitHours - a.waitHours || textCompare(a.label, b.label))
-              .map(rowGroup),
-            persons,
-          ],
-          FACT_LIMITS.space,
-        );
+      : 'space' in input
+        ? spaceDrafts(input.scope.label, input.space, anomalies, persons)
+        : org!.drafts;
   const isPerson = (d: Draft): boolean => d.subject.kind === 'person';
   const names = nameTableOf({
-    labels: [input.scope.label, ...drafts.filter((d) => !isPerson(d)).map((d) => d.subject.label)],
+    labels: [
+      input.scope.label,
+      ...drafts.filter((d) => !isPerson(d)).map((d) => d.subject.label),
+      ...(org?.candidates ?? []),
+    ],
     people: input.people,
     keptPersons: new Set(drafts.flatMap((d) => (isPerson(d) ? [d.subject.label] : []))),
   });
   const stale = input.staleAsOf !== undefined;
-  const facts: Fact[] = drafts
-    .map((d) => closed(d, names, stale))
+  // U44 (PD-3): the space summaries come already closed by the same table (final labels).
+  const own = (org?.spaceDrafts((raw) => names.label(raw)) ?? []).map((d) => ({ ...d, stale }));
+  const facts: Fact[] = [...drafts.map((d) => closed(d, names, stale)), ...own]
     .sort(compareDrafts)
     .map((d, i) => ({ id: `f-${i + 1}`, ...d }));
   const pack: FactPack = {

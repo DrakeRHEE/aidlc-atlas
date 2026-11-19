@@ -128,7 +128,8 @@ describe('U33 contracts (C50, C52, C55, C56)', () => {
     ]);
     expect(FACT_KINDS).toHaveLength(10);
     expect(FACT_UNITS).toContain('pp');
-    expect(FACT_LIMITS).toEqual({ space: 150, intent: 80 });
+    // U44 (BR442.5): the org scope's limit is 150, the space one's.
+    expect(FACT_LIMITS).toEqual({ org: 150, space: 150, intent: 80 });
   });
 
   it('re-exports the briefing contracts through the index', () => {

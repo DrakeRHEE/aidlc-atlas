@@ -7,6 +7,7 @@
 import type { UnitRegistration } from '../app-shell/registry.ts';
 import {
   DashboardAnomaliesPlace,
+  DashboardOrgBriefingPlace,
   DashboardTeamStatusPlace,
   IntentBriefingPlace,
   SpaceBriefingPlace,
@@ -24,6 +25,8 @@ const registration: UnitRegistration = {
     'dashboard.lead-anomalies': DashboardAnomaliesPlace,
     // U43 (C59, BR439.1): the team status cards at the bottom of the dashboard.
     'dashboard.team-status': DashboardTeamStatusPlace,
+    // U44 (C59, BR446.1): the org briefing line under the lead sentence.
+    'dashboard.org-briefing': DashboardOrgBriefingPlace,
   },
 };
 

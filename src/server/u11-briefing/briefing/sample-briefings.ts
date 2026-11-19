@@ -7,17 +7,25 @@
 // accepts - so one broken sample is left out and the others stay. Not JSON, another version or
 // another marker means no sample at all. The pack hash is kept for the tests (BR368.5) and never
 // used to judge at run time: the verifier drops what no longer matches the demo pack.
-import { MAX_KEY_LENGTH, type BriefingLang } from '../../../shared/contracts/index.ts';
+// U44 (rules.md BR444.1; logical-components.md LC-10): a sample of the org scope has the kind
+// 'org' and the key 'org' (the org scope's cache key); an org sample with another key is left out.
+import {
+  MAX_KEY_LENGTH,
+  type BriefingLang,
+  type BriefingScopeKind,
+} from '../../../shared/contracts/index.ts';
 import { scopeLangKeyOf } from './key.ts';
 import { checkShape } from './verify.ts';
 
 /** PD-5: the file's marker (SERVER_ONLY_TEXTS keeps it out of every web bundle). */
 export const SAMPLE_FILE_MARKER = 'atlas-briefing-samples-v1';
 export const SAMPLE_SCHEMA_VERSION = 1;
+/** U44 (BR441.3): the one key of the org scope. */
+export const ORG_SCOPE_KEY = 'org';
 
 /** entities.md SampleBriefing: one scope and language with a model-shaped output. */
 export interface SampleBriefing {
-  readonly scope: { readonly kind: 'space' | 'intent'; readonly key: string };
+  readonly scope: { readonly kind: BriefingScopeKind; readonly key: string };
   readonly lang: BriefingLang;
   readonly packHash: string;
   readonly output: unknown;
@@ -43,16 +51,18 @@ const isPlain = (v: unknown): v is Plain =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 const hasExactKeys = (v: Plain, keys: readonly string[]): boolean =>
   Object.keys(v).length === keys.length && keys.every((k) => Object.hasOwn(v, k));
+const isScopedKind = (kind: unknown): kind is 'space' | 'intent' =>
+  kind === 'space' || kind === 'intent';
 
 /** The memory key of one sample: the briefing job key of its scope and language. */
-export const sampleKeyOf = (kind: 'space' | 'intent', key: string, lang: BriefingLang): string =>
+export const sampleKeyOf = (kind: BriefingScopeKind, key: string, lang: BriefingLang): string =>
   scopeLangKeyOf(kind, key, lang);
 
 function sampleOf(value: unknown): SampleBriefing | null {
   if (!isPlain(value) || !hasExactKeys(value, SAMPLE_KEYS)) return null;
   const scope = value.scope;
   if (!isPlain(scope) || !hasExactKeys(scope, ['kind', 'key'])) return null;
-  if (scope.kind !== 'space' && scope.kind !== 'intent') return null;
+  if (scope.kind === 'org' ? scope.key !== ORG_SCOPE_KEY : !isScopedKind(scope.kind)) return null;
   if (typeof scope.key !== 'string' || scope.key === '' || scope.key.length > MAX_KEY_LENGTH) {
     return null;
   }
@@ -60,7 +70,8 @@ function sampleOf(value: unknown): SampleBriefing | null {
   if (typeof value.packHash !== 'string' || !PACK_HASH.test(value.packHash)) return null;
   if (checkShape(value.output) === null) return null;
   return {
-    scope: { kind: scope.kind, key: scope.key },
+    // Checked above: 'org' with the key 'org', or 'space' / 'intent'.
+    scope: { kind: scope.kind as BriefingScopeKind, key: scope.key },
     lang: value.lang,
     packHash: value.packHash,
     output: value.output,

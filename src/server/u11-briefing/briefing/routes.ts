@@ -12,6 +12,9 @@
 //     and coerces wrong types instead of refusing them (the U23 reason) - then exactly one of
 //     spaceKey and intentKey (400 `scope`);
 //   - the service's answer status: 202 for a started or joined job, 200 otherwise.
+// U44 (rules.md BR441.1; security-design.md SD-1): `scope=org` (query) and `scope: 'org'` (body)
+// ask for the whole organization; another value, or with a key, is 400 `scope`; given twice is
+// 400 `query`. No key and no scope stays 400 `scope` (a missing key never becomes the org scope).
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
 import { MAX_KEY_LENGTH, type BriefingLang } from '../../../shared/contracts/index.ts';
 import { HttpError } from '../../http/errors.ts';
@@ -30,10 +33,11 @@ type Field =
 const invalid = (field: Field): HttpError =>
   new HttpError(400, 'INVALID_INPUT', { fields: [{ field, reason: 'invalid' }] });
 
-const QUERY_NAMES: ReadonlySet<string> = new Set(['spaceKey', 'intentKey', 'lang']);
+const QUERY_NAMES: ReadonlySet<string> = new Set(['spaceKey', 'intentKey', 'scope', 'lang']);
 const BODY_NAMES: ReadonlySet<string> = new Set([
   'spaceKey',
   'intentKey',
+  'scope',
   'lang',
   'packHash',
   'regenerate',
@@ -43,8 +47,15 @@ const PACK_HASH = /^[0-9a-f]{64}$/;
 const isKey = (value: unknown): value is string =>
   typeof value === 'string' && value !== '' && value.length <= MAX_KEY_LENGTH;
 
-/** One of the two scope keys, else 400 `scope` (both or none) or the key's own field. */
-function scopeFrom(space: unknown, intent: unknown): BriefingScopeQuery {
+/**
+ * `scope: 'org'` alone, or one of the two scope keys; else 400 `scope` (both, none, another scope
+ * value, a scope with a key) or the key's own field.
+ */
+function scopeFrom(space: unknown, intent: unknown, org: unknown): BriefingScopeQuery {
+  if (org !== undefined) {
+    if (org !== 'org' || space !== undefined || intent !== undefined) throw invalid('scope');
+    return { kind: 'org' };
+  }
   const hasSpace = space !== undefined;
   const hasIntent = intent !== undefined;
   if (hasSpace === hasIntent) throw invalid('scope');
@@ -70,7 +81,11 @@ export function stateQueryOf(req: FastifyRequest): {
   const query = new URLSearchParams(raw);
   for (const name of query.keys()) if (!QUERY_NAMES.has(name)) throw invalid('query');
   for (const name of QUERY_NAMES) if (query.getAll(name).length > 1) throw invalid('query');
-  const scope = scopeFrom(query.get('spaceKey') ?? undefined, query.get('intentKey') ?? undefined);
+  const scope = scopeFrom(
+    query.get('spaceKey') ?? undefined,
+    query.get('intentKey') ?? undefined,
+    query.get('scope') ?? undefined,
+  );
   return { scope, lang: langOf(query.get('lang') ?? undefined) };
 }
 
@@ -87,7 +102,7 @@ export function requestOf(raw: unknown) {
     throw invalid('regenerate');
   }
   return {
-    scope: scopeFrom(body.spaceKey, body.intentKey),
+    scope: scopeFrom(body.spaceKey, body.intentKey, body.scope),
     lang,
     packHash: body.packHash,
     regenerate: body.regenerate === true,

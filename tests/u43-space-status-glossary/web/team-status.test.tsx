@@ -58,7 +58,9 @@ describe('U43 team status cards (BR435.1)', () => {
     expect(link.getAttribute('href')).toBe('/spaces/github.com%2Fdemo-u43%2Fp3%2Fs3');
     // Code review Minor 3: same-named spaces stay apart for a screen reader (project added).
     expect(screen.getByRole('link', { name: '팀-3 (github.com/demo-u43/p3)' })).toBe(link);
-    expect(screen.getByRole('heading', { level: 2, name: '팀 상황' })).toBeTruthy();
+    // U44 (BR446.3): the head text is a focusable span with the org line's target id.
+    const head = screen.getByRole('heading', { level: 2, name: '팀 상황' });
+    expect(head.querySelector('#atlas-team-status')?.getAttribute('tabindex')).toBe('-1');
     expect(within(cards[0]!).getByRole('heading', { level: 3 }).textContent).toBe('팀-3');
     expect(asked).toEqual(['/anomalies/spaces']);
   });

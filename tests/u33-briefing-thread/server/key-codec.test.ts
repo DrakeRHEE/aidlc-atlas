@@ -139,7 +139,9 @@ describe('U33 cache entry codec (SC-6)', () => {
   it('refuses wrong lengths and shapes as corrupt', () => {
     const cases: Array<(r: Record<string, unknown>) => void> = [
       (r) => ((r.key as Record<string, unknown>).packHash = 'xyz'),
-      (r) => ((r.key as Record<string, unknown>).scopeKind = 'org'),
+      // U44 (BR445.1): 'org' is a scope kind now (its round trip is in tests/u44-org-briefing);
+      // a kind that is none of the three is still corrupt.
+      (r) => ((r.key as Record<string, unknown>).scopeKind = 'team'),
       (r) => (r.generatedAt = 'not a time'),
       (r) => (r.usage = { inputTokens: -1, outputTokens: 0 }),
       (r) => ((r.briefing as Record<string, unknown>).verdict = 'great'),

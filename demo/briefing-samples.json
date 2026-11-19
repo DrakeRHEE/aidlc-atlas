@@ -299,6 +299,122 @@
           }
         ]
       }
+    },
+    {
+      "scope": { "kind": "org", "key": "org" },
+      "lang": "ko",
+      "packHash": "1a0ab3bb370ee4802419fb4e2dace0db09dd4f9f5111f2e562a317e628388e88",
+      "output": {
+        "summary": {
+          "text": "조직 전체에서 인텐트 6건이 진행 중이고 4건이 끝났으며, 대기 시간 합계는 73시간입니다.",
+          "factIds": ["f-2", "f-1", "f-25"]
+        },
+        "verdict": "watch",
+        "items": [
+          {
+            "text": "조직 비용 합계는 $161.36입니다.",
+            "factIds": ["f-33"]
+          },
+          {
+            "text": "사람 결정은 112건, AI 리뷰는 19건이며 변경 요청은 2건이었습니다.",
+            "factIds": ["f-43", "f-41", "f-42"]
+          },
+          {
+            "text": "payments 팀의 가장 긴 대기는 9시간입니다.",
+            "factIds": ["f-29"]
+          },
+          {
+            "text": "추적 상태는 none 7건, traced 2건, not-yet 1건입니다.",
+            "factIds": ["f-45", "f-47", "f-46"]
+          },
+          {
+            "text": "billing/default 팀과 sandbox/default 팀은 비용 정보가 없습니다.",
+            "factIds": ["f-34", "f-39"]
+          }
+        ],
+        "anomalyNotes": [
+          {
+            "text": "checkout-redesign / requirements-analysis 단계에 결정 대기가 있고 심각도는 높음입니다.",
+            "factIds": ["f-60", "f-61"]
+          },
+          {
+            "text": "refund-automation / code-generation 단계가 오래 머물러 있고 심각도는 높음입니다.",
+            "factIds": ["f-64", "f-65"]
+          },
+          {
+            "text": "prd-pilot에는 이름 없는 승인이 5건 있습니다.",
+            "factIds": ["f-51", "f-52"]
+          }
+        ],
+        "nextDecisions": [
+          {
+            "text": "checkout-redesign의 요구사항 단계 결정을 먼저 내려야 합니다.",
+            "factIds": ["f-60"]
+          },
+          {
+            "text": "'내보내기 파일 보관 기간'의 보관 기간을 정해야 합니다.",
+            "factIds": ["f-48", "f-49"]
+          }
+        ]
+      }
+    },
+    {
+      "scope": { "kind": "org", "key": "org" },
+      "lang": "en",
+      "packHash": "1a0ab3bb370ee4802419fb4e2dace0db09dd4f9f5111f2e562a317e628388e88",
+      "output": {
+        "summary": {
+          "text": "Across the organization 6 intents are in progress and 4 are complete, with 73 hours of waiting in total.",
+          "factIds": ["f-2", "f-1", "f-25"]
+        },
+        "verdict": "watch",
+        "items": [
+          {
+            "text": "The organization's cost total is $161.36.",
+            "factIds": ["f-33"]
+          },
+          {
+            "text": "There were 112 human decisions and 19 AI reviews, with 2 change requests.",
+            "factIds": ["f-43", "f-41", "f-42"]
+          },
+          {
+            "text": "The longest wait of the payments team is 9 hours.",
+            "factIds": ["f-29"]
+          },
+          {
+            "text": "Trace states: none 7, traced 2 and not-yet 1.",
+            "factIds": ["f-45", "f-47", "f-46"]
+          },
+          {
+            "text": "The billing/default and sandbox/default teams have no cost information.",
+            "factIds": ["f-34", "f-39"]
+          }
+        ],
+        "anomalyNotes": [
+          {
+            "text": "checkout-redesign / requirements-analysis is waiting for a decision, with high severity.",
+            "factIds": ["f-60", "f-61"]
+          },
+          {
+            "text": "refund-automation / code-generation has stayed long in its stage, with high severity.",
+            "factIds": ["f-64", "f-65"]
+          },
+          {
+            "text": "prd-pilot has 5 approvals without a name.",
+            "factIds": ["f-51", "f-52"]
+          }
+        ],
+        "nextDecisions": [
+          {
+            "text": "Decide the requirements stage of checkout-redesign first.",
+            "factIds": ["f-60"]
+          },
+          {
+            "text": "Set the retention period of '내보내기 파일 보관 기간'.",
+            "factIds": ["f-48", "f-49"]
+          }
+        ]
+      }
     }
   ]
 }

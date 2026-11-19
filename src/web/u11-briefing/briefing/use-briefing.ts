@@ -15,6 +15,9 @@
 //     the data changed; a blocked POST answer becomes the warning; cancel() sends nothing;
 //   - the warning stays until a newer state answer is generating or done (GET never answers
 //     blocked); sample mode POSTs at once (no preview, BR368.2).
+// U44 (rules.md BR446.5, BR446.6; logical-components.md LC-16): the scope `{ org: true }` asks
+// `scope=org` (state and preview) and POSTs `scope: 'org'`; its resource key is that path. A
+// failed org request logs nothing (the dashboard line just keeps the team link).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   BriefingBlockCode,
@@ -31,14 +34,18 @@ import type { BriefingPartProps } from '../boundary.tsx';
 /** frontend-components.md section 2: the polling interval while generating. */
 export const POLL_MS = 1_000;
 
-type Scope = NonNullable<BriefingPartProps['scope']>;
+/** A briefing scope: a team, an intent, or (U44) the whole organization. */
+export type BriefingScope = NonNullable<BriefingPartProps['scope']> | { readonly org: true };
+type Scope = BriefingScope;
 
 /** The C50 path of a scope and language. */
 export function briefingPath(scope: Scope, lang: BriefingLang): string {
   const key =
-    'spaceKey' in scope
-      ? `spaceKey=${encodeURIComponent(scope.spaceKey)}`
-      : `intentKey=${encodeURIComponent(scope.intentKey)}`;
+    'org' in scope
+      ? 'scope=org'
+      : 'spaceKey' in scope
+        ? `spaceKey=${encodeURIComponent(scope.spaceKey)}`
+        : `intentKey=${encodeURIComponent(scope.intentKey)}`;
   return `/briefings?${key}&lang=${lang}`;
 }
 
@@ -126,7 +133,9 @@ export function useBriefing(scope: Scope): BriefingHook {
     (signal: AbortSignal) => apiGet<BriefingState>(path, { signal }).then((a) => a.data),
     [path],
   );
-  const resource = useResource(`briefing:${path}`, load, { failureLog: 'u11-briefing-failed' });
+  const resource = useResource(`briefing:${path}`, load, {
+    failureLog: 'org' in scope ? undefined : 'u11-briefing-failed',
+  });
   const [shown, setShown] = useState<Shown | null>(null);
   const [postFailed, setPostFailed] = useState(false);
   const [reloaded, setReloaded] = useState(false);
@@ -164,7 +173,11 @@ export function useBriefing(scope: Scope): BriefingHook {
   const { reload } = resource;
   const bodyOf = useCallback(
     (packHash: string, regenerate: boolean) => ({
-      ...('spaceKey' in scope ? { spaceKey: scope.spaceKey } : { intentKey: scope.intentKey }),
+      ...('org' in scope
+        ? { scope: 'org' }
+        : 'spaceKey' in scope
+          ? { spaceKey: scope.spaceKey }
+          : { intentKey: scope.intentKey }),
       lang,
       packHash,
       ...(regenerate ? { regenerate: true } : {}),

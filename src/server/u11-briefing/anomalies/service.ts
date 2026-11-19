@@ -368,11 +368,14 @@ export class AnomalyService {
    * U43 C49 GET /anomalies/spaces (BR431-BR435.3, RD-1): every space of the snapshot with its
    * counts, its first anomaly and its stale flag, from the same held list as GET /anomalies (the
    * reference instant of the organization list). The items are worked out once per held list.
+   * U44 (performance-design.md PD-2, BR442.3): `options.asOf` works them out at that instant (the
+   * org briefing's asOfHour) from that instant's held list - the one GET /anomalies with the same
+   * `asOf` uses, so the two judge once; without it nothing changes.
    */
-  async spaceStatuses(): Promise<SpaceStatusesAnswer> {
+  async spaceStatuses(options: AnomalyQueryOptions = {}): Promise<SpaceStatusesAnswer> {
     const sampleAsOf = await this.options.sampleAsOf;
     return this.stable(async () => {
-      const held = await this.held(this.options.store.get(), sampleAsOf, undefined);
+      const held = await this.held(this.options.store.get(), sampleAsOf, options.asOf);
       if (held === RETRY) return RETRY;
       const { memo, snapshot } = held;
       memo.statuses ??= spaceStatusesOf({

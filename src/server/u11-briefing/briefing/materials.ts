@@ -19,12 +19,23 @@
 //   - a stale source of the scope's project (U31 freshness, through the snapshot's workspaces)
 //     gives staleAsOf (the earliest lastGoodAt), and the reference instant is the earlier of the
 //     given instant and staleAsOf, floored to the hour (BR349.2), so time values stop growing.
+// U44 (rules.md BR442.1-BR442.3, BR442.8; performance-design.md PD-2, PD-3; logical-components.md
+// LC-6): the org scope reads every intent of the directory. One attempt reads the doors together,
+// then the organization anomalies and the team status (the anomaly door's `spaceStatuses`) at the
+// same reference hour - one judgement, one memo slot - and both answers join the snapshot
+// comparison. The input is the totals over every intent (the space totals' computation), and per
+// space in the team status order its counts, its blocked count, the longest wait of its
+// in-progress intents (the same timeFactsOf values) and its cost total; no intent rows. The people
+// door is read for the name indexes only (no person facts). A door without `spaceStatuses` is a
+// coding error (BriefingDoorMissingError, a 500); the space and intent scopes never call it. The
+// stale reference is the earliest lastGoodAt of every stale source.
 import {
   toStatusGroup,
   UNRESOLVED_PERSON_PREFIX,
   type AnomalyList,
   type DecisionEvent,
   type FactUnit,
+  type SpaceStatusList,
   type StageRun,
 } from '../../../shared/contracts/index.ts';
 import { runTotal } from '../../../shared/time-rules/index.ts';
@@ -37,6 +48,7 @@ import {
 } from '../../snapshot/index.ts';
 import { aggregateOf, isHumanDecision, type Timeline } from '../../u4-decisions-time/index.ts';
 import type { AnomalyQueryOptions, AnomalyScopeQuery } from '../anomalies/service.ts';
+import type { TotalsInput } from './fact-drafts.ts';
 import type {
   AnomalyPackInput,
   CostInput,
@@ -44,6 +56,7 @@ import type {
   IntentPackInput,
   SpaceIntentRowInput,
 } from './fact-pack.ts';
+import { ORG_LABEL, type OrgSpaceInput } from './org-pack.ts';
 import type { BriefingPeopleAnswer, BriefingPeopleDoor } from './people-door.ts';
 import {
   buildNameMatcher,
@@ -152,6 +165,22 @@ export interface BriefingAnomalyDoor {
     scope: AnomalyScopeQuery,
     options?: AnomalyQueryOptions,
   ): Promise<{ readonly data: AnomalyList; readonly snapshot: { readonly snapshotId: string } }>;
+  /**
+   * U44 (PD-2): the U43 team status at the given reference hour (optional, so the earlier test
+   * doors stay as they are; only the org scope calls it).
+   */
+  spaceStatuses?(options?: AnomalyQueryOptions): Promise<{
+    readonly data: SpaceStatusList;
+    readonly snapshot: { readonly snapshotId: string };
+  }>;
+}
+
+/** U44 (PD-2): the org scope's anomaly door has no `spaceStatuses` (a coding error, a 500). */
+export class BriefingDoorMissingError extends Error {
+  constructor() {
+    super('briefing anomaly door has no spaceStatuses');
+    this.name = 'BriefingDoorMissingError';
+  }
 }
 
 export interface BriefingDoors {
@@ -168,6 +197,7 @@ export interface BriefingDoors {
 }
 
 export type BriefingScope =
+  | { readonly kind: 'org'; readonly key: string; readonly label: string }
   | { readonly kind: 'space'; readonly key: string; readonly label: string }
   | { readonly kind: 'intent'; readonly key: string; readonly label: string };
 
@@ -317,15 +347,19 @@ const freshMatcher = (answer: BriefingPeopleAnswer): NameMatcher =>
  * project in this snapshot (the U32 staleAsOfByProject judgement), or undefined when all are fresh.
  */
 export function scopeStaleAsOf(snapshot: Snapshot, scope: BriefingScope): string | undefined {
+  // U44 (BR442.8): the organization is every project's, so every stale source counts.
   const place =
-    scope.kind === 'space'
-      ? lookupKey(snapshot.index.spaceByKey, scope.key)
-      : lookupKey(snapshot.index.intentByKey, scope.key);
+    scope.kind === 'org'
+      ? null
+      : scope.kind === 'space'
+        ? lookupKey(snapshot.index.spaceByKey, scope.key)
+        : lookupKey(snapshot.index.intentByKey, scope.key);
   if (place === undefined) return undefined;
   const bySource = staleAsOfBySource(snapshot.freshness ?? []);
   let earliest: number | null = null;
   for (const ws of snapshot.workspaces) {
-    const at = ws.projectKey === place.projectKey ? bySource.get(ws.sourceId) : undefined;
+    const mine = place === null || ws.projectKey === place.projectKey;
+    const at = mine ? bySource.get(ws.sourceId) : undefined;
     if (at !== undefined && (earliest === null || Date.parse(at) < earliest)) {
       earliest = Date.parse(at);
     }
@@ -383,6 +417,7 @@ export async function gatherMaterials(
   store: { get(): Snapshot },
   request: MaterialRequest,
 ): Promise<AttemptResult<FactPackInput>> {
+  if (request.scope.kind === 'org') return gatherOrgMaterials(doors, store, request);
   const first = store.get();
   const id = first.snapshotId;
   const staleAsOf = scopeStaleAsOf(first, request.scope);
@@ -520,18 +555,24 @@ function intentInputOf(parts: {
   };
 }
 
-/** The space scope's input: totals over its intents and the 15 longest-waiting rows. */
-function spaceInputOf(parts: {
-  readonly scope: BriefingScope;
-  readonly asOfHour: string;
+/** What the totals pass reads (the space scope's intents, or every intent of the org). */
+interface TotalsParts {
   readonly view: View;
   readonly asOfMs: number;
   readonly inScope: readonly ListedIntent[];
   readonly costByKey: ReadonlyMap<string, CostItem>;
   readonly traceByKey: ReadonlyMap<string, TraceRow>;
   readonly unresolvedLinks: number | null;
-  readonly anomalies: readonly AnomalyPackInput[];
-}): FactPackInput {
+}
+
+/**
+ * The totals over the given intents in one pass; `each` sees every intent with its status group,
+ * time values and cost item (the space rows, U44's per-space values).
+ */
+function totalsOf(
+  parts: TotalsParts,
+  each: (intent: ListedIntent, group: string, time: TimeFacts, cost: CostItem | undefined) => void,
+): TotalsInput {
   let inProgress = 0;
   let complete = 0;
   let elapsed = 0;
@@ -542,7 +583,6 @@ function spaceInputOf(parts: {
   let cents = 0;
   let unpriced = false;
   const states = new Map<string, number>();
-  const rows: SpaceIntentRowInput[] = [];
   for (const intent of parts.inScope) {
     const group = toStatusGroup(intent.status);
     if (group === 'in-progress') inProgress += 1;
@@ -558,34 +598,165 @@ function spaceInputOf(parts: {
     unpriced ||= cost?.hasUnpriced ?? false;
     const state = parts.traceByKey.get(intent.intentKey)?.traceState;
     if (state !== undefined) states.set(state, (states.get(state) ?? 0) + 1);
-    if (group === 'in-progress') {
-      rows.push({
-        label: intent.label,
-        statusGroup: group,
-        currentStage: intent.currentStage,
-        waitHours: time.waitHours,
-        stageDwellHours: time.stageDwellHours,
-        cost: costOf(cost),
-      });
-    }
+    each(intent, group, time, cost);
   }
+  return {
+    inProgress,
+    complete,
+    elapsedHours: elapsed,
+    waitHours: wait,
+    humanDecisions: human,
+    aiReviews: ai,
+    changesRequested: changes,
+    totalCents: cents,
+    hasUnpriced: unpriced,
+    traceStates: [...states].map(([state, count]) => ({ state, count })),
+    unresolvedLinks: parts.unresolvedLinks,
+  };
+}
+
+/** The space scope's input: totals over its intents and the 15 longest-waiting rows. */
+function spaceInputOf(
+  parts: TotalsParts & {
+    readonly scope: BriefingScope;
+    readonly asOfHour: string;
+    readonly anomalies: readonly AnomalyPackInput[];
+  },
+): FactPackInput {
+  const rows: SpaceIntentRowInput[] = [];
+  const totals = totalsOf(parts, (intent, group, time, cost) => {
+    if (group !== 'in-progress') return;
+    rows.push({
+      label: intent.label,
+      statusGroup: group,
+      currentStage: intent.currentStage,
+      waitHours: time.waitHours,
+      stageDwellHours: time.stageDwellHours,
+      cost: costOf(cost),
+    });
+  });
   return {
     scope: { kind: 'space', label: parts.scope.label },
     asOfHour: parts.asOfHour,
-    space: {
-      inProgress,
-      complete,
-      elapsedHours: elapsed,
-      waitHours: wait,
-      humanDecisions: human,
-      aiReviews: ai,
-      changesRequested: changes,
-      totalCents: cents,
-      hasUnpriced: unpriced,
-      traceStates: [...states].map(([state, count]) => ({ state, count })),
-      unresolvedLinks: parts.unresolvedLinks,
-      rows: longestWaits(rows, SPACE_ROWS),
-    },
+    space: { ...totals, rows: longestWaits(rows, SPACE_ROWS) },
     anomalies: parts.anomalies,
+  };
+}
+
+/** U44: one space's longest in-progress wait and its cost total while the totals pass runs. */
+interface SpaceTally {
+  waitMax: number | null;
+  cents: number | null;
+  noInfoReason: string | null;
+}
+
+/**
+ * BR442.4: the project NAME of a space (the snapshot's project summary). Never the project key:
+ * a project without a remote has the key `path:<absolute folder>`, which would send a local path
+ * (and the machine's user folder) outside and make the pack differ per machine. Code review
+ * R-02: without a summary there is no project part at all (null) - never a piece of the key,
+ * which can be a local folder name.
+ */
+function projectNameOf(snapshot: Snapshot, spaceKey: string): string | null {
+  const space = lookupKey(snapshot.index.spaceByKey, spaceKey);
+  const project = space && lookupKey(snapshot.index.projectByKey, space.projectKey);
+  return project ? project.name : null;
+}
+
+/** BR442.3: the space summaries in the team status order (its counts, the pass's tallies). */
+function orgSpacesOf(
+  statuses: SpaceStatusList,
+  tallies: ReadonlyMap<string, SpaceTally>,
+  snapshot: Snapshot,
+): OrgSpaceInput[] {
+  return statuses.items.map((s) => {
+    const tally = tallies.get(s.spaceKey);
+    return {
+      spaceKey: s.spaceKey,
+      name: s.label,
+      project: projectNameOf(snapshot, s.spaceKey),
+      inProgress: s.counts.inProgress,
+      complete: s.counts.completed,
+      blocked: s.counts.blocked,
+      waitMaxHours: tally?.waitMax ?? null,
+      // A space without intents costs nothing; one whose intents have no known cost says why.
+      cost: {
+        cents: tally === undefined ? 0 : tally.cents,
+        hasUnpriced: false,
+        noInfoReason: tally === undefined || tally.cents !== null ? null : tally.noInfoReason,
+      },
+    };
+  });
+}
+
+/** U44 one attempt of the org scope (PD-2, PD-3): RETRY when an answer is of another snapshot. */
+async function gatherOrgMaterials(
+  doors: BriefingDoors,
+  store: { get(): Snapshot },
+  request: MaterialRequest,
+): Promise<AttemptResult<FactPackInput>> {
+  const anomalyDoor = doors.anomalies;
+  if (anomalyDoor.spaceStatuses === undefined) throw new BriefingDoorMissingError();
+  const first = store.get();
+  const id = first.snapshotId;
+  const staleAsOf = scopeStaleAsOf(first, request.scope);
+  const asOfHour = asOfHourOf(referenceOf(request.asOf, staleAsOf));
+  // PD-4 (2): the doors that need nothing from each other are awaited together.
+  const [view, listed, traced, docs, peopleAnswer] = await Promise.all([
+    doors.decisions.view(),
+    doors.directory.listIntents(),
+    doors.trace.list(),
+    doors.governance.documents({}),
+    doors.people(),
+  ]);
+  const [costs, anomalyAnswer, statuses] = await Promise.all([
+    doors.cost.intentCosts(listed.map((i) => i.intentKey)),
+    anomalyDoor.anomalies({ kind: 'org' }, { asOf: asOfHour }),
+    anomalyDoor.spaceStatuses({ asOf: asOfHour }),
+  ]);
+  // From here to the return there is no await.
+  const snapshot = store.get();
+  const answered = [
+    view.snapshotId,
+    costs.view.snapshot.snapshotId,
+    peopleAnswer.snapshotId,
+    ...ids(traced, anomalyAnswer, statuses, docs),
+  ];
+  if (snapshot.snapshotId !== id || answered.some((other) => other !== id)) return RETRY;
+  const tallies = new Map<string, SpaceTally>();
+  const totals = totalsOf(
+    {
+      view,
+      asOfMs: Date.parse(asOfHour),
+      inScope: listed,
+      costByKey: new Map(costs.items.map((c) => [c.intentKey, c])),
+      traceByKey: new Map(traced.rows.map((r) => [r.intentKey, r])),
+      unresolvedLinks: docs === null ? null : sumOf(docs.data.map((d) => d.unresolvedLinks)),
+    },
+    (intent, group, time, cost) => {
+      const tally = tallies.get(intent.spaceKey) ?? {
+        waitMax: null,
+        cents: null,
+        noInfoReason: null,
+      };
+      tallies.set(intent.spaceKey, tally);
+      if (group === 'in-progress') tally.waitMax = Math.max(tally.waitMax ?? 0, time.waitHours);
+      const cents = cost?.cents ?? null;
+      if (cents !== null) tally.cents = (tally.cents ?? 0) + cents;
+      else tally.noInfoReason ??= cost?.noInfoReason ?? null;
+    },
+  );
+  return {
+    people: peopleInputOf({
+      view,
+      inScope: listed,
+      answer: peopleAnswer,
+      baseMatcher: request.baseMatcher ?? freshMatcher,
+    }),
+    ...(staleAsOf === undefined ? {} : { staleAsOf }),
+    scope: { kind: 'org', label: ORG_LABEL },
+    asOfHour,
+    org: { totals, spaces: orgSpacesOf(statuses.data, tallies, snapshot) },
+    anomalies: anomaliesOf(anomalyAnswer.data),
   };
 }

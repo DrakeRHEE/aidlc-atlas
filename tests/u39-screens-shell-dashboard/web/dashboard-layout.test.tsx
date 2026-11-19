@@ -51,9 +51,11 @@ async function ready() {
 describe('U39 dashboard order (BR393.1)', () => {
   it('orders title, lead, hero, detailed numbers, the decisions row and the organizations row', async () => {
     await ready();
+    // U44 (BR446.1): the org briefing line's place sits between the lead and the hero.
     const parts = [
       screen.getByRole('heading', { level: 1, name: '조직 대시보드' }),
       screen.getByTestId('u10-lead'),
+      screen.getByTestId('slot-dashboard.org-briefing'),
       screen.getByTestId('slot-dashboard.hero'),
       screen.getByTestId('dashboard-detailed-numbers'),
       screen.getByTestId('dashboard-row-decisions'),

@@ -24,6 +24,9 @@
 //   - body order: the summary (heading-m text, not a heading), the neutral verdict badge, the
 //     numbered items, the anomaly notes, the next decisions, the dropped count (always, 0 too);
 //   - a blocked answer is one warning Alert in the card (aria-live polite) with its one action.
+// U44 (rules.md BR447.1; security-design.md SD-7): the head level is a property (h2 by default;
+// the org card uses 2 too, requester choice A) and the head span carries an id (useId, or the one
+// the org line gives, so its region can name the card); the org card's title is '조직 브리핑'.
 import Alert from '@cloudscape-design/components/alert';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
@@ -33,7 +36,7 @@ import Link from '@cloudscape-design/components/link';
 import Popover from '@cloudscape-design/components/popover';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import StatusIndicator from '@cloudscape-design/components/status-indicator';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type {
   BriefingSentence as Sentence,
   BriefingState,
@@ -70,6 +73,10 @@ export interface BriefingCardProps {
   onCreate(regenerate: boolean): void;
   /** U36 (BR369.8): the warning of the last blocked preview or POST. */
   readonly blocked?: BlockedNote | null;
+  /** U44 (BR447.1): the head level (2 by default, the org card's too; 3 stays an option). */
+  readonly headingLevel?: 2 | 3;
+  /** U44 (SD-7): the head span's id (a region names the card with it); useId() without it. */
+  readonly headId?: string;
 }
 
 function AiBadge() {
@@ -366,6 +373,7 @@ export function BriefingCard(props: BriefingCardProps) {
   const t = useBriefingT();
   const { state } = props;
   const blocked = props.blocked ?? null;
+  const ownId = useId();
   return (
     <div
       data-testid="briefing-card"
@@ -376,12 +384,12 @@ export function BriefingCard(props: BriefingCardProps) {
       <Container
         header={
           <Header
-            variant="h2"
+            variant={props.headingLevel === 3 ? 'h3' : 'h2'}
             info={<AiBadge />}
             actions={<HeadActions state={state} onCreate={props.onCreate} />}
           >
-            <span tabIndex={-1} data-testid="briefing-head">
-              {t(`${P}title`)}
+            <span id={props.headId ?? ownId} tabIndex={-1} data-testid="briefing-head">
+              {t(state.scope.kind === 'org' ? `${P}org.title` : `${P}title`)}
             </span>
           </Header>
         }

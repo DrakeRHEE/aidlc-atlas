@@ -42,7 +42,8 @@ describe('U36 sample file contents (BR368.1, BR368.5)', () => {
     const parsed = parseSampleFile(readFileSync(FILE, 'utf8'));
     expect(parsed.ok && parsed.dropped).toBe(0);
     const samples = parsed.ok ? parsed.samples : new Map();
-    expect(samples.size).toBe(6);
+    // U44 (BR444.1): the org scope's ko and en samples join the six (tests/u44-org-briefing).
+    expect(samples.size).toBe(8);
     for (const scope of DEMO_SCOPES) {
       for (const lang of LANGS) {
         const sample = samples.get(sampleKeyOf(scope.kind, scope.key, lang));

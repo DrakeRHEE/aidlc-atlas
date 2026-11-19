@@ -66,9 +66,11 @@ describe('dashboard rearrangement (BR225.1, AC7.1.1)', () => {
     await install(u3);
     renderApp('/');
     const lead = await screen.findByTestId('u10-lead');
+    // U44 (BR446.1): the org briefing line's place follows the lead sentence.
     const parts = [
       screen.getByRole('heading', { level: 1, name: '조직 대시보드' }),
       lead,
+      screen.getByTestId('slot-dashboard.org-briefing'),
       screen.getByTestId('onboarding-card'),
       screen.getByTestId('slot-dashboard.hero'),
       screen.getByTestId('dashboard-detailed-numbers'),

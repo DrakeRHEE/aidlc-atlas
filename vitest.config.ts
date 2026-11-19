@@ -221,6 +221,13 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   ['src/server/u11-briefing/briefing/sample-briefings.ts', ['u36-briefing-controls']],
   ['src/server/u11-briefing/briefing/mode.ts', ['u36-briefing-controls']],
   ['src/server/u11-briefing/briefing/usage-ledger.ts', ['u36-briefing-controls']],
+  // U44 path targets (NFR9.441, nfr-design/logical-components.md LC-7a, LC-7, LC-20): the fact
+  // drafts moved out of fact-pack.ts (owned by U33: its space and intent packs run every line of
+  // it, so a U33-scoped run covers it whole), the organization layers and the dashboard line's
+  // state choice (owned by U44: its own tests call both directly).
+  ['src/server/u11-briefing/briefing/fact-drafts.ts', ['u33-briefing-thread']],
+  ['src/server/u11-briefing/briefing/org-pack.ts', ['u44-org-briefing']],
+  ['src/web/u11-briefing/briefing/org-line-state.ts', ['u44-org-briefing']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -345,6 +352,10 @@ export default defineConfig({
             'tests/u36-briefing-controls/server/**/*.test.ts',
             // U42: the size token and static width tests are plain .ts (no DOM, no timing).
             'tests/u42-screens-lists-settings/server/**/*.test.ts',
+            // U44: contracts, org pack, drafts, prompt, the web line state (pure, no DOM),
+            // materials, codec, samples, routes, service and log tests are plain .ts; its three
+            // timings join the U33 perf file (the perf group keeps ten files).
+            'tests/u44-org-briefing/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -509,6 +520,8 @@ export default defineConfig({
             // U42: the field width, plugin, explorer, settings and briefing save screen tests
             // (jsdom).
             'tests/u42-screens-lists-settings/web/**/*.test.tsx',
+            // U44: the organization briefing line, the team link and the panel split (jsdom).
+            'tests/u44-org-briefing/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

@@ -61,6 +61,8 @@ export const SLOT_OWNERS = {
   'dashboard.lead-anomalies': 'u11-briefing',
   // U43 (C59, BR439.1): the team status cards at the bottom of the dashboard (context {}).
   'dashboard.team-status': 'u11-briefing',
+  // U44 (C59, BR446.1): the org briefing line between the lead sentence and the anomaly count.
+  'dashboard.org-briefing': 'u11-briefing',
 } as const;
 
 export type SlotId = keyof typeof SLOT_OWNERS;

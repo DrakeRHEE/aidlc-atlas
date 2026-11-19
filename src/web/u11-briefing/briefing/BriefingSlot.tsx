@@ -11,17 +11,17 @@
 //     list stays under it (interaction-spec: ready = the list + [만들기]); a done card replaces it;
 //   - the preview modal opens here; [취소] gives the focus back to [만들기], an accepted
 //     [보내기] moves it to the card head.
-import Box from '@cloudscape-design/components/box';
-import Button from '@cloudscape-design/components/button';
-import SpaceBetween from '@cloudscape-design/components/space-between';
-import { useEffect, useRef } from 'react';
+// U44 (rules.md BR446.5; logical-components.md LC-17): the drawing moved to BriefingPanel, which
+// the dashboard's org line feeds with its own one request; this place calls the state hook and
+// gives the panel its anomaly list (same test ids, same behaviour). The org line is exported here
+// too, so the dashboard place loads it through this module and it stays in the `briefing` chunk.
 import type { BriefingState } from '../../../shared/contracts/index.ts';
 import { AnomalySlot, type AnomalyFooter } from '../AnomalySlot.tsx';
 import type { BriefingPartProps } from '../boundary.tsx';
-import { BriefingCard } from './BriefingCard.tsx';
-import { useBriefingT } from './briefing-messages.ts';
-import { PreviewModal } from './PreviewModal.tsx';
+import { BriefingPanel } from './BriefingPanel.tsx';
 import { useBriefing } from './use-briefing.ts';
+
+export { OrgBriefingLine } from './OrgBriefingLine.tsx';
 
 type Scope = NonNullable<BriefingPartProps['scope']>;
 
@@ -35,56 +35,17 @@ function footerOf(state: BriefingState | null, failed: boolean): AnomalyFooter {
 }
 
 function ScopedSlot({ scope }: { scope: Scope }) {
-  const t = useBriefingT();
   const briefing = useBriefing(scope);
-  const { state, sent } = briefing;
-  const box = useRef<HTMLDivElement>(null);
-  const focus = (testId: string) =>
-    box.current?.querySelector<HTMLElement>(`[data-testid="${testId}"]`)?.focus();
-  useEffect(() => {
-    if (sent > 0) focus('briefing-head');
-  }, [sent]);
-  if (state !== null && state.state !== 'off') {
-    const cancel = () => {
-      briefing.cancel();
-      setTimeout(() => focus('briefing-create'), 0);
-    };
-    return (
-      <div data-testid="briefing-slot" ref={box}>
-        <SpaceBetween size="l">
-          <BriefingCard
-            state={state}
-            scope={scope}
-            reloaded={briefing.reloaded}
-            postFailed={briefing.postFailed}
-            onCreate={briefing.create}
-            blocked={briefing.blocked}
-          />
-          {state.state !== 'done' && <AnomalySlot scope={scope} footer="none" />}
-        </SpaceBetween>
-        <PreviewModal
-          preview={briefing.preview}
-          scopeLabel={state.scope.label}
-          onSend={briefing.send}
-          onDismiss={cancel}
-        />
-      </div>
-    );
-  }
+  const { state } = briefing;
+  // Beside a card the list ends with nothing (the card has its own [만들기]).
+  const footer =
+    state !== null && state.state !== 'off' ? 'none' : footerOf(state, briefing.failed);
   return (
-    <div data-testid="briefing-slot">
-      <SpaceBetween size="xs">
-        <AnomalySlot scope={scope} footer={footerOf(state, briefing.failed)} />
-        {briefing.failed && (
-          <SpaceBetween size="xs" direction="horizontal" alignItems="center">
-            <Box data-testid="briefing-state-failed">{t('u11.briefing.state.failed')}</Box>
-            <Button onClick={briefing.reload} data-testid="briefing-state-retry">
-              {t('u11.briefing.retry')}
-            </Button>
-          </SpaceBetween>
-        )}
-      </SpaceBetween>
-    </div>
+    <BriefingPanel
+      briefing={briefing}
+      scope={scope}
+      fallback={<AnomalySlot scope={scope} footer={footer} />}
+    />
   );
 }
 
