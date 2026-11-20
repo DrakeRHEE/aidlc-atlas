@@ -118,7 +118,7 @@ import {
 } from './sample-briefings.ts';
 import { DEFAULT_BRIEFING_SETTINGS, type BriefingSettingsValue } from './settings-rules.ts';
 import { wasNotSent } from './usage-window.ts';
-import { verifyBriefing, type VerifiedSentence } from './verify.ts';
+import { verifyBriefing, type ShapeRule, type VerifiedSentence } from './verify.ts';
 import { dataTextOf, estimateTokens, toWireSchema } from './wire-request.ts';
 
 /** reliability-design.md section 2: the watch time beyond the port's own limit. */
@@ -191,6 +191,12 @@ export type BriefingLog =
       readonly outputTokens: number | null;
       /** U35 (BR354): the estimate of that usage, null when there is none or no price. */
       readonly estimatedCostCents: number | null;
+      /**
+       * Build and Test loop-back 2: on an invalid-output line only, the shape rule the answer
+       * broke (verify.ts SHAPE_RULES), null when the port itself gave invalid-output (no JSON,
+       * another stop reason). A rule name only - never a text, value or id.
+       */
+      readonly shape?: ShapeRule | null;
     }
   | {
       readonly event: 'briefing-job-joined';
@@ -1288,7 +1294,8 @@ export class BriefingService {
       lang,
       packHash,
       modelId: model.modelId,
-      // U44 (BR443.1): u44-1 for the org scope, u34-1 for the space and intent scopes.
+      // U44 (BR443.1): ORG_PROMPT_VERSION for the org scope, PROMPT_VERSION for the space and
+      // intent scopes (u44-2 and u33-2 since Build and Test loop-back 2).
       promptVersion: promptFor(place.ref.kind).version,
     };
   }
@@ -1668,7 +1675,7 @@ export class BriefingService {
     const ms = Math.max(0, this.clock.now() - job.startedAt);
     // U35 (OD-1, BR354.2): the usage numbers and their estimate, a failure's too when it has usage.
     const numbers = usageLogOf(result.usage, job.model.modelId);
-    const done = (code: BriefingFailureCode | null, dropped: number) =>
+    const done = (code: BriefingFailureCode | null, dropped: number, shape: ShapeRule | null) =>
       logBriefing(this.options.logger, {
         event: 'briefing-job-done',
         scopeKind: job.scopeKind,
@@ -1679,12 +1686,14 @@ export class BriefingService {
         dropped,
         ms,
         ...numbers,
+        // Build and Test loop-back 2: the one extra key, on invalid-output lines only.
+        ...(code === 'invalid-output' ? { shape } : {}),
       });
     const verified = result.ok ? verifyBriefing(job.pack, result.output) : null;
     if (!result.ok || verified === null || !verified.ok) {
       const code: BriefingFailureCode = result.ok ? 'invalid-output' : result.code;
       this.recordFailure({ keyId: job.keyId, code, endedAt: this.clock.now() }, job.scopeLang);
-      done(code, 0);
+      done(code, 0, verified !== null && !verified.ok ? verified.shape : null);
       return;
     }
     const entryData: BriefingCacheEntry = {
@@ -1702,7 +1711,7 @@ export class BriefingService {
     const entry = this.entryOf(job.keyId, entryData, null, false);
     this.put(slotName, entry);
     this.failures.delete(job.scopeLang);
-    done(null, verified.briefing.droppedCount);
+    done(null, verified.briefing.droppedCount, null);
     // Review R-03: both memory slots keep their limits on every new entry, with or without disk;
     // the real slot's dropped files are deleted through the write queue when the disk is on.
     const removed = this.pruneMemory(slotName);

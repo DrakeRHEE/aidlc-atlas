@@ -586,7 +586,8 @@ describe('U45 diff timings (NFR1.451)', () => {
           lang: 'ko' as const,
           packHash,
           modelId,
-          promptVersion: 'u34-1',
+          // Build and Test loop-back 2: the current space version (u34-1 before).
+          promptVersion: 'u33-2',
         },
         generatedAt: new Date(Date.now() - (n + 1) * 60_000).toISOString(),
         asOf: '2026-11-04T00:00:00.000Z',

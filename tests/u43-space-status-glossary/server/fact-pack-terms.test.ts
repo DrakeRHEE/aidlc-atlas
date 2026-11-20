@@ -3,7 +3,8 @@
 // other fact has the field, the pack is version 3 and its hash takes the term ids, the U34 JSON
 // scan accepts the termId place with a glossary id only, and the worst intent pack with every
 // cost and value fact termed stays within the 40,000-token input limit. The model instructions
-// are unchanged (PROMPT_VERSION u34-1). Made-up values.
+// are unchanged by U43 (PROMPT_VERSION u34-1 then; u33-2 since Build and Test loop-back 2).
+// Made-up values.
 import { describe, expect, it } from 'vitest';
 import type { Fact, FactPack } from '../../../src/shared/contracts/index.ts';
 import {
@@ -91,7 +92,8 @@ describe('U43 term ids of the facts (BR438.1)', () => {
     };
     expect(packHashOf(withoutTerms)).not.toBe(packHashOf(built.pack));
     expect(built.packHash).toBe(packHashOf(built.pack));
-    expect(PROMPT_VERSION).toBe('u34-1');
+    // Build and Test loop-back 2 moved it from u34-1 (the output limit lines, not the terms).
+    expect(PROMPT_VERSION).toBe('u33-2');
   });
 });
 

@@ -37,7 +37,7 @@ const entry: BriefingCacheEntry = {
     lang: 'en',
     packHash: 'b'.repeat(64),
     modelId: 'global.anthropic.claude-opus-5-5',
-    promptVersion: 'u34-1',
+    promptVersion: 'u33-2',
   },
   generatedAt: '2026-11-17T09:10:00.000Z',
   asOf: '2026-11-17T09:00:00.000Z',

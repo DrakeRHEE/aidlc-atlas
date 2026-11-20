@@ -10,7 +10,8 @@ installNoNetwork();
 //   - five POSTs of (org, ko) at once call the port once; an org and a space POST at once with one
 //     generation left call it once and block the other with count-limit; the U36 count table's
 //     org row (a sent success and a sent refusal count, a blocked consent counts nothing);
-//   - the org key uses u44-1 and the org instructions reach the port;
+//   - the org key uses u44-2 (u44-1 before Build and Test loop-back 2) and the org instructions
+//     reach the port;
 //   - on the 300-people world: the preview's pseudonym count is the label pseudonyms' and there is
 //     no person fact; no real name from any label source (intent, space, project, the ' #2' case,
 //     an e-mail form) and no record text reaches the pack;
@@ -117,7 +118,8 @@ describe('U44 org pack memo (PD-1, NFR1.448)', () => {
 });
 
 describe('U44 org jobs and counts (NFR1.447, NFR1.449, NFR10.442)', () => {
-  it('calls the port once for five POSTs of (org, ko) at once, with u44-1 and the org text', async () => {
+  // Build and Test loop-back 2: the org version moved from u44-1 to u44-2.
+  it('calls the port once for five POSTs of (org, ko) at once, with u44-2 and the org text', async () => {
     const s = orgSetup();
     const { packHash } = (await stateOf(s)).data;
     const posts = Array.from({ length: 5 }, () =>
@@ -131,7 +133,7 @@ describe('U44 org jobs and counts (NFR1.447, NFR1.449, NFR10.442)', () => {
     const done = await stateOf(s);
     expect(done.data.state).toBe('done');
     const started = s.log.lines().find((l) => l.event === 'briefing-job-started');
-    expect([started?.scopeKind, ORG_PROMPT_VERSION]).toEqual(['org', 'u44-1']);
+    expect([started?.scopeKind, ORG_PROMPT_VERSION]).toEqual(['org', 'u44-2']);
   });
 
   it('keeps one generation left to one call when an org and a space POST come at once', async () => {

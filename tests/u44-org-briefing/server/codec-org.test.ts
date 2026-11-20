@@ -2,7 +2,8 @@ import { installNoNetwork } from '../../u35-bedrock-client/fixtures/no-network.t
 installNoNetwork();
 
 // U44 cache entries of the org scope (BR441.3, BR445.1; SD-5; NFR6.444): an org entry (scope kind
-// 'org', key 'org', prompt version u44-1, a fact of a new source in its evidence) goes there and
+// 'org', key 'org', prompt version u44-2 since Build and Test loop-back 2 (u44-1 before), a fact
+// of a new source in its evidence) goes there and
 // back with the same key id; a FROZEN copy of the U36 - U42 reading rule of the key's scope kind
 // and of the source table (copied as text here; this test never calls the parser U44 changes)
 // reads that entry as corrupt, so a rollback removes the org file only. Made-up values.
@@ -65,7 +66,7 @@ const ORG_KEY: BriefingKey = {
   lang: 'ko',
   packHash: 'b'.repeat(64),
   modelId: 'fake',
-  promptVersion: 'u44-1',
+  promptVersion: 'u44-2',
 };
 
 describe('U44 org cache entries (BR445.1)', () => {
@@ -85,12 +86,12 @@ describe('U44 org cache entries (BR445.1)', () => {
     const org = encodeEntry(entryOf(ORG_KEY, 'u4.aggregate.waitHours'));
     const space = encodeEntry(
       entryOf(
-        { ...ORG_KEY, scopeKind: 'space', scopeKey: 'k/p/default', promptVersion: 'u34-1' },
+        { ...ORG_KEY, scopeKind: 'space', scopeKey: 'k/p/default', promptVersion: 'u33-2' },
         'u4.aggregate.waitHours',
       ),
     );
     const newSource = encodeEntry(
-      entryOf({ ...ORG_KEY, scopeKind: 'space', scopeKey: 'k/p/default', promptVersion: 'u34-1' }),
+      entryOf({ ...ORG_KEY, scopeKind: 'space', scopeKey: 'k/p/default', promptVersion: 'u33-2' }),
     );
     expect([u36Reads(org), u36Reads(space), u36Reads(newSource)]).toEqual([
       'corrupt',

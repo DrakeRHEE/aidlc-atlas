@@ -2,7 +2,8 @@
 //   1. shape (BR332.1, BR332.2): exactly the five fields, a known verdict, items 3-5, anomaly
 //      notes 0-5, next decisions 0-3, and every sentence exactly { text 1-200 characters,
 //      factIds at most 6 distinct f-<n> }. Anything else - an unknown field too - makes the whole
-//      output invalid-output; nothing of it is used.
+//      output invalid-output; nothing of it is used. Build and Test loop-back 2: the result names
+//      the one rule it broke first (SHAPE_RULES) for the job-done log line.
 //   2. sentences (BR333.1, BR333.2): kept only when they cite at least one fact, every cited id is
 //      in the pack, and every number in the text matches a cited value (numbers.ts). An empty
 //      factIds list is a dropped sentence, not a shape error (the "no evidence" case of BR333.1);
@@ -38,9 +39,34 @@ export interface VerifiedBriefing {
   readonly allDropped: boolean;
 }
 
+/**
+ * Build and Test loop-back 2: the one shape rule an invalid output broke first, in checking
+ * order. Only the name leaves this file (the job-done log line) - never a text, value or id.
+ *   keys            the output is not a plain object with exactly the five fields, or a sentence
+ *                   is not a plain object with exactly text and factIds
+ *   verdict         the verdict is not one of BRIEFING_VERDICTS
+ *   summary         the summary is not an object at all (a string, an array, null)
+ *   text-length     a text is not a string of 1 to OUTPUT_LIMITS.textMax code points
+ *   fact-ids        factIds is not a list of at most OUTPUT_LIMITS.factIdsMax distinct f-<n>
+ *   items-count     items is not a list within OUTPUT_LIMITS.items
+ *   notes-count     anomalyNotes is not a list within OUTPUT_LIMITS.anomalyNotes
+ *   decisions-count nextDecisions is not a list within OUTPUT_LIMITS.nextDecisions
+ */
+export const SHAPE_RULES = [
+  'keys',
+  'verdict',
+  'summary',
+  'text-length',
+  'fact-ids',
+  'items-count',
+  'notes-count',
+  'decisions-count',
+] as const;
+export type ShapeRule = (typeof SHAPE_RULES)[number];
+
 export type VerifyResult =
   | { readonly ok: true; readonly briefing: VerifiedBriefing }
-  | { readonly ok: false; readonly code: 'invalid-output' };
+  | { readonly ok: false; readonly code: 'invalid-output'; readonly shape: ShapeRule };
 
 const OUTPUT_FIELDS = ['summary', 'verdict', 'items', 'anomalyNotes', 'nextDecisions'] as const;
 const SENTENCE_FIELDS = ['text', 'factIds'] as const;
@@ -49,33 +75,46 @@ const VERDICTS: ReadonlySet<string> = new Set(BRIEFING_VERDICTS);
 
 type Plain = Record<string, unknown>;
 
+const isPlain = (value: unknown): value is Plain =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
 /** A plain object with exactly the given keys (no more, no less). */
 function hasExactKeys(value: unknown, keys: readonly string[]): value is Plain {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  if (!isPlain(value)) return false;
   const own = Object.keys(value);
   return own.length === keys.length && keys.every((k) => Object.hasOwn(value, k));
 }
 
 const codePoints = (text: string): number => Array.from(text).length;
 
-function isSentence(value: unknown): value is OutputSentence {
-  if (!hasExactKeys(value, SENTENCE_FIELDS)) return false;
-  const { text, factIds } = value;
-  if (typeof text !== 'string') return false;
-  const length = codePoints(text);
-  if (length < 1 || length > OUTPUT_LIMITS.textMax) return false;
+function isFactIdList(factIds: unknown): boolean {
   if (!Array.isArray(factIds) || factIds.length > OUTPUT_LIMITS.factIdsMax) return false;
   if (!factIds.every((id) => typeof id === 'string' && FACT_ID.test(id))) return false;
   return new Set(factIds).size === factIds.length;
 }
 
-function isSentenceList(value: unknown, range: readonly [number, number]): boolean {
-  return (
-    Array.isArray(value) &&
-    value.length >= range[0] &&
-    value.length <= range[1] &&
-    value.every(isSentence)
-  );
+/** The rule a sentence breaks, or null when it is exactly { text, factIds } within the limits. */
+function sentenceRule(value: unknown): ShapeRule | null {
+  if (!hasExactKeys(value, SENTENCE_FIELDS)) return 'keys';
+  const { text, factIds } = value;
+  if (typeof text !== 'string') return 'text-length';
+  const length = codePoints(text);
+  if (length < 1 || length > OUTPUT_LIMITS.textMax) return 'text-length';
+  return isFactIdList(factIds) ? null : 'fact-ids';
+}
+
+/** The count rule of a list when it is not a list within its range, else its first sentence's. */
+function listRule(
+  value: unknown,
+  range: readonly [number, number],
+  count: ShapeRule,
+): ShapeRule | null {
+  if (!Array.isArray(value) || value.length < range[0] || value.length > range[1]) return count;
+  for (const sentence of value) {
+    const rule = sentenceRule(sentence);
+    if (rule !== null) return rule;
+  }
+  return null;
 }
 
 interface ShapedOutput {
@@ -86,15 +125,27 @@ interface ShapedOutput {
   readonly nextDecisions: readonly OutputSentence[];
 }
 
-/** BR332: the output when its shape is exactly C56, else null. */
-export function checkShape(output: unknown): ShapedOutput | null {
-  if (!hasExactKeys(output, OUTPUT_FIELDS)) return null;
-  if (typeof output.verdict !== 'string' || !VERDICTS.has(output.verdict)) return null;
-  if (!isSentence(output.summary)) return null;
-  if (!isSentenceList(output.items, OUTPUT_LIMITS.items)) return null;
-  if (!isSentenceList(output.anomalyNotes, OUTPUT_LIMITS.anomalyNotes)) return null;
-  if (!isSentenceList(output.nextDecisions, OUTPUT_LIMITS.nextDecisions)) return null;
-  return output as unknown as ShapedOutput;
+export type ShapeCheck =
+  | { readonly ok: true; readonly output: ShapedOutput }
+  | { readonly ok: false; readonly rule: ShapeRule };
+
+/** The first rule of SHAPE_RULES the output breaks, or null when its shape is exactly C56. */
+function outputRule(output: unknown): ShapeRule | null {
+  if (!hasExactKeys(output, OUTPUT_FIELDS)) return 'keys';
+  if (typeof output.verdict !== 'string' || !VERDICTS.has(output.verdict)) return 'verdict';
+  if (!isPlain(output.summary)) return 'summary';
+  return (
+    sentenceRule(output.summary) ??
+    listRule(output.items, OUTPUT_LIMITS.items, 'items-count') ??
+    listRule(output.anomalyNotes, OUTPUT_LIMITS.anomalyNotes, 'notes-count') ??
+    listRule(output.nextDecisions, OUTPUT_LIMITS.nextDecisions, 'decisions-count')
+  );
+}
+
+/** BR332: the output when its shape is exactly C56, else the one rule it broke first. */
+export function checkShape(output: unknown): ShapeCheck {
+  const rule = outputRule(output);
+  return rule === null ? { ok: true, output: output as ShapedOutput } : { ok: false, rule };
 }
 
 /**
@@ -134,10 +185,14 @@ export function verifySentence(
   return { text: sentence.text, factIds: [...sentence.factIds], evidence: cited.map(evidenceOf) };
 }
 
-/** C56 -> VerifiedBriefing, or invalid-output for a shape that is not C56. */
+/**
+ * C56 -> VerifiedBriefing, or invalid-output for a shape that is not C56 with the one rule it
+ * broke (BR332: any broken rule still refuses the whole output).
+ */
 export function verifyBriefing(pack: FactPack, output: unknown): VerifyResult {
-  const shaped = checkShape(output);
-  if (shaped === null) return { ok: false, code: 'invalid-output' };
+  const check = checkShape(output);
+  if (!check.ok) return { ok: false, code: 'invalid-output', shape: check.rule };
+  const shaped = check.output;
   const facts = new Map(pack.facts.map((f) => [f.id, f]));
   const labels = labelsOf(pack);
   let dropped = 0;

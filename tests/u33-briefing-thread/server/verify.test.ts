@@ -2,12 +2,14 @@
 // samples (valid, a missing field, an unknown verdict, 2 and 6 items, a 201-character sentence,
 // 7 fact ids, an unknown field) are whole invalid-output; no evidence, an unknown id and a number
 // that differs drop three sentences; a dropped summary is null; everything dropped is allDropped;
-// two items left stay two. Every value is made up.
+// two items left stay two. Build and Test loop-back 2: each refusal names its shape rule. Every
+// value is made up.
 import { describe, expect, it } from 'vitest';
 import {
   checkShape,
   labelsOf,
   verifyBriefing,
+  type ShapeRule,
 } from '../../../src/server/u11-briefing/briefing/verify.ts';
 import { packOf, sentence, validOutput } from '../fixtures/packs.ts';
 
@@ -17,10 +19,12 @@ const pack = packOf([
   [476, 'cents'],
 ]);
 
-const invalid = (output: unknown) =>
+// Build and Test loop-back 2: the refusal also names the one shape rule it broke.
+const invalid = (output: unknown, shape: ShapeRule) =>
   expect(verifyBriefing(pack, output)).toEqual({
     ok: false,
     code: 'invalid-output',
+    shape,
   });
 
 describe('U33 output shape (BR332.1, BR332.2)', () => {
@@ -44,32 +48,41 @@ describe('U33 output shape (BR332.1, BR332.2)', () => {
 
   it('refuses a missing field, an unknown verdict and an unknown field', () => {
     const { nextDecisions: _gone, ...missing } = validOutput();
-    invalid(missing);
-    invalid({ ...validOutput(), verdict: 'great' });
-    invalid({ ...validOutput(), extra: 'made-up field' });
-    invalid({ ...validOutput(), summary: { ...sentence('a'), note: 'x' } });
-    invalid(null);
-    invalid([validOutput()]);
+    invalid(missing, 'keys');
+    invalid({ ...validOutput(), verdict: 'great' }, 'verdict');
+    invalid({ ...validOutput(), extra: 'made-up field' }, 'keys');
+    invalid({ ...validOutput(), summary: { ...sentence('a'), note: 'x' } }, 'keys');
+    invalid(null, 'keys');
+    invalid([validOutput()], 'keys');
   });
 
   it('refuses 2 and 6 items, too many notes and decisions', () => {
     const out = validOutput();
-    invalid({ ...out, items: out.items.slice(0, 2) });
-    invalid({ ...out, items: [...out.items, ...out.items] });
-    invalid({ ...out, anomalyNotes: Array.from({ length: 6 }, () => sentence('n')) });
-    invalid({ ...out, nextDecisions: Array.from({ length: 4 }, () => sentence('n')) });
+    invalid({ ...out, items: out.items.slice(0, 2) }, 'items-count');
+    invalid({ ...out, items: [...out.items, ...out.items] }, 'items-count');
+    invalid(
+      { ...out, anomalyNotes: Array.from({ length: 6 }, () => sentence('n')) },
+      'notes-count',
+    );
+    invalid(
+      { ...out, nextDecisions: Array.from({ length: 4 }, () => sentence('n')) },
+      'decisions-count',
+    );
   });
 
   it('refuses an empty or 201-character text, 7 ids, a repeated id and a malformed id', () => {
     const out = validOutput();
-    invalid({ ...out, summary: sentence('') });
-    invalid({ ...out, summary: sentence('가'.repeat(201)) });
-    expect(checkShape({ ...out, summary: sentence('가'.repeat(200)) })).not.toBeNull();
-    invalid({ ...out, summary: sentence('a', ['f-1', 'f-2', 'f-3', 'f-4', 'f-5', 'f-6', 'f-7']) });
-    invalid({ ...out, summary: sentence('a', ['f-1', 'f-1']) });
-    invalid({ ...out, summary: sentence('a', ['x']) });
-    invalid({ ...out, summary: { text: 'a', factIds: 'f-1' } });
-    invalid({ ...out, summary: { text: 1, factIds: ['f-1'] } });
+    invalid({ ...out, summary: sentence('') }, 'text-length');
+    invalid({ ...out, summary: sentence('가'.repeat(201)) }, 'text-length');
+    expect(checkShape({ ...out, summary: sentence('가'.repeat(200)) }).ok).toBe(true);
+    invalid(
+      { ...out, summary: sentence('a', ['f-1', 'f-2', 'f-3', 'f-4', 'f-5', 'f-6', 'f-7']) },
+      'fact-ids',
+    );
+    invalid({ ...out, summary: sentence('a', ['f-1', 'f-1']) }, 'fact-ids');
+    invalid({ ...out, summary: sentence('a', ['x']) }, 'fact-ids');
+    invalid({ ...out, summary: { text: 'a', factIds: 'f-1' } }, 'fact-ids');
+    invalid({ ...out, summary: { text: 1, factIds: ['f-1'] } }, 'text-length');
   });
 });
 

@@ -68,7 +68,7 @@ function sampleOf(value: unknown): SampleBriefing | null {
   }
   if (value.lang !== 'ko' && value.lang !== 'en') return null;
   if (typeof value.packHash !== 'string' || !PACK_HASH.test(value.packHash)) return null;
-  if (checkShape(value.output) === null) return null;
+  if (!checkShape(value.output).ok) return null;
   return {
     // Checked above: 'org' with the key 'org', or 'space' / 'intent'.
     scope: { kind: scope.kind as BriefingScopeKind, key: scope.key },
