@@ -228,6 +228,11 @@ export const PATH_TARGETS: ReadonlyArray<readonly [glob: string, owners: readonl
   ['src/server/u11-briefing/briefing/fact-drafts.ts', ['u33-briefing-thread']],
   ['src/server/u11-briefing/briefing/org-pack.ts', ['u44-org-briefing']],
   ['src/web/u11-briefing/briefing/org-line-state.ts', ['u44-org-briefing']],
+  // U45 path targets (NFR9.451, nfr-design/logical-components.md LC-3, LC-13): the diff of the
+  // previous briefing and the report section's lines - two new pure files owned by U45 (its own
+  // tests call both directly, so a U45-scoped run covers them whole).
+  ['src/server/u11-briefing/briefing/diff.ts', ['u45-briefing-export-diff']],
+  ['src/web/u11-briefing/report/report-section.ts', ['u45-briefing-export-diff']],
 ];
 
 /** U10 (BR83.3): the unit folder named by a test path, e.g. tests/u10-visual-kit/... */
@@ -356,6 +361,10 @@ export default defineConfig({
             // materials, codec, samples, routes, service and log tests are plain .ts; its three
             // timings join the U33 perf file (the perf group keeps ten files).
             'tests/u44-org-briefing/server/**/*.test.ts',
+            // U45: contracts, the diff, the report section and Markdown section (pure, no DOM),
+            // the service diff, the bundle and lint tests are plain .ts; its two timings join the
+            // U33 perf file (the perf group keeps ten files).
+            'tests/u45-briefing-export-diff/server/**/*.test.ts',
           ],
           exclude: [
             'tests/u2-ingestion/server/git/**',
@@ -522,6 +531,9 @@ export default defineConfig({
             'tests/u42-screens-lists-settings/web/**/*.test.tsx',
             // U44: the organization briefing line, the team link and the panel split (jsdom).
             'tests/u44-org-briefing/web/**/*.test.tsx',
+            // U45: the report section's polling and life, the report Markdown wiring and the
+            // card's diff lines (jsdom).
+            'tests/u45-briefing-export-diff/web/**/*.test.tsx',
           ],
           setupFiles: ['tests/u1-walking-skeleton/web/setup.ts'],
         },

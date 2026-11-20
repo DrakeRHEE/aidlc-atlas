@@ -25,10 +25,10 @@ const loadSlot = (): PartModule =>
 const loadCount = (): PartModule =>
   import('./AnomalyCount.tsx').then((m) => ({ default: m.AnomalyCount }));
 
-/** One place: the lazy part with the entry texts and the place's test ids. */
-function BriefingPlace(props: {
-  readonly load: () => PartModule;
-  readonly scope: BriefingPartProps['scope'];
+/** One place: the lazy part with the entry texts and the place's test ids (U45: any part). */
+function LazyPart<P extends object>(props: {
+  readonly load: () => Promise<{ default: ComponentType<P> }>;
+  readonly part: P;
 }) {
   const t = useT();
   return (
@@ -41,9 +41,16 @@ function BriefingPlace(props: {
       }}
       testIds={{ loading: 'anomaly-place-loading', failed: 'anomaly-place-failed' }}
       errorLog="u11-anomalies-place-failed"
-      props={{ scope: props.scope }}
+      props={props.part}
     />
   );
+}
+
+function BriefingPlace(props: {
+  readonly load: () => PartModule;
+  readonly scope: BriefingPartProps['scope'];
+}) {
+  return <LazyPart load={props.load} part={{ scope: props.scope }} />;
 }
 
 /** space-detail.briefing: the team's anomaly list (context { spaceKey }). */
@@ -80,4 +87,20 @@ const loadOrgLine = (): PartModule =>
 /** dashboard.org-briefing: the organization briefing line under the lead sentence (context {}). */
 export function DashboardOrgBriefingPlace() {
   return <BriefingPlace load={loadOrgLine} scope={null} />;
+}
+
+/** U45 (BR454.1, ADR-U45-1): what the report section receives. */
+export interface ReportPartProps {
+  readonly onSection?: SlotProps['onSection'];
+  /** The report period's time zone (C59 context timeZone). */
+  readonly timeZone: string;
+}
+
+// U45 (C59, BR451.1; NFR8.452, PD-6): the report section loads its own `briefing-report` chunk.
+const loadReport = (): Promise<{ default: ComponentType<ReportPartProps> }> =>
+  import('./report/ReportBriefingSection.tsx');
+
+/** reports.org-briefing: the org briefing section at the bottom of the report area. */
+export function ReportOrgBriefingPlace({ context, onSection }: SlotProps) {
+  return <LazyPart load={loadReport} part={{ onSection, timeZone: context.timeZone ?? 'UTC' }} />;
 }

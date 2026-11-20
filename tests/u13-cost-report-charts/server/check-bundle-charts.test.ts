@@ -52,6 +52,8 @@ const GLOSSARY = 'app-shell/visual/glossary-text.tsx';
 // U36 (NFR8.363, requester decision A): and the briefing-controls chunk of the briefing controls
 // and the consent modal (settings/boundary.tsx's import()).
 const CONTROLS = 'u11-briefing/settings/BriefingControls.tsx';
+// U45 (NFR8.452): and the briefing-report chunk of the report area's org briefing section.
+const REPORT_SECTION = 'u11-briefing/report/ReportBriefingSection.tsx';
 
 /** A build shaped like the real one: each dynamic entry and its named chunk import each other. */
 function good(): {
@@ -81,6 +83,7 @@ function good(): {
           SETTINGS,
           GLOSSARY,
           CONTROLS,
+          REPORT_SECTION,
         ],
         css: ['assets/index.css'],
       },
@@ -248,6 +251,16 @@ function good(): {
         name: 'briefing-controls',
         imports: ['_runtime.js', 'index.html', CONTROLS],
       },
+      [REPORT_SECTION]: {
+        file: 'assets/ReportBriefingSection.js',
+        isDynamicEntry: true,
+        imports: ['_runtime.js', '_briefing-report.js', 'index.html'],
+      },
+      '_briefing-report.js': {
+        file: 'assets/briefing-report.js',
+        name: 'briefing-report',
+        imports: ['_runtime.js', 'index.html', REPORT_SECTION],
+      },
     },
     files: {
       'assets/index.js': 'app code',
@@ -288,6 +301,8 @@ function good(): {
       'assets/glossary.js': 'glossary table',
       'assets/BriefingControls.js': 'briefing controls',
       'assets/briefing-controls.js': 'consent modal',
+      'assets/ReportBriefingSection.js': 'report section',
+      'assets/briefing-report.js': 'report section lines',
     },
   };
 }
@@ -354,6 +369,8 @@ describe('U13 check:bundle chart chunks', () => {
       GLOSSARY,
       // U36: the briefing-controls chunk stays reached too (expected value only).
       CONTROLS,
+      // U45: and the briefing-report chunk (expected value only).
+      REPORT_SECTION,
     ];
     expect(run(unreached).errors).toEqual([
       "the report-charts chunk is not loaded through an entry's import()",

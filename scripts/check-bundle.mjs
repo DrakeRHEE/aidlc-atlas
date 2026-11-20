@@ -324,6 +324,14 @@ export const BRIEFING_CONTROLS_LIMIT_BYTES = 4_096;
 export const GLOSSARY_CHUNK = 'glossary';
 /** U43: the glossary path limit - the 4 KB starting value of performance-design.md PD-3. */
 export const GLOSSARY_LIMIT_BYTES = 4_096;
+/** U45 (NFR8.452): the report area's org briefing section (boundary.tsx's import()). */
+export const BRIEFING_REPORT_CHUNK = 'briefing-report';
+/** U45: the briefing-report path limit - the 4 KB `briefing-settings` value (PD-6). */
+export const BRIEFING_REPORT_LIMIT_BYTES = 4_096;
+/**
+ * The lazy chunks of the list. U45 (PD-6): a row's `forbid` names chunks its path must not reach
+ * through static imports - the report section never pulls the briefing card or the anomaly parts.
+ */
 export const CHART_CHUNKS = [
   { name: COST_CHARTS_CHUNK, limit: COST_CHARTS_LIMIT_BYTES },
   { name: REPORT_CHARTS_CHUNK, limit: REPORT_CHARTS_LIMIT_BYTES },
@@ -341,6 +349,11 @@ export const CHART_CHUNKS = [
   { name: BRIEFING_SETTINGS_CHUNK, limit: BRIEFING_SETTINGS_LIMIT_BYTES },
   { name: GLOSSARY_CHUNK, limit: GLOSSARY_LIMIT_BYTES },
   { name: BRIEFING_CONTROLS_CHUNK, limit: BRIEFING_CONTROLS_LIMIT_BYTES },
+  {
+    name: BRIEFING_REPORT_CHUNK,
+    limit: BRIEFING_REPORT_LIMIT_BYTES,
+    forbid: [BRIEFING_CHUNK, ANOMALIES_CHUNK],
+  },
 ];
 
 const gzipOf = (readFile, file) => gzipSync(Buffer.from(readFile(file)), { level: 9 }).length;
@@ -374,10 +387,18 @@ export function checkChartChunks(manifest, readFile) {
     .filter(([, chunk]) => chunk.isEntry)
     .map(([key]) => key);
   const entryReach = new Set(starts.flatMap((s) => [...staticReach(manifest, s)]));
-  for (const { name, limit } of CHART_CHUNKS) {
+  for (const { name, limit, forbid = [] } of CHART_CHUNKS) {
     const found = namedChunk(manifest, name, errors);
     if (!found) continue;
     const [key] = found;
+    // U45 (PD-6): a forbidden chunk reached statically from this one (outside the entry).
+    const reach = staticReach(manifest, key);
+    for (const other of forbid) {
+      const hit = Object.entries(manifest).some(
+        ([k, c]) => c.name === other && reach.has(k) && !entryReach.has(k),
+      );
+      if (hit) errors.push(`the ${name} path reaches the ${other} chunk`);
+    }
     if (entryReach.has(key)) {
       errors.push(
         `an entry imports the ${name} chunk statically; it must load only through import()`,

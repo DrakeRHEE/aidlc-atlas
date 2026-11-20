@@ -3,6 +3,7 @@
 // knowing unit names, so adding a unit never changes shell files.
 import type { FlashbarProps } from '@cloudscape-design/components/flashbar';
 import type { ComponentType, ReactNode } from 'react';
+import type { ReportExportSection } from '../../shared/contracts/index.ts';
 
 export type Lang = 'ko' | 'en';
 export type MessageBundle = Readonly<Record<string, string>>;
@@ -33,6 +34,11 @@ export interface SlotProps {
   readonly slotId: string;
   /** Keys of the item the slot belongs to (for example projectKey, spaceKey, intentKey). */
   readonly context: Readonly<Record<string, string>>;
+  /**
+   * U45 (ADR-U45-1, BR454.1): the report section callback - only `reports.org-briefing` gets and
+   * uses it (the unescaped section, or null when the place goes away).
+   */
+  readonly onSection?: (section: ReportExportSection | null) => void;
 }
 
 /** A slot filler; table-column slots may name their header's message key. */

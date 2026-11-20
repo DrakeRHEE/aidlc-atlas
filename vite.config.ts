@@ -229,8 +229,21 @@ function isAnomaliesModule(id: string): boolean {
     normalized.includes(ANOMALIES_FOLDER) &&
     !normalized.includes(BRIEFING_FOLDER) &&
     !normalized.includes(BRIEFING_SETTINGS_FOLDER) &&
+    !normalized.includes(REPORT_FOLDER) &&
     !ANOMALIES_ENTRY_FILES.some((file) => normalized.endsWith(file))
   );
+}
+
+/**
+ * U45 `briefing-report` (NFR8.452, performance-design.md PD-6): the report area's org briefing
+ * section - its part, its pure lines and its wordings - reached only through the place's import()
+ * in boundary.tsx. Out of the `anomalies` group above, and it never imports the briefing or the
+ * anomalies folders (check-bundle asserts its path holds neither chunk).
+ */
+const REPORT_FOLDER = '/src/web/u11-briefing/report/';
+
+function isBriefingReportModule(id: string): boolean {
+  return id.split('\\').join('/').includes(REPORT_FOLDER);
 }
 
 /**
@@ -461,6 +474,15 @@ export default defineConfig({
               priority: -2,
               includeDependenciesRecursively: false,
               test: (id: string) => isBriefingModule(id),
+            },
+            {
+              // U45 (NFR8.452): the report's org briefing section, reached only through the
+              // place's import(). Below '$initial' (priority -2) like the other lazy chunks, so
+              // modules the first screen loads stay in the entry.
+              name: 'briefing-report',
+              priority: -2,
+              includeDependenciesRecursively: false,
+              test: (id: string) => isBriefingReportModule(id),
             },
             {
               // U31 (NFR8.311): the read settings and the reading rows, reached only through the

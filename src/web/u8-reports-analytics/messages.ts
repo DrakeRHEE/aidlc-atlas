@@ -75,6 +75,8 @@ const ko: MessageBundle = {
   'u8.export.failed': '내보내지 못했습니다. 다시 시도해 주세요',
   'u8.export.tooTall': '표가 길어 PNG로 담을 수 없습니다. PDF나 CSV를 쓰세요',
   'u8.export.total': '합계',
+  // U45 (BR452.1, PD-7): the Markdown line when the org briefing place handed no section.
+  'u8.briefing.unavailable': '조직 브리핑을 불러오지 못했습니다',
 
   'u8.bottleneck.byStage': '단계별 승인 대기',
   'u8.bottleneck.byOrg': '조직별 승인 대기',
@@ -247,6 +249,7 @@ const en: MessageBundle = {
   'u8.export.failed': 'Could not export. Please try again',
   'u8.export.tooTall': 'The table is too long for a PNG. Use PDF or CSV',
   'u8.export.total': 'Total',
+  'u8.briefing.unavailable': 'Could not load the organization briefing',
 
   'u8.bottleneck.byStage': 'Approval waits by stage',
   'u8.bottleneck.byOrg': 'Approval waits by organization',

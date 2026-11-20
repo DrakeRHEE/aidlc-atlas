@@ -5,7 +5,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import type { TableProps } from '@cloudscape-design/components/table';
 import { createElement } from 'react';
 import { useT } from '../app-shell/messages.ts';
-import { slotListItems, type SlotComponent } from '../app-shell/registry.ts';
+import { slotListItems, type SlotComponent, type SlotProps } from '../app-shell/registry.ts';
 import { useShell } from '../app-shell/shell-context.tsx';
 import { NumberCell, NumberHeader } from '../app-shell/visual/index.ts';
 
@@ -63,6 +63,9 @@ export const SLOT_OWNERS = {
   'dashboard.team-status': 'u11-briefing',
   // U44 (C59, BR446.1): the org briefing line between the lead sentence and the anomaly count.
   'dashboard.org-briefing': 'u11-briefing',
+  // U45 (C59, BR454.1): the org briefing section at the bottom of the report area (context
+  // { timeZone }, with SlotProps.onSection handing the section to the Markdown export).
+  'reports.org-briefing': 'u11-briefing',
 } as const;
 
 export type SlotId = keyof typeof SLOT_OWNERS;
@@ -83,14 +86,24 @@ export function useFilledSlots(ids: readonly SlotId[]): SlotId[] {
   return ids.filter((id) => registrations.some((r) => r.slots?.[id]));
 }
 
-export function NumberSlot(props: { id: SlotId; context?: Readonly<Record<string, string>> }) {
+export function NumberSlot(props: {
+  id: SlotId;
+  context?: Readonly<Record<string, string>>;
+  /** U45 (ADR-U45-1): passed on as SlotProps.onSection (reports.org-briefing only). */
+  onSection?: SlotProps['onSection'];
+}) {
   // Registered components are fixed for the app's life (registrations never change), so
   // rendering the one found here keeps its state across renders.
   const slot = useSlot(props.id);
   if (!slot) return null;
+  const { onSection } = props;
   return (
     <div data-testid={`slot-${props.id}`}>
-      {createElement(slot, { slotId: props.id, context: props.context ?? {} })}
+      {createElement(slot, {
+        slotId: props.id,
+        context: props.context ?? {},
+        ...(onSection ? { onSection } : {}),
+      })}
     </div>
   );
 }

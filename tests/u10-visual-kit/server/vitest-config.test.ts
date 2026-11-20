@@ -143,10 +143,12 @@ describe('vitest.config.ts path targets (BR83.3)', () => {
   // sample-briefings.ts, mode.ts and usage-ledger.ts (NFR9.361, RD-6).
   // U44: eighty-nine -> ninety-two, because U44 added fact-drafts.ts, org-pack.ts and
   // org-line-state.ts (NFR9.441).
-  it('applies all ninety-two targets at 95% to a full run', () => {
+  // U45: ninety-two -> ninety-four, because U45 added briefing/diff.ts and report/report-section.ts
+  // (NFR9.451).
+  it('applies all ninety-four targets at 95% to a full run', () => {
     const targets = pathTargets([]);
     expect(Object.keys(targets)).toEqual(PATH_TARGETS.map(([glob]) => glob));
-    expect(Object.keys(targets)).toHaveLength(92);
+    expect(Object.keys(targets)).toHaveLength(94);
     expect(Object.values(targets).every((t) => t.lines === 95)).toBe(true);
   });
 

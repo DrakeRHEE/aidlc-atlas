@@ -185,6 +185,25 @@ export interface BriefingView {
    * so its '사람 N' were left as they are; absent otherwise (read as false).
    */
   readonly pseudonymsKept?: boolean;
+  /**
+   * U45 (BR453.3, BR454.2): the items' difference from the previous briefing of the same scope
+   * and language; absent when there is none or this briefing dropped every sentence (AC13.2.2).
+   */
+  readonly diff?: BriefingDiff;
+}
+
+/**
+ * U45 (C50 diff; BR453.3, security-design.md SD-3): worked out by the server for each done
+ * answer and never stored. `newItems` are the current items' 0-based places in ascending order;
+ * `goneItems` are the previous items without a match, in their order, with names turned back
+ * through that briefing's own table. `pseudonymsKept` is true only when that table is gone and
+ * a '사람 N' was left in a gone item (the card shows the note).
+ */
+export interface BriefingDiff {
+  readonly previousGeneratedAt: string;
+  readonly newItems: readonly number[];
+  readonly goneItems: readonly BriefingSentence[];
+  readonly pseudonymsKept?: true;
 }
 
 /**

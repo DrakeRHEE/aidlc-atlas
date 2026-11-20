@@ -3,7 +3,15 @@
 // through escapeMarkdownText; app-made values (dates, the time zone, numbers, screen words)
 // are written as they are. Sample mode says so in the header, and the self-records note of U7
 // follows when this repository's own records are mixed in.
-import type { PeriodSummary, SummaryMetrics } from '../../../shared/contracts/index.ts';
+// U45 (BR451.3, BR452.1, BR454.1; security-design.md SD-1): after the organization table, the
+// org briefing section the report place handed over - every text of it (title, line names,
+// texts, the evidence word) through escapeMarkdownText here and nowhere else, evidence ids only
+// in the f-<n> shape, at most 24 lines; null (no section from the place) is the one entry line.
+import type {
+  PeriodSummary,
+  ReportExportSection,
+  SummaryMetrics,
+} from '../../../shared/contracts/index.ts';
 import type { Translate } from '../../app-shell/messages.ts';
 import { costText, dataModeText, dateTimeText, hoursText, orgText } from '../format.ts';
 import { escapeMarkdownText } from './escape.ts';
@@ -11,6 +19,29 @@ import { escapeMarkdownText } from './escape.ts';
 export interface MarkdownOptions {
   /** U7 selfIncluded: this app repository's own records are in the sample. */
   readonly selfIncluded: boolean;
+  /**
+   * U45: the org briefing section - undefined appends nothing (no place, or an empty period),
+   * null the "could not load" line (the place handed nothing yet).
+   */
+  readonly briefing?: ReportExportSection | null;
+}
+
+/** SD-1: the server's fact id shape, at most four digits. */
+const EVIDENCE_ID = /^f-[1-9]\d{0,3}$/;
+/** SD-1: the most lines of a section (the place makes at most 20). */
+export const SECTION_LINES_MAX = 24;
+
+/** U45 (SD-1): the section's lines after the organization table. */
+function sectionLines(t: Translate, section: ReportExportSection | null): string[] {
+  if (section === null) return [`## ${escapeMarkdownText(t('u8.briefing.unavailable'))}`, ''];
+  const word = escapeMarkdownText(section.evidenceWord);
+  const lines = section.lines.slice(0, SECTION_LINES_MAX).map((l) => {
+    const ids = l.evidenceIds.filter((id) => EVIDENCE_ID.test(id));
+    const head = l.label === '' ? '' : `${escapeMarkdownText(l.label)}: `;
+    const tail = ids.length === 0 ? '' : ` (${word}: ${ids.join(', ')})`;
+    return `- ${head}${escapeMarkdownText(l.text)}${tail}`;
+  });
+  return [`## ${escapeMarkdownText(section.title)}`, '', ...lines, ''];
 }
 
 function metricLines(t: Translate, m: SummaryMetrics): string[] {
@@ -70,5 +101,6 @@ export function summaryMarkdown(t: Translate, s: PeriodSummary, options: Markdow
     tableRow(columns.map(() => '---')),
     ...rows,
     '',
+    ...(options.briefing === undefined ? [] : sectionLines(t, options.briefing)),
   ].join('\n');
 }

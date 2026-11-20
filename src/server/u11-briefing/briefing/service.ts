@@ -42,10 +42,16 @@
 //     the request and the token estimate take the scope kind's version and instructions from
 //     promptFor, and the org pack is memoised in one slot (orgPack). Every check, job, ledger,
 //     consent, preview and sample rule is the same for every scope; the log lines too.
+//   U45 (rules.md BR453.1-BR453.6; performance-design.md PD-1; security-design.md SD-3, SD-4;
+//     reliability-design.md RD-3): both done branches of decide() add the diff from the previous
+//     entry of the same (scope, lang) (diff.ts) - worked out in the same synchronous span, never
+//     stored, the previous table read without renewing the LRU, no log line, and nothing when it
+//     throws. Sample answers (sampleDone) never carry one.
 import {
   BRIEFING_LANGS,
   FACT_KINDS,
   type BriefingBlockCode,
+  type BriefingDiff,
   type BriefingEvidence,
   type BriefingFactCount,
   type BriefingFailureCode,
@@ -79,6 +85,7 @@ import {
   type DiscardReason,
 } from './cache-codec.ts';
 import { consentStateOf, isOn, type BriefingControlsValue } from './consent-rules.ts';
+import { briefingDiff, pickPrevious, type DiffEntry } from './diff.ts';
 import { buildFactPack, FACT_PACK_SCHEMA_VERSION, type BuiltPack } from './fact-pack.ts';
 import { safeErrorName } from './gateway-errors.ts';
 import { fileNameOf, keyIdOf, scopeLangKeyOf, type BriefingKey } from './key.ts';
@@ -414,6 +421,20 @@ interface Slot {
   readonly latest: Map<string, string>;
 }
 
+/** U45 (PD-1): what the previous look-up reads of a cache entry. */
+const diffEntryOf = (e: Entry): DiffEntry => ({
+  keyId: e.keyId,
+  scopeLang: e.scopeLang,
+  createdMs: e.createdMs,
+  packHash: e.data.key.packHash,
+  allDropped: e.data.briefing.allDropped,
+});
+
+/** U45 (PD-1): the slot's entries one by one, without copying the map into an array. */
+function* diffEntriesOf(slot: Slot): Generator<DiffEntry> {
+  for (const e of slot.entries.values()) yield diffEntryOf(e);
+}
+
 interface Job {
   readonly keyId: string;
   readonly scopeLang: string;
@@ -747,6 +768,14 @@ export class BriefingService {
     const entries = this.pseudonyms.get(packHash);
     if (entries !== undefined) this.keepPseudonyms(packHash, entries);
     return entries;
+  }
+
+  /**
+   * U45 (SD-4, NFR2.455): the previous pack's table for the diff only - a plain read that leaves
+   * the LRU order as it is, so old tables still go first.
+   */
+  private peekPseudonyms(packHash: string): readonly PseudonymEntry[] | undefined {
+    return this.pseudonyms.get(packHash);
   }
 
   /** U34 (review R-01): the base name index, built again for a new snapshot or mapping version. */
@@ -1410,7 +1439,7 @@ export class BriefingService {
         state: 'done',
         dataChanged: false,
         regenerateAllowed: current.data.briefing.allDropped,
-        briefing: this.reveal(current.data),
+        briefing: this.shownView(slot, current, place),
       };
     }
     const latestId = slot.latest.get(scopeLang);
@@ -1421,7 +1450,7 @@ export class BriefingService {
         state: 'done',
         dataChanged: true,
         regenerateAllowed: false,
-        briefing: this.reveal(latest.data),
+        briefing: this.shownView(slot, latest, place),
       };
     }
     return { ...base, state: 'ready', regenerateAllowed: false };
@@ -1430,6 +1459,41 @@ export class BriefingService {
   /** U34 (BR347.1): the entry's view with names back, through its own pack's table only. */
   private reveal(entry: BriefingCacheEntry): BriefingView {
     return revealView(viewOf(entry), this.pseudonymsOf(entry.key.packHash));
+  }
+
+  /**
+   * U45 (BR453.4, BR453.6; PD-1): the shown entry's view with the diff from the previous one when
+   * there is a previous one - in the same synchronous span as decide(), so a prune of another
+   * request never lands between the look-up and the reads.
+   */
+  private shownView(slot: Slot, shown: Entry, place: Place): BriefingView {
+    const view = this.reveal(shown.data);
+    const diff = view.allDropped ? null : this.diffFor(slot, shown, place, view);
+    return diff === null ? view : { ...view, diff };
+  }
+
+  /**
+   * U45 (PD-1, RD-3, SD-4): the previous entry by pickPrevious, its view with its own table read
+   * without renewing the LRU, and briefingDiff - all in one try: whatever throws (a damaged
+   * previous entry) means no diff and no log line; the answer stays 200.
+   */
+  private diffFor(slot: Slot, shown: Entry, place: Place, view: BriefingView): BriefingDiff | null {
+    try {
+      const picked = pickPrevious(diffEntriesOf(slot), diffEntryOf(shown));
+      const previous = picked === null ? undefined : slot.entries.get(picked.keyId);
+      if (previous === undefined) return null;
+      const table = this.peekPseudonyms(previous.data.key.packHash);
+      const before = revealView(viewOf(previous.data), table);
+      return briefingDiff(
+        view.items,
+        before.items,
+        place.ref.label,
+        previous.data.generatedAt,
+        table !== undefined,
+      );
+    } catch {
+      return null;
+    }
   }
 
   /** BR335.6: a failure of this (scope, lang) that is still kept (expired ones are dropped). */

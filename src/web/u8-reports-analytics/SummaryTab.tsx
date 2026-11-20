@@ -12,6 +12,8 @@
 // while a file is made, and after an export the focus goes back to it when it was lost. The
 // period cards are metric-size numbers in five 160 px-wide columns (the skeleton too), and the
 // stack gap is l (20 px).
+// U45 (BR451.1, BR454.1): the C59 place reports.org-briefing at the bottom of the report area (so
+// PDF and PNG take it); its section reaches the Markdown export through SlotProps.onSection.
 import Box from '@cloudscape-design/components/box';
 import ButtonDropdown, {
   type ButtonDropdownProps,
@@ -24,6 +26,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -32,9 +35,14 @@ import {
   type Ref,
 } from 'react';
 import { createPortal } from 'react-dom';
-import type { OrgSummaryRow, PeriodSummary } from '../../shared/contracts/index.ts';
+import type {
+  OrgSummaryRow,
+  PeriodSummary,
+  ReportExportSection,
+} from '../../shared/contracts/index.ts';
 import { useT } from '../app-shell/messages.ts';
 import { MetricCard, numberColumn, Skeleton } from '../app-shell/visual/index.ts';
+import { NumberSlot, useSlot } from '../u3-hierarchy-people/slots.tsx';
 import { summaryCsv } from './export/csv.ts';
 import { downloadBlob } from './export/download.ts';
 import {
@@ -246,6 +254,14 @@ export function SummaryTab(props: SummaryTabProps) {
   const [busy, setBusy] = useState<ExportFormat | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const { summary } = props;
+  // U45 (BR451.1, BR454.1; PD-3, ADR-U45-1): the org briefing place at the bottom of the report
+  // area (u11 fills it; web-u8 never imports u11) hands its section up through onSection - kept in
+  // a ref, so the screen is not drawn again and the Markdown export stays synchronous.
+  const filled = useSlot('reports.org-briefing') !== null;
+  const section = useRef<ReportExportSection | null>(null);
+  const onSection = useCallback((s: ReportExportSection | null) => {
+    section.current = s;
+  }, []);
   // U41 (NFR3.412): the menu is off while loading, so its focus can drop to the body; after
   // every export (done or failed) it comes back when nothing else took it. An effect runs only
   // while this tab is drawn, so another tab is never focused into.
@@ -260,7 +276,11 @@ export function SummaryTab(props: SummaryTabProps) {
   async function makeBlob(format: ExportFormat): Promise<Blob> {
     if (format === 'csv') return new Blob([summaryCsv(t, summary)], { type: MIME_TYPES.csv });
     if (format === 'markdown') {
-      const text = summaryMarkdown(t, summary, { selfIncluded: props.selfIncluded });
+      const text = summaryMarkdown(t, summary, {
+        selfIncluded: props.selfIncluded,
+        // U45: no place (or an empty period, which draws none) adds nothing.
+        briefing: !filled || !summary.hasActivity ? undefined : section.current,
+      });
       return new Blob([text], { type: MIME_TYPES.markdown });
     }
     const node = area.current;
@@ -350,6 +370,15 @@ export function SummaryTab(props: SummaryTabProps) {
         <Container>
           <div ref={area} data-testid="u8-report-area" style={{ backgroundColor: 'inherit' }}>
             <ReportArea {...props} />
+            {filled && (
+              <Box padding={{ top: 'l' }}>
+                <NumberSlot
+                  id="reports.org-briefing"
+                  context={{ timeZone: summary.period.timeZone }}
+                  onSection={onSection}
+                />
+              </Box>
+            )}
           </div>
         </Container>
         {charts}

@@ -184,6 +184,18 @@ export const BRIEFING_MESSAGES = bundlesOf(
     'org.close': ['브리핑 접기', 'Hide briefing'],
     'org.teams': ['팀별 브리핑 보기', 'See briefings by team'],
     'org.loading': ['조직 브리핑을 불러오는 중', 'Loading the organization briefing'],
+    // U45 (BR453.5): the new badge, the diff line, the gone items and their name.
+    'diff.new': ['새로', 'New'],
+    'diff.line': [
+      '지난번({at}) 이후: 새 안건 {n} · 사라진 안건 {m}',
+      'Since last time ({at}): {n} new items · {m} gone items',
+    ],
+    'diff.none': [
+      '지난번({at}) 이후 새 안건·사라진 안건이 없습니다',
+      'No new or gone items since last time ({at})',
+    ],
+    'diff.gone': ['사라진 안건 {m}', 'Gone items {m}'],
+    'diff.gone.name': ['사라진 안건', 'Gone item'],
   },
   BRIEFING_PREFIX,
 );

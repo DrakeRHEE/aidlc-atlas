@@ -27,6 +27,9 @@
 // U44 (rules.md BR447.1; security-design.md SD-7): the head level is a property (h2 by default;
 // the org card uses 2 too, requester choice A) and the head span carries an id (useId, or the one
 // the org line gives, so its region can name the card); the org card's title is '조직 브리핑'.
+// U45 (rules.md BR453.5): with the answer's diff, a tinted '새로' badge before each new item and the
+// diff line with the collapsed gone items under the items (BriefingDiffLines); without it the card
+// stays as it was.
 import Alert from '@cloudscape-design/components/alert';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
@@ -49,6 +52,7 @@ import { formatDateTime, TintedBadge } from '../../app-shell/visual/index.ts';
 import { AnomalySlot } from '../AnomalySlot.tsx';
 import type { BriefingPartProps } from '../boundary.tsx';
 import { useBriefingT } from './briefing-messages.ts';
+import { BriefingDiffLines } from './BriefingDiffLines.tsx';
 import { BriefingSentence } from './BriefingSentence.tsx';
 import type { BlockedNote } from './use-briefing.ts';
 
@@ -94,15 +98,36 @@ function AiBadge() {
   );
 }
 
-function SentenceList({ section, sentences }: { section: string; sentences: readonly Sentence[] }) {
+function SentenceList({
+  section,
+  sentences,
+  fresh = [],
+}: {
+  section: string;
+  sentences: readonly Sentence[];
+  /** U45 (BR453.5): the places of the new items (the tinted '새로' badge before each). */
+  fresh?: readonly number[];
+}) {
   const t = useBriefingT();
   const name = t(`${P}section.${section}`);
   if (sentences.length === 0) return null;
-  const items = sentences.map((s, i) => (
-    <li key={i}>
+  const items = sentences.map((s, i) => {
+    const sentence = (
       <BriefingSentence sentence={s} section={name} position={i + 1} testId="briefing-sentence" />
-    </li>
-  ));
+    );
+    return (
+      <li key={i}>
+        {fresh.includes(i) ? (
+          <SpaceBetween direction="horizontal" size="xs">
+            <TintedBadge text={t(`${P}diff.new`)} testId="briefing-new" />
+            {sentence}
+          </SpaceBetween>
+        ) : (
+          sentence
+        )}
+      </li>
+    );
+  });
   return (
     <div data-testid={`briefing-${section}`}>
       <Box variant="h3">{name}</Box>
@@ -155,9 +180,20 @@ function DoneBody({
           testId="briefing-verdict"
         />
       </div>
-      {SECTIONS.map((section) => (
-        <SentenceList key={section} section={section} sentences={briefing[section]} />
-      ))}
+      {SECTIONS.flatMap((section) => {
+        const list = (
+          <SentenceList
+            key={section}
+            section={section}
+            sentences={briefing[section]}
+            {...(section === 'items' && briefing.diff ? { fresh: briefing.diff.newItems } : {})}
+          />
+        );
+        // U45 (BR453.5): the diff line and the gone items right under the items.
+        return section === 'items' && briefing.diff
+          ? [list, <BriefingDiffLines key="diff" diff={briefing.diff} />]
+          : [list];
+      })}
       <Box variant="small" color="text-body-secondary" data-testid="briefing-dropped">
         {t(`${P}dropped`, { n: briefing.droppedCount })}
       </Box>

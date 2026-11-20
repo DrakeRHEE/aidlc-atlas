@@ -81,6 +81,26 @@ export interface PeriodSummary {
   readonly completedWithoutTime: number;
 }
 
+/**
+ * U45 (BR454.1, LC-2): one line of a section the report's Markdown export appends - a name, the
+ * text and the evidence ids, all unescaped (web-u8 escapes every one, SD-1).
+ */
+export interface ReportExportLine {
+  readonly label: string;
+  readonly text: string;
+  readonly evidenceIds: readonly string[];
+}
+
+/**
+ * U45 (BR451.3, BR454.1): a section a report place hands to web-u8 through SlotProps.onSection
+ * (the org briefing); held in memory only, never stored or sent (SD-5).
+ */
+export interface ReportExportSection {
+  readonly title: string;
+  readonly lines: readonly ReportExportLine[];
+  readonly evidenceWord: string;
+}
+
 /** meta.defaultPeriod of /reports/summary (BR61.1). */
 export interface DefaultPeriod {
   readonly preset: ReportPreset;

@@ -531,3 +531,128 @@ describe('U44 org briefing timings (NFR1.441, NFR1.442)', () => {
     expect(post.median).toBeLessThanOrEqual(300 * FACTOR);
   });
 });
+
+// U45 (NFR1.451, NFR1.455; performance-design.md PD-5): two entries of this file on one slot of
+// 200 cache entries of the same space and language - the shown one (made now), 197 all-dropped
+// ones, one of the shown pack hash with another model and, oldest, the previous one (five items,
+// six evidence rows each, its pseudonym table in memory). (a) the previous look-up, its reveal
+// and the diff (the service's diffFor) within 20 ms; (b) a done GET with that diff within 300 ms
+// warm on the 2,000-intent world. Files are put in the start-up index way (NFR1.338) in a folder
+// of their own; the world's snapshot is real data for these two only. The perf group keeps ten
+// files.
+describe('U45 diff timings (NFR1.451)', () => {
+  type Internals = {
+    slots: { real: { entries: Map<string, { data: BriefingCacheEntry }> } };
+    keepPseudonyms(packHash: string, entries: readonly unknown[]): void;
+    reveal(entry: BriefingCacheEntry): unknown;
+    diffFor(slot: unknown, shown: unknown, place: unknown, view: unknown): unknown;
+  };
+  let own: TmpDataDir;
+  beforeAll(() => {
+    own = makeTmpDataDir();
+    mkdirSync(join(own.dataDir, 'briefings'), { recursive: true, mode: 0o700 });
+  });
+  afterAll(() => own.cleanup());
+
+  it('finds the previous entry and works out the diff within 20 ms, a done GET with it 300 ms', async () => {
+    const original = world.store.get();
+    world.store.set(
+      Object.freeze({
+        ...restamp(original, `u45-real-${(round += 1)}`),
+        dataMode: 'real' as const,
+      }),
+    );
+    try {
+      const spaceKey = world.spaceKeys[5]!;
+      const scope = { kind: 'space', key: spaceKey } as const;
+      const shownHash = (await serviceOf(world).state(scope, 'ko')).data.packHash;
+      const sentence = (n: number, i: number) => ({
+        text: '가'.repeat(200),
+        factIds: ['f-1', 'f-2', 'f-3', 'f-4', 'f-5', 'f-6'],
+        evidence: Array.from({ length: 6 }, (_, j) => ({
+          factId: `f-${j + 1}`,
+          label: `${'나'.repeat(110)}${n}-${i}-${j}`,
+          value: j,
+          unit: 'count',
+          source: 'u4.events.humanDecisions',
+        })),
+      });
+      const entryOf = (n: number, packHash: string, modelId: string, kept: boolean) => ({
+        version: 2,
+        estimatedCostCents: null,
+        key: {
+          scopeKind: 'space' as const,
+          scopeKey: spaceKey,
+          lang: 'ko' as const,
+          packHash,
+          modelId,
+          promptVersion: 'u34-1',
+        },
+        generatedAt: new Date(Date.now() - (n + 1) * 60_000).toISOString(),
+        asOf: '2026-11-04T00:00:00.000Z',
+        model: modelId,
+        usage: { inputTokens: 1, outputTokens: 1 },
+        briefing: {
+          summary: kept ? sentence(n, 0) : null,
+          verdict: 'watch' as const,
+          items: kept ? [1, 2, 3, 4, 5].map((i) => sentence(n, i)) : [],
+          anomalyNotes: [],
+          nextDecisions: [],
+          droppedCount: kept ? 0 : 14,
+          allDropped: !kept,
+        },
+      });
+      const previousHash = 'f'.repeat(64);
+      const entries: BriefingCacheEntry[] = [
+        ...Array.from({ length: 197 }, (_, n) =>
+          entryOf(n, n.toString(16).padStart(64, '0'), 'fake', false),
+        ),
+        entryOf(197, shownHash, 'other-model', true),
+        entryOf(198, previousHash, 'fake', true),
+      ];
+      for (const entry of entries) {
+        writeFileSync(
+          join(own.dataDir, 'briefings', fileNameOf(keyIdOf(entry.key))),
+          encodeEntry(entry),
+          { mode: 0o600 },
+        );
+      }
+      const service = new BriefingService({
+        store: world.store,
+        doors: world.doors,
+        sampleAsOf: Promise.resolve(AS_OF),
+        port: testPort(),
+        model: FAKE_MODEL_CONFIG,
+        enabledFor: () => true,
+        disk: createBriefingCacheStore({ dataDir: own.dataDir, logger: memoryLogger().logger }),
+      });
+      await service.startLoading();
+      await service.generate({ scope, lang: 'ko', packHash: shownHash, regenerate: false });
+      await settle();
+      expect(service.entryCount('real')).toBe(200);
+      const inner = service as unknown as Internals;
+      inner.keepPseudonyms(previousHash, [
+        { number: 1, label: '사람 1', personKey: 'p-1', displayName: '가상 인물' },
+      ]);
+      const slot = inner.slots.real;
+      const shown = [...slot.entries.values()].find(
+        (e) => e.data.key.packHash === shownHash && e.data.key.modelId === 'fake',
+      )!;
+      const view = inner.reveal(shown.data);
+      const place = { ref: { kind: 'space', key: spaceKey, label: 's5' } };
+      const diff = inner.diffFor(slot, shown, place, view) as { goneItems: unknown[] } | null;
+      expect(diff?.goneItems).toHaveLength(5);
+      const pure = await medianOf(() => inner.diffFor(slot, shown, place, view));
+      const get = await medianOf(() => service.state(scope, 'ko'));
+      const answer = (await service.state(scope, 'ko')).data;
+      expect([answer.state, answer.briefing?.diff?.goneItems.length]).toEqual(['done', 5]);
+      console.info(
+        `u45 perf diff: previous + reveal + diff ${fmt(pure)}, done GET warm ${fmt(get)}`,
+      );
+      expect(pure.median).toBeLessThanOrEqual(20 * FACTOR);
+      expect(get.median).toBeLessThanOrEqual(300 * FACTOR);
+    } finally {
+      world.store.set(original);
+    }
+  });
+});

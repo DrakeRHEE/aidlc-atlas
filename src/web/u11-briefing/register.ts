@@ -10,6 +10,7 @@ import {
   DashboardOrgBriefingPlace,
   DashboardTeamStatusPlace,
   IntentBriefingPlace,
+  ReportOrgBriefingPlace,
   SpaceBriefingPlace,
 } from './boundary.tsx';
 import { U11_MESSAGES } from './messages.ts';
@@ -27,6 +28,8 @@ const registration: UnitRegistration = {
     'dashboard.team-status': DashboardTeamStatusPlace,
     // U44 (C59, BR446.1): the org briefing line under the lead sentence.
     'dashboard.org-briefing': DashboardOrgBriefingPlace,
+    // U45 (C59, BR454.1): the org briefing section at the bottom of the report area.
+    'reports.org-briefing': ReportOrgBriefingPlace,
   },
 };
 

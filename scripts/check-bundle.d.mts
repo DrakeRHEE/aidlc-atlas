@@ -62,7 +62,15 @@ export const BRIEFING_CONTROLS_LIMIT_BYTES: number;
 // U43 (NFR8.432): the glossary chunk of the explanation text and the glossary table.
 export const GLOSSARY_CHUNK: string;
 export const GLOSSARY_LIMIT_BYTES: number;
-export const CHART_CHUNKS: readonly { readonly name: string; readonly limit: number }[];
+// U45 (NFR8.452): the briefing-report chunk of the report area's org briefing section.
+export const BRIEFING_REPORT_CHUNK: string;
+export const BRIEFING_REPORT_LIMIT_BYTES: number;
+// U45 (PD-6): `forbid` names the chunks a row's path must not reach statically.
+export const CHART_CHUNKS: readonly {
+  readonly name: string;
+  readonly limit: number;
+  readonly forbid?: readonly string[];
+}[];
 export function lazyPathGzipBytes(
   manifest: Manifest,
   readFile: (file: string) => Uint8Array | string,
