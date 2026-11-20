@@ -78,10 +78,14 @@ async function checkWidths(page: Page, ready: () => Promise<void>, count: number
   }
   await page.setViewportSize({ width: 600, height: 900 });
   await ready();
-  for (const f of await fieldWidths(page)) expect(f.right).toBeLessThanOrEqual(f.limit + 1);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-    true,
-  );
+  // Build and Test Loop-back 1: the 600px checks poll the same conditions until the layout after
+  // the resize settles (Playwright's default 5 s), instead of reading it once right away.
+  await expect
+    .poll(async () => (await fieldWidths(page)).filter((f) => f.right > f.limit + 1))
+    .toEqual([]);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+    .toBe(true);
 }
 
 test.describe('sample mode (4781)', () => {
