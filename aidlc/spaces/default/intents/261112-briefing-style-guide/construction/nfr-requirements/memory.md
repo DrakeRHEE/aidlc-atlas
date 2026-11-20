@@ -3,6 +3,12 @@
 
 ## Interpretations
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
+- 2026-11-19T16:30:00Z — [unit u45-briefing-export-diff] 요청자 Q1 A: 진입 몫 +500B(판정선 705,473B). Q2 A: 보고 절은 새 지연 청크 `briefing-report`(4,096B)다. 검토는 NOT-READY였다(Major 4·Minor 5). Guard Policy off라 판정 뒤 모두 반영했고 다시 검토하지 않았다.
+  - (R-01) `useResource`에는 폴링이 없고 `reload()`는 값을 null로 돌려 깜빡인다. 그래서 보고 절이 타이머 하나로 자기 폴링을 하고 새 답이 올 때까지 직전 값을 보인다(NFR1.454). 기능 설계 BR451.2에 변경 줄을 달았다.
+  - (R-02) 보고 영역 높이 예산(합 8,000 CSS px, 여유 10%)을 정했다. 지금 높이는 코드 생성 첫 단계에서 1440·900px로 잰다. `pageSlices` 순수 시험과 최악 크기 e2e를 더했다.
+  - (R-03) 20ms 시험은 U33 perf 파일로 옮겼다(perf 10파일 그대로). 최악 세계는 200개 중 같은 범위 199개가 건너뜀 대상인 경우다. "같은 범위만 훑는다"를 "전체를 한 번 훑어 거른다"로 고쳤다.
+  - (R-04) `isAnomaliesModule`이 `report/`를 빼고, check-bundle이 금지 청크를 단언해 빌드를 실패시킨다. 전용 문구 파일과 청크 어림(약 3.3KB)을 적었다.
+  - Minor: 실제 모드 파일에 되돌린 이름이 들어감(안내 없음, 화면에 보이는 그대로), `onSection` 구조는 메모리에만, 대응표 보완, `BRIEFING_PURE_FILES`에 `diff`, 계산은 동기, 직전 가명표는 LRU를 갱신하지 않고 읽음, `briefing` 경로 상단 16,395B와 미리 정한 후속(`briefing-diff` 청크), `onSection(null)` 수명.
 - 2026-11-19T09:00:00Z — [unit u44-org-briefing] 요청자 Q1 A: 진입 몫 +300B(판정선 705,238B). 시간은 NFR1 그대로(조직 GET·미리보기 cold 1,000ms·warm 300ms). 검토는 READY였다(Major 2·Minor 5). 판정 뒤 모두 반영했다.
   - perf 세계에 사람 300명과 라벨 이름을 넣는다(`briefingWorld`는 사람 문이 비어 있음).
   - 메모를 둘(스페이스 상황, 조직 묶음)로 정했다. 키, 보관 하나, 무효화 조건을 적었다.

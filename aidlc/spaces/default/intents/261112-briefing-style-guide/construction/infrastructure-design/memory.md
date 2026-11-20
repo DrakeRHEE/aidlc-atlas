@@ -62,6 +62,12 @@
   - 첫 서버 e2e는 읽기만 한다. U44 뒤 명세 여섯으로 상태가 새기 때문이다.
   - 움직이는 대시보드 시험 파일 이름을 적었다. 순서는 새 명세가 단언한다.
   - 순수 시험은 server `.ts`에 둔다. 웹 ESLint 블록은 새로 만들지 않는다.
+- 2026-11-19T17:10:00Z — [unit u45-briefing-export-diff] AWS 자원·서버 경로·CI 설정 변경은 없다. 질문은 두지 않았다. 검토는 READY였다(Major 1·Minor 4). 모두 반영했다.
+  - 같은 데모 데이터로는 묶음 해시가 같아 실제 차이를 만들 수 없다(`decide()`, BR453.1). 서버에 시험 전용 길을 만들지 않고, 차이 카드와 최악 크기 답은 `page.route`로 만든다. NFR 설계 PD-4·관측 설계·LC 시험 줄에 변경 줄을 달았다.
+  - 지어낸 답은 `answers.ts` 두 함수이고 반환 형을 C50 `BriefingState`로 선언해 타입 검사가 모양을 막는다. 차이 카드 axe 두 테마를 더했다.
+  - 추적표에 빠진 NFR ID 10개를 더했다(검토는 11개라 했으나 세어 보니 10개).
+  - 보고 화면을 여는 기존 명세 일곱을 적었다. 빈 기간에는 절도 Markdown 절도 없다(PD-3 변경 줄).
+  - Node 22·24는 `npx -y node@22`·`node@24`로 잰다. 둘째 서버 조직 브리핑 준비는 GET → POST → done 기다림 도우미다.
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

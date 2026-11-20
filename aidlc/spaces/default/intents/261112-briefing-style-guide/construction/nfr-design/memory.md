@@ -116,6 +116,14 @@
   - `BriefingPanel`은 `fallback`을 속성으로 받는다.
   - 검토는 NOT-READY였다(Major 3·Minor 6). 모두 반영했다.
 
+- 2026-11-19T17:00:00Z — [unit u45-briefing-export-diff] 질문은 두지 않았다(결정은 NFR 요구 Q1 A·Q2 A에서 끝남).
+  - 차이는 `decide()` done 두 갈래의 같은 동기 구간에서 계산한다. `diffFor()`는 한 `try`로 감싸 던지면 diff 없음이다. 직전 가명표는 LRU를 건드리지 않고 읽는다(`peekPseudonyms`).
+  - 보고 절 콜백은 `SlotProps`의 선택 필드 `onSection`이다(ADR-U45-1, 문맥은 글자 값만이라). 기능 설계 BR454.1에 변경 줄을 달았다.
+  - 보고 절은 자기 폴링(타이머 하나, 의존에 보이는 답)과 같은 언어의 직전 값 유지로 깜빡이지 않는다. 구조는 서명(언어·시간대 포함)이 바뀔 때만 layout effect로 올리고, 사라질 때 null을 올린다.
+  - `briefing-report` 그룹과 `isAnomaliesModule` 제외, check-bundle `forbid` 단언을 정했다. `briefing` 경로가 넘치면 `briefing-diff`로 떼는 할 일 셋도 적었다.
+  - `BriefingDiff.pseudonymsKept`를 더했다(웹에 '사람 N' 판정을 두지 않으려고). entities.md에 변경 줄을 달았다.
+  - 검토는 READY였다(Minor 9). 모두 반영했다.
+
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
 - 2026-11-12T13:15:00Z — [unit u30-shared-helpers] 검토(READY, Major 1·Minor 5)를 코드 계획으로 넘긴다. (R-01 Major) S10·S11은 "값을 돌려준 뒤 다시 비교·await 없음"을 입증하지 못한다. 그래서 다음 셋으로 바꾼다. 헬퍼 시그니처에 저장소·id가 없다는 것을 설계 규칙으로 둔다. V1·V2 자리(u4·u5·u6·u8·u8-value·u10)마다 "비교부터 return까지 await 없음" 구간이 그대로인지 코드 요약 표에서 확인한다. 헬퍼 때문에 마이크로태스크 hop이 늘어나는 것과 u4 `view()` 호출자에 영향이 없다는 근거를 적는다. (R-02) share 표 시험은 같은 실제 키로 다시 마운트해서 실패 항목이 지워졌는지 확인하고, 201번째 키 시험을 따로 둔다. (R-03) snapshot·app-shell 전용 ESLint 블록은 없다. S6은 세 파일과 금지 목록을 적은 정적 시험 하나로 확정한다. (R-04) `for (let attempt`는 20곳이다. `u6-governance/catalog/store.ts:208`의 id 뽑기는 대상이 아니다. FD 합계는 원래 19였다. U7 `demo-featured` 로그는 루프 안에 있으니, 헬퍼 호출 뒤로 옮기되 내용은 그대로 둔다. (R-05) 얇은 위임 바이트를 추정에 넣는다. 대응 2번은 효과가 없으므로 빼고 바로 요청자에게 묻는다. 추정 CI 여유가 약 830B라 Node 22 재측정은 필수다. (R-06) U4·U6 load는 signal을 받지 않는 채로 둔다. 그래서 중지는 없고 답 무시만 지금과 같다. 신호를 넘기도록 바꾸지 않는다고 코드 계획에 적는다.

@@ -25,7 +25,7 @@
 | C56 | U33 (BriefingVerifier) | BedrockGateway(구조화 출력 스키마), BriefingService | shared schema — 모델 출력(BriefingOutput) | U33 |
 | C57 | U31 (u31-read-robustness) | U34, 모든 화면(오래됨 배지), AnomalyDetector | shared schema — `Meta.staleSources?`·SourceFreshness·읽기 문제 이유 | U31 |
 | C58 | U30 (u30-shared-helpers) | 서버 단위 u3·u4·u5·u6·u10, U32·U33·U43 서버; 화면 단위 u4·u5·u6·u8, U32~U36·U43 화면 | shared schema — `withStableSnapshot()`·`useResource()` 시그니처 | U30 |
-| C59 | web-u3·web-u4 (자리 주인) | U32·U43·U44·U10 (등록자) | shared schema — 새 자리 id 여섯(C42 확장, 여섯째는 2026-11-16 U40이 더함) | web-u3·web-u4 (자리를 처음 채우는 단위가 더함) |
+| C59 | web-u3·web-u4·web-u8 (자리 주인) | U32·U43·U44·U45·U10 (등록자) | shared schema — 새 자리 id 일곱(C42 확장, 여섯째는 2026-11-16 U40, 일곱째는 2026-11-20 U45가 더함) | web-u3·web-u4 (자리를 처음 채우는 단위가 더함) |
 | C60 | record-reader → 스냅샷 | U32 AnomalyDetector | shared schema — 스페이스 선택 필드 `decisionRows?` | U32 (record-reader 쪽 작업) |
 | C61 | visual-kit (U38·U43) | U36, U39~U43 화면 | shared schema — TableViewToggle·배지 무게·GlossaryPopover 속성(C43 확장) | U38 (GlossaryPopover는 U43) |
 | C62 | Glossary (U43) | FactPackBuilder, GlossaryPopover | shared schema — 용어 id와 ko·en 풀이 | U43 |
@@ -270,6 +270,7 @@ components:
   - `usage`에 선택 필드 `nextAt`(상한에 닿았을 때 다음에 될 시각)을 더한다(BR366.2).
   - token-limit `outcome`에 선택 필드 `estimatedInputTokens`·`maxInputTokens`를 더한다(BR365.2).
   - 샘플 브리핑은 `model: "sample"`, 토큰·비용 0이다(BR368.2).
+- 변경(2026-11-20, U45 기능 설계 Q3 A, NFR 설계 SD-3): `briefing`에 선택 필드 `diff`를 더한다. 모양은 `{ previousGeneratedAt, newItems: number[], goneItems: BriefingSentence[], pseudonymsKept?: true }`다. 같은 (범위, 언어)의 직전 캐시 항목이 있을 때 서버가 응답 때 계산하고 저장하지 않는다. 직전이 없거나, 보이는 브리핑이 모두 버림이거나, 샘플 모드이면 필드가 없다. 직전의 요약·판정·특이점·다음 결정은 싣지 않는다. 필수 필드 목록과 캐시 항목 형식은 그대로다. 근거는 `construction/u45-briefing-export-diff/functional-design/rules.md`(BR453) 및 `nfr-design/security-design.md` SD-3이다.
 
 ## C51 — 보내기 직전 미리보기 (U36)
 
@@ -571,11 +572,13 @@ slots:
   - id: dashboard.org-briefing       # 리드 문장 영역의 조직 브리핑 한 줄 — 문맥 {} — 등록 U44 (Could)
   - id: dashboard.team-status        # 대시보드 맨 아래 팀 상황 줄 — 문맥 {} — 등록 U43
   - id: intent.detail.leverage       # 인텐트 상세 요약 탭 KPI 줄의 지렛대 칸 — 문맥 { intentKey } — 자리 주인 web-u4 — 등록 U10 (2026-11-16 U40)
+  - id: reports.org-briefing         # 보고 화면 요약 탭 보고 영역 맨 아래 조직 브리핑 절 — 문맥 { timeZone } + SlotProps.onSection — 자리 주인 web-u8 — 등록 U45 (Could, 2026-11-20)
 rule: "채우는 단위가 없으면 그리지 않는다(기존 자리 규칙). 자리 주인은 등록 단위를 가져오지 않는다(ADR-007)"
 ```
 
 - 대시보드 순서(FR9.2)에서 U39는 자리 순서만 맞추고, 자리의 내용은 등록 단위의 책임이다(단위 검토 R-04).
 - 변경(2026-11-16, U40 NFR 설계 Q1 A): 자리 하나를 더한다. `intent.detail.leverage`는 인텐트 상세 요약 탭 KPI 줄의 지렛대 칸이고, 문맥은 `{ intentKey }`, 등록은 U10이다. 기존 `intent-summary.extra-line`(C42)은 뜻("숫자 아래 줄")이 그대로이고, 이제 규모 글자만 그린다. 근거는 `construction/u40-screens-intent-detail/nfr-design/performance-design.md` 4절이다.
+- 변경(2026-11-20, U45 기능 설계 Q1 A, NFR 설계 ADR-U45-1): 자리 하나를 더한다. `reports.org-briefing`은 보고 화면 요약 탭 보고 영역 맨 아래의 조직 브리핑 절이고, 자리 주인은 web-u8, 등록은 u11(U45)이다. 문맥은 글자 값 `{ timeZone }`이다. 앱 셸 `SlotProps`에 선택 필드 `onSection?: (section: ReportExportSection | null) => void`를 더해, 자리가 Markdown 내보내기용 구조(`src/shared/contracts/reports.ts` `ReportExportSection`)를 web-u8로 올린다. 다른 자리는 이 필드를 받지 않는다. web-u8은 web-u3 `NumberSlot`의 선택 prop `onSection`으로 그린다(코드 생성 편차 2). 근거는 `construction/u45-briefing-export-diff/nfr-design/security-design.md` ADR-U45-1이다.
 
 ## C60 — 결정 필요 행 (record-reader → 스냅샷, U32)
 

@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u45-briefing-export-diff",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.451, NFR1.452, NFR1.453, NFR1.454, NFR1.455, NFR1.456" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.451, NFR2.452, NFR2.453, NFR2.454, NFR2.455, NFR2.456, NFR2.457, NFR2.458, NFR2.459" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.451" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.451" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.451" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.451, NFR6.452, NFR6.453" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.451" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.451, NFR8.452, NFR8.453, NFR8.454" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.451" },
+    { "id": "NFR10", "status": "N/A", "target": "이 단위는 바깥 모델을 새로 부르지 않는다. 차이는 캐시에 있는 브리핑으로 계산하고, 내보내기는 이미 받은 값을 쓴다" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.451" },
+    { "id": "NFR12", "status": "OK", "target": "NFR12.451" }
+  ]
+}

@@ -105,6 +105,14 @@
   - 편차 아홉은 code-summary 2절에 있다. 라벨은 프로젝트 이름을 쓴다(키는 로컬 경로일 수 있음). 메모 키에 기준 시각을 넣었다.
   - 자문 코드 검토는 READY(Minor 3)였다. 셋 다 시험과 함께 고쳤다: 다시 펼칠 때 초점, 프로젝트 요약 없음의 키 조각, ' #k' 충돌.
   - 작업 규칙 어긋남은 셸 읽기 다섯 번이다(`python3 -c`, `node -e`, `diff <(…)` 셋). 셸로 쓴 파일은 없다.
+- 2026-11-20T02:20:00Z — [unit u45-briefing-export-diff] 14단계를 모두 마쳤다. 멈춤 조건에는 닿지 않았다.
+  - 시험 3,692개(97.41%), e2e 264개. U45 시험은 12파일 66개(검토 반영 뒤), e2e 7장면이다.
+  - 진입 Node 22 705,371B(판정선 705,473B, 여유 102B), `briefing` 경로 15,745B, `briefing-report` 2,332B(경로에 `briefing`·`anomalies` 없음). `briefing-diff` 분리는 필요 없었다.
+  - 보고 영역 최악 높이는 1440px 1,239px, 900px 1,915px로 7,200px보다 훨씬 작다. 차이 계산 0.1ms, 직전이 있는 done GET warm 0.9ms.
+  - verify는 세 번 모두 종료 1이었다. 단계마다 한 번 이상 녹색이었지만 한 번에 끝까지 녹색은 아니었다. 흔들린 시험은 U42 설정 너비 e2e(기준선에서도 실패)와 U41 `report-numbers.test.tsx`다. 둘 다 deferred-backlog에 올렸다. 체크포인트 verify가 다시 판정한다.
+  - 편차 열은 code-summary 2절에 있다. 구조 없음 Markdown은 제목 한 줄, 자리는 `NumberSlot`의 선택 prop `onSection`으로 그림(React 컴파일러 린트), LazyPlace 감싸기 일반화.
+  - 자문 코드 검토는 READY(Minor 3)였다. R-01(폴링 한 번 실패 뒤 멈춤)은 시험과 함께 고쳤다. R-02는 deferred-backlog 세 줄, R-03은 functional-spec 4.3절 변경 줄로 반영했다.
+  - 작업 규칙 어긋남: 첫 verify 출력을 저장소 루트 파일(`verify-u45.log`)로 넘겼다가 읽고 지웠다.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->

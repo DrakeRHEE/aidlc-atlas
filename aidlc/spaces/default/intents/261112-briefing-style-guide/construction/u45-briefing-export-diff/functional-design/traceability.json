@@ -1,0 +1,15 @@
+{
+  "stage": "functional-design",
+  "unit": "u45-briefing-export-diff",
+  "upstream_ids": ["AC13.1.1", "AC13.1.2", "AC13.1.3", "AC13.2.1", "AC13.2.2"],
+  "coverage": [
+    { "id": "AC13.1.1", "status": "OK", "target": "BR451.1, BR451.2, BR451.3, BR451.4, BR451.5, BR454.1" },
+    { "id": "AC13.1.2", "status": "OK", "target": "BR452.1" },
+    { "id": "AC13.1.3", "status": "OK", "target": "BR451.3" },
+    { "id": "AC13.2.1", "status": "OK", "target": "BR453.1, BR453.2, BR453.3, BR453.5, BR453.6, BR454.2" },
+    { "id": "AC13.2.2", "status": "OK", "target": "BR453.1, BR453.4" }
+  ],
+  "reverse": [
+    { "id": "BR63.2", "status": "N/A", "target": "U8 규칙(글자 내보내기는 서버를 다시 부르지 않음). BR451.2가 인용만 한다. U8 소유" }
+  ]
+}

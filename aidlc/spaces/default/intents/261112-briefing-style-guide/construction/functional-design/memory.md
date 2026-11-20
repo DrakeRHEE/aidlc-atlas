@@ -3,6 +3,15 @@
 
 ## Interpretations
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
+- 2026-11-19T15:10:00Z — [unit u45-briefing-export-diff] 요청자 답은 Q1~Q3 모두 A다.
+  - 보고 영역 맨 아래에 조직 브리핑 절을 둔다(PDF·PNG·Markdown).
+  - 브리핑이 없으면 이유 한 줄을 쓴다.
+  - 같은 안건은 근거 대상 겹침으로 정한다.
+  - 검토는 NOT-READY였다(Major 3·Minor 5). 모두 반영했다.
+    - 구조만 올리고 web-u8이 이스케이프한다. 길은 자리 문맥 콜백이다.
+    - 범위 합계 근거와 가명이 남은 근거는 뺀다. 비교는 두 방향으로 한다.
+    - 직전 고르기에 동률·allDropped·같은 packHash 규칙을 정했다.
+    - 상태 여덟의 표를 두었다.
 - 2026-11-19T03:10:00Z — [unit u44-org-briefing] 요청자 답은 Q1~Q4 모두 A다.
   - 묶음: 합계 + 특이점 + 스페이스 요약, 상한 150
   - 진입점: 대시보드 한 줄 + 그 자리 펼침
