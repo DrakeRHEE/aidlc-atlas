@@ -177,6 +177,23 @@
     - CI 시간 어림(기준 U31 Node 22 Vitest 612.9초·e2e 11.0분, Node 24 986.3초·17.3분)
   - `source-manifest.json`과 `traceability.json`(AC2.1.1~AC4.6.4·BR331~BR339·NFRx.33y → 실제 파일)을 쓴다.
   - 커밋·푸시는 단위 체크포인트 뒤에 `cicd-pipeline.md` 3절대로 한다(경로를 하나씩 지정, `git diff --cached --name-only` 대조).
+- [x] Step 16. **Build and Test Loop-back 2 고치기(2026-11-20).** 근거는 `construction/build-and-test/test-results.md` "Loop-Back Log" 2다. 요청자가 승인한 실제 Bedrock 확인 호출에서 Bedrock은 답했지만 `invalid-output`이었다. U35 `toWireSchema`가 구조화 출력이 받지 않는 제한(`maxLength`, `maxItems`, `minItems` 3, `pattern`, `uniqueItems`)을 빼는데, 지시문에도 그 제한이 없어서다. 검증 규칙(하나라도 넘으면 답 전체를 버림, BR332)은 바꾸지 않는다.
+  - (a) **지시문.** `src/server/u11-briefing/briefing/prompt.ts`의 `COMMON_LINES`에 출력 제한을 `OUTPUT_LIMITS`에서 만든 문장으로 더한다. 숫자를 손으로 쓰지 않아 상수와 어긋나지 않게 한다. 넣을 제한은 다음과 같다.
+    - 문장마다 글자 1~`textMax`(200)자
+    - 근거 id 1~`factIdsMax`(6)개, 서로 다르고 `f-<숫자>` 꼴
+    - 요약 문장 1개, 안건 `items` 3~5개, 특이점 `anomalyNotes` 0~5개, 다음 결정 `nextDecisions` 0~3개
+    - 출력 JSON 말고 다른 말을 덧붙이지 않음(지금 줄 그대로)
+
+    `PROMPT_VERSION`은 'u34-1' → 'u33-2', `ORG_PROMPT_VERSION`은 'u44-1' → 'u44-2'로 올린다. 판이 키에 들어가므로 이전 실제 캐시와 섞이지 않는다. 샘플 브리핑은 묶음 해시로 고르므로 바뀌지 않는다(시험으로 확인). 지시문에 '3~5'처럼 범위를 쓰지 말라는 기존 줄과 부딪치지 않게, 범위는 "at least 3 and at most 5"처럼 말로 쓴다.
+  - (b) **막힌 규칙 이름.** `verify.ts`의 `checkShape`가 막은 규칙을 이름 하나로 돌려준다. 이름은 `keys`, `verdict`, `summary`, `text-length`, `fact-ids`, `items-count`, `notes-count`, `decisions-count` 가운데 하나다. `verifyBriefing`의 `invalid-output` 결과에 `shape: <이름>`을 싣는다. `service.ts`의 `briefing-job-done` 로그 줄은 `invalid-output`일 때 `shape` 키 하나를 더한다. 이름만 남기고 글자·값·id는 남기지 않는다(project.md Forbidden: 로그에는 토큰 수·비용·결과 코드만 — 결과 코드의 세부다).
+  - (c) **시험.**
+    - 지시문 두 판에 제한 문장 넷이 들어 있음(`OUTPUT_LIMITS` 값과 같은 숫자)과 판 번호
+    - 규칙 이름마다 하나씩 막히는 가짜 출력 → 그 이름
+    - `invalid-output` 로그 줄의 키 목록(`shape` 하나만 더해짐)과 글자 0건
+    - 샘플 여덟 편의 해시와 버린 수 0이 그대로
+    - 판 번호를 단언하는 기존 시험의 기대값을 옮긴다(`tests/u34-briefing-privacy/server/prompt-contracts.test.ts`, `tests/u44-org-briefing/server/{prompt,codec-org,service-org}.test.ts`, `tests/u35-bedrock-client/server/cache-codec-v2.test.ts`, `tests/u43-space-status-glossary/server/fact-pack-terms.test.ts`, `tests/u33-briefing-thread/server/perf/briefing.perf.test.ts`, 로그 키 목록을 단언하는 U33·U36 `logs.test.ts`). 단언 수는 줄이지 않는다.
+  - (d) **확인.** `npx vitest run --coverage tests/u33-briefing-thread`(경로 95%), 위 시험 폴더들, `npm run lint`, `npm run typecheck`, `npm run verify`. 실제 Bedrock 확인 호출은 이 단계가 하지 않는다. Build and Test가 요청자 승인 뒤에 다시 한다.
+  - (e) **기록.** `code-summary.md`에 "Build and Test Loop-back 2" 절(바꾼 파일, 판 번호, 기대값을 옮긴 시험과 단언 수, 규칙 이름 목록)을 더하고 `source-manifest.json`을 갱신한다.
 
 ## 기준선 단언 수 (계획 때 정한 대상 — Step 1에서 `grep -o 'expect(' <파일> | wc -l`로 센다)
 

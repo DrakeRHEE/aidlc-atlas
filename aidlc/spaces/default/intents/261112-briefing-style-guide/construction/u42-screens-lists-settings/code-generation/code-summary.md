@@ -194,3 +194,41 @@
 - 새 의존·새 ESLint 규칙은 없다. PATH_TARGETS는 그대로다.
 - **실수 1:** `npx prettier --write`를 한 번 돌렸다(`BriefingSettingsPart.tsx`, 이 단위가 쓴 파일). 금지된 명령이다. 그 뒤로는 `--check`와 손 고침만 썼다.
 - **실수 2:** 빈 `python3` heredoc을 한 번 실수로 돌렸다. 파일은 쓰지 않았다.
+
+## 10. Build and Test Loop-back 1 (2026-11-20, 계획 Step 11)
+
+근거는 `construction/build-and-test/test-results.md`의 "실패 진단"과 "Loop-Back Log" 1이다. 앱 코드, 기준 값, `PATH_TARGETS`(소유 목록 포함), 의존은 바꾸지 않았다. 바꾼 것은 시험 둘뿐이다.
+
+**바꾼 시험 둘**
+- `tests/e2e/u42-screens-lists-settings/screens-lists-settings.spec.ts`의 `checkWidths`
+  - 600px의 두 단언을 같은 조건의 `expect.poll(...)`로 바꿨다. 창 크기를 바꾼 뒤 배치가 끝날 때까지 기다린다. 기다림 상한은 Playwright 기본값(5초)이다.
+    - 칸마다 `right ≤ limit + 1`: 이 조건을 어기는 칸 목록이 `[]`이 될 때까지 기다린다. 어기는 칸이 있으면 실패 메시지에 그 칸의 값이 나온다.
+    - `document.documentElement.scrollWidth <= window.innerWidth`가 `true`가 될 때까지 기다린다.
+  - 1440px 단언은 그대로다.
+- `tests/u35-bedrock-client/web/controls-load.test.tsx`(새 파일, 시험 1개)
+  - 새로 가져온 문 모듈에서 `controlsLoader.load`가 한 번 거부하게 한다. 첫 `loadBriefingControls()`는 거부되고, 둘째 호출은 다시 불러 통제 모듈을 받는다. 불러오기 호출은 2회다.
+  - 시험이 끝나면 `finally`의 `mockRestore()`와 `afterEach`의 `vi.restoreAllMocks()`로 `controlsLoader.load`를 되돌린다.
+  - `boundary.tsx`의 소유 단위는 U35다(`vitest.config.ts` PATH_TARGETS). 그래서 U35 시험만 돌려도 실패-잊기 줄(35~36줄)이 덮이게 U35 폴더에 두었다. U42 `boundary.test.tsx`는 그대로다.
+
+**단언 수 전/후**
+
+| 파일 | 전 | 후 |
+|---|---|---|
+| `screens-lists-settings.spec.ts` | `expect(` 49 | `expect(` 47 + `expect.poll` 2 = 49 |
+| `controls-load.test.tsx` | (없음) | `expect(` 3 |
+
+- `grep -o 'expect('`는 `expect.poll(...)`을 세지 못한다. 그래서 47이 나오지만, 바뀐 두 단언은 같은 조건을 확인하는 단언 둘로 남았다. Prettier가 `expect`와 `.poll(` 사이에서 줄을 바꾼다.
+- 칸마다 돌던 단언은 실행할 때 칸 수만큼 나왔다. 이제는 모든 칸을 한 번에 보는 단언 하나다. 확인하는 내용(모든 칸이 컨테이너 안)은 같다.
+
+**확인**
+- `npx playwright test tests/e2e/u42-screens-lists-settings` 세 번 연달아 실행: 1회 8 passed(13.1s), 2회 8 passed(12.6s), 3회 8 passed(12.9s)
+- `npx vitest run --coverage tests/u35-bedrock-client`: 23파일 118개 통과
+  - `src/web/u11-briefing/settings/boundary.tsx`: 줄 100%(11/11), 문장 100%(12/12), 함수 100%(6/6). 전에는 줄 81.81%였고 35~36줄이 빠졌다.
+  - 경로 기준 오류는 없다. 남은 오류는 전체 80% 기준 하나다(U35만 돌린 실행이라 생기는 것).
+- `npm run lint` exit 0, `npm run typecheck` exit 0
+- `npm run verify` exit 0
+  - 단위·통합: 600파일 3,694개, 줄 97.41%
+  - e2e: 264개 통과
+  - 묶음(로컬 Node 26): 진입 704,461B(한도 709,610B), `briefing-settings` 4,039B, `briefing-controls` 3,845B, 진입 금지 문자열 0건
+
+**실수:** verify 출력을 프로젝트 안의 임시 로그 파일로 한 번 보냈다. 명령 출력은 파일로 보내지 않는다는 지시를 어긴 것이다. 숫자를 읽은 뒤 그 파일을 지웠다. 또 커버리지 숫자를 확인하려고 만든 임시 폴더(`coverage-u35-check/`) 때문에 첫 `npm run lint`가 Prettier 검사에서 실패했다(exit 1). 그 폴더를 지우고 다시 돌려 exit 0을 받았다.

@@ -71,6 +71,14 @@
     { "path": "tests/u31-read-robustness/server/vitest-config.test.ts" },
     { "path": "tests/u10-visual-kit/server/vitest-config.test.ts" },
     { "path": "tests/u13-cost-report-charts/server/check-bundle-charts.test.ts" },
-    { "path": "tests/u28-visual-polish/server/check-bundle-theme-values.test.ts" }
+    { "path": "tests/u28-visual-polish/server/check-bundle-theme-values.test.ts" },
+    { "path": "src/server/u11-briefing/briefing/sample-briefings.ts" },
+    { "path": "tests/u33-briefing-thread/server/loopback-2.test.ts" },
+    { "path": "tests/u34-briefing-privacy/server/prompt-contracts.test.ts" },
+    { "path": "tests/u44-org-briefing/server/prompt.test.ts" },
+    { "path": "tests/u44-org-briefing/server/codec-org.test.ts" },
+    { "path": "tests/u44-org-briefing/server/service-org.test.ts" },
+    { "path": "tests/u35-bedrock-client/server/cache-codec-v2.test.ts" },
+    { "path": "tests/u43-space-status-glossary/server/fact-pack-terms.test.ts" }
   ]
 }

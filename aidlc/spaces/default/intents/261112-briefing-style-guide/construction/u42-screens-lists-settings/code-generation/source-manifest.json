@@ -35,6 +35,7 @@
     { "path": "tests/e2e/helpers/briefing.ts" },
     { "path": "tests/e2e/u36-briefing-controls/briefing-controls.spec.ts" },
     { "path": "tests/e2e/u35-bedrock-client/briefing-settings.spec.ts" },
-    { "path": "tests/e2e/u42-screens-lists-settings/screens-lists-settings.spec.ts" }
+    { "path": "tests/e2e/u42-screens-lists-settings/screens-lists-settings.spec.ts" },
+    { "path": "tests/u35-bedrock-client/web/controls-load.test.tsx" }
   ]
 }

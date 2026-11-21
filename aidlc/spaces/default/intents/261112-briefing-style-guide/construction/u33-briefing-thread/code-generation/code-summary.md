@@ -152,3 +152,60 @@
 
 - `traceability.json`: AC2.1.1~AC4.6.4, BR331.1~BR339.3, NFR1.331~NFR12.331을 실제 파일로 잇는다. `aidlc engine sensor-traceability` 결과 `pass: true`, 발견 0건이다.
 - `source-manifest.json`: 이 단위가 쓴 파일 69개(검토 반영으로 시험 파일 2개 추가).
+
+## 14. Build and Test Loop-back 2 (2026-11-20, 계획 Step 16)
+
+근거는 `construction/build-and-test/test-results.md` "Loop-Back Log" 2다. 요청자가 승인한 실제 Bedrock 확인 호출이 `invalid-output`으로 끝났다. U35 `toWireSchema`가 구조화 출력이 받지 않는 제한을 요청 스키마에서 빼는데, 지시문에도 그 제한이 없었다. 검증 규칙(BR332: 하나라도 넘으면 답 전체를 버림)은 바꾸지 않았다. 이 단계는 Bedrock이나 바깥 네트워크를 부르지 않았다(시험은 `installNoNetwork()`와 가짜 포트).
+
+### 바꾼 파일
+
+- `src/server/u11-briefing/briefing/prompt.ts`: `OUTPUT_LIMIT_LINES` 네 줄을 `OUTPUT_LIMITS`로 만들어 `COMMON_LINES`의 마지막 줄("Answer with the JSON object…") 바로 앞에 넣었다. 숫자는 손으로 쓰지 않았다. 범위는 "at least 3 and at most 5"처럼 말로 썼다("3~5" 금지 줄과 부딪치지 않음). 아래 한도 1은 "not empty", "at least one", "exactly one"으로 말했다(`OUTPUT_LIMITS`에 아래 한도 1이 없기 때문). 지시문은 11줄에서 15줄이 되었고 조직 지시문도 같은 네 줄을 받는다.
+- 판 번호: `PROMPT_VERSION` `'u34-1'` → `'u33-2'`, `ORG_PROMPT_VERSION` `'u44-1'` → `'u44-2'`. 판이 키에 들어가므로 이전 실제 캐시와 섞이지 않는다.
+- `verify.ts`: `checkShape`가 `{ ok: true, output } | { ok: false, rule }`를 돌려준다. `verifyBriefing`의 실패는 `{ ok: false, code: 'invalid-output', shape }`다. 규칙 이름은 `SHAPE_RULES` 여덟 개이고, 검사 순서대로 처음 걸린 하나만 돌려준다.
+- `service.ts`: `briefing-job-done` 줄은 `code`가 `invalid-output`일 때만 `shape` 키 하나를 더한다. 값은 규칙 이름이다. 포트가 직접 `invalid-output`을 준 경우(JSON 아님, 다른 멈춤 이유)에는 `null`이다. 이름만 남기고 글자·값·id는 남기지 않는다.
+- `sample-briefings.ts`: `checkShape` 반환 모양이 바뀌어 `=== null`을 `!….ok`로 바꿨다. 뜻은 같다.
+
+### 규칙 이름 (`SHAPE_RULES`, 검사 순서)
+
+| 이름 | 막는 경우 |
+|---|---|
+| `keys` | 출력이 정확히 다섯 필드의 객체가 아니거나, 문장이 정확히 `text`·`factIds`의 객체가 아님 |
+| `verdict` | 판정이 `BRIEFING_VERDICTS`에 없음 |
+| `summary` | 요약이 객체가 아님(문자열·배열·null) |
+| `text-length` | 글자가 문자열이 아니거나 1~`textMax` 코드 포인트 밖 |
+| `fact-ids` | `factIds`가 `factIdsMax` 이하의 서로 다른 `f-<n>` 목록이 아님 |
+| `items-count` | `items`가 목록이 아니거나 개수 범위 밖 |
+| `notes-count` | `anomalyNotes`가 목록이 아니거나 개수 범위 밖 |
+| `decisions-count` | `nextDecisions`가 목록이 아니거나 개수 범위 밖 |
+
+목록은 개수를 먼저 보고, 그다음 문장마다 `keys`·`text-length`·`fact-ids`를 본다.
+
+### 시험
+
+- 새 `tests/u33-briefing-thread/server/loopback-2.test.ts`(16개, 단언 23): 두 지시문에 제한 문장 네 줄이 한 번씩 마지막 줄 앞에 있음, 숫자가 `OUTPUT_LIMITS`와 같고 범위 기호가 없음, 판 번호 둘, 규칙 이름 여덟 개와 그 순서, 이름마다 그 규칙만 어기는 출력 → 그 이름(`checkShape`와 `verifyBriefing` 둘 다), 여러 규칙이 걸리면 처음 것, `invalid-output` 줄은 `shape` 하나만 더해지고 다른 줄(실패 `credentials`, `done`)은 필드 목록 그대로, 표본 글자·이메일·답 글자 0건, 포트의 `invalid-output`은 `shape: null`, 데모 샘플 여덟 편이 모양 검사를 통과하고 빠진 것 0.
+- 샘플 해시: 샘플은 묶음 해시로 고르고 지시문은 해시에 들지 않는다. 기존 `tests/u36-briefing-controls/server/samples.test.ts`·`tests/u44-org-briefing/server/samples-org.test.ts`(해시 = 지금 데모 묶음, 버린 수 0)가 손대지 않은 채 통과했다.
+
+### 기대값을 옮긴 기존 시험 (단언 수 `grep -o 'expect('` 전 → 후)
+
+| 파일 | 바꾼 기대값 | 단언 수 |
+|---|---|---|
+| `tests/u33-briefing-thread/server/verify.test.ts` | 모양 표본 17개의 실패 결과에 `shape` 이름을 더함, `checkShape(...)` `.not.toBeNull()` → `.ok` `true` (표 밖에서 나와 더함) | 21 → 21 |
+| `tests/u34-briefing-privacy/server/prompt-contracts.test.ts` | 지시문 11 → 15줄, `u34-1` → `u33-2`, 시험 이름 | 12 → 12 |
+| `tests/u44-org-briefing/server/prompt.test.ts` | `u44-1` → `u44-2`, `u34-1` → `u33-2`, 11 → 15줄, 시험 이름 | 8 → 8 |
+| `tests/u44-org-briefing/server/service-org.test.ts` | `u44-1` → `u44-2`, 시험 이름 | 39 → 39 |
+| `tests/u44-org-briefing/server/codec-org.test.ts` | 시험 키의 판 `u44-1` → `u44-2`, `u34-1` → `u33-2`(단언 아님, 지금 판으로 맞춤) | 5 → 5 |
+| `tests/u35-bedrock-client/server/cache-codec-v2.test.ts` | 시험 키의 판 `u34-1` → `u33-2`(단언 아님) | 13 → 13 |
+| `tests/u43-space-status-glossary/server/fact-pack-terms.test.ts` | `u34-1` → `u33-2` | 15 → 15 |
+| `tests/u33-briefing-thread/server/perf/briefing.perf.test.ts` | U45 차이 시험 키의 판 `u34-1` → `u33-2`(단언 아님) | 42 → 42 |
+| U33·U36 `logs.test.ts`, U44 `logs-org.test.ts` | 바꿀 필요 없음: 필드 목록은 `done` 줄과 U36 줄만 보고, `invalid-output` 줄은 `code`만 본다. `shape` 키 목록은 새 시험이 본다 | 21·12·5 그대로 |
+
+perf 시험의 시작 색인 묶음(`promptVersion: 'u33-1'`, 283줄)은 옛 판 파일을 넣는 자리라 그대로 두었다.
+
+### 확인
+
+- 영향 폴더 server 실행(U33·U34·U35·U36·U43·U44·U45): 고치기 전 92파일 593개 → 뒤 93파일 609개 통과.
+- `npx vitest run --coverage tests/u33-briefing-thread`: 25파일 242개 통과. 소유 경로 `verify.ts` 100%, `numbers.ts` 100%, `key.ts` 100%, `fact-pack.ts` 줄 100%, `cache-codec.ts` 98.73%. `prompt.ts`도 100%. 경로 기준 오류 0건이고, 종료 1은 전체 80% 기준 하나뿐이다(단위 한정 실행).
+- `npx vitest run --project perf tests/u33-briefing-thread/server/perf`: 14개 통과.
+- `npm run lint` 종료 0(ESLint 0, Prettier 통과), `npm run typecheck` 종료 0.
+- `npm run verify`(`caffeinate -i`) **종료 0**: Vitest 601파일 3,710개 통과, 줄 97.42%, e2e 264개 통과(8.6분). 진입 704,461B(Node 26, Build and Test 2차와 같음 — 서버 코드만 바뀜), `briefing` 경로 15,635B, 진입 금지 글자 0건.
+- 기준·`PATH_TARGETS` 소유·의존은 바꾸지 않았다. 실제 Bedrock 확인 호출은 Build and Test가 요청자 승인 뒤에 다시 한다.

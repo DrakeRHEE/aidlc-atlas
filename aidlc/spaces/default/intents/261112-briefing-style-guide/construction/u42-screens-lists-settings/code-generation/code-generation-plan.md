@@ -339,6 +339,11 @@
     - CI 어림
   - `source-manifest.json`과 `traceability.json`을 쓴다. target은 있는 파일 경로 하나다.
   - 커밋은 단위 체크포인트 뒤 lead가 한다(`cicd-pipeline.md` 1절).
+- [x] Step 11. **Build and Test Loop-back 1 고치기(2026-11-20).** 근거는 `construction/build-and-test/test-results.md` "Loop-Back Log" 1이다. 앱 코드는 바꾸지 않는다. 기준 값·단언 수·`PATH_TARGETS` 소유 목록도 바꾸지 않는다.
+  - (a) **설정 너비 e2e 기다림.** `tests/e2e/u42-screens-lists-settings/screens-lists-settings.spec.ts` `checkWidths`의 600px 두 단언을 같은 조건의 `expect.poll(...)`로 바꾼다. 하나는 칸마다 `right ≤ limit + 1`이고, 하나는 `document.documentElement.scrollWidth <= window.innerWidth`다. 창 크기를 바꾼 뒤 배치가 끝날 때까지 기다리게 하는 것이고, 기다림 상한은 Playwright 기본(5s)이다. 1440px 단언은 그대로다. 단언 수는 그대로다.
+  - (b) **U35 소유 경로 시험.** `tests/u35-bedrock-client/web/`에 `loadBriefingControls`의 실패-잊기 시험 하나를 더한다. `controlsLoader.load`를 한 번 거부하게 바꾸면 첫 호출이 거부되고, 둘째 호출은 다시 불러 성공한다. 시험이 끝나면 `controlsLoader.load`를 되돌린다. 그래서 `npx vitest run --coverage tests/u35-bedrock-client`에서 `src/web/u11-briefing/settings/boundary.tsx`가 95% 이상이 된다(지금 81.81%, 35~36줄).
+  - (c) **확인.** `npx playwright test tests/e2e/u42-screens-lists-settings`를 세 번 연달아 돌려 모두 통과하는지 본다. `npx vitest run --coverage tests/u35-bedrock-client`에서 경로 기준 오류가 없는지(전체 80% 기준 오류만 남음) 본다. `npm run lint`, `npm run typecheck`, `npm run verify`를 돌린다.
+  - (d) **기록.** `code-summary.md`에 "Build and Test Loop-back 1" 절을 더하고(바꾼 시험 둘, 단언 수 전/후, 세 번 실행 결과, 경로 커버리지), `source-manifest.json`에 두 시험 파일을 더한다.
 
 ## 기준선 단언 수 (Step 1에서 `grep -o 'expect(' <파일> | wc -l`로 센다)
 

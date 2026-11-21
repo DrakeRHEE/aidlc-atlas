@@ -12,13 +12,13 @@ Approve the code plan for u42-screens-lists-settings?
 - **플러그인**
 - **조직 탐색**
 - **설정**
-- Already changed before you approved (6 files): playwright-report/index.html, scripts/check-bundle.d.mts, test-results/u8-reports-analytics-repor-46d07-nt-outside-AC5-3-1-NFR2-45--chromium/atlas-summary-2026-10-01_2026-10-31.pdf, test-results/u8-reports-analytics-repor-46d07-nt-outside-AC5-3-1-NFR2-45--chromium/atlas-summary-2026-10-01_2026-10-31.png, test-results/u8-reports-analytics-repor-4dce4-hin-300-ms-AC5-3-1-AC5-3-2--chromium/atlas-summary-2026-10-01_2026-10-31.md, test-results/u8-reports-analytics-repor-b8f2e--afterwards-BR63-1-NFR2-45--chromium/atlas-summary-2026-10-01_2026-10-31.png.
+- Already changed before you approved (14 files): .aidlc-scratch/bt-run.sh, .playwright-mcp/page-2026-11-20T06-06-05-898Z.yml, playwright-report/index.html, test-results/u45-briefing-export-diff-e-2a1d8-t-at-1440-px-NFR1-453-PD-4--chromium/atlas-summary-2026-10-01_2026-10-31.pdf, test-results/u45-briefing-export-diff-e-2a1d8-t-at-1440-px-NFR1-453-PD-4--chromium/atlas-summary-2026-10-01_2026-10-31.png, test-results/u45-briefing-export-diff-e-81d07-its-none-yet-line-AC13-1-2--chromium/atlas-summary-2026-10-01_2026-10-31.md, test-results/u45-briefing-export-diff-e-c87b6-et-at-900-px-NFR1-453-PD-4--chromium/atlas-summary-2026-10-01_2026-10-31.pdf, test-results/u45-briefing-export-diff-e-c87b6-et-at-900-px-NFR1-453-PD-4--chromium/atlas-summary-2026-10-01_2026-10-31.png, test-results/u45-briefing-export-diff-e-c8928-he-PDF-within-5-s-NFR6-451--chromium/atlas-summary-2026-10-01_2026-10-31.pdf, test-results/u45-briefing-export-diff-e-f4a3a-xe-light-and-dark-AC13-1-1--chromium/atlas-summary-2026-10-01_2026-10-31.md (and 4 more).
 
 Full plan: aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u42-screens-lists-settings/code-generation/code-generation-plan.md
 Test instructions: aidlc/spaces/default/intents/261112-briefing-style-guide/construction/u42-screens-lists-settings/code-generation/unit-test-instructions.md
 
-[Approval Fingerprint]: sha256:v3:8587bedca1bb1aef0ac4cc86ea15033f239d06fa3362b935f473da2885ff66e0
-[Planned Source]: 5672c6916282fc7df1f2eb8e690a49d095e510cbe88e0afe0fb2ae7d77e74877
+[Approval Fingerprint]: sha256:v3:f0291f3c3ad291f07f901d771acdc71c0a9b1b8745de0c4672db84955fff548f
+[Planned Source]: 4c78af595b1bcfca096e4a6a748f264652b9ca9139d4e6deded3ec8f605eaf23
 
 - A. Approve Plan
 - B. Request Changes

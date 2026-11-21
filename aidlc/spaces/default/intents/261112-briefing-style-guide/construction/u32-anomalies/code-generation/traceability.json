@@ -84,8 +84,8 @@
     { "id": "AC1.3.1", "status": "OK", "target": "src/web/u11-briefing/EnableLink.tsx" },
     {
       "id": "AC1.3.2",
-      "status": "Deferred",
-      "target": "U33 (u33-briefing-thread): this unit has no model client, so the zero-calls check while briefings are off belongs to the unit that adds the client (FD assumption, unit review R-02)"
+      "status": "OK",
+      "target": "tests/u33-briefing-thread/server/service-states.test.ts"
     },
     { "id": "AC1.3.3", "status": "OK", "target": "src/web/app-shell/empty-states/empty-state-places.ts" },
     { "id": "AC1.4.1", "status": "OK", "target": "tests/u32-anomalies/server/demo-api.test.ts" },
